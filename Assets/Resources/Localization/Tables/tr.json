@@ -4856,6 +4856,56 @@
             "text": "VANA ODASI"
         },
         {
+            "key": "notebook.target.next_step",
+            "source": "Sıradaki: {0}",
+            "text": "Sıradaki: {0}"
+        },
+        {
+            "key": "notebook.target.all_collected",
+            "source": "Hepsi defterde. Hedefi tahtaya sürükle.",
+            "text": "Hepsi defterde. Hedefi tahtaya sürükle."
+        },
+        {
+            "key": "notebook.target.where",
+            "source": "NEREDE?",
+            "text": "NEREDE?"
+        },
+        {
+            "key": "notebook.target.collected_notes",
+            "source": "TOPLANAN NOTLAR",
+            "text": "TOPLANAN NOTLAR"
+        },
+        {
+            "key": "notebook.target.count_samples",
+            "source": "{0} numune",
+            "text": "{0} numune"
+        },
+        {
+            "key": "notebook.target.count_sample_one",
+            "source": "1 numune",
+            "text": "1 numune"
+        },
+        {
+            "key": "notebook.target.count_notes",
+            "source": "{0} not",
+            "text": "{0} not"
+        },
+        {
+            "key": "notebook.target.count_note_one",
+            "source": "1 not",
+            "text": "1 not"
+        },
+        {
+            "key": "notebook.target.count_devices",
+            "source": "{0} aygıt",
+            "text": "{0} aygıt"
+        },
+        {
+            "key": "notebook.target.count_device_one",
+            "source": "1 aygıt",
+            "text": "1 aygıt"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

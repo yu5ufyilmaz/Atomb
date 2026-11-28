@@ -4856,6 +4856,56 @@
             "text": "VALVE ROOM"
         },
         {
+            "key": "notebook.target.next_step",
+            "source": "Sıradaki: {0}",
+            "text": "Next: {0}"
+        },
+        {
+            "key": "notebook.target.all_collected",
+            "source": "Hepsi defterde. Hedefi tahtaya sürükle.",
+            "text": "Everything is in the notebook. Drag the target to the board."
+        },
+        {
+            "key": "notebook.target.where",
+            "source": "NEREDE?",
+            "text": "WHERE?"
+        },
+        {
+            "key": "notebook.target.collected_notes",
+            "source": "TOPLANAN NOTLAR",
+            "text": "COLLECTED NOTES"
+        },
+        {
+            "key": "notebook.target.count_samples",
+            "source": "{0} numune",
+            "text": "{0} samples"
+        },
+        {
+            "key": "notebook.target.count_sample_one",
+            "source": "1 numune",
+            "text": "1 sample"
+        },
+        {
+            "key": "notebook.target.count_notes",
+            "source": "{0} not",
+            "text": "{0} notes"
+        },
+        {
+            "key": "notebook.target.count_note_one",
+            "source": "1 not",
+            "text": "1 note"
+        },
+        {
+            "key": "notebook.target.count_devices",
+            "source": "{0} aygıt",
+            "text": "{0} devices"
+        },
+        {
+            "key": "notebook.target.count_device_one",
+            "source": "1 aygıt",
+            "text": "1 device"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

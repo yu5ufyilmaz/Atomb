@@ -178,7 +178,9 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             if (IsArchiveNotebook && !IsStandaloneOpen && !hidingStandalone)
             {
                 if (GameInput.Pressed("ToggleNotebook")) ToggleNotebook();
-                else if (activeBook != null) BrowseNotebook(GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0, 0); // Kitap okurken de Q/E defter bölümünü değiştirir.
+                else if (activeBook != null) // Kitap okurken de Q/E defter bölümünü, tekerlek sayfasını değiştirir (yürürkenki gibi).
+                    BrowseNotebook(GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0,
+                        bookWindow.gameObject.activeSelf ? 0 : GameInput.Scroll > 0 ? -1 : GameInput.Scroll < 0 ? 1 : 0); // eski kitap penceresi tekerleği kendi kaydırır
                 else BrowseNotebookOnBoard();
             }
             UpdateNotebookPopup(Time.unscaledDeltaTime);

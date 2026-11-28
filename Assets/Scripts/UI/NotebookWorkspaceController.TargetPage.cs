@@ -4,17 +4,21 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Araştırma defterinin Hedef sayfası: kaydırmasız kontrol listesi.
-// Üstte hedef kartı ve hazırlık çubuğu; GEREKENLER (deney koşulu + ekipman notu), İPUCU (puzzle yazarının notları),
-// GEREKLİ NUMUNELER (izinli numune çipleri). Eksik not satırında bulunduğu kitabın adı, eksik numunede yalnız "?" yazar.
+// Araştırma defterinin Hedef sayfası: kaydırmasız kontrol listesi, kalemle tutulmuş not gibi.
+// Üstte hedef kartı ve hazırlık çubuğu; altında "Sıradaki: kitap · raf" satırı, GEREKENLER (numune çipleri),
+// NEREDE? (eksiği kalan her kitap · raf tek satır, oradaki her şey için bir kutu) ve TOPLANAN NOTLAR.
 // Ayrıntılar bu sayfada değil, Parçalar ve Bilgiler sekmelerindeki kartlarda kalır.
 public partial class NotebookWorkspaceController
 {
     private const string EquipmentTitle = "Kullanılabilir ekipman";
     private static readonly Color PlaceholderFill = new Color(.09f, .11f, .095f, .05f), PlaceholderLine = new Color(.09f, .11f, .095f, .35f);
-    private static readonly Color DoneInk = new Color(.06f, .43f, .34f), MissingInk = new Color(.52f, .31f, .04f);
+    private static readonly Color DoneInk = new Color(.06f, .43f, .34f), MissingInk = new Color(.52f, .31f, .04f), PenInk = new Color(.10f, .16f, .20f);
+    private static readonly Vector2[] PenArrow = { new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(.62f, .95f), new Vector2(1, .5f), new Vector2(.62f, .05f) };
+    private static readonly Vector2[] PenTick = { new Vector2(.05f, .55f), new Vector2(.38f, .12f), new Vector2(1.05f, 1.1f) };
 
     private sealed class TargetItem { public string title; public NotebookBlockData note; public string book; }
+    // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not, aygıt sırasıyla).
+    private sealed class TargetSpot { public string where; public int samples, notes, devices; public readonly List<bool> boxes = new List<bool>(); }
 
     private static PuzzleDefinition PuzzleOf(string questID)
         => ResearchPuzzleTrial.Active?.Puzzles.FirstOrDefault(p => p.id == questID);
@@ -62,7 +66,7 @@ public partial class NotebookWorkspaceController
         void Add(string title)
         {
             var note = collected.Find(n => n.title == title && !items.Exists(i => i.note == n));
-            items.Add(new TargetItem { title = title, note = note, book = note == null ? BookOf(b => b.title == title) : null });
+            items.Add(new TargetItem { title = title, note = note, book = BookOf(b => b.title == title) });
         }
         foreach (var note in PuzzleBookDistribution.Notes(puzzle))
         {
@@ -96,8 +100,28 @@ public partial class NotebookWorkspaceController
         // Puzzle tanımı yoksa (eski kayıt, eğitim) en azından toplanmış numuneler görünsün.
         var samples = puzzle != null ? AllowedParts(puzzle).FindAll(IsSampleLike)
             : archived.Select(n => PuzzleParts.Find(n.itemID)).Where(IsSampleLike).ToList();
-        int total = required.Count + hints.Count + samples.Count;
-        int done = required.Count(i => i.note != null) + hints.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id));
+        var notes = required.Concat(hints).ToList();
+        int total = notes.Count + samples.Count;
+        int done = notes.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id));
+
+        // Yerler ilk göründükleri sırayla: numuneler, notlar, aygıtlar. Kaynak ve ölçer (girişsiz/çıkışsız parçalar)
+        // masa kitabında durur; numune sayılan sıvı iki kez yazılmasın. Her şeyi alınmış yer listede kalır, kutuları tikli.
+        var spots = new List<TargetSpot>();
+        void Spot(string where, int kind, bool have)
+        {
+            where = string.IsNullOrWhiteSpace(where) ? "?" : where;
+            var spot = spots.Find(s => s.where == where);
+            if (spot == null) spots.Add(spot = new TargetSpot { where = where });
+            if (kind == 0) spot.samples++; else if (kind == 1) spot.notes++; else spot.devices++;
+            spot.boxes.Add(have);
+        }
+        if (puzzle != null)
+        {
+            foreach (var sample in samples) Spot(PartBook(sample.id, target.questID), 0, archived.Exists(n => n.itemID == sample.id));
+            foreach (var item in notes) Spot(item.book, 1, item.note != null);
+            foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
+                Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));
+        }
 
         if (target != null)
         {
@@ -113,6 +137,19 @@ public partial class NotebookWorkspaceController
         }
         y += 78;
 
+        // Sıradaki: eksiği kalan ilk yer, kalemle çizilmiş okla el yazısı not. Puzzle tanımı yoksa ne eksik bilinmez, yazılmaz.
+        if (puzzle != null)
+        {
+            Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 6), PenInk, 1.4f, .4f, 3);
+            var next = Label(targetContent, "", Vector2.zero, new Vector2(400, 22), 18);
+            Top(next.rectTransform, new Vector2(16, -y)); next.alignment = TextAlignmentOptions.Left;
+            var missing = spots.Find(s => s.boxes.Contains(false));
+            if (missing != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", missing.where);
+            else GameLocalization.Set(next, "Hepsi defterde. Hedefi tahtaya sürükle.");
+            Handwrite(next, 13, 18);
+            y += 24;
+        }
+
         // GEREKENLER: yalnız "?" kutuları; numune alınınca kutu açılır. Kitap bilgisi burada yazmaz.
         y += Heading("GEREKENLER", y); y += 4;
         int count = samples.Count == 0 ? 3 : samples.Count;
@@ -126,26 +163,34 @@ public partial class NotebookWorkspaceController
         }
         y += (count + columns - 1) / columns * 52;
 
-        // İPUCU: deney koşulu, ekipman notu ve puzzle'a özel notlar; eksikte kitap · raf.
-        y += Heading("İPUCU", y);
-        var items = required.Concat(hints).ToList();
-        if (items.Count == 0) y += PlaceholderRow(null, y);
-        foreach (var item in items) y += item.note != null ? NoteRow(item.note, y) : PlaceholderRow(item.book, y);
-
-        // NUMUNELERİN YERİ: her numune için kitap · raf; alınınca adı yazılır. Kutular "?" kalır, bilgi burada.
-        y += 2; y += Heading("NUMUNELERİN YERİ", y);
-        if (samples.Count == 0) y += PlaceholderRow(null, y);
-        foreach (var sample in samples)
-        {
-            bool have = archived.Exists(n => n.itemID == sample.id);
-            y += have ? DoneRow(sample.title, y, sample.id) : PlaceholderRow(PartBook(sample.id, target?.questID), y);
-        }
-
-        // AYGITLARIN YERİ: kaynak ve ölçer (girişsiz/çıkışsız parçalar) masa kitabında durur; tek satır, sayfa kaydırmasız.
-        var devices = AllowedParts(puzzle).FindAll(p => p.inputs == 0 || p.outputs == 0);
-        if (devices.Count > 0) { y += 2; y += Heading("AYGITLARIN YERİ", y); y += DeviceRow(devices, archived, target?.questID, y); }
+        // NEREDE?: her kitap · raf bir satır. Satırlar sayfanın kalanını paylaşır: az yer varsa büyür (en çok 44), çok yer varsa 28'e iner.
+        if (spots.Count > 0) y += Heading("NEREDE?", y);
+        float rowHeight = spots.Count > 0 ? Mathf.Clamp((targetPanel.rect.height - y - 2) / spots.Count, 28, 44) : 0;
+        for (int i = 0; i < spots.Count; i++) y += SpotRow(spots[i], y, i, rowHeight);
         targetContent.sizeDelta = new Vector2(0, Mathf.Max(targetPanel.rect.height, y));
         targetContent.anchoredPosition = Vector2.zero;
+    }
+
+    // Yer satırı: solda el yazısıyla kitap · raf, altında "3 numune, 2 not"; sağda oradaki her şey için bir kutu.
+    private float SpotRow(TargetSpot spot, float y, int index, float height)
+    {
+        float scale = height / 28;
+        var where = Label(targetContent, spot.where, Vector2.zero, new Vector2(250, 18 * scale), 17 * scale);
+        Top(where.rectTransform, new Vector2(-91, -y)); where.alignment = TextAlignmentOptions.Left;
+        where.textWrappingMode = TextWrappingModes.NoWrap; Handwrite(where, 11, 17 * scale);
+        var parts = new List<string>();
+        if (spot.samples > 0) parts.Add(spot.samples + " numune");
+        if (spot.notes > 0) parts.Add(spot.notes + " not");
+        if (spot.devices > 0) parts.Add(spot.devices + " aygıt");
+        var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 16), Mathf.Min(13, 10 * scale));
+        Top(summary.rectTransform, new Vector2(-91, -y - 15 * scale)); summary.alignment = TextAlignmentOptions.Left;
+        summary.fontStyle = FontStyles.Italic; summary.color = MissingInk;
+        // Kutular sağdan sola dizilir; çok kutu varsa aralık daralır, ad sütununa taşmaz.
+        float box = Mathf.Min(16, 11 * scale);
+        int n = spot.boxes.Count; float pitch = Mathf.Min(box + 4, 170f / n);
+        for (int i = 0; i < n; i++) Checkbox(216 - box / 2 - (n - 1 - i) * pitch, y + (height - box) / 2, spot.boxes[i], index * 7 + i, box);
+        RowLine(y + height - 1);
+        return height;
     }
 
     // 84 piksellik hedef kartı: solda şema, sağda ad ve hazırlık çubuğu; uzun açıklama gizli.
@@ -169,83 +214,34 @@ public partial class NotebookWorkspaceController
         fill.anchorMin = fill.anchorMax = fill.pivot = new Vector2(0, .5f); fill.anchoredPosition = Vector2.zero; fill.GetComponent<Image>().raycastTarget = false;
     }
 
-    // Toplanmış not: tek satır, sürüklenebilir; çerçevesi, bandı ve açıklaması gizli.
-    private float NoteRow(NotebookBlockData note, float y)
+    // Yazı tipleri ✓/○ işaretlerini taşımıyor; kutu kalemle çizilir: köşeleri hafif kaçık kare, defterdeyse yeşil tik.
+    private void Checkbox(float x, float y, bool done, int seed, float size = 11)
     {
-        var block = CreateBlock(note, false, targetContent);
-        var rect = (RectTransform)block.transform; rect.sizeDelta = new Vector2(440, 20);
-        Top(rect, new Vector2(0, -y)); rect.localRotation = Quaternion.identity;
-        foreach (string child in new[] { "Açıklama", "Bulmaca Etiketi", "Bant" }) { var t = block.transform.Find(child); if (t != null) t.gameObject.SetActive(false); }
-        foreach (var border in block.GetComponentsInChildren<NotebookSketchBorder>(true)) border.enabled = false;
-        var background = block.GetComponent<Image>(); if (background != null) background.color = Color.clear;
-        var outline = block.GetComponent<Outline>(); if (outline != null) outline.enabled = false;
-        var title = block.transform.Find("Başlık")?.GetComponent<TextMeshProUGUI>();
-        if (title != null)
-        {
-            title.rectTransform.anchorMin = Vector2.zero; title.rectTransform.anchorMax = Vector2.one;
-            title.rectTransform.offsetMin = new Vector2(22, 0); title.rectTransform.offsetMax = new Vector2(-4, 0);
-            title.alignment = TextAlignmentOptions.Left; title.fontStyle = FontStyles.Normal; title.color = DoneInk;
-            if (UsesNotebookSkin && notebookBodyFont != null) title.font = notebookBodyFont;
-            title.enableAutoSizing = true; title.fontSizeMin = 10; title.fontSizeMax = 12;
-            GameLocalization.Set(title, ShortTitle(note.title));
-        }
-        block.onClick = () => ShowInformationNote(note);
-        Checkbox(y, true); RowLine(y + 20);
-        return 21;
+        float k = seed % 3 * .04f;
+        Stroke(new[] { new Vector2(.1f + k, .08f), new Vector2(.06f, .9f + k), new Vector2(.92f - k, .96f), new Vector2(.94f, .1f - k), new Vector2(.02f + k, .14f) },
+            Vector2.one * size, new Vector2(x, -y), new Color(PenInk.r, PenInk.g, PenInk.b, .75f), 1.1f, .3f, seed).name = "Onay Kutusu";
+        if (done) Stroke(PenTick, Vector2.one * size, new Vector2(x + 1, -y - 1), DoneInk, 1.7f, .3f, seed + 7).name = "Onay İşareti";
     }
 
-    // Eksik satır: solda "Bilinmiyor", sağda notun bulunduğu kitap ve raf.
-    private float PlaceholderRow(string book, float y)
+    // Satır çizgisi düz piksel değil, hafif dalgalı kalem çizgisi.
+    private void RowLine(float y) => Stroke(NotebookPenStroke.Wavy(18), new Vector2(436, 4), new Vector2(0, -y + 2), PlaceholderLine, 1f, .6f, (int)y).name = "Satır Çizgisi";
+
+    private NotebookPenStroke Stroke(Vector2[] points, Vector2 size, Vector2 position, Color color, float width, float wobble, int seed)
     {
-        var label = Label(targetContent, "Bilinmiyor", Vector2.zero, new Vector2(160, 20), 12);
-        Top(label.rectTransform, new Vector2(-114, -y)); label.alignment = TextAlignmentOptions.Left; label.color = MissingInk;
-        var where = Label(targetContent, book ?? "?", Vector2.zero, new Vector2(250, 20), 11);
-        Top(where.rectTransform, new Vector2(95, -y)); where.alignment = TextAlignmentOptions.Right; where.color = MissingInk;
-        where.enableAutoSizing = true; where.fontSizeMin = 8; where.fontSizeMax = 11;
-        Checkbox(y, false); RowLine(y + 20);
-        return 21;
+        var stroke = new GameObject("Kalem Çizgisi", typeof(RectTransform), typeof(NotebookPenStroke)).GetComponent<NotebookPenStroke>();
+        stroke.rectTransform.SetParent(targetContent, false); stroke.rectTransform.sizeDelta = size; Top(stroke.rectTransform, position);
+        stroke.Points = points; stroke.Width = width; stroke.Wobble = wobble; stroke.Seed = seed;
+        stroke.color = color; stroke.raycastTarget = false; stroke.SetVerticesDirty();
+        return stroke;
     }
 
-    // Aygıt satırı: adlar solda; eksik aygıt varsa onun kitabı · rafı sağda. Hepsi alınınca kutu dolar.
-    private float DeviceRow(List<SignalPartLibrary.Part> devices, List<NotebookBlockData> archived, string questID, float y)
+    // El yazısı yazı tipi dinamik; metnin bir glifi yoksa kare göstermektense gövde yazı tipinde kalır.
+    private void Handwrite(TextMeshProUGUI label, float min, float max)
     {
-        var missing = devices.Find(d => !archived.Exists(n => n.itemID == d.id));
-        var names = Label(targetContent, "", Vector2.zero, new Vector2(missing == null ? 410 : 200, 20), 12);
-        Top(names.rectTransform, new Vector2(missing == null ? 11 : -94, -y)); names.alignment = TextAlignmentOptions.Left;
-        names.color = missing == null ? DoneInk : MissingInk; names.enableAutoSizing = true; names.fontSizeMin = 8; names.fontSizeMax = 12;
-        GameLocalization.SetFormat(names, string.Join(", ", devices.Select((d, i) => "{" + i + "}")), devices.Select(d => (object)d.title).ToArray());
-        if (missing != null)
-        {
-            var where = Label(targetContent, PartBook(missing.id, questID) ?? "?", Vector2.zero, new Vector2(230, 20), 11);
-            Top(where.rectTransform, new Vector2(105, -y)); where.alignment = TextAlignmentOptions.Right; where.color = MissingInk;
-            where.enableAutoSizing = true; where.fontSizeMin = 8; where.fontSizeMax = 11;
-        }
-        Checkbox(y, missing == null); RowLine(y + 20);
-        return 21;
-    }
-
-    // Alınmış numune satırı: yeşil kutu ve adı (sürüklenecek kart Parçalar sekmesinde).
-    private float DoneRow(string text, float y, string itemID)
-    {
-        var label = Label(targetContent, text, Vector2.zero, new Vector2(410, 20), 12);
-        Top(label.rectTransform, new Vector2(11, -y)); label.alignment = TextAlignmentOptions.Left; label.color = DoneInk;
-        label.raycastTarget = true; label.gameObject.AddComponent<Button>().onClick.AddListener(() => ShowCollectedPart(itemID));
-        Checkbox(y, true); RowLine(y + 20);
-        return 21;
-    }
-
-    // Yazı tipleri ✓/○ işaretlerini taşımıyor; onay kutusu çizilir: dolu yeşil = defterde, boş = eksik.
-    private void Checkbox(float y, bool done)
-    {
-        var box = Panel("Onay Kutusu", targetContent, new Vector2(11, 11), done ? DoneInk : PlaceholderFill);
-        Top(box, new Vector2(-212, -y - 4)); box.GetComponent<Image>().raycastTarget = false;
-        if (!done) { var outline = box.gameObject.AddComponent<Outline>(); outline.effectColor = MissingInk; outline.effectDistance = new Vector2(1, -1); }
-    }
-
-    private void RowLine(float y)
-    {
-        var line = Panel("Satır Çizgisi", targetContent, new Vector2(440, 1), PlaceholderLine);
-        Top(line, new Vector2(0, -y)); line.GetComponent<Image>().raycastTarget = false;
+        label.color = PenInk;
+        if (!UsesNotebookSkin || notebookHandwritingFont == null || !notebookHandwritingFont.HasCharacters(label.text, out uint[] _, false, true)) return;
+        label.font = notebookHandwritingFont; label.enableAutoSizing = true; label.fontSizeMin = min; label.fontSizeMax = max;
+        label.GetComponent<LocalizedText>()?.RefreshBaseline();
     }
 
     // Numune çipi: yalnız çizim (sembol adıyla birlikte); sürüklenebilir.
@@ -267,8 +263,7 @@ public partial class NotebookWorkspaceController
         var label = Label(targetContent, text, Vector2.zero, new Vector2(440, 18), 12);
         Top(label.rectTransform, new Vector2(0, -y));
         label.alignment = TextAlignmentOptions.Left; label.fontStyle = FontStyles.Bold; label.color = new Color(.27f, .27f, .25f);
-        var rule = Panel("Başlık Çizgisi", targetContent, new Vector2(440, 1), PlaceholderLine);
-        Top(rule, new Vector2(0, -y - 18)); rule.GetComponent<Image>().raycastTarget = false;
+        Stroke(NotebookPenStroke.Wavy(18), new Vector2(440, 4), new Vector2(0, -y - 16), PlaceholderLine, 1f, .5f, (int)y + 1).name = "Başlık Çizgisi";
         return 22;
     }
 
