@@ -85,6 +85,8 @@ public partial class NotebookWorkspaceController
         notebookWindow.anchoredPosition = notebookOpenPosition;
         notebookWindow.localScale = Vector3.one * NotebookScale;
         notebookVisibility.alpha = notebookReveal = 1;
+        // Kayarak kapanış tıklamayı kapalı bırakır; reveal burada elle 1 olduğundan UpdateNotebookPopup geri açmaz.
+        notebookVisibility.interactable = notebookVisibility.blocksRaycasts = true;
         notebookExpanded = true;
     }
 
