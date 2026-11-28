@@ -3367,8 +3367,8 @@
         },
         {
             "key": "tutorial.first_trace.page.explanation",
-            "source": "Önce HEDEF ve BAĞLANTI SIRASI notlarını deftere sürükle. Yan sayfadaki iki parçayı da al. Tab defteri açar/kapatır.",
-            "text": "First drag the TARGET and CONNECTION ORDER notes into your notebook. Collect both parts on the next page too. {input:ToggleNotebook} opens and closes the notebook."
+            "source": "Önce HEDEF ve BAĞLANTI SIRASI notlarını deftere sürükle. Yan sayfadaki dört aygıt kartını da al. Tab defteri açar/kapatır.",
+            "text": "First drag the TARGET and CONNECTION ORDER notes into your notebook. Collect all four device cards on the next page too. {input:ToggleNotebook} opens and closes the notebook."
         },
         {
             "key": "tutorial.first_trace.ports.title",
@@ -3382,13 +3382,13 @@
         },
         {
             "key": "tutorial.first_trace.parts.title",
-            "source": "KAYNAK VE ÖLÇERİ TOPLA",
-            "text": "COLLECT THE SOURCE AND METER"
+            "source": "AYGITLARI TOPLA",
+            "text": "COLLECT THE DEVICES"
         },
         {
             "key": "tutorial.first_trace.parts.explanation",
-            "source": "İki parçayı deftere sürükle. Numune N-12 bu kitapta değil; F ile kitabı bırak, kütüphanede ara.",
-            "text": "Drag both parts into your notebook. Sample N-12 is not in this book; press {input:Cancel} to put it down and search the library."
+            "source": "Dört aygıtı da deftere sürükle: atım ve karışım deneylerinin kaynak ve ölçerleri. Numune N-12 bu kitapta değil; yerini defterin Hedefler sayfası söyler.",
+            "text": "Drag all four devices into your notebook: the sources and meters for pulse and mixture experiments. Sample N-12 is not in this book; your notebook's Targets page says where it is."
         },
         {
             "key": "tutorial.first_trace.measurement_hint",
@@ -4906,6 +4906,11 @@
             "text": "1 device"
         },
         {
+            "key": "tutorial.flashlight.charge_hint",
+            "source": "Feneri Şarj Et",
+            "text": "Charge Flashlight"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
@@ -5283,7 +5288,7 @@
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "The target, connection note, source and meter... We could keep them in your notebook. Tab opens it."
+            "text": "The target, connection note, sources and meters... We could keep them in your notebook. Tab opens it."
         },
         {
             "key": "subtitle.thought_collect_1.0",
@@ -5293,7 +5298,7 @@
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Something's still missing. The target, connection order, and the source and meter on the other page... We may need all of them."
+            "text": "Something's still missing. The target, connection order, and the sources and meters on the other page... We may need all of them."
         },
         {
             "key": "subtitle.thought_leave_book_0.0",
@@ -5674,6 +5679,41 @@
             "key": "subtitle.thought_pressure_warning.0",
             "source": "",
             "text": "Pressure's climbing... I need to get to the valve room."
+        },
+        {
+            "key": "subtitle.thought_notebook_look_0.0",
+            "source": "",
+            "text": "It's all in the notebook. So where's the sample? The notebook's Targets page should say where to go next."
+        },
+        {
+            "key": "subtitle.thought_notebook_look_1.0",
+            "source": "",
+            "text": "Let's check the Targets tab. The 'Next' line names the book and the shelf."
+        },
+        {
+            "key": "subtitle.thought_notebook_look_2.0",
+            "source": "",
+            "text": "If the notebook is closed, [{input:ToggleNotebook}] opens it. The Targets page tells us where the missing pieces are."
+        },
+        {
+            "key": "subtitle.thought_flashlight_0.0",
+            "source": "",
+            "text": "That's Shelf 4. The sample should be on that shelf."
+        },
+        {
+            "key": "subtitle.thought_flashlight_0.1",
+            "source": "",
+            "text": "The shelves are dim, though... Let's wind the flashlight with [{input:ChargeFlashlight}]; when it fades, we wind it again."
+        },
+        {
+            "key": "subtitle.thought_tutorial_end.0",
+            "source": "",
+            "text": "The power is back. From now on, nobody is going to show us the way."
+        },
+        {
+            "key": "subtitle.thought_tutorial_end.1",
+            "source": "",
+            "text": "We'll have to solve the puzzles around the lab ourselves now. We have the books and the notebook."
         }
     ]
 }

@@ -118,7 +118,11 @@ public static class TutorialFlowChecks
             Require(!(bool)collected.Invoke(null, new object[] { notebook }), "İpucu toplanmadan ders geçildi.");
             notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.RuleClue,
                 questID = puzzle.id, itemID = "tutorial/ports" });
-            Require((bool)collected.Invoke(null, new object[] { notebook }), "Gerçek hedef, ipucu ve üç parça toplandığında ders tamamlanmadı.");
+            // 28 Nov: the lesson page also carries the mixture source and meter; all four device cards are required.
+            Require(!(bool)collected.Invoke(null, new object[] { notebook }), "Karışım aygıtları toplanmadan ders geçildi.");
+            foreach (string id in PuzzleBookDistribution.DeskParts.Except(puzzle.solution.parts.Select(p => p.itemID)))
+                notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = id });
+            Require((bool)collected.Invoke(null, new object[] { notebook }), "Gerçek hedef, ipucu ve dört aygıt toplandığında ders tamamlanmadı.");
         }
         finally { Object.DestroyImmediate(host); NotebookUI.Instance = previous; }
     }

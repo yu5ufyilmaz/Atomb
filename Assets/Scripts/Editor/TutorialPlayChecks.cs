@@ -16,6 +16,8 @@ public static class TutorialPlayChecks
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
     private enum Variant { Hide, Peek, Unlock, ExitDeath }
+    private const string Shots = "outputs/tutorial-2026-11-28/";
+    private static void Capture(string name) => ScreenCapture.CaptureScreenshot(Shots + name + ".png");
     private static Variant variant;
 
     [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı")]
@@ -37,6 +39,7 @@ public static class TutorialPlayChecks
     {
         Require(Application.isPlaying && ResearchPuzzleTrial.Active != null, "Laboratuvarda Play gerekli.");
         variant = chosen;
+        System.IO.Directory.CreateDirectory(Shots);
         SaveManager.Instance.sessionOnly = true; // the real New Game path and the quit autosave must not touch the user's save
         // A run stopped mid-click leaves a temporary input settings object behind; start from the project asset.
         if (EditorBuildSettings.TryGetConfigObject("com.unity.input.settings", out InputSettings projectInput)) InputSystem.settings = projectInput;
@@ -72,23 +75,65 @@ public static class TutorialPlayChecks
         workspace.ToggleNotebook();
         Require(Field<bool>(workspace, "notebookExpanded"), "Kilitli kitapta defter, kartların tek bırakma alanı kapatılabiliyor.");
         ResearchTrialBookChecks.CheckReadability();
-        ScreenCapture.CaptureScreenshot("Temp/tutorial-book.png");
+        // 28 Nov: the lesson page carries all four device cards (pulse and mixture source/meter).
+        foreach (string id in PuzzleBookDistribution.DeskParts)
+            Require(lesson.lessonBook.synthesisPages[1].blocks.Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Ders sayfasında aygıt kartı yok: " + id);
+        Capture("1-lesson-book-four-devices"); yield return null; yield return null;
         ResearchTrialBookChecks.CollectVisible();
         yield return WaitFor(() => lesson.collectedStep.HasTriggered, "Gerçek kartların toplanması");
-        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "Dört masa kartı (hedef, bağlantı, kaynak, ölçer) arşivlenmedi.");
-        yield return WaitFor(() => !lesson.lessonBook.ExitLocked && Field<RectTransform>(workspace, "ghost") == null, "Kartlar toplanınca kitap kilidinin ve hayaletin kalkması");
+        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "Hedef, bağlantı ve dört aygıt kartı arşivlenmedi.");
+        yield return WaitFor(() => !lesson.lessonBook.ExitLocked, "Kartlar toplanınca kitap kilidinin kalkması");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (target, ports and four device cards)");
+
+        // 28 Nov: before the library the notebook's Targets page must be looked at for ~2 s.
+        var sampleBook = lesson.sampleBook; var subtitles = GlobalSubtitleManager.Instance;
+        Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases();
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null && Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ", "Hedefler sekmesi rehberi");
+        yield return WaitFor(() => subtitles.CurrentID == "thought_notebook_look_0", "Defterin Hedefler sayfası altyazısı", 10);
+        yield return new WaitForSeconds(1.2f);
+        Capture("2-notebook-look-guide"); yield return null;
+        Require(!lesson.notebookStep.HasTriggered && !lesson.flashlightStep.HasTriggered, "Hedefler sayfasına bakılmadan defter adımı geçti.");
+        workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
+        float targetsShownAt = Time.realtimeSinceStartup;
+        yield return WaitFor(() => lesson.notebookStep.HasTriggered, "Hedefler sayfasına bakma adımı", 6);
+        float lookedFor = Time.realtimeSinceStartup - targetsShownAt;
+        Require(lookedFor >= 1.8f, $"Hedefler adımı {lookedFor:F1} sn'de geçti; ~2 sn bakmak gerekiyordu.");
+        Capture("3-notebook-targets-page"); yield return null;
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") == null, "Hedefler görülünce rehberin kalkması");
+        Require(game.activeInteraction == lesson.lessonBook && !lesson.flashlightStep.HasTriggered && !Field<bool>(lesson, "flashlightStarted"), "Fener dersi kitap açıkken başladı.");
+        Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(sampleBook.gameObject), "Numune kitabı fener dersinden önce açılabiliyor.");
         lesson.lessonBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection");
+        Debug.Log($"TUTORIAL PLAY STAGE PASS: notebook Targets look ({lookedFor:F1}s)");
+
+        // 28 Nov: the camera turns to the sample book's shelf sign and waits for the first flashlight charge.
+        yield return WaitFor(() => subtitles.CurrentID == ChalkboardTutorial.FlashlightSubtitleID && PlayerInteraction.Instance.IsInteractionBlocked, "Fener dersi kamerası ve altyazısı", 10);
+        var signFocus = Field<LookAction>(lesson, "flashlightFocus");
+        Require(signFocus != null && signFocus.lookTarget.name == "Araştırma Raf İsimliği"
+            && signFocus.lookTarget.GetComponentInChildren<TMPro.TextMeshPro>().text.Contains("4"), "Kamera numune kitabının raf levhasına dönmüyor: " + (signFocus != null ? signFocus.lookTarget.name : "yok"));
+        yield return new WaitForSeconds(2f);
+        Vector3 signView = Camera.main.WorldToViewportPoint(signFocus.lookTarget.position);
+        Require(signView.z > 0 && Mathf.Abs(signView.x - .5f) < .1f && Mathf.Abs(signView.y - .5f) < .1f, "Raf levhası ekranın ortasında değil: " + signView);
+        Require(!lesson.flashlightStep.HasTriggered && !lesson.sampleStep.HasTriggered, "Fener şarj edilmeden numune adımı açıldı.");
+        Capture("4-flashlight-raf4-sign-hint"); yield return null;
+        var flashlight = Object.FindFirstObjectByType<DynomaFlashLight>();
+        Require(flashlight != null && flashlight.isActiveAndEnabled, "Sahnede çalışan fener yok.");
+        float energyBefore = Field<float>(flashlight, "currentEnergy");
+        yield return ClickMouse(MouseButton.Right);
+        yield return WaitFor(() => lesson.flashlightStep.HasTriggered && !PlayerInteraction.Instance.IsInteractionBlocked, "İlk fener şarjıyla dersin bitmesi", 3);
+        Require(Field<float>(flashlight, "currentEnergy") > energyBefore, "Fener ilk ChargeFlashlight basışına yanıt vermedi.");
+        yield return new WaitForSeconds(.2f);
+        Capture("5-sample-book-blinking"); yield return null;
+        Debug.Log($"TUTORIAL PLAY STAGE PASS: Raf 4 sign focus, flashlight hint and first ChargeFlashlight press (energy {energyBefore:F0} -> {Field<float>(flashlight, "currentEnergy"):F0})");
 
         // 5 Nov: N-12 is in a library book; the board opens only once it is in the notebook.
-        var sampleBook = lesson.sampleBook; var chalkboard = Object.FindFirstObjectByType<InteractableChalkboard>();
+        var chalkboard = Object.FindFirstObjectByType<InteractableChalkboard>();
         Require(!ChalkboardTutorial.HasSampleCard(NotebookUI.Instance) && !lesson.sampleStep.HasTriggered, "Numune masa kitabından toplandı.");
         foreach (string id in PuzzleBookDistribution.DeskParts)
             Require(lesson.lessonBook.synthesisPages.SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Masa kitabında aygıt kartı yok veya iki kez var: " + id);
         Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(chalkboard.gameObject), "Numune alınmadan tahta açılabiliyor.");
         RequireAllowed(sampleBook.gameObject);
         Require(sampleBook.emissionIntensity > 0, "Numune kitabı yanıp sönmüyor (ışık kapalı).");
-        yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "thought_sample_0", "Kütüphane kitabı altyazısı", 15);
+        yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "thought_sample_0", "Kütüphane kitabı altyazısı", 20);
         var partBook = typeof(NotebookWorkspaceController).GetMethod("PartBook", BindingFlags.Static | BindingFlags.NonPublic);
         string sampleWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID });
         string deviceWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Meter, ChalkboardTutorial.QuestID });
@@ -430,6 +475,26 @@ public static class TutorialPlayChecks
         yield return WaitFor(() => !manager.IsRunning, "Şalter sonrası eğitim tamamlanması");
         Require(!PlayerInteraction.Instance.isTutorialMode && BreakerBox.Instance.isSystemActive && PressureSystemManager.Instance.isSystemActive,
             "Eğitim bittiğinde normal oynanış açılmadı.");
+        // 28 Nov: the closing thought survives the tutorial root being disabled and plays both lines to the end.
+        Require(subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID, "Eğitim sonu düşüncesi gösterilmedi: " + subtitles.CurrentID);
+        var endLines = subtitles.database.GetEntry(ChalkboardTutorial.EndSubtitleID).segments;
+        Require(endLines.Count == 2, "Eğitim sonu düşüncesi iki satır değil.");
+        var endSeen = new List<string>(); float endStart = Time.realtimeSinceStartup;
+        while (subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID && Time.realtimeSinceStartup - endStart < 30)
+        {
+            int line = Field<int>(subtitles, "activeSegmentIndex");
+            if (line == endSeen.Count)
+            {
+                yield return new WaitForSeconds(.5f);
+                Require(subtitles.subtitlePanel.activeInHierarchy && !string.IsNullOrWhiteSpace(subtitles.subtitleText.text), "Eğitim sonu satırı ekranda değil: " + (line + 1));
+                endSeen.Add(subtitles.subtitleText.text);
+                Capture("6-tutorial-end-line" + (line + 1));
+            }
+            yield return null;
+        }
+        float endShown = Time.realtimeSinceStartup - endStart;
+        Require(endSeen.Count == 2 && endShown >= endLines.Sum(s => s.duration) - .5f, $"Eğitim sonu düşüncesi yarıda kesildi ({endSeen.Count} satır, {endShown:F1} sn).");
+        Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
         Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → closed panel → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
     }
 
@@ -459,10 +524,12 @@ public static class TutorialPlayChecks
         InputSystem.RemoveDevice(keyboard); RemoveGameMouse(mouse);
     }
 
-    private static IEnumerator ClickLeftMouse()
+    private static IEnumerator ClickLeftMouse() => ClickMouse(MouseButton.Left);
+
+    private static IEnumerator ClickMouse(MouseButton button)
     {
         var mouse = AddGameMouse();
-        InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+        InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(button));
         yield return null; yield return null;
         InputSystem.QueueStateEvent(mouse, new MouseState());
         yield return null; yield return null;

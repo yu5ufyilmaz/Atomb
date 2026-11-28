@@ -39714,6 +39714,122 @@ Transform:
   - {fileID: 304755837}
   m_Father: {fileID: 1109607866}
   m_LocalEulerAnglesHint: {x: -89.99999, y: 0, z: 0}
+--- !u!1 &554025529
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 554025534}
+  - component: {fileID: 554025535}
+  - component: {fileID: 554025533}
+  - component: {fileID: 554025530}
+  - component: {fileID: 554025532}
+  - component: {fileID: 554025531}
+  m_Layer: 0
+  m_Name: Tutorial_Flashlight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &554025530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e781907afe0376d428648e9e7ae9863a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SignalCondition
+--- !u!114 &554025531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1423e9569c23148afc04e883b71e34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerControlAction
+  delay: 0
+  modifyMovement: 0
+  freezePlayer: 0
+  modifyLook: 0
+  lockCameraInput: 0
+  modifyInteractionRules: 1
+  enableTutorialMode: 1
+  allowedInteractables:
+  - {fileID: 2849696929093020335}
+  - {fileID: 1223161651}
+--- !u!114 &554025532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68524a304a124a349ab60c3dd14750e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HighlightAction
+  delay: 0
+  mode: 2
+  targetNote: {fileID: 0}
+  targetBook: {fileID: 1223161656}
+  pulseSpeed: 1
+  duration: 5
+--- !u!114 &554025533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 625513464}
+  requireTriggered: 1
+--- !u!4 &554025534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1006456096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &554025535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 554025529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2350ebc7d48054446bec7126651cd467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
+  requireAllConditions: 1
+  triggerOnlyOnce: 1
 --- !u!1 &555620812
 GameObject:
   m_ObjectHideFlags: 0
@@ -43626,7 +43742,6 @@ GameObject:
   - component: {fileID: 605129798}
   - component: {fileID: 605129802}
   - component: {fileID: 605129803}
-  - component: {fileID: 605129804}
   m_Layer: 0
   m_Name: Tutorail_NoteInteract_002
   m_TagString: Untagged
@@ -43698,7 +43813,6 @@ MonoBehaviour:
   enableTutorialMode: 1
   allowedInteractables:
   - {fileID: 2849696929093020335}
-  - {fileID: 1223161651}
 --- !u!114 &605129803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43711,24 +43825,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e781907afe0376d428648e9e7ae9863a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SignalCondition
---- !u!114 &605129804
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 605129794}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68524a304a124a349ab60c3dd14750e8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HighlightAction
-  delay: 0
-  mode: 2
-  targetNote: {fileID: 0}
-  targetBook: {fileID: 1223161656}
-  pulseSpeed: 1
-  duration: 5
 --- !u!1 &608461607
 GameObject:
   m_ObjectHideFlags: 0
@@ -44552,6 +44648,80 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 623711047}
   m_Mesh: {fileID: 2923769847099872117, guid: bd1670637738c4cf6837b7383f4c585e, type: 3}
+--- !u!1 &625513460
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 625513463}
+  - component: {fileID: 625513464}
+  - component: {fileID: 625513462}
+  - component: {fileID: 625513461}
+  m_Layer: 0
+  m_Name: Tutorial_NotebookLook
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &625513461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625513460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e781907afe0376d428648e9e7ae9863a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SignalCondition
+--- !u!114 &625513462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625513460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 605129796}
+  requireTriggered: 1
+--- !u!4 &625513463
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625513460}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1006456096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &625513464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 625513460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2350ebc7d48054446bec7126651cd467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
+  requireAllConditions: 1
+  triggerOnlyOnce: 1
 --- !u!1 &625887709
 GameObject:
   m_ObjectHideFlags: 0
@@ -71646,6 +71816,8 @@ Transform:
   m_Children:
   - {fileID: 1091296234}
   - {fileID: 605129795}
+  - {fileID: 625513463}
+  - {fileID: 554025534}
   - {fileID: 1043982754}
   - {fileID: 2080874722}
   - {fileID: 734015692}
@@ -71679,6 +71851,10 @@ MonoBehaviour:
   sampleBook: {fileID: 1223161656}
   sampleStep: {fileID: 1043982755}
   sampleCollected: {fileID: 1043982751}
+  notebookStep: {fileID: 625513464}
+  flashlightStep: {fileID: 554025535}
+  notebookLooked: {fileID: 625513461}
+  flashlightCharged: {fileID: 554025530}
   firstStep: {fileID: 1091296238}
   collectedStep: {fileID: 605129796}
   boardStep: {fileID: 2080874728}
@@ -74145,7 +74321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 605129796}
+  requiredEvent: {fileID: 554025535}
   requireTriggered: 1
 --- !u!4 &1043982754
 Transform:
@@ -98587,7 +98763,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 605129796}
+  requiredEvent: {fileID: 554025535}
   requireTriggered: 1
 --- !u!114 &1370255316
 MonoBehaviour:
@@ -138630,6 +138806,106 @@ Transform:
   - {fileID: 9218884626959699125}
   m_Father: {fileID: 1109607866}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1946589960
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1946589961}
+  - component: {fileID: 1946589965}
+  - component: {fileID: 1946589964}
+  - component: {fileID: 1946589963}
+  - component: {fileID: 1946589962}
+  m_Layer: 0
+  m_Name: notebook_look
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1946589961
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2900000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1946589962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942e52852a30b8d4981b66bc52f37d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogAction
+  delay: 0
+  subtitleID: thought_notebook_look_0
+  dialogClip: {fileID: 0}
+  audioSource: {fileID: 0}
+  followConditions: 1
+  contextOwner: {fileID: 248469711}
+  reminderSubtitleIDs:
+  - thought_notebook_look_1
+  - thought_notebook_look_2
+  reminderDelay: 10
+  requiredWithoutVoice: 1
+--- !u!114 &1946589963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 625513464}
+  requireTriggered: 0
+--- !u!114 &1946589964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 605129796}
+  requireTriggered: 1
+--- !u!114 &1946589965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2350ebc7d48054446bec7126651cd467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
+  requireAllConditions: 1
+  triggerOnlyOnce: 1
 --- !u!1 &1947202376
 GameObject:
   m_ObjectHideFlags: 0
@@ -155871,6 +156147,7 @@ Transform:
   - {fileID: 2900000157}
   - {fileID: 2900000164}
   - {fileID: 1370255311}
+  - {fileID: 1946589961}
   m_Father: {fileID: 1006456096}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2900000002
@@ -156165,7 +156442,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 605129796}
+  requiredEvent: {fileID: 625513464}
   requireTriggered: 1
 --- !u!114 &2900000020
 MonoBehaviour:
@@ -156179,7 +156456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
+  requiredEvent: {fileID: 554025535}
   requireTriggered: 0
 --- !u!114 &2900000021
 MonoBehaviour:
@@ -197773,6 +198050,7 @@ MonoBehaviour:
   audioFadeDuration: 2
   stareSound: {fileID: 8300000, guid: 6e88301bb41bb8445a84f391b077dcde, type: 3}
   jumpscareSound: {fileID: 8300000, guid: ea6457709cae84244bff3b55a98ebd92, type: 3}
+  approachSteps: []
   jumpscareDistance: 1.2
   jumpscareYOffset: 0
   leesJumpscareProfile:

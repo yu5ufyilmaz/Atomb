@@ -477,11 +477,11 @@ MonoBehaviour:
     voiceClip: {fileID: 0}
     segments:
     - duration: 6
-      textTR: "Hedef, ba\u011Flant\u0131 notu, kaynak ve \xF6l\xE7er... Bunlar defterinde
-        dursa iyi olur. Tab ile a\xE7abiliyorsun."
-      textEN: The target, connection note, source and meter... We could keep them
+      textTR: "Hedef, ba\u011Flant\u0131 notu, kaynaklar ve \xF6l\xE7erler... Bunlar
+        defterinde dursa iyi olur. Tab ile a\xE7abiliyorsun."
+      textEN: The target, connection note, sources and meters... We could keep them
         in your notebook. Tab opens it.
-      textDE: "Das Ziel, die Verbindungsnotiz, Quelle und Messger\xE4t... Im Notizbuch
+      textDE: "Das Ziel, die Verbindungsnotiz, Quellen und Messger\xE4te... Im Notizbuch
         w\xE4ren sie gut aufgehoben. Tab \xF6ffnet es."
   - id: thought_collect_1
     note: Tutorial inner companion / collect
@@ -500,10 +500,10 @@ MonoBehaviour:
     segments:
     - duration: 7
       textTR: "Bir \u015Feyler eksik h\xE2l\xE2. Hedef, Ba\u011Flant\u0131 S\u0131ras\u0131,
-        yan sayfadaki kaynak ve \xF6l\xE7er... Hepsi laz\u0131m olabilir."
-      textEN: Something's still missing. The target, connection order, and the source
-        and meter on the other page... We may need all of them.
-      textDE: "Etwas fehlt noch. Ziel, Verbindungsfolge, Quelle und Messger\xE4t
+        yan sayfadaki kaynaklar ve \xF6l\xE7erler... Hepsi laz\u0131m olabilir."
+      textEN: Something's still missing. The target, connection order, and the sources
+        and meters on the other page... We may need all of them.
+      textDE: "Etwas fehlt noch. Ziel, Verbindungsfolge, Quellen und Messger\xE4te
         auf der anderen Seite... Vielleicht brauchen wir alles."
   - id: thought_leave_book_0
     note: Tutorial inner companion / leave_book
@@ -1274,3 +1274,66 @@ MonoBehaviour:
       textTR: "Bas\u0131n\xE7 y\xFCkseliyor... vana odas\u0131na gitmeliyim."
       textEN: Pressure's climbing... I need to get to the valve room.
       textDE: Der Druck steigt... Ich muss zum Ventilraum.
+  - id: thought_notebook_look_0
+    note: Tutorial inner companion / notebook_look
+    voiceClip: {fileID: 0}
+    segments:
+    - duration: 6
+      textTR: "Hepsi defterde. Peki numune nerede? Defterin Hedefler sayfas\u0131
+        s\u0131radaki yeri s\xF6yl\xFCyor olmal\u0131."
+      textEN: It's all in the notebook. So where's the sample? The notebook's Targets
+        page should say where to go next.
+      textDE: "Alles ist im Notizbuch. Aber wo ist die Probe? Die Zielseite im Notizbuch
+        sollte sagen, wohin es als N\xE4chstes geht."
+  - id: thought_notebook_look_1
+    note: Tutorial inner companion / notebook_look
+    voiceClip: {fileID: 0}
+    segments:
+    - duration: 5
+      textTR: "Hedefler sekmesine bakal\u0131m. 'S\u0131radaki' sat\u0131r\u0131
+        kitab\u0131 ve raf\u0131 g\xF6steriyor."
+      textEN: Let's check the Targets tab. The 'Next' line names the book and the
+        shelf.
+      textDE: "Sehen wir uns den Reiter Ziele an. Die Zeile 'Als N\xE4chstes' nennt
+        Buch und Regal."
+  - id: thought_notebook_look_2
+    note: Tutorial inner companion / notebook_look
+    voiceClip: {fileID: 0}
+    segments:
+    - duration: 6
+      textTR: "Defter kapal\u0131ysa [{input:ToggleNotebook}] ile a\xE7abiliriz.
+        Hedefler sayfas\u0131 eksiklerin nerede oldu\u011Funu yaz\u0131yor."
+      textEN: If the notebook is closed, [{input:ToggleNotebook}] opens it. The Targets
+        page tells us where the missing pieces are.
+      textDE: "Ist das Notizbuch zu, \xF6ffnet [{input:ToggleNotebook}] es. Die Zielseite
+        verr\xE4t, wo die fehlenden Teile sind."
+  - id: thought_flashlight_0
+    note: Tutorial inner companion / flashlight lesson (shelf sign)
+    voiceClip: {fileID: 0}
+    segments:
+    - duration: 4
+      textTR: "\u015Euras\u0131 Raf 4. Numune o rafta olmal\u0131."
+      textEN: That's Shelf 4. The sample should be on that shelf.
+      textDE: "Das ist Regal 4. Die Probe m\xFCsste in diesem Regal sein."
+    - duration: 5
+      textTR: "Raflar lo\u015F ama... Feneri [{input:ChargeFlashlight}] ile kural\u0131m;
+        s\xF6nd\xFCk\xE7e yeniden kurar\u0131z."
+      textEN: The shelves are dim, though... Let's wind the flashlight with [{input:ChargeFlashlight}];
+        when it fades, we wind it again.
+      textDE: "Die Regale sind aber d\xFCster... Ziehen wir die Lampe mit [{input:ChargeFlashlight}]
+        auf; wenn sie nachl\xE4sst, ziehen wir sie wieder auf."
+  - id: thought_tutorial_end
+    note: Tutorial inner companion / end of tutorial (breaker restored)
+    voiceClip: {fileID: 0}
+    segments:
+    - duration: 5
+      textTR: "Elektrik geri geldi. Bundan sonra bize kimse yol g\xF6stermeyecek."
+      textEN: The power is back. From now on, nobody is going to show us the way.
+      textDE: Der Strom ist wieder da. Ab jetzt zeigt uns niemand mehr den Weg.
+    - duration: 6
+      textTR: "Laboratuvardaki bulmacalar\u0131 art\u0131k kendimiz \xE7\xF6zmeliyiz.
+        Kitaplar ve defter yan\u0131m\u0131zda."
+      textEN: We'll have to solve the puzzles around the lab ourselves now. We have
+        the books and the notebook.
+      textDE: "Die R\xE4tsel im Labor m\xFCssen wir jetzt selbst l\xF6sen. Wir haben
+        die B\xFCcher und das Notizbuch."

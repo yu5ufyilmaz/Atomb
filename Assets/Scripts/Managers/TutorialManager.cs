@@ -121,6 +121,8 @@ public class TutorialManager : MonoBehaviour
                     if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = false;
                     if (GameManager.Instance == null || (GameManager.Instance.isGameStarted && GameManager.Instance.activeInteraction == null))
                         FindFirstObjectByType<StarterAssets.CharacterController>()?.SetFrozen(false, false, false);
+                    // Eğitimsiz yeni oyunda dört aygıt kartı defterde başlar; eğitimden çıkışta zaten toplanmışlardır.
+                    ChalkboardTutorial.GrantDeskCards();
                 }
             }
             else

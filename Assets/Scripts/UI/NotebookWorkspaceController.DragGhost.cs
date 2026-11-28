@@ -55,6 +55,29 @@ public partial class NotebookWorkspaceController
         if (!notebookExpanded) { GuideOpenNotebook(); return; }
         foreach (var card in notebookWindow.GetComponentsInChildren<NotebookDraggableBlock>())
             if (match(card.Data)) { GuideCard(card, to, label); return; }
+        GuideTab(match, tab);
+    }
+
+    // Eğitim: Hedefler sayfasında bu hedef görünene kadar defteri aç / sekmeyi aç / sayfayı çevir işareti.
+    internal void GuideTargets(string questID)
+    {
+        if (!IsActive) return;
+        if (!notebookExpanded) { GuideOpenNotebook(); return; }
+        if (ShowsTarget(questID)) { ClearGuide(); return; }
+        GuideTab(n => n.blockType == NotebookBlockType.Quest && n.questID == questID, "Hedefler");
+    }
+
+    // Defter ekranda tam açık ve Hedefler sayfası bu hedefi gösteriyor (kitap yanındaki defter veya Tab defteri).
+    internal bool ShowsTarget(string questID)
+    {
+        if (!IsActive || IsPaused || !notebookExpanded || hidingStandalone || notebookReveal < 1 || notebookWindow == null
+            || !notebookWindow.gameObject.activeInHierarchy || currentNotebookView != NotebookView.Targets) return false;
+        var targets = notebook.EnsureCollectedQuests();
+        return targetArchivePage < targets.Count && targets[targetArchivePage].questID == questID;
+    }
+
+    private void GuideTab(System.Predicate<NotebookBlockData> match, string tab)
+    {
         // Sekme açık ama kart başka sayfada: ilgili oku göster, yönü yaz.
         int delta = PageDelta(match, tab);
         if (delta != 0 && partsPager != null)

@@ -20,6 +20,7 @@ public class ControlsUIManager : MonoBehaviour
         HidingSpot,
         Chalkboard,
         DoorLesson,
+        FlashlightLesson,
     }
 
     [Header("Ana UI Referansları")]
@@ -64,7 +65,7 @@ public class ControlsUIManager : MonoBehaviour
 
     private CanvasGroup canvasGroup;
     private GameObject currentActivePanel;
-    private GameObject chalkboardPanel, doorLessonPanel;
+    private GameObject chalkboardPanel, doorLessonPanel, flashlightLessonPanel;
 
     [Header("Makine Focus (Bulanıklık) Ayarları")]
     public float chalkboardFocus = 0.8f;
@@ -152,6 +153,9 @@ public class ControlsUIManager : MonoBehaviour
             case MachineType.DoorLesson:
                 currentActivePanel = EnsureDoorLessonPanel();
                 break;
+            case MachineType.FlashlightLesson:
+                currentActivePanel = EnsureFlashlightLessonPanel();
+                break;
             default:
                 Debug.LogWarning("ControlsUI: Tanımlanmamış makine tipi!");
                 return;
@@ -199,6 +203,21 @@ public class ControlsUIManager : MonoBehaviour
             RemoveRow(panel.Find(row));
         SetControlRow(panel.Find("Icon (3)"), -60, "Kapıyı Kapat");
         return doorLessonPanel;
+    }
+
+    // Fener dersi: kapı dersi gibi tek satır, sağ tık resmiyle.
+    private GameObject EnsureFlashlightLessonPanel()
+    {
+        if (flashlightLessonPanel != null || bookPanel == null) return flashlightLessonPanel;
+        flashlightLessonPanel = Instantiate(bookPanel, bookPanel.transform.parent);
+        flashlightLessonPanel.name = "FlashlightLesson";
+        var panel = flashlightLessonPanel.transform;
+        foreach (string row in new[] { "Icon", "Icon (1)", "Icon (4)", "Icon (5)" })
+            RemoveRow(panel.Find(row));
+        var charge = panel.Find("Icon (3)");
+        SetControlRow(charge, -60, "Feneri Şarj Et");
+        SetControlIcon(charge, "MouseRightButton", "ChargeFlashlight", "<Mouse>/rightButton");
+        return flashlightLessonPanel;
     }
 
     // Each hint's words sit 10 px right of its key picture and hints never run into each other, whatever the language:
@@ -375,6 +394,8 @@ public class ControlsUIManager : MonoBehaviour
             chalkboardPanel.SetActive(false);
         if (doorLessonPanel != null)
             doorLessonPanel.SetActive(false);
+        if (flashlightLessonPanel != null)
+            flashlightLessonPanel.SetActive(false);
     }
 
     private IEnumerator FadeRoutine(float targetAlpha)

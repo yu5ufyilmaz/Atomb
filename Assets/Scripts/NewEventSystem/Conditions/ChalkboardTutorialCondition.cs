@@ -66,7 +66,7 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
         if (context == Context.Collect && notebook != null)
         {
             int count = notebook.EnsureCollectedQuests().Exists(n => n.questID == ChalkboardTutorial.QuestID) ? 1 : 0;
-            bool ports = false, source = false, meter = false;
+            bool ports = false; var devices = new System.Collections.Generic.HashSet<string>();
             foreach (var page in notebook.workspacePages)
             {
                 if (page?.blocks == null) continue;
@@ -74,12 +74,10 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
                 {
                     if (n == null) continue;
                     if (n.questID == ChalkboardTutorial.QuestID && n.itemID == "tutorial/ports") ports = true;
-                    if (n.blockType != NotebookBlockType.PartClue) continue;
-                    if (n.itemID == SignalTrial.Source) source = true;
-                    else if (n.itemID == SignalTrial.Meter) meter = true;
+                    if (n.blockType == NotebookBlockType.PartClue && Array.IndexOf(PuzzleBookDistribution.DeskParts, n.itemID) >= 0) devices.Add(n.itemID);
                 }
             }
-            return count + (ports ? 1 : 0) + (source ? 1 : 0) + (meter ? 1 : 0);
+            return count + (ports ? 1 : 0) + devices.Count;
         }
         if (context == Context.Pin) return (lesson.research.Board.PinnedQuest?.questID == ChalkboardTutorial.QuestID ? 1 : 0)
             + (lesson.research.Board.pinnedInformation.Exists(n => n.questID == ChalkboardTutorial.QuestID && n.itemID == "tutorial/ports") ? 1 : 0);

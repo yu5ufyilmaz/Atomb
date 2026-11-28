@@ -10,6 +10,8 @@ using Object = UnityEngine.Object;
 public static class TutorialSceneSetup
 {
     public const string SampleStepName = "Tutorial_SampleBook";
+    public const string NotebookStepName = "Tutorial_NotebookLook";
+    public const string FlashlightStepName = "Tutorial_Flashlight";
 
     [MenuItem("Senzora/Tutorial/Yeni Tahta Dersini Bağla")]
     public static void Apply()
@@ -43,25 +45,40 @@ public static class TutorialSceneSetup
 
         Remove<InteractionCondition>(Step(2)); Remove<NoteAction>(Step(2)); Remove<UIAction>(Step(2)); Remove<DialogAction>(Step(2));
         lesson.cardsCollected = Signal(Step(2));
-        // Masa kartlarından sonra numune kütüphanedeki kitapta: kitap yanıp söner, tahta numune alınınca açılır.
+        // Masa kartlarından sonra: defterin Hedefler sayfası, raf levhası + fener, sonra numune kitabı yanıp söner; tahta numune alınınca açılır.
         var sampleBook = research.books.Single(b => b.TryGetComponent<PuzzleBookIdentity>(out var id) && id.title == ChalkboardTutorial.SampleBookTitle);
         if ((sampleBook.GetComponent<PuzzleBookIdentity>().topics & PuzzleBookTopic.SignalSamples) == 0)
             throw new InvalidOperationException(ChalkboardTutorial.SampleBookTitle + " numune (SignalSamples) kitabı değil.");
         lesson.sampleBook = sampleBook;
-        Step(2).GetComponent<PlayerControlAction>().allowedInteractables = new List<GameObject> { book.gameObject, sampleBook.gameObject };
-        var glow = Step(2).GetComponent<HighlightAction>() ?? Step(2).gameObject.AddComponent<HighlightAction>();
+        // Fener dersi bitmeden numune kitabı ne açılır ne yanıp söner.
+        Step(2).GetComponent<PlayerControlAction>().allowedInteractables = new List<GameObject> { book.gameObject };
+        Remove<HighlightAction>(Step(2));
+        EventLogicController After(string name, EventLogicController previous)
+        {
+            var node = root.transform.Find(name);
+            if (node == null) { node = new GameObject(name).transform; node.SetParent(root.transform, false); }
+            node.SetSiblingIndex(previous.transform.GetSiblingIndex() + 1);
+            var step = node.GetComponent<EventLogicController>() ?? node.gameObject.AddComponent<EventLogicController>();
+            step.triggerOnlyOnce = true; step.requireAllConditions = true;
+            var gate = node.GetComponent<PrerequisiteCondition>() ?? node.gameObject.AddComponent<PrerequisiteCondition>();
+            gate.requiredEvent = previous; gate.requireTriggered = true;
+            EditorUtility.SetDirty(step); EditorUtility.SetDirty(gate);
+            return step;
+        }
+        lesson.notebookStep = After(NotebookStepName, Step(2)); lesson.notebookLooked = Signal(lesson.notebookStep);
+        lesson.flashlightStep = After(FlashlightStepName, lesson.notebookStep); lesson.flashlightCharged = Signal(lesson.flashlightStep);
+        var glow = lesson.flashlightStep.GetComponent<HighlightAction>() ?? lesson.flashlightStep.gameObject.AddComponent<HighlightAction>();
         glow.targetNote = null; glow.targetBook = sampleBook; glow.mode = HighlightAction.HighlightMode.BlinkUntilInteracted;
-        var sampleNode = root.transform.Find(SampleStepName);
-        if (sampleNode == null) { sampleNode = new GameObject(SampleStepName).transform; sampleNode.SetParent(root.transform, false); sampleNode.SetSiblingIndex(Step(2).transform.GetSiblingIndex() + 1); }
-        var sampleStep = sampleNode.GetComponent<EventLogicController>() ?? sampleNode.gameObject.AddComponent<EventLogicController>();
-        sampleStep.triggerOnlyOnce = true; sampleStep.requireAllConditions = true;
-        var afterCards = sampleNode.GetComponent<PrerequisiteCondition>() ?? sampleNode.gameObject.AddComponent<PrerequisiteCondition>();
-        afterCards.requiredEvent = Step(2); afterCards.requireTriggered = true;
+        var libraryControls = lesson.flashlightStep.GetComponent<PlayerControlAction>() ?? lesson.flashlightStep.gameObject.AddComponent<PlayerControlAction>();
+        libraryControls.modifyInteractionRules = true; libraryControls.enableTutorialMode = true;
+        libraryControls.allowedInteractables = new List<GameObject> { book.gameObject, sampleBook.gameObject };
+        var sampleStep = After(SampleStepName, lesson.flashlightStep);
+        var sampleNode = sampleStep.transform;
         lesson.sampleStep = sampleStep; lesson.sampleCollected = Signal(sampleStep);
         var boardControls = sampleNode.GetComponent<PlayerControlAction>() ?? sampleNode.gameObject.AddComponent<PlayerControlAction>();
         boardControls.modifyInteractionRules = true; boardControls.enableTutorialMode = true;
         boardControls.allowedInteractables = new List<GameObject> { book.gameObject, sampleBook.gameObject, board.gameObject };
-        foreach (var component in new Component[] { glow, sampleStep, afterCards, lesson.sampleCollected, boardControls }) EditorUtility.SetDirty(component);
+        foreach (var component in new Component[] { glow, libraryControls, lesson.notebookLooked, lesson.flashlightCharged, lesson.sampleCollected, boardControls }) EditorUtility.SetDirty(component);
         Remove<InputCondition>(Step(3)); lesson.boardPracticed = Signal(Step(3));
         var doorControls = Step(3).GetComponent<PlayerControlAction>() ?? Step(3).gameObject.AddComponent<PlayerControlAction>();
         doorControls.modifyInteractionRules = true; doorControls.enableTutorialMode = true;
@@ -102,8 +119,9 @@ public static class TutorialSceneSetup
         var events = root.GetComponentsInChildren<EventLogicController>(true);
         EventLogicController Step(int number) => events.Single(e => e.name.EndsWith("_" + number.ToString("D3")));
         var sample = lesson.sampleStep;
+        // Son adımın eski tut_010 repliği de kapanır; kapanış düşüncesini ChalkboardTutorial.Complete gösterir.
         foreach (var dialogue in root.GetComponentsInChildren<DialogAction>(true))
-            if (!dialogue.followConditions && dialogue.gameObject != lesson.finalStep.gameObject)
+            if (!dialogue.followConditions)
             { dialogue.enabled = false; EditorUtility.SetDirty(dialogue); }
         lesson.firstStep.gameObject.SetActive(true);
         var group = root.transform.Find("Konuşma Eventleri");
@@ -134,8 +152,10 @@ public static class TutorialSceneSetup
         }
         Cue("book", 1, 2, ChalkboardTutorialCondition.Context.Book);
         Cue("collect", 1, 2, ChalkboardTutorialCondition.Context.Collect, 30);
-        Cue("leave_book", 2, 3, ChalkboardTutorialCondition.Context.LeaveBook, until: sample);
-        Cue("sample", 2, 3, ChalkboardTutorialCondition.Context.Sample, until: sample);
+        // Sıra: topla → defterde Hedefler → kitabı bırak → fener (ders kendi altyazısını gösterir) → numune kitabı.
+        Cue("notebook_look", 2, 3, until: lesson.notebookStep);
+        Cue("leave_book", 2, 3, ChalkboardTutorialCondition.Context.LeaveBook, from: lesson.notebookStep, until: lesson.flashlightStep);
+        Cue("sample", 2, 3, ChalkboardTutorialCondition.Context.Sample, from: lesson.flashlightStep, until: sample);
         Cue("board", 2, 3, ChalkboardTutorialCondition.Context.Board, from: sample);
         Cue("pin", 2, 3, ChalkboardTutorialCondition.Context.Pin, 30, from: sample);
         Cue("clear_board", 2, 3, ChalkboardTutorialCondition.Context.ClearBoard, from: sample);
@@ -160,7 +180,7 @@ public static class TutorialSceneSetup
         Cue("breaker", 12, 13, ChalkboardTutorialCondition.Context.Breaker);
         EditorSceneManager.MarkSceneDirty(root.scene);
         if (!EditorSceneManager.SaveScene(root.scene)) throw new InvalidOperationException("Konuşma eventleri kaydedilemedi.");
-        Debug.Log("TUTORIAL DIALOGUE CONFIGURED: 26 scene events with editable conditions, subtitle IDs and reminders.");
+        Debug.Log("TUTORIAL DIALOGUE CONFIGURED: 27 scene events with editable conditions, subtitle IDs and reminders.");
     }
 
     private static SignalCondition Signal(Component step) => step.GetComponent<SignalCondition>() ?? step.gameObject.AddComponent<SignalCondition>();
