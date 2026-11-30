@@ -109,6 +109,7 @@ public static class PlayerBodyAudioPlayChecks
         var body = controller.GetComponent<PlayerBodyAudio>(); Require(body != null, "Body audio component was not added to the player.");
         var original = body.data; var copy = UnityEngine.Object.Instantiate(original != null ? original : ScriptableObject.CreateInstance<PlayerBodyAudioData>()); body.data = copy;
         var made = new List<AudioClip>();
+        var fixtures = new List<UnityEngine.Object>();
         AudioClip Clip(string name) { var clip = AudioClip.Create(name, 4410, 1, 22050, false); made.Add(clip); return clip; }
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
         void Set(object target, string field, object value) { var info = target.GetType().GetField(field, flags); Require(info != null, "Missing field " + field + "."); info.SetValue(target, value); }
@@ -121,6 +122,7 @@ public static class PlayerBodyAudioPlayChecks
             if (body != null) { body.enabled = true; body.data = original; }
             if (controller != null) { controller.enabled = true; Set(controller, "isExhausted", false); Set(controller, "currentStamina", controller.maxStamina); }
             foreach (var clip in made) UnityEngine.Object.Destroy(clip);
+            foreach (var fixture in fixtures) if (fixture != null) UnityEngine.Object.Destroy(fixture);
             UnityEngine.Object.Destroy(copy);
         };
         var group = SettingsManager.Instance != null ? SettingsManager.Instance.effectsGroup : null;
@@ -204,6 +206,59 @@ public static class PlayerBodyAudioPlayChecks
         body.enabled = false;
         Require(!light.isPlaying && !heavy.isPlaying && body.Exertion == 0, "Disabled body audio left breath playing.");
         body.enabled = true;
+
+        // Surface underfoot: a check floor under the feet, on a ground layer, picks the surface's clips, level and landing.
+        int layer = Enumerable.Range(0, 32).FirstOrDefault(l => (controller.GroundLayers.value & 1 << l) != 0);
+        Require((controller.GroundLayers.value & 1 << layer) != 0, "Player has no ground layer.");
+        T Fixture<T>(T fixture) where T : UnityEngine.Object { fixtures.Add(fixture); return fixture; }
+        var cube = Fixture(GameObject.CreatePrimitive(PrimitiveType.Cube)); cube.name = "Body audio check floor"; cube.layer = layer;
+        // The real floor top can sit a little above the player's pivot; the check floor's top must be above it to be hit first.
+        cube.transform.position = controller.transform.position + Vector3.up * .05f; cube.transform.localScale = new Vector3(2, .1f, 2);
+        var cubeRenderer = cube.GetComponent<Renderer>();
+        var metal = Fixture(new Material(cubeRenderer.sharedMaterial) { name = "CheckMetal" }); var other = Fixture(new Material(metal) { name = "CheckOther" });
+        cubeRenderer.sharedMaterial = metal; Physics.SyncTransforms();
+        var metalSteps = new[] { Clip("metal 1"), Clip("metal 2"), Clip("metal 3") };
+        copy.surfaces = new[] { new PlayerBodyAudioData.Surface { name = "metal", materials = new[] { metal }, steps = metalSteps, volume = .5f } };
+        Require(PlayerBodyAudio.SurfaceBelow(controller.transform.position, controller.GroundLayers, out var hit) && hit.collider.gameObject == cube && PlayerBodyAudio.SurfaceMaterial(hit) == metal, "Surface ray does not find the check floor under the feet: hit " + (hit.collider != null ? hit.collider.name + " at " + hit.distance : "nothing") + ", layer " + layer + ", feet " + controller.transform.position.y);
+        float metalSum = 0; previous = body.LastStepClip;
+        for (int i = 0; i < 12; i++)
+        {
+            Set(controller, "_speed", controller.MoveSpeed); body.Step(); metalSum += body.LastStepVolume;
+            Require(metalSteps.Contains(body.LastStepClip) && body.LastStepClip != previous && body.LastSurface == "metal", "Step on metal played " + body.LastStepClip + " on '" + body.LastSurface + "'.");
+            previous = body.LastStepClip;
+        }
+        Require(Mathf.Abs(metalSum / 12 - walk * .5f) <= walk * .5f * .25f, "Metal step level is not half the default: " + metalSum / 12 + " vs " + walk);
+        cubeRenderer.sharedMaterial = other;
+        for (int i = 0; i < 6; i++)
+        {
+            Set(controller, "_speed", controller.MoveSpeed); body.Step();
+            Require(defaults.Contains(body.LastStepClip) && body.LastStepClip != previous && body.LastSurface == "", "Step on an unmapped floor played " + body.LastStepClip + " on '" + body.LastSurface + "'.");
+            previous = body.LastStepClip;
+        }
+        cubeRenderer.sharedMaterial = metal; copy.surfaces[0].steps = new AudioClip[0];
+        Set(controller, "_speed", controller.MoveSpeed); body.Step();
+        Require(defaults.Contains(body.LastStepClip) && body.LastSurface == "metal", "A surface without step clips did not fall back to the default clips.");
+        body.Land(); Require(controller.LandingAudioClip == null || body.LastLandClip == controller.LandingAudioClip, "Landing without a surface clip did not use the default.");
+        var land = Clip("metal land"); copy.surfaces[0].land = land; body.Land();
+        Require(body.LastLandClip == land, "Landing on metal did not play the surface's landing clip.");
+
+        // A floor collider without a renderer, and an empty hit: no material, default surface, nothing throws.
+        UnityEngine.Object.Destroy(cubeRenderer); yield return null;
+        Require(PlayerBodyAudio.SurfaceBelow(controller.transform.position, controller.GroundLayers, out hit) && hit.collider.gameObject == cube && PlayerBodyAudio.SurfaceMaterial(hit) == null, "A floor without a renderer still reports a material.");
+        Set(controller, "_speed", controller.MoveSpeed); body.Step();
+        Require(defaults.Contains(body.LastStepClip) && body.LastSurface == "", "A floor without a renderer did not use the default surface.");
+        Require(PlayerBodyAudio.SurfaceMaterial(default(RaycastHit)) == null, "An empty hit reported a material.");
+
+        // Multi-material mesh collider: the triangle hit picks its sub-mesh's material.
+        var mesh = Fixture(new Mesh { name = "Body audio check split" });
+        mesh.vertices = new[] { new Vector3(-1, 0, -1), new Vector3(-1, 0, 1), new Vector3(0, 0, 1), new Vector3(0, 0, -1), new Vector3(1, 0, 1), new Vector3(1, 0, -1) };
+        mesh.subMeshCount = 2; mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0); mesh.SetTriangles(new[] { 3, 2, 4, 3, 4, 5 }, 1);
+        var split = Fixture(new GameObject("Body audio check split floor", typeof(MeshFilter), typeof(MeshRenderer))); split.layer = layer;
+        split.transform.position = controller.transform.position + Vector3.up * 30;
+        split.GetComponent<MeshFilter>().sharedMesh = mesh; split.GetComponent<MeshRenderer>().sharedMaterials = new[] { metal, other };
+        split.AddComponent<MeshCollider>().sharedMesh = mesh; Physics.SyncTransforms();
+        Material At(float x) => PlayerBodyAudio.SurfaceBelow(split.transform.position + new Vector3(x, 0, .3f), controller.GroundLayers, out var at) && at.collider.gameObject == split ? PlayerBodyAudio.SurfaceMaterial(at) : null;
+        Require(At(-.5f) == metal && At(.5f) == other, "Multi-material floor does not pick the sub-mesh material: " + At(-.5f) + " / " + At(.5f));
 
         Application.logMessageReceived -= count; Require(errors == 0, "Body audio logged " + errors + " error(s).");
     }

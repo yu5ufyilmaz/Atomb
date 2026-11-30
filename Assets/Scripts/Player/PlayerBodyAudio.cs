@@ -9,7 +9,7 @@ public class PlayerBodyAudio : MonoBehaviour
     const float BreathFadeSeconds = .3f;
     StarterAssets.CharacterController controller;
     float exertion, lastYaw, turnReady;
-    int lastStep = -1, lastCloth = -1, lastTurn = -1;
+    int lastCloth = -1, lastTurn = -1;
 
     public float Exertion => exertion;
     public int StepCount { get; private set; }
@@ -18,6 +18,7 @@ public class PlayerBodyAudio : MonoBehaviour
     public float LastStepPitch { get; private set; }
     public float LastStepVolume { get; private set; }
     public string LastSurface { get; private set; } = "";
+    public AudioClip LastLandClip { get; private set; }
     public AudioSource StepSource { get; private set; }
     public AudioSource ClothSource { get; private set; }
     public AudioSource LightBreathSource { get; private set; }
@@ -46,14 +47,51 @@ public class PlayerBodyAudio : MonoBehaviour
     static float Roll() => Mathf.Min(Random.value, .9999f);
     float SpeedShare => controller.SprintSpeed > controller.MoveSpeed ? Mathf.InverseLerp(controller.MoveSpeed, controller.SprintSpeed, controller.CurrentSpeed) : 0;
 
+    // Ayağın altındaki zemin: .3 m yukarıdan .9 m aşağı ışın, tetikleyiciler yok sayılır.
+    public static bool SurfaceBelow(Vector3 feet, LayerMask ground, out RaycastHit hit) =>
+        Physics.Raycast(feet + Vector3.up * .3f, Vector3.down, out hit, .9f, ground, QueryTriggerInteraction.Ignore);
+
+    // Çarpılan yüzeyin malzemesi; Renderer ya da malzeme yoksa null.
+    public static Material SurfaceMaterial(RaycastHit hit)
+    {
+        var renderer = hit.collider != null ? hit.collider.GetComponentInParent<Renderer>() : null;
+        if (renderer == null) return null;
+        var materials = renderer.sharedMaterials;
+        if (materials.Length == 0) return null;
+        // Çok malzemeli mesh: çarpılan üçgenin alt-mesh'i hangi malzemeyi kullandığını söyler.
+        var mesh = hit.collider is MeshCollider meshCollider ? meshCollider.sharedMesh : null;
+        if (mesh != null && mesh.isReadable && mesh.subMeshCount > 1 && hit.triangleIndex >= 0)
+        {
+            // Collider üçgenleri alt-mesh sırasıyla art arda dizilir.
+            int index = hit.triangleIndex * 3;
+            for (int i = 0; i < mesh.subMeshCount && i < materials.Length; i++)
+            {
+                index -= (int)mesh.GetIndexCount(i);
+                if (index < 0) return materials[i];
+            }
+        }
+        return materials[0];
+    }
+
+    // Ayak altındaki zeminin kaydı; veri, zemin ya da eşleşme yoksa null ve LastSurface boş.
+    PlayerBodyAudioData.Surface SurfaceUnderfoot()
+    {
+        var surface = data != null && SurfaceBelow(transform.position, controller.GroundLayers, out var hit) ? data.Find(SurfaceMaterial(hit)) : null;
+        LastSurface = surface != null && surface.name != null ? surface.name : "";
+        return surface;
+    }
+
     public void Step()
     {
         if (controller == null || StepSource == null) return;
-        StepCount++; LastSurface = "";
-        var clips = controller.FootstepAudioClips; float surfaceVolume = 1;
+        StepCount++;
+        var surface = SurfaceUnderfoot();
+        var clips = surface != null && surface.steps != null && surface.steps.Length > 0 ? surface.steps : controller.FootstepAudioClips;
+        float surfaceVolume = surface != null ? surface.volume : 1;
         if (clips != null && clips.Length > 0)
         {
-            lastStep = PlayerBodyAudioRules.NextIndex(clips.Length, lastStep, Roll());
+            // Dizi zeminle değişebilir: son klibi bu dizide ara, aynı klip art arda çalmasın.
+            int lastStep = PlayerBodyAudioRules.NextIndex(clips.Length, System.Array.IndexOf(clips, LastStepClip), Roll());
             LastStepClip = clips[lastStep];
             LastStepPitch = PlayerBodyAudioRules.StepPitch(controller.CurrentSpeed, controller.MoveSpeed, controller.SprintSpeed) * Jitter(PlayerBodyAudioRules.PitchJitter);
             LastStepVolume = controller.FootstepAudioVolume * surfaceVolume * PlayerBodyAudioRules.StepVolume(controller.CurrentSpeed, controller.SprintSpeed) * Jitter(PlayerBodyAudioRules.VolumeJitter);
@@ -64,9 +102,12 @@ public class PlayerBodyAudio : MonoBehaviour
 
     public void Land()
     {
-        if (controller == null || StepSource == null || controller.LandingAudioClip == null) return;
-        StepSource.pitch = 1;
-        StepSource.PlayOneShot(controller.LandingAudioClip, controller.FootstepAudioVolume * PlayerBodyAudioRules.LandVolume(controller.LastFallSpeed));
+        if (controller == null || StepSource == null) return;
+        var surface = SurfaceUnderfoot();
+        var clip = surface != null && surface.land != null ? surface.land : controller.LandingAudioClip;
+        if (clip == null) return;
+        LastLandClip = clip; StepSource.pitch = 1;
+        StepSource.PlayOneShot(clip, controller.FootstepAudioVolume * PlayerBodyAudioRules.LandVolume(controller.LastFallSpeed));
     }
 
     // Her adımda kısık bir kumaş sesi; dururken ve çok yavaşken yok.
