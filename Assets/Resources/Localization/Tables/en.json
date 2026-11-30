@@ -3688,7 +3688,7 @@
         {
             "key": "settings.language.choice",
             "source": "Language",
-            "text": "Language"
+            "text": "Interface language"
         },
         {
             "key": "settings.subtitles",
@@ -5119,6 +5119,31 @@
             "key": "board.doc.drop_record_pinboard",
             "source": "KAYDI BU PANOYA BIRAK",
             "text": "DROP THE RECORD ON THIS PINBOARD"
+        },
+        {
+            "key": "settings.subtitle.language",
+            "source": "Subtitle language",
+            "text": "Subtitle language"
+        },
+        {
+            "key": "settings.subtitle.language.help",
+            "source": "Language of spoken-line subtitles.",
+            "text": "Language of spoken-line subtitles."
+        },
+        {
+            "key": "settings.voice.language",
+            "source": "Voice language",
+            "text": "Voice language"
+        },
+        {
+            "key": "settings.voice.language.help",
+            "source": "If a line is not recorded in this language, an available recording plays.",
+            "text": "If a line is not recorded in this language, an available recording plays."
+        },
+        {
+            "key": "settings.language.same",
+            "source": "Same as interface",
+            "text": "Same as interface"
         },
         {
             "key": "subtitle.chemistry_lab_entrance.0",

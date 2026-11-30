@@ -148,7 +148,7 @@ public class SettingsManager : MonoBehaviour
     {
         GameLocalization.SetLanguage(code); currentSettings.languageCode = GameLocalization.CurrentCode; currentSettings.languageIndex = LegacyIndexFromCode(currentSettings.languageCode); ChangedAndSave();
     }
-    public void SetSubtitleLanguage(string code) { GameLocalization.SetSubtitleLanguage(code); currentSettings.subtitleLanguageCode = code == null ? "" : code.Trim().ToLowerInvariant(); ChangedAndSave(); }
+    public void SetSubtitleLanguage(string code) { currentSettings.subtitleLanguageCode = code == null ? "" : code.Trim().ToLowerInvariant(); GameLocalization.SetSubtitleLanguage(code); ChangedAndSave(); } // önce kayıt: dil olayı menüyü yeniden kurar
     public void SetVoiceLanguage(string code) { currentSettings.voiceLanguageCode = code == null ? "" : code.Trim().ToLowerInvariant(); ChangedAndSave(); }
     // boşsa veya dil listesinde yoksa arayüz dili
     public static string VoiceCode { get { string code = Current != null ? Current.voiceLanguageCode : null; var language = string.IsNullOrWhiteSpace(code) ? null : GameLocalization.Languages.FirstOrDefault(l => string.Equals(l.code, code.Trim(), StringComparison.OrdinalIgnoreCase)); return language != null ? language.code : GameLocalization.CurrentCode; } }

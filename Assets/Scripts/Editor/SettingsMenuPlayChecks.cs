@@ -56,10 +56,11 @@ public static class SettingsMenuPlayChecks
     static void Require(bool value,string message){if(!value)throw new Exception("SETTINGS PLAY: "+message);}
     static void Click(SettingsMenuView view,string name)=>view.transform.Find("SettingsStage/"+name).GetComponent<Button>().onClick.Invoke();
     static FieldInfo Field(string name)=>typeof(SettingsManager).GetField(name,BindingFlags.Instance|BindingFlags.NonPublic);
+    static TMPro.TMP_Dropdown LanguageList(SettingsMenuView view,string key)=>view.Rows.Find("Row_"+key)?.GetComponentInChildren<TMPro.TMP_Dropdown>();
     static IEnumerator Checks()
     {
         yield return null;yield return null;
-        var manager=SettingsManager.EnsureInstance();var original=manager.currentSettings.Copy();string originalPath=(string)Field("saveFilePath").GetValue(manager);
+        var manager=SettingsManager.EnsureInstance();var original=manager.currentSettings.Copy();string originalPath=(string)Field("saveFilePath").GetValue(manager);byte[] originalSave=File.Exists(originalPath)?File.ReadAllBytes(originalPath):null;
         const string prefs="Senzora.InputOverrides.v1";bool had=PlayerPrefs.HasKey(prefs);string saved=PlayerPrefs.GetString(prefs);
         float timeScale=Time.timeScale;bool audioPause=AudioListener.pause;string language=GameLocalization.CurrentCode;
         var keyboard=InputSystem.AddDevice<Keyboard>();var inputSettings=InputSystem.settings;var editorBehavior=inputSettings.editorInputBehaviorInPlayMode;inputSettings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -100,6 +101,19 @@ public static class SettingsMenuPlayChecks
             Require(!manager.IsTestingDisplay&&manager.currentSettings.display.SameAs(display),"Paused screen timeout did not revert.");
             Click(view,"Apply");Require(manager.IsTestingDisplay&&view.HasModal,"Apply did not show screen confirmation.");Click(view,"Modal/Action_0");Require(!manager.IsTestingDisplay&&!view.HasModal,"Keep failed.");
             Click(view,"Apply");Click(view,"Modal/Action_1");Require(!manager.IsTestingDisplay,"Explicit revert failed.");
+            // Dil bölümü: arayüz, altyazı ve ses dili ayrı listeler; altyazı/ses ilk seçenekte arayüzü izler.
+            manager.SetLanguage("en");manager.SetSubtitleLanguage("");manager.SetVoiceLanguage("");view.ShowSection("language");yield return null;Canvas.ForceUpdateCanvases();
+            string same=SettingsMenuView.Text("language.same");var subtitleList=LanguageList(view,"subtitle.language");var voiceList=LanguageList(view,"voice.language");
+            Require(LanguageList(view,"language.choice")!=null&&subtitleList!=null&&voiceList!=null,"Language section lacks interface, subtitle and voice lists.");
+            Require(subtitleList.options[0].text==same&&voiceList.options[0].text==same&&subtitleList.value==0&&voiceList.value==0,"Subtitle/voice lists do not start on '"+same+"'.");
+            var other=GameLocalization.Languages.First(l=>l.code!="en");int otherIndex=GameLocalization.Languages.ToList().IndexOf(other)+1;
+            subtitleList.value=otherIndex;yield return null;var sample=view.Rows.Find("SubtitlePreviewBackground/Preview").GetComponent<TMPro.TMP_Text>();
+            Require(manager.currentSettings.subtitleLanguageCode==other.code&&manager.currentSettings.languageCode=="en","Subtitle list did not set only the subtitle language.");Require(LanguageList(view,"subtitle.language").value==otherIndex,"Rebuilt subtitle list lost its selection.");
+            Require(GameLocalization.SubtitleCode==other.code&&sample.text==GameLocalization.GetSubtitle("settings.subtitle.sample","")&&sample.text!=GameLocalization.Get("settings.subtitle.sample",""),"Subtitle preview is not in the subtitle language: "+sample.text);
+            LanguageList(view,"voice.language").value=otherIndex;yield return null;Require(manager.currentSettings.voiceLanguageCode==other.code,"Voice list did not set the voice language.");
+            Directory.CreateDirectory("outputs/voice-director-2026-11-30");ScreenCapture.CaptureScreenshot("outputs/voice-director-2026-11-30/settings-language.png");yield return null;yield return null;
+            manager.SetLanguage(other.code);Click(view,"Reset");yield return null;Click(view,"Modal/Action_0");yield return null;
+            Require(manager.currentSettings.languageCode=="en"&&manager.currentSettings.subtitleLanguageCode==""&&manager.currentSettings.voiceLanguageCode=="","Language reset did not restore en and the two follow-interface lists.");
             view.ShowSection("controls");yield return null;var controlScroll=view.Rows.GetComponentInParent<ScrollRect>();Require(controlScroll.verticalScrollbar.size>0&&controlScroll.verticalScrollbar.size<1,"Long control list has no usable scroll indicator.");
             var policy=GameInput.BindingPolicies.First(p=>p.action=="Cancel"&&GameInput.BindingPath(p.id).StartsWith("<Keyboard>"));
             view.BeginCapture(policy.id);yield return new WaitForSecondsRealtime(.3f);
@@ -158,7 +172,7 @@ public static class SettingsMenuPlayChecks
         {
             if(SettingsMenuView.Open!=null)SettingsMenuView.Open.gameObject.SetActive(false);
             manager.RevertDisplayTest();manager.SaveSettings();manager.currentSettings=original;manager.ApplyAllSettings();Field("saveFilePath").SetValue(manager,originalPath);
-            GameLocalization.SetLanguage(language);if(had)PlayerPrefs.SetString(prefs,saved);else PlayerPrefs.DeleteKey(prefs);PlayerPrefs.Save();GameInput.ReloadBindings();
+            GameLocalization.SetLanguage(language);GameLocalization.SetSubtitleLanguage(original.subtitleLanguageCode);if(originalSave!=null)File.WriteAllBytes(originalPath,originalSave);else if(File.Exists(originalPath))File.Delete(originalPath);if(had)PlayerPrefs.SetString(prefs,saved);else PlayerPrefs.DeleteKey(prefs);PlayerPrefs.Save();GameInput.ReloadBindings();
             inputSettings.editorInputBehaviorInPlayMode=editorBehavior;InputSystem.RemoveDevice(keyboard);Time.timeScale=timeScale;AudioListener.pause=audioPause;
         }
     }

@@ -7,7 +7,9 @@ Ana menüden **Ayarlar**, oyun sırasında duraklatma menüsünden **Ayarlar** a
 | Ses | Genel ses, müzik, efektler, konuşma |
 | Görüntü | Pencere modu, çözünürlük, yenileme hızı, kalite, dikey eşitleme, FPS sınırı, parlaklık, hareket bulanıklığı, film greni, yürüme kamera sallantısı |
 | Kontroller | Fare/gamepad hassasiyeti, ayrı ters Y eksenleri, analog ölü bölgesi, mevcut klavye/fare ve gamepad atamaları |
-| Dil ve Altyazılar | Dil, altyazı görünürlüğü, boyutu, arka planı ve canlı örnek |
+| Dil ve Altyazılar | Arayüz dili, altyazı dili, ses dili, altyazı görünürlüğü, boyutu, arka planı ve canlı örnek |
+
+Dil bölümünde üç ayrı liste vardır: **Arayüz dili** menüleri ve yazıları, **Altyazı dili** konuşma altyazılarını, **Ses dili** seslendirme kaydını seçer. Altyazı ve ses listelerinin ilk seçeneği **Arayüzle aynı**dır (kayıtta boş kod); bu seçenekte arayüz dili değiştikçe onlar da değişir. Seçilen ses dilinde kayıt yoksa mevcut bir kayıt çalar. Canlı altyazı örneği altyazı dilinde görünür. **Bu bölümü sıfırla** arayüzü İngilizceye, diğer ikisini **Arayüzle aynı**ya döndürür.
 
 Ses, kontrol ve okunabilirlik değişiklikleri hemen uygulanır; kısa bir bekleme sonrası veya menü kapanırken kaydedilir. Pencere modu/çözünürlük/hız seçimi **Görüntüyü uygula** ile denenir. **Koru** seçilmezse 15 saniye sonunda önceki doğrulanmış ayara dönülür. Oyun duraklatıldığında da bu süre işler. Dikey eşitleme açıkken FPS sınırı ekran eşitlemesi tarafından belirlenir.
 

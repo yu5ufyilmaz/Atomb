@@ -235,9 +235,12 @@ public sealed class SettingsMenuView : MonoBehaviour
     void LanguageRows()
     {
         var languages=GameLocalization.Languages;Dropdown("language.choice",languages.Select(l=>l.nativeName).ToArray(),Math.Max(0,languages.ToList().FindIndex(l=>l.code==GameLocalization.CurrentCode)),i=>manager?.SetLanguage(languages[i].code));
+        // İlk seçenek boş kod: arayüz dilini izler.
+        var follow=new[]{Text("language.same")}.Concat(languages.Select(l=>l.nativeName)).ToArray();int Follow(string code)=>string.IsNullOrEmpty(code)?0:languages.ToList().FindIndex(l=>l.code==code)+1;
+        Dropdown("subtitle.language",follow,Follow(Data.subtitleLanguageCode),i=>manager?.SetSubtitleLanguage(i==0?"":languages[i-1].code));Dropdown("voice.language",follow,Follow(Data.voiceLanguageCode),i=>manager?.SetVoiceLanguage(i==0?"":languages[i-1].code));
         Toggle("subtitles",()=>Data.subtitlesEnabled,v=>{manager?.SetSubtitlesEnabled(v);UpdateSample();});Dropdown("subtitle.size",new[]{Text("small"),Text("normal"),Text("large")},Data.subtitleSize,i=>{Change(d=>d.subtitleSize=i);UpdateSample();});
         Slider("subtitle.background",()=>Data.subtitleBackground,v=>{Change(d=>d.subtitleBackground=v);UpdateSample();},0,1,Percent);
-        var bg=style.Image(Rows,"SubtitlePreviewBackground",RowInset,rowY+25,RowWidth,150,null,Color.black);sample=style.Label(bg.transform,"Preview",25,10,RowWidth-50,130,Text("subtitle.sample"),36);sample.alignment=TextAlignmentOptions.Center;
+        var bg=style.Image(Rows,"SubtitlePreviewBackground",RowInset,rowY+25,RowWidth,150,null,Color.black);sample=style.Label(bg.transform,"Preview",25,10,RowWidth-50,130,GameLocalization.GetSubtitle("settings.subtitle.sample","subtitle.sample"),36);sample.alignment=TextAlignmentOptions.Center;
         rowY+=200;var note=style.Label(Rows,"RequiredSubtitleNote",RowInset,rowY,RowWidth,65,Text("subtitle.required"),21);note.color=Faint;rowY+=75;UpdateSample();
     }
     void UpdateSample(){if(sample==null)return;sample.fontSize=36*(Data.subtitleSize==0?.85f:Data.subtitleSize==2?1.25f:1);sample.color=new Color(.9f,.9f,.86f,Data.subtitlesEnabled?1:.35f);sample.transform.parent.GetComponent<Image>().color=new Color(0,0,0,Data.subtitleBackground);}

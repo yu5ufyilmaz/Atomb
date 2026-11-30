@@ -3688,7 +3688,7 @@
         {
             "key": "settings.language.choice",
             "source": "Language",
-            "text": "Dil"
+            "text": "Arayüz dili"
         },
         {
             "key": "settings.subtitles",
@@ -5119,6 +5119,31 @@
             "key": "board.doc.drop_record_pinboard",
             "source": "KAYDI BU PANOYA BIRAK",
             "text": "KAYDI BU PANOYA BIRAK"
+        },
+        {
+            "key": "settings.subtitle.language",
+            "source": "Subtitle language",
+            "text": "Altyazı dili"
+        },
+        {
+            "key": "settings.subtitle.language.help",
+            "source": "Language of spoken-line subtitles.",
+            "text": "Konuşma altyazılarının dili."
+        },
+        {
+            "key": "settings.voice.language",
+            "source": "Voice language",
+            "text": "Ses dili"
+        },
+        {
+            "key": "settings.voice.language.help",
+            "source": "If a line is not recorded in this language, an available recording plays.",
+            "text": "Bir replik bu dilde kayıtlı değilse mevcut kayıt çalar."
+        },
+        {
+            "key": "settings.language.same",
+            "source": "Same as interface",
+            "text": "Arayüzle aynı"
         },
         {
             "key": "subtitle.chemistry_lab_entrance.0",
