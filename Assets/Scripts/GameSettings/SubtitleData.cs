@@ -47,6 +47,8 @@ public class SubtitleEntry
     public string id;
     public string note;
     public AudioClip voiceClip;
+    public SpeechChannel channel;
+    public SpeechOverlap overlap;
     public List<SubtitleSegment> segments = new List<SubtitleSegment>();
 }
 
