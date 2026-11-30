@@ -108,6 +108,7 @@ public static class PlayerBodyAudioPlayChecks
         // Body audio component: added at run time, four sources on the SFX group.
         var body = controller.GetComponent<PlayerBodyAudio>(); Require(body != null, "Body audio component was not added to the player.");
         var original = body.data; var copy = UnityEngine.Object.Instantiate(original != null ? original : ScriptableObject.CreateInstance<PlayerBodyAudioData>()); body.data = copy;
+        copy.surfaces = new PlayerBodyAudioData.Surface[0];   // the real floor may be mapped in the shipped asset; these checks start from the default surface
         var made = new List<AudioClip>();
         var fixtures = new List<UnityEngine.Object>();
         AudioClip Clip(string name) { var clip = AudioClip.Create(name, 4410, 1, 22050, false); made.Add(clip); return clip; }
@@ -196,10 +197,44 @@ public static class PlayerBodyAudioPlayChecks
         body.data = copy;
 
         // Control switched off (seated at a machine, cutscene): exertion keeps falling instead of staying loud.
+        // Exhaustion is still flagged, so only the "controller disabled" gate can let exertion fall here.
         yield return Hold(1, .1f);
-        controller.enabled = false; yield return Wait(3f);
+        Set(controller, "isExhausted", true); controller.enabled = false; yield return Wait(3f);
         Require(body.Exertion < .8f, "Exertion stuck while the controller is disabled: " + body.Exertion);
+        Set(controller, "isExhausted", false); controller.enabled = true;
+
+        // Losing control (hiding, sitting down) cuts a step that is still ringing.
+        Set(controller, "_speed", controller.MoveSpeed); body.Step();
+        Require(body.StepSource.isPlaying, "Step source does not report a playing step.");
+        controller.enabled = false;
+        Require(!body.StepSource.isPlaying && !body.ClothSource.isPlaying, "Disabling the controller did not cut the playing step.");
         controller.enabled = true;
+
+        // Turn rustle: a fast continuous look turn rustles once per cooldown; a one-frame camera snap and a disabled controller do not.
+        copy.turn = new[] { Clip("turn 1"), Clip("turn 2") };
+        IEnumerator Turn(float seconds, bool throughController)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end)
+            {
+                float step = Mathf.Min(30, 400 * Time.deltaTime);
+                if (throughController) Set(controller, "_cinemachineTargetYaw", Get<float>(controller, "_cinemachineTargetYaw") + step);
+                else controller.CinemachineCameraTarget.transform.Rotate(0, step, 0, Space.World);
+                yield return null;
+            }
+        }
+        yield return Wait(.7f); int turns = body.TurnCount;
+        yield return Turn(.4f, true);
+        Require(body.TurnCount == turns + 1, "A fast look turn did not rustle exactly once: " + (body.TurnCount - turns));
+        yield return Wait(.7f); turns = body.TurnCount;
+        Set(controller, "_cinemachineTargetYaw", Get<float>(controller, "_cinemachineTargetYaw") + 120f);
+        yield return null; yield return null; yield return null;
+        Require(body.TurnCount == turns, "A one-frame camera snap rustled.");
+        yield return Wait(.7f); turns = body.TurnCount;
+        controller.enabled = false; yield return Turn(.4f, false);
+        Require(body.TurnCount == turns, "Cloth rustled on a camera move while the controller was disabled.");
+        controller.enabled = true; yield return Wait(.2f);
+        copy.turn = new AudioClip[0];
 
         // Component switched off: loops stop and exertion starts from zero.
         yield return Hold(1, .5f); Require(heavy.isPlaying, "Heavy breath did not restart.");

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Oyuncunun gövde sesleri: çeşitlenen adım, kıyafet hışırtısı ve efora bağlı nefes.
@@ -6,7 +7,7 @@ public class PlayerBodyAudio : MonoBehaviour
 {
     public PlayerBodyAudioData data;
 
-    const float BreathFadeSeconds = .3f;
+    const float BreathFadeSeconds = .3f, SnapDegrees = 40;
     StarterAssets.CharacterController controller;
     float exertion, lastYaw, turnReady;
     int lastCloth = -1, lastTurn = -1;
@@ -14,6 +15,7 @@ public class PlayerBodyAudio : MonoBehaviour
     public float Exertion => exertion;
     public int StepCount { get; private set; }
     public int ClothCount { get; private set; }
+    public int TurnCount { get; private set; }
     public AudioClip LastStepClip { get; private set; }
     public float LastStepPitch { get; private set; }
     public float LastStepVolume { get; private set; }
@@ -52,20 +54,25 @@ public class PlayerBodyAudio : MonoBehaviour
         Physics.Raycast(feet + Vector3.up * .3f, Vector3.down, out hit, .9f, ground, QueryTriggerInteraction.Ignore);
 
     // Çarpılan yüzeyin malzemesi; Renderer ya da malzeme yoksa null.
+    static readonly List<Material> surfaceMaterials = new List<Material>();
     public static Material SurfaceMaterial(RaycastHit hit)
     {
         var renderer = hit.collider != null ? hit.collider.GetComponentInParent<Renderer>() : null;
         if (renderer == null) return null;
-        var materials = renderer.sharedMaterials;
-        if (materials.Length == 0) return null;
-        // Çok malzemeli mesh: çarpılan üçgenin alt-mesh'i hangi malzemeyi kullandığını söyler.
-        var mesh = hit.collider is MeshCollider meshCollider ? meshCollider.sharedMesh : null;
-        if (mesh != null && mesh.isReadable && mesh.subMeshCount > 1 && hit.triangleIndex >= 0)
+        var materials = surfaceMaterials; renderer.GetSharedMaterials(materials);   // her adımda dizi ayırmamak için
+        if (materials.Count == 0) return null;
+        // Çok malzemeli mesh: çarpılan üçgenin alt-mesh'i hangi malzemeyi kullandığını söyler. Alt-mesh aralıkları
+        // Read/Write istemez (bina tek birleşik mesh ve okunabilir değil). Yalnız collider çizilen mesh'in aynısıysa,
+        // dışbükey değilse ve alt-mesh'ler üçgense güvenilirdir; değilse ilk malzemeye düşülür.
+        var meshCollider = hit.collider as MeshCollider; var mesh = meshCollider != null ? meshCollider.sharedMesh : null;
+        var filter = renderer.GetComponent<MeshFilter>();
+        if (mesh != null && !meshCollider.convex && mesh.subMeshCount > 1 && hit.triangleIndex >= 0 && filter != null && filter.sharedMesh == mesh)
         {
             // Collider üçgenleri alt-mesh sırasıyla art arda dizilir.
             int index = hit.triangleIndex * 3;
-            for (int i = 0; i < mesh.subMeshCount && i < materials.Length; i++)
+            for (int i = 0; i < mesh.subMeshCount && i < materials.Count; i++)
             {
+                if (mesh.GetTopology(i) != MeshTopology.Triangles) break;
                 index -= (int)mesh.GetIndexCount(i);
                 if (index < 0) return materials[i];
             }
@@ -131,11 +138,13 @@ public class PlayerBodyAudio : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0) return;
 
-        float yaw = LookYaw(), turnRate = Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw)) / dt;
+        // Tek karede büyük sıçrama dönüş değil, kameranın yerine oturtulmasıdır (saklanma çıkışı, sinematik); hışırtı çalmaz.
+        // Denetim kapalıyken de çalmaz: o sırada bakışı oyuncu çevirmiyordur.
+        float yaw = LookYaw(), turned = Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw));
         lastYaw = yaw; turnReady -= dt;
-        if (data != null && data.turn != null && data.turn.Length > 0 && turnReady <= 0 && turnRate > data.turnDegreesPerSecond)
+        if (controller.enabled && turned <= SnapDegrees && data != null && data.turn != null && data.turn.Length > 0 && turnReady <= 0 && turned / dt > data.turnDegreesPerSecond)
         {
-            turnReady = data.turnCooldown;
+            turnReady = data.turnCooldown; TurnCount++;
             lastTurn = PlayerBodyAudioRules.NextIndex(data.turn.Length, lastTurn, Roll());
             if (data.turn[lastTurn] != null) { ClothSource.pitch = Jitter(PlayerBodyAudioRules.PitchJitter); ClothSource.PlayOneShot(data.turn[lastTurn], data.turnVolume * Jitter(PlayerBodyAudioRules.VolumeJitter)); }
         }
@@ -152,10 +161,19 @@ public class PlayerBodyAudio : MonoBehaviour
     void Breathe(AudioSource source, AudioClip clip, float level, float dt)
     {
         float full = data != null ? Mathf.Max(data.breathVolume, .01f) : 1, target = clip != null ? level * full : 0;
-        if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); }
+        if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); source.time = Random.value * clip.length * .9f; }
         source.volume = Mathf.MoveTowards(source.volume, target, full * dt / BreathFadeSeconds);
         source.pitch = PlayerBodyAudioRules.BreathPitch(exertion);
         if (source.isPlaying && target <= 0 && source.volume <= .001f) source.Stop();
+    }
+
+    void OnEnable() { lastYaw = LookYaw(); }
+
+    // Denetim kesilince (saklanma, makineye oturma) çalmakta olan adım ve kumaş sesi de kesilir.
+    public void StopSteps()
+    {
+        if (StepSource != null) StepSource.Stop();
+        if (ClothSource != null) ClothSource.Stop();
     }
 
     void OnDisable()

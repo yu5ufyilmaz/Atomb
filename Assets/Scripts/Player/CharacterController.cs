@@ -898,6 +898,8 @@ namespace StarterAssets
             {
                 _audioSource.Stop();
             }
+            // Adım ve kumaş artık PlayerBodyAudio'da çalıyor; onları da kes.
+            if (_bodyAudio != null) _bodyAudio.StopSteps();
         }
 
         // --- BU FONKSİYONU EKLE ---
