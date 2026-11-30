@@ -119,11 +119,13 @@ public class SettingsManager : MonoBehaviour
         depthOfField.active = !currentSettings.depthOfField; depthOfField.focusMode.Override(DepthOfFieldMode.Off);
     }
     static float Decibels(float value) => value <= 0 ? -80 : Mathf.Log10(value) * 20;
+    // 0..1: konuşma klibi çalarken SpeechDirector yükseltir; müzik ve efekt o kadar kısılır.
+    public static float SpeechDuck;
     public void ApplyAudioSettings()
     {
         if (mainAudioMixer == null) return;
-        mainAudioMixer.SetFloat("Master", Decibels(currentSettings.masterVolume)); mainAudioMixer.SetFloat("Music", Decibels(currentSettings.musicVolume));
-        mainAudioMixer.SetFloat("SFX", Decibels(currentSettings.sfxVolume)); mainAudioMixer.SetFloat("Voice", Decibels(currentSettings.voiceVolume));
+        mainAudioMixer.SetFloat("Master", Decibels(currentSettings.masterVolume)); mainAudioMixer.SetFloat("Music", Mathf.Max(-80, Decibels(currentSettings.musicVolume) + SpeechRules.DuckMusicDb * SpeechDuck));
+        mainAudioMixer.SetFloat("SFX", Mathf.Max(-80, Decibels(currentSettings.sfxVolume) + SpeechRules.DuckEffectsDb * SpeechDuck)); mainAudioMixer.SetFloat("Voice", Decibels(currentSettings.voiceVolume));
         AudioListener.volume = currentSettings.masterVolume == 0 ? 0 : 1;
     }
     public void RouteVoice(AudioSource source) { if (source != null && voiceGroup != null) source.outputAudioMixerGroup = voiceGroup; }

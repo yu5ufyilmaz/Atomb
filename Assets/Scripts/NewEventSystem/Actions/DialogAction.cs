@@ -84,7 +84,7 @@ public class DialogAction : ActionBase
         if (audioPaused) { if (OwnsAudio) audioSource.UnPause(); audioPaused = false; }
         var subtitles = GlobalSubtitleManager.Instance;
         if (subtitles == null) return;
-        if (ownedSubtitle != null && (subtitles.IsOtherVoicePlaying(OwnsAudio ? audioSource : null)
+        if (ownedSubtitle != null && ((SpeechDirector.Instance != null && SpeechDirector.Instance.IsClipPlayingExcept(ownedSubtitle))
             || (subtitles.IsPlaying && subtitles.CurrentID != ownedSubtitle))) StopOwnedSpeech();
         bool blocked = subtitles.IsSpeechPlaying || (OwnsAudio && audioSource.isPlaying);
         int line = clock.Advance(subtitleID, 0, Time.deltaTime, reminderDelay, blocked);

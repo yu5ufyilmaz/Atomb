@@ -1,9 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Altyazı panelini çizer. Neyin ne zaman konuşacağına SpeechDirector karar verir; buradaki çağrılar ona yönlenir.
 public class GlobalSubtitleManager : MonoBehaviour
 {
     public static GlobalSubtitleManager Instance;
@@ -12,14 +11,14 @@ public class GlobalSubtitleManager : MonoBehaviour
     public GameObject subtitlePanel;
     public GameLanguage currentLanguage = GameLanguage.Turkish;
 
-    private Coroutine currentSubtitleRoutine;
-    private SubtitleEntry activeEntry;
-    private int activeSegmentIndex = -1;
-    private readonly List<AudioSource> speechSources = new List<AudioSource>();
+    // 0: megafon (üst satır, düz), 1: iç ses (alt satır, italik)
+    private readonly SubtitleEntry[] lineEntries = new SubtitleEntry[2];
+    private readonly int[] lineSegments = new int[2];
+    private readonly bool[] lineRequired = new bool[2];
+    private SpeechDirector director;
     private SettingsManager presentationSettings;
     private float authoredFontSize;
     private Image presentationBackground;
-    private bool activeRequired;
     public void EnsurePresentationPanel()
     {
         if (subtitlePanel != null || subtitleText == null) return;
@@ -32,24 +31,12 @@ public class GlobalSubtitleManager : MonoBehaviour
         rect.SetParent(panel.transform,false); rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
         subtitlePanel=panel; panel.GetComponent<Image>().raycastTarget=false;panel.GetComponent<Image>().color=new Color(0,0,0,.5f);panel.SetActive(false);
     }
-    public string CurrentID { get; private set; }
-    public bool IsPlaying => currentSubtitleRoutine != null;
-    public bool IsVoicePlaying
-    {
-        get
-        {
-            speechSources.RemoveAll(source => source == null);
-            return speechSources.Exists(source => source.isPlaying);
-        }
-    }
-    public bool IsOtherVoicePlaying(AudioSource owner)
-    {
-        speechSources.RemoveAll(source => source == null);
-        return speechSources.Exists(source => source != owner && source.isPlaying);
-    }
-    public bool IsSpeechPlaying => IsPlaying || IsVoicePlaying;
+    public string CurrentID => director != null ? director.CurrentID : null;
+    public bool IsPlaying => director != null && director.IsBusy;
+    public bool IsVoicePlaying => director != null && director.IsClipPlaying;
+    public bool IsSpeechPlaying => IsPlaying;
 
-    private void OnEnable() { GameLocalization.LanguageChanged += RefreshActiveSegment; GameInput.BindingsChanged += RefreshActiveSegment; BindPresentation(); }
+    private void OnEnable() { GameLocalization.LanguageChanged += RefreshLines; GameInput.BindingsChanged += RefreshLines; BindPresentation(); }
     private void Start() { BindPresentation(); ApplyPresentation(); }
     private void BindPresentation()
     {
@@ -57,16 +44,18 @@ public class GlobalSubtitleManager : MonoBehaviour
         presentationSettings = SettingsManager.Instance;
         if (presentationSettings != null) presentationSettings.Changed += ApplyPresentation;
     }
-    private void OnDisable() { GameLocalization.LanguageChanged -= RefreshActiveSegment; GameInput.BindingsChanged -= RefreshActiveSegment; if (presentationSettings != null) presentationSettings.Changed -= ApplyPresentation; }
+    private void OnDisable() { GameLocalization.LanguageChanged -= RefreshLines; GameInput.BindingsChanged -= RefreshLines; if (presentationSettings != null) presentationSettings.Changed -= ApplyPresentation; }
     public void ApplyPresentation()
     {
         var data = SettingsManager.Current;
-        if (subtitleText == null || data == null) return;
+        if (subtitleText == null) return;
+        if (data == null) { RefreshLines(); return; }
         EnsurePresentationPanel();
         if (authoredFontSize <= 0) authoredFontSize = subtitleText.fontSize;
         subtitleText.enableAutoSizing = false;
         subtitleText.fontSize = authoredFontSize * (data.subtitleSize == 0 ? .85f : data.subtitleSize == 2 ? 1.25f : 1);
-        float height = Mathf.Max(160, subtitleText.fontSize * 4);
+        // İki kanal üst üste konuşurken iki satır sığsın.
+        float height = Mathf.Max(160, subtitleText.fontSize * (lineEntries[0] != null && lineEntries[1] != null ? 6 : 4));
         if (subtitlePanel != null && subtitlePanel.transform is RectTransform panelRect) panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height);
         if(subtitleText.transform.parent!=subtitlePanel?.transform) subtitleText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,height);
         if (presentationBackground == null && subtitlePanel != null)
@@ -82,21 +71,52 @@ public class GlobalSubtitleManager : MonoBehaviour
             presentationBackground.raycastTarget = false;
         }
         if (presentationBackground != null) presentationBackground.color = new Color(0, 0, 0, data.subtitleBackground);
-        if (subtitlePanel != null && activeEntry != null) subtitlePanel.SetActive(activeRequired || data.subtitlesEnabled);
+        RefreshLines();
     }
 
-    private void RefreshActiveSegment()
+    // Görünür satırları birleştirir: megafon üstte düz, iç ses altta italik. Altyazı kapalıyken yalnız zorunlu satır görünür.
+    private void RefreshLines()
     {
         string code = GameLocalization.SubtitleCode;
         currentLanguage = code == "tr" ? GameLanguage.Turkish : code == "de" ? GameLanguage.German : GameLanguage.English;
-        if (subtitleText == null || activeEntry == null || activeSegmentIndex < 0 || activeSegmentIndex >= activeEntry.segments.Count) return;
-        var segment = activeEntry.segments[activeSegmentIndex];
+        if (subtitleText == null) return;
+        var data = SettingsManager.Current; bool enabled = data == null || data.subtitlesEnabled;
+        string text = ""; bool visible = false;
+        for (int i = 0; i < lineEntries.Length; i++)
+        {
+            var entry = lineEntries[i];
+            if (entry == null || lineSegments[i] < 0 || lineSegments[i] >= entry.segments.Count || (!enabled && !lineRequired[i])) continue;
+            string line = LineText(entry, lineSegments[i], code); visible = true;
+            if (line.Length == 0) continue;
+            text += (text.Length > 0 ? "\n" : "") + (i == 1 ? "<i>" + line + "</i>" : line);
+        }
+        subtitleText.text = text;
+        if (subtitlePanel != null) subtitlePanel.SetActive(visible);
+    }
+
+    private string LineText(SubtitleEntry entry, int index, string code)
+    {
+        var segment = entry.segments[index];
         string fallback = segment.GetText(currentLanguage);
         if (string.IsNullOrWhiteSpace(fallback)) fallback = !string.IsNullOrWhiteSpace(segment.textEN) ? segment.textEN : segment.textTR;
         fallback = fallback != null ? fallback.Trim() : "";
-        subtitleText.text = code == "de" && !string.IsNullOrWhiteSpace(segment.textDE) ? segment.textDE.Trim()
-            : GameLocalization.GetSubtitle("subtitle." + activeEntry.id + "." + activeSegmentIndex, fallback);
-        subtitleText.text = GameInput.ResolveHints(subtitleText.text);
+        string text = code == "de" && !string.IsNullOrWhiteSpace(segment.textDE) ? segment.textDE.Trim()
+            : GameLocalization.GetSubtitle("subtitle." + entry.id + "." + index, fallback);
+        return GameInput.ResolveHints(text) ?? "";
+    }
+
+    private static int Row(SpeechChannel channel) => channel == SpeechChannel.Megaphone ? 0 : 1;
+
+    public void SetLine(SpeechChannel channel, SubtitleEntry entry, int segmentIndex, bool required)
+    {
+        int row = Row(channel); lineEntries[row] = entry; lineSegments[row] = segmentIndex; lineRequired[row] = required;
+        ApplyPresentation();
+    }
+
+    public void ClearLine(SpeechChannel channel)
+    {
+        lineEntries[Row(channel)] = null;
+        ApplyPresentation();
     }
 
     private void Awake()
@@ -117,54 +137,16 @@ public class GlobalSubtitleManager : MonoBehaviour
         }
 
         EnsurePresentationPanel(); HideSubtitle();
+        director = GetComponent<SpeechDirector>();
+        if (director == null) director = gameObject.AddComponent<SpeechDirector>();
     }
 
     private void OnDestroy() { if (Instance == this) Instance = null; }
 
+    // voiceSource eski çağrılar için duruyor; sesi artık SpeechDirector çalar.
     public void Show(string id, bool required = false, AudioSource voiceSource = null)
     {
-        if (voiceSource != null) SettingsManager.Instance?.RouteVoice(voiceSource);
-        if (voiceSource != null && !speechSources.Contains(voiceSource)) speechSources.Add(voiceSource);
-        if (database == null || string.IsNullOrEmpty(id))
-            return;
-
-        SubtitleEntry entry = database.GetEntry(id);
-        if (entry != null && entry.segments.Count > 0)
-        {
-            HideSubtitle();
-            activeRequired = required;
-            CurrentID = id;
-            currentSubtitleRoutine = StartCoroutine(PlaySequenceRoutine(entry));
-        }
-    }
-
-    // YENİ MANTIK: Sıralı Oynatma (Sequential)
-    IEnumerator PlaySequenceRoutine(SubtitleEntry entry)
-    {
-        if (subtitlePanel != null)
-            subtitlePanel.SetActive(true);
-
-        activeEntry = entry;
-        for (int i = 0; i < entry.segments.Count; i++)
-        {
-            var seg = entry.segments[i];
-            // 1. Yazıyı Göster
-            activeSegmentIndex = i;
-            ApplyPresentation();
-            RefreshActiveSegment();
-
-            // 2. Süresi kadar bekle (Otomatik zamanlama)
-            float remaining = seg.duration;
-            while (remaining > 0)
-            {
-                if (GameManager.Instance == null || !GameManager.Instance.isGamePaused) remaining -= Time.deltaTime;
-                KeepAboveNotebook();
-                yield return null;
-            }
-        }
-
-        // 3. Hepsi bitince kapat
-        HideSubtitle();
+        if (director != null) director.Speak(id, required);
     }
 
     // Defter ayrı kanvasta (sıra 70) çizilir; altyazı yalnızca defter açıkken öne çıkar, pause ve ölüm ekranının üstüne binmez.
@@ -177,6 +159,8 @@ public class GlobalSubtitleManager : MonoBehaviour
         canvas.sortingOrder = 71;
     }
 
+    private void Update() { KeepAboveNotebook(); }
+
     // Toplam süreyi artık Duration'ları toplayarak buluyoruz
     public float GetTotalDuration(SubtitleEntry entry)
     {
@@ -187,16 +171,11 @@ public class GlobalSubtitleManager : MonoBehaviour
         return total + 0.5f; // Emniyet payı
     }
 
+    // Her konuşmayı keser ve sırayı temizler.
     public void HideSubtitle()
     {
-        if (currentSubtitleRoutine != null) StopCoroutine(currentSubtitleRoutine);
-        currentSubtitleRoutine = null;
-        activeEntry = null;
-        activeSegmentIndex = -1;
-        CurrentID = null;
-        if (subtitleText != null)
-            subtitleText.text = "";
-        if (subtitlePanel != null)
-            subtitlePanel.SetActive(false);
+        if (director != null) director.StopAll();
+        lineEntries[0] = lineEntries[1] = null;
+        RefreshLines();
     }
 }
