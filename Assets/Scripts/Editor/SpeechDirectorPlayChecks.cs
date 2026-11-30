@@ -161,15 +161,19 @@ public static class SpeechDirectorPlayChecks
         Require(settings.voiceGroup == null || mega.outputAudioMixerGroup == settings.voiceGroup, "Megaphone not routed to Voice.");
 
         // Inner waits for the megaphone; a repeated megaphone line queues once and goes before the waiting inner line.
-        subtitles.Show("fx_inner"); subtitles.Show("fx_inner2"); subtitles.Show("fx_mega2"); subtitles.Show("fx_mega2");
+        subtitles.Show("fx_inner2"); subtitles.Show("fx_inner2"); subtitles.Show("fx_legacy"); subtitles.Show("fx_mega2"); subtitles.Show("fx_mega2");
         Require(director.CurrentID == "fx_mega" && !inner.isPlaying && mega.clip == megaClip, "Queued lines interrupted the megaphone.");
         yield return WaitFor(() => director.CurrentID == "fx_mega2", "Queued megaphone line", 3);
         Require(!inner.isPlaying && Text() == "fx_mega2 1", "Inner voice jumped the megaphone queue: " + Text());
         float repeatedStart = Time.realtimeSinceStartup;
-        // The newer waiting inner line replaced the older one; the repeated megaphone line (1 s clip) plays once, not twice.
-        yield return WaitFor(() => director.CurrentID == "fx_inner2", "Waiting inner line", 3);
+        // The repeated megaphone line (1 s clip) plays once, not twice; then both waiting inner lines play, in order, each once.
+        yield return WaitFor(() => director.CurrentID == "fx_inner2", "First waiting inner line", 3);
         Require(Time.realtimeSinceStartup - repeatedStart < 1.6f, "Repeated megaphone line played twice: " + (Time.realtimeSinceStartup - repeatedStart) + " s.");
-        Require(!mega.isPlaying && inner.isPlaying && inner.clip == inner2Clip, "Waiting inner line was not replaced by the newer one.");
+        Require(!mega.isPlaying && inner.isPlaying && inner.clip == inner2Clip, "First waiting inner line did not play after the megaphone.");
+        repeatedStart = Time.realtimeSinceStartup;
+        yield return WaitFor(() => director.CurrentID == "fx_legacy", "Second waiting inner line", 3);
+        Require(Time.realtimeSinceStartup - repeatedStart < 1.6f, "Repeated waiting inner line played twice: " + (Time.realtimeSinceStartup - repeatedStart) + " s.");
+        Require(Text() == "<i>fx_legacy 1</i>", "Second waiting inner line was lost: " + Text());
         yield return WaitFor(() => !director.IsBusy, "Queue drain", 3);
         Require(Text() == "" && !Panel() && subtitles.CurrentID == null && !subtitles.IsPlaying, "Panel stayed open after the last line.");
 
@@ -282,5 +286,25 @@ public static class SpeechDirectorPlayChecks
         director.enabled = false;
         Require(SettingsManager.SpeechDuck == 0 && Mathf.Abs(Mixer("Music") - music) < .01f && !inner.isPlaying && !director.IsBusy, "Disabled director left the music ducked.");
         director.enabled = true;
+
+        // Real scene reload (restart / back to menu path) with one line speaking, one overlapping and one queued:
+        // the speech system throws nothing during teardown, nothing carries over, the music is not left ducked.
+        subtitles.Show("fx_inner"); subtitles.Show("fx_over"); subtitles.Show("fx_mega2"); yield return Wait(.4f);
+        Require(SettingsManager.SpeechDuck > .9f && inner.isPlaying && mega.isPlaying, "Reload setup: speech is not active.");
+        var teardown = new List<string>();
+        Application.LogCallback collect = (message, stack, type) =>
+        {
+            if ((type == LogType.Error || type == LogType.Exception) && (stack + message).IndexOf("Speech", StringComparison.Ordinal) + (stack + message).IndexOf("GlobalSubtitleManager", StringComparison.Ordinal) > -2) teardown.Add(message);
+        };
+        Application.logMessageReceived += collect;
+        yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().name);
+        yield return null; yield return null;
+        Application.logMessageReceived -= collect;
+        if (SaveManager.Instance != null) SaveManager.Instance.sessionOnly = true;
+        Require(teardown.Count == 0, "Speech system logged errors during scene reload: " + string.Join(" | ", teardown));
+        var reloaded = SpeechDirector.Instance;
+        Require(director == null && reloaded != null && GlobalSubtitleManager.Instance != null && reloaded.gameObject == GlobalSubtitleManager.Instance.gameObject, "Reload did not replace the speech director.");
+        Require(!reloaded.IsBusy && reloaded.CurrentID == null && GlobalSubtitleManager.Instance.subtitleText.text == "", "Speech carried over the scene reload.");
+        Require(SettingsManager.SpeechDuck == 0 && Mathf.Abs(Mixer("Music") - music) < .01f, "Music stayed ducked after the scene reload: " + SettingsManager.SpeechDuck);
     }
 }

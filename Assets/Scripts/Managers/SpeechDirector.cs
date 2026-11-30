@@ -90,9 +90,9 @@ public class SpeechDirector : MonoBehaviour
         {
             case SpeechDecision.Ignore: return;
             case SpeechDecision.Queue:
-                // İç seste tek bekleyen yer var; megafon sırayla çalar.
-                if (line.channel == SpeechChannel.Inner) same.queue.Clear();
-                same.queue.Add(line); break;
+                // Bekleyen replik kaybolmaz, sırayla çalar; aynı replik sırada iki kez birikmez.
+                if (!sameId) same.queue.Add(line);
+                break;
             case SpeechDecision.ReplaceSame: same.queue.Clear(); End(same); Begin(same, line); break;
             case SpeechDecision.PlayAndStopOther: Fade(other); Begin(same, line); break;
             default: Begin(same, line); break;

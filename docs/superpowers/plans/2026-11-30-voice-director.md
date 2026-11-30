@@ -327,3 +327,10 @@ Var olan `settings.language.choice` satırının görünen metni "Interface lang
 
 - **Kanal "boşsa iç ses" → "boşsa çağıranın ipucu, o da yoksa iç ses".** Tablo doldurulmadan da `MegaphoneSystem` üzerinden gelen replikler megafondan çalsın diye. Tabloda açık yazılan kanal her zaman kazanır.
 - **Üst üste altyazıda "her satır kendi süresiyle biter"** yönetici tarafında kanal başına zamanlamayla sağlanır; panel yüksekliği iki uzun satırda taşabilir — Görev 3 kontrolünde görülürse `ApplyPresentation` yüksekliği satır sayısına göre büyütülür.
+- **Uygulama sırasında eklenenler (2026-11-30):**
+  - `SpeechDirector.Speak` sona `bool subtitleOnly = false` aldı. Sesi başka bir yer (ölüm timeline'ı) çalıyorsa yalnız altyazı gösterilir, klip aranmaz, müzik kısılmaz. Guderian repliği bunu kullanır ve yöneticiyi doğrudan çağırır; `GlobalSubtitleManager.Show`'a `hint` parametresi eklenmedi.
+  - `SpeechDirector.IsClipPlayingExcept` kaldırıldı (çağıranı kalmadı). Kontroller için `Source(SpeechChannel)` eklendi.
+  - Sesli repliğin altyazısı oyun saatine değil ses kaynağının kendi ilerleyişine uyar; sessiz replik, sönüm ve kısma gerçek zamanla (ölçeksiz) ilerler. Duraklatma `isGamePaused` ile ayrıca durdurulur.
+  - Megafon bekleyen iç sesi düşürmez: bekleyen iç ses replikleri sırayla çalar (planın "tek bekleyen yer" kararı spec §3 "kaybolmaz" ile çeliştiği için değişti).
+  - `tools/*.ps1` kontrolleri bu makinede çalıştırılamadı (betik politikası); `SpeechRules` doğrulamaları Unity Play kontrolüne de yazıldı.
+- **Açık kalan (kullanıcı kararı):** sahnede `MANAGERS/MegaphoneManager` kapalı olduğundan megafon repliklerinin 3D konumu yok; bir hoparlör bağlantısı kararlaştırılana kadar megafon filtreli ama 2D çalar.
