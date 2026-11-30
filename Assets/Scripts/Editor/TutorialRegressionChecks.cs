@@ -94,6 +94,8 @@ public static class TutorialRegressionChecks
         var game = GameManager.Instance;
         var subtitles = GlobalSubtitleManager.Instance;
         var book = lesson.lessonBook;
+        // The intro timeline switches the first step on at ~15 s; this check skips the intro (InstantSetupForLoad).
+        lesson.firstStep.gameObject.SetActive(true);
         manager.tutorialEventsParent.SetActive(true);
         yield return Until(() => subtitles.CurrentID == "thought_book_0", "Scene event's initial book instruction", 12);
         yield return Until(() => PlayerInteraction.Instance.CanInteractWithWorld, "Actual opening camera release", 12);
