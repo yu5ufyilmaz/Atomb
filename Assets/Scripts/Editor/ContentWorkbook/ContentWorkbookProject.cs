@@ -22,6 +22,8 @@ public static class ContentWorkbookProject
     const string StampPath = "Content/GameContent.import.json";
     const string RuntimeInputPath = "Assets/Resources/Localization/InputActions.json";
     const string PolicyPath = "Assets/Resources/Localization/InputBindings.json";
+    const string VoiceRoot = "Assets/Resources/Voice/";
+    const string LanguagesPath = "Assets/Resources/Localization/Languages";
     [Serializable] public class Table { public LocalizationEntry[] entries; }
     [Serializable] class Snapshot { public SheetData[] sheets; }
     [Serializable] class SheetData { public string name; public RowData[] rows; }
@@ -81,7 +83,7 @@ public static class ContentWorkbookProject
         var database = AssetDatabase.LoadAssetAtPath<SubtitleData>(DatabasePath);
         foreach (var entry in database.entries)
         {
-            book.Sheet("Diyaloglar").AddRow(new[] { entry.id, entry.note ?? "", AssetDatabase.GetAssetPath(entry.voiceClip) });
+            book.Sheet("Diyaloglar").AddRow(new[] { entry.id, entry.note ?? "", AssetDatabase.GetAssetPath(entry.voiceClip), ContentWorkbookFile.Channels[(int)entry.channel], ContentWorkbookFile.Overlaps[(int)entry.overlap] });
             for (int i = 0; i < entry.segments.Count; i++)
             {
                 var segment = entry.segments[i]; string key = "subtitle." + entry.id + "." + i;
@@ -150,7 +152,7 @@ public static class ContentWorkbookProject
             new[] { "Düzenleme kaynağı", "Bu çalışma kitabını düzenleyin. Üretilen JSON ve altyazı assetini ayrıca elle değiştirmeyin. Aktarmadan önce Excel'i kapatın." },
             new[] { "Oyuna aktar", "Unity: Senzora > İçerik Tablosu. Önce Doğrula, sonra Oyuna Aktar. Sahneleri kaydedin ve Play modundan çıkın." },
             new[] { "Metinler", "Kod ve Kaynak mevcut oyun çağrılarıyla bağlantıdır. Türkçe / İngilizce görünen yazılardır. Yeni metin için benzersiz kod ekleyin ve Unity'deki tüketiciye bağlayın." },
-            new[] { "Diyaloglar", "Bir konuşmanın sabit kodu, notu ve isteğe bağlı AudioClip proje yolu. Kodları değiştirmek kullanan bağlantıları da güncellemeyi gerektirir." },
+            new[] { "Diyaloglar", "Bir konuşmanın sabit kodu, notu, isteğe bağlı AudioClip proje yolu, Kanal (boş, megafon, iç ses) ve Çakışma (boş, bekle, kes, üst üste). Boş Kanal çağıranın ipucunu, boş Çakışma kanalın varsayılanını kullanır. Kodları değiştirmek kullanan bağlantıları da güncellemeyi gerektirir." },
             new[] { "Altyazilar", "Diyalog ile bağlanır. Sıra 1, 2, 3...; süre saniye cinsinden pozitif sayıdır. Satırları sıralamak oynatma sırasını değiştirmez. Almanca isteğe bağlıdır." },
             new[] { "Baglantilar", "DialogAction satırlarında Giriş, Hatırlatma 1/2 ve Bekleme düzenlenebilir. Diğer sütunlar ve salt okunur satırlar envanterdir. Event koşulları Unity'de kalır." },
             new[] { "Bağlantı yenileme", "Unity'deki yeni eventleri görmek için Bağlantı Envanterini Yenile. Mevcut hedeflerin Excel'deki giriş/hatırlatma/bekleme değişiklikleri korunur. Kaybolan hedefleri doğrulama bildirir." },
@@ -159,6 +161,8 @@ public static class ContentWorkbookProject
             new[] { "Değişkenler", "{0}, {1} gibi alanları her dilde koruyun. Hücre içi satır sonu kullanabilirsiniz. Formül hücreleri aktarılmaz; hücrelere doğrudan değer yazın." },
             new[] { "Eksik çeviriler", "Boş TR/EN çevirileri uyarı olarak listelenir ve dil geri dönüşü kullanılır. Boş hücre tamamlanmış çeviri sayılmaz." },
             new[] { "Oyuncu atamaları", "Excel varsayılanları oyuncunun kaydedilmiş atamasını sıfırlamaz. Çalışma zamanı API'si GameInput.Rebind / ResetBinding. Oyuncu atamalarını Ayarlar > Kontroller sekmesinden değiştirebilir." },
+            new[] { "Sesler", "Her diyalog ve dil için seslendirme takibi; oyuna veri aktarmaz, yalnız doğrulanır. Kayıt Assets/Resources/Voice/<dil>/<diyalog kodu>.wav (veya .ogg) olarak konur. Durum: yok, geçici, kayıtlı, onaylı. Dosya ve Süre envanterden gelir." },
+            new[] { "Ses envanteri", "Yeni kayıt veya diyalogdan sonra Ses Envanterini Yenile. Durum, Seslendiren ve Not korunur. Durum hücresini değiştirmek de Excel'i değiştirir; build öncesi yeniden aktarın." },
             new[] { "Kaynaklar", DatabasePath + " ; " + TablesPath + "tr.json ; " + TablesPath + "en.json ; " + InputPath + " ; Assets/Scenes" }
         };
         foreach (var row in rows) sheet.AddRow(row);
@@ -175,6 +179,7 @@ public static class ContentWorkbookProject
     {
         var book = ContentWorkbookFile.Read(path); book.Validate();
         if (book.Errors.Count > 0) return book;
+        CheckVoiceFiles(book);
         var database = AssetDatabase.LoadAssetAtPath<SubtitleData>(DatabasePath);
         var textKeys = new HashSet<string>(book.Data("Metinler").Select(r => C(r, 0)), StringComparer.Ordinal);
         foreach (var entry in ReadTable("en").entries.Concat(ReadTable("tr").entries).GroupBy(e => e.key).Select(g => g.First()))
@@ -219,6 +224,22 @@ public static class ContentWorkbookProject
         return book;
     }
 
+    // Diskteki Assets/Resources/Voice/<dil>/<kod>.* esas alınır; Dosya sütununa güvenilmez.
+    static string VoiceFile(string language, string id)
+    {
+        string folder = VoiceRoot + language;
+        return Directory.Exists(folder) ? Directory.GetFiles(folder).Select(f => f.Replace('\\', '/')).FirstOrDefault(f => !f.EndsWith(".meta", StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(f) == id) : null;
+    }
+    internal static void CheckVoiceFiles(ContentWorkbookFile book)
+    {
+        foreach (var row in book.Data("Sesler"))
+            if (C(row, 4) != "yok" && VoiceFile(C(row, 1), C(row, 0)) == null) book.Warnings.Add("Sesler: Durum " + C(row, 4) + " ama dosya yok: " + VoiceRoot + C(row, 1) + "/" + C(row, 0) + ".*");
+        var ids = new HashSet<string>(book.Data("Diyaloglar").Select(r => C(r, 0)), StringComparer.Ordinal);
+        if (Directory.Exists(VoiceRoot))
+            foreach (string file in Directory.GetDirectories(VoiceRoot).SelectMany(Directory.GetFiles).Select(f => f.Replace('\\', '/')))
+                if (!file.EndsWith(".meta", StringComparison.Ordinal) && !ids.Contains(Path.GetFileNameWithoutExtension(file))) book.Warnings.Add("Sesler: dosyanın konuşma kodu Diyaloglar'da yok: " + file);
+    }
+
     public static void Import(string path) => Import(path, VerifyAppliedData);
 
     // Verification runs before the stamp is committed, inside the rollback boundary.
@@ -245,7 +266,7 @@ public static class ContentWorkbookProject
         var entries = new List<SubtitleEntry>();
         foreach (var row in book.Data("Diyaloglar"))
         {
-            var entry = new SubtitleEntry { id = C(row, 0), note = C(row, 1), voiceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(C(row, 2)) };
+            var entry = new SubtitleEntry { id = C(row, 0), note = C(row, 1), voiceClip = AssetDatabase.LoadAssetAtPath<AudioClip>(C(row, 2)), channel = (SpeechChannel)Array.IndexOf(ContentWorkbookFile.Channels, C(row, 3)), overlap = (SpeechOverlap)Array.IndexOf(ContentWorkbookFile.Overlaps, C(row, 4)) };
             foreach (var segment in book.Data("Altyazilar").Where(s => C(s, 0) == entry.id).OrderBy(s => int.Parse(C(s, 1))))
             {
                 string key = "subtitle." + entry.id + "." + entry.segments.Count;
@@ -384,6 +405,27 @@ public static class ContentWorkbookProject
         foreach (var row in existing.Values.Where(r => !seen.Contains(C(r, 0)))) current.AddRow(row);
         ContentWorkbookFile.ReplaceSheet(WorkbookPath, current);
         Debug.Log("Bağlantı envanteri yenilendi. Excel'deki metinler ve mevcut konuşma seçimleri korundu.");
+    }
+    [MenuItem("Senzora/İçerik Tablosu/Geliştirici/Ses Envanterini Yenile")]
+    public static void RefreshVoices()
+    {
+        var old = ContentWorkbookFile.Read(WorkbookPath); var current = ContentWorkbookFile.CreateTemplate().Sheet("Sesler");
+        var existing = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (old.Sheet("Sesler") != null) foreach (var row in old.Data("Sesler")) existing[C(row, 0) + "/" + C(row, 1)] = row;
+        var languages = AssetDatabase.FindAssets("t:LocalizationLanguage", new[] { LanguagesPath }).Select(g => AssetDatabase.LoadAssetAtPath<LocalizationLanguage>(AssetDatabase.GUIDToAssetPath(g)).code)
+            .Union(Directory.Exists(VoiceRoot) ? Directory.GetDirectories(VoiceRoot).Select(Path.GetFileName) : Enumerable.Empty<string>()).Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c, StringComparer.Ordinal).ToArray();
+        foreach (string id in old.Data("Diyaloglar").Select(r => C(r, 0)))
+            foreach (string language in languages)
+            {
+                string key = id + "/" + language, file = VoiceFile(language, id); var clip = file == null ? null : AssetDatabase.LoadAssetAtPath<AudioClip>(file);
+                if (!existing.TryGetValue(key, out var previous)) previous = new[] { "", "", "", "", "yok" };
+                existing.Remove(key);
+                current.AddRow(new[] { id, language, file == null ? "" : "Voice/" + language + "/" + id, clip == null ? "" : Number(clip.length), C(previous, 4), C(previous, 5), C(previous, 6) });
+            }
+        // Kaybolan diyalog/dil satırları silinmez; doğrulama bildirir, yazar bilinçli olarak kaldırır.
+        foreach (var row in existing.Values) current.AddRow(row);
+        ContentWorkbookFile.ReplaceSheet(WorkbookPath, current);
+        Debug.Log("Ses envanteri yenilendi: " + (current.Rows.Count - 1) + " satır. Durum, Seslendiren ve Not korundu.");
     }
     public static string StaleReason()
     {

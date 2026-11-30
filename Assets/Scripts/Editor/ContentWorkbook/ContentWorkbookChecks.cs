@@ -28,6 +28,7 @@ public static class ContentWorkbookChecks
         CheckInputs();
         CheckInvalidImport();
         CheckRollback();
+        CheckVoiceColumns();
         Debug.Log("CONTENT WORKBOOK UNITY PASS: populated workbook and live bindings/hints. Translation warnings=" + book.Warnings.Count);
     }
     static void CheckInvalidImport()
@@ -86,6 +87,45 @@ public static class ContentWorkbookChecks
             if (fixture.IsValid()) EditorSceneManager.CloseScene(fixture, true);
             AssetDatabase.DeleteAsset(scenePath); EditorSceneManager.RestoreSceneManagerSetup(setup);
         }
+    }
+    static void CheckVoiceColumns()
+    {
+        // Şablon üzerinde izole: Kanal/Çakışma değer kümeleri, Sesler durumu ve disk uyarıları.
+        var book = ContentWorkbookFile.CreateTemplate();
+        var dialogue = new[] { "voice_check", "", "", "megafon", "üst üste" }; book.Sheet("Diyaloglar").AddRow(dialogue);
+        book.Sheet("Altyazilar").AddRow(new[] { "voice_check", "1", "2", "Bir", "One", "" });
+        book.Validate(); Require(book.Errors.Count == 0, "Valid channel/overlap rejected: " + string.Join("\n", book.Errors));
+        dialogue[3] = "hoparlör"; book.Validate(); Require(book.Errors.Any(e => e.Contains("Diyaloglar") && e.Contains("Kanal")), "Unknown channel accepted.");
+        dialogue[3] = "iç ses"; dialogue[4] = "belki"; book.Validate(); Require(book.Errors.Any(e => e.Contains("Diyaloglar") && e.Contains("Çakışma")), "Unknown overlap accepted.");
+        dialogue[4] = "";
+        var voices = book.Sheet("Sesler"); Require(voices != null, "Sesler sheet is absent from the template.");
+        var recorded = new[] { "voice_check", "tr", "", "", "kayıtlı", "", "" }; voices.AddRow(recorded);
+        voices.AddRow(new[] { "voice_check", "en", "", "", "yok", "", "" });
+        voices.AddRow(new[] { "voice_missing", "tr", "", "", "yok", "", "" });
+        book.Validate(); ContentWorkbookProject.CheckVoiceFiles(book);
+        Require(book.Errors.Count == 0, "Valid voice rows rejected: " + string.Join("\n", book.Errors));
+        Require(book.Warnings.Any(w => w.StartsWith("Sesler") && w.Contains("voice_check") && w.Contains("/tr/")), "Recorded status without a file was not reported.");
+        Require(!book.Warnings.Any(w => w.StartsWith("Sesler") && w.Contains("voice_check") && w.Contains("/en/")), "Status yok reported a missing file.");
+        Require(book.Warnings.Any(w => w.StartsWith("Sesler") && w.Contains("voice_missing")), "Voice row of an unknown dialogue was not reported.");
+        recorded[4] = "bitti"; book.Validate(); Require(book.Errors.Any(e => e.Contains("Sesler") && e.Contains("Durum")), "Unknown voice status accepted.");
+        // Gerçek aktarım: Kanal/Çakışma asset'e yazılır ve dışa aktarımda geri gelir; doğrulama sonunda geri alınır.
+        var copy = ContentWorkbookProject.Export(); var row = copy.Data("Diyaloglar").First(); string id = row[0];
+        row[3] = "megafon"; row[4] = "üst üste";
+        const string file = "Temp/content-voice-import.xlsx";
+        if (File.Exists(file)) File.Delete(file); ContentWorkbookFile.WriteNew(file, copy);
+        bool verified = false;
+        try
+        {
+            ContentWorkbookProject.Import(file, _ => {
+                var entry = AssetDatabase.LoadAssetAtPath<SubtitleData>(ContentWorkbookProject.DatabasePath).GetEntry(id);
+                Require(entry.channel == SpeechChannel.Megaphone && entry.overlap == SpeechOverlap.Overlap, "Import lost channel/overlap.");
+                var exported = ContentWorkbookProject.Export().Data("Diyaloglar").Single(r => r[0] == id);
+                Require(ContentSheet.Cell(exported, 3) == "megafon" && ContentSheet.Cell(exported, 4) == "üst üste", "Export lost channel/overlap.");
+                verified = true; throw new InvalidDataException("Regression: voice round trip");
+            });
+        }
+        catch (InvalidDataException error) when (error.Message == "Regression: voice round trip") { }
+        Require(verified, "Channel/overlap round trip did not run.");
     }
     public static void CheckInputs(bool simulateInput = false)
     {

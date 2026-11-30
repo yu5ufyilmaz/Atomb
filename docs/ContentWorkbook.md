@@ -7,11 +7,12 @@ Ana dosya: **`Content/GameContent.xlsx`**. Düzenlemelerinizi burada yapın, kay
 | Sekme | Düzenleme |
 |---|---|
 | Metinler | Arayüz, kitap, puzzle, hedef, açıklama ve diğer metinlerin Türkçe/İngilizce karşılıkları. Kod ve Kaynak oyun çağrılarıyla bağlantıdır. |
-| Diyaloglar | Konuşma kodu, açıklama notu, isteğe bağlı ses dosyasının `Assets/...` proje yolu. |
+| Diyaloglar | Konuşma kodu, açıklama notu, isteğe bağlı ses dosyasının `Assets/...` proje yolu, Kanal ve Çakışma. |
 | Altyazilar | Her satır bir cümle. Diyalog aynı konuşmaya bağlar; Sıra 1, 2, 3...; Süre saniyedir. Türkçe/İngilizce ve isteğe bağlı Almanca aynı satırdadır. |
 | Baglantilar | DialogAction satırlarında giriş konuşması, iki hatırlatma ve bekleme süresi. Diğer alanlar ve `salt okunur` satırlar envanterdir. Koşullar Unity Inspector'da kalır. |
 | Kontroller | Sabit eylem ve bağlama kimliğine karşılık gelen varsayılan tuş yolu. `Değiştirilebilir` çalışma zamanındaki yeniden atama iznidir. Eylem, kimlik, bağlam ve parça sütunlarını değiştirmeyin. |
 | Kilavuz | Dosyanın içinde de taşınan kısa kullanım açıklamaları. |
+| Sesler | Her diyalog × dil için seslendirme takibi: Dosya, Süre (sn), Durum (`yok`, `geçici`, `kayıtlı`, `onaylı`), Seslendiren, Not. Oyuna veri aktarmaz; yalnız doğrulanır. |
 
 Sarı alanlar düzenleme alanıdır; gri alanlar kimlik/kaynak/bağlantı bilgisidir. Boş çeviriler ayrıca işaretlenir. Dosyada formül kullanmayın; metin ve sayısal değer girin. Hücre içi satır sonları desteklenir. Satırları Excel filtresiyle sıralamak diyalog sırasını değiştirmez; **Sıra** alanı belirler.
 
@@ -27,6 +28,23 @@ Sarı alanlar düzenleme alanıdır; gri alanlar kimlik/kaynak/bağlantı bilgis
 Mevcut bir `DialogAction` bağlantısının Giriş alanına `lab_intro` yazın. Yeni event oluşturmak gerekiyorsa Unity'de mevcut event sistemini kullanın; ardından **Bağlantı Envanterini Yenile** ile yeni bağlantıyı tabloya alın. Bu işlem var olan hedeflerin Excel'deki konuşma seçimlerini ve diğer sekmeleri korur. Silinmiş hedeflerin satırları kaybolmaz; doğrulama bildirir, siz bilinçli olarak kaldırırsınız.
 
 JSON'un `subtitle.<diyalog>.0` gibi teknik anahtarları otomatik oluşur. Excel'deki sıra 1'den, JSON'daki segment indeksi 0'dan başlar. Aynı altyazıyı ayrıca Metinler sekmesine eklemeyin.
+
+## Kanal, Çakışma ve ses kayıtları
+
+`Diyaloglar` sekmesindeki iki sütun konuşmanın nasıl seslendirileceğini belirler:
+
+| Sütun | Değerler | Boş bırakılırsa |
+|---|---|---|
+| Kanal | `megafon`, `iç ses` | Çağıranın ipucu; o da yoksa iç ses. |
+| Çakışma | `bekle`, `kes`, `üst üste` | Kanalın varsayılanı: megafon keser, iç ses bekler. |
+
+Başka bir değer yapısal hatadır.
+
+Kayıtlar klasör kuralıyla bulunur: `Assets/Resources/Voice/<dil kodu>/<diyalog kodu>.<uzantı>`, örneğin `Assets/Resources/Voice/tr/start_game.wav`. Dil kodu `Assets/Resources/Localization/Languages` içindeki dilin kodudur (`tr`, `en`). Oyun seçili ses dilinde kayıt yoksa İngilizceye, sonra diğer dillere düşer. Kayıt koyduktan veya yeni diyalog ekledikten sonra İçerik Tablosu penceresinde **Ses Envanterini Yenile** kullanın (menü: **Senzora > İçerik Tablosu > Geliştirici > Ses Envanterini Yenile**). Her diyalog kodu × dil (dil varlıkları ile `Voice` alt klasörlerinin birleşimi) için bir satır yazılır; Dosya ve Süre diskten gelir, Durum / Seslendiren / Not var olan satırdan korunur, yeni satır `yok` başlar. Kaybolan diyalogların satırları silinmez; doğrulama bildirir.
+
+Doğrulama Dosya sütununa güvenmez, diske bakar: Durum `yok` dışında olup dosyası bulunmayan satır, `Diyaloglar`'da olmayan diyalog ve `Voice/<dil>/` altında karşılığı olmayan dosya uyarıdır; tanımsız Durum hatadır.
+
+Durum hücresini değiştirmek de Excel'i değiştirir; build öncesi yeniden aktarın. Ses Envanterini Yenile de Excel'i yazar; ardından **Doğrula** ve **Oyuna Aktar** gerekir.
 
 ## Tuşlar ve ipuçları
 

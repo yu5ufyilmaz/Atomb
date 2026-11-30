@@ -21,14 +21,19 @@ public sealed class ContentSheet
 
 public sealed class ContentWorkbookFile
 {
-    public static readonly string[] Names = { "Metinler", "Diyaloglar", "Altyazilar", "Baglantilar", "Kontroller", "Kilavuz" };
+    public static readonly string[] Names = { "Metinler", "Diyaloglar", "Altyazilar", "Baglantilar", "Kontroller", "Kilavuz", "Sesler" };
+    // Sıra SpeechChannel / SpeechOverlap enum değerleriyle aynıdır; boş hücre Auto / Default.
+    public static readonly string[] Channels = { "", "iç ses", "megafon" };
+    public static readonly string[] Overlaps = { "", "bekle", "kes", "üst üste" };
+    public static readonly string[] VoiceStates = { "yok", "geçici", "kayıtlı", "onaylı" };
     public static readonly string[][] Headers = {
         new[] { "Kod", "Kaynak", "Türkçe", "İngilizce", "Bağlam" },
-        new[] { "Diyalog", "Not", "Ses dosyası" },
+        new[] { "Diyalog", "Not", "Ses dosyası", "Kanal", "Çakışma" },
         new[] { "Diyalog", "Sıra", "Süre (sn)", "Türkçe", "İngilizce", "Almanca" },
         new[] { "Bileşen kimliği", "Dosya", "Nesne", "Tür", "Giriş", "Hatırlatma 1", "Hatırlatma 2", "Bekleme (sn)", "Koşullar", "Ses override" },
         new[] { "Eylem", "Bağlama kimliği", "Bağlam", "Parça", "Varsayılan", "Değiştirilebilir", "Türkçe", "İngilizce" },
-        new[] { "Konu", "Açıklama" }
+        new[] { "Konu", "Açıklama" },
+        new[] { "Diyalog", "Dil", "Dosya", "Süre (sn)", "Durum", "Seslendiren", "Not" }
     };
     public readonly List<ContentSheet> Sheets = new List<ContentSheet>();
     public readonly List<string> Errors = new List<string>();
@@ -83,6 +88,13 @@ public sealed class ContentWorkbookFile
         Each("Diyaloglar", (r, line) => {
             string id = ContentSheet.Cell(r, 0);
             if (!Regex.IsMatch(id, @"^[A-Za-z_][A-Za-z0-9_]*$") || !dialogues.Add(id)) Error("Diyaloglar", line, "boş/geçersiz veya yinelenen diyalog kodu: " + id);
+            if (!Channels.Contains(ContentSheet.Cell(r, 3))) Error("Diyaloglar", line, "Kanal boş, megafon veya iç ses olmalı: " + ContentSheet.Cell(r, 3));
+            if (!Overlaps.Contains(ContentSheet.Cell(r, 4))) Error("Diyaloglar", line, "Çakışma boş, bekle, kes veya üst üste olmalı: " + ContentSheet.Cell(r, 4));
+        });
+        // Sesler oyuna aktarılmaz; yalnız takip. Disk karşılaştırması Unity tarafında (ContentWorkbookProject.CheckVoiceFiles).
+        Each("Sesler", (r, line) => {
+            if (!dialogues.Contains(ContentSheet.Cell(r, 0))) Warnings.Add("Sesler satır " + line + ": diyalog Diyaloglar'da yok: " + ContentSheet.Cell(r, 0));
+            if (!VoiceStates.Contains(ContentSheet.Cell(r, 4))) Error("Sesler", line, "Durum yok, geçici, kayıtlı veya onaylı olmalı: " + ContentSheet.Cell(r, 4));
         });
         Each("Metinler", (r, line) => {
             string key = ContentSheet.Cell(r, 0);
@@ -229,7 +241,7 @@ public sealed class ContentWorkbookFile
     {
         return new XElement(Main + "sheetData", sheet.Rows.Select((row, r) => new XElement(Main + "row", new XAttribute("r", r + 1), row.Select((value, c) => {
             var cell = new XElement(Main + "c", new XAttribute("r", Column(c) + (r + 1)), new XAttribute("t", "inlineStr"), new XElement(Main + "is", new XElement(Main + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), value ?? "")));
-            bool numeric = r > 0 && (sheet.Name == "Altyazilar" && (c == 1 || c == 2) || sheet.Name == "Baglantilar" && c == 7);
+            bool numeric = r > 0 && (sheet.Name == "Altyazilar" && (c == 1 || c == 2) || sheet.Name == "Baglantilar" && c == 7 || sheet.Name == "Sesler" && c == 3);
             double number;
             if (numeric && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number) && !double.IsNaN(number) && !double.IsInfinity(number))
             {
@@ -254,9 +266,13 @@ public sealed class ContentWorkbookFile
             // Exclusive lock before preparing a replacement: Excel may have the book open.
             using (var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
             using (var target = new FileStream(temporary, FileMode.CreateNew)) source.CopyTo(target);
+            // Ayrı geçiş: güncelleme kipinde açılmış bir parça aynı oturumda yeniden okunamaz.
+            if (previousSheet == null) using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Update)) AddSheetPart(zip, sheet.Name);
+            previousSheet = previousSheet ?? new ContentSheet(sheet.Name);
             using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Update))
             {
-                string part = SheetPaths(zip)[sheet.Name]; var xml = Load(Required(zip, part));
+                string part = SheetPaths(zip)[sheet.Name];
+                var xml = zip.GetEntry(part) != null ? Load(zip.GetEntry(part)) : new XDocument(new XElement(Main + "worksheet", new XElement(Main + "sheetData")));
                 var styles = new Dictionary<int, string>();
                 var sample = xml.Descendants(Main + "row").Skip(1).FirstOrDefault();
                 if (sample != null) foreach (var c in sample.Elements(Main + "c")) if (c.Attribute("s") != null) styles[ColumnIndex((string)c.Attribute("r"))] = (string)c.Attribute("s");
@@ -304,6 +320,20 @@ public sealed class ContentWorkbookFile
             File.Replace(temporary, path, null);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+    // Yeni şema sekmesi (ör. Sesler) eski çalışma kitabında yoksa sona eklenir; sayfa parçasını ReplaceSheet yazar.
+    static void AddSheetPart(ZipArchive zip, string name)
+    {
+        XNamespace package = "http://schemas.openxmlformats.org/package/2006/relationships";
+        XNamespace types = "http://schemas.openxmlformats.org/package/2006/content-types";
+        int n = 1; while (zip.GetEntry("xl/worksheets/sheet" + n + ".xml") != null) n++;
+        string part = "xl/worksheets/sheet" + n + ".xml";
+        var contentTypes = Load(Required(zip, "[Content_Types].xml")); contentTypes.Root.Add(new XElement(types + "Override", new XAttribute("PartName", "/" + part), new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"))); Save(zip, "[Content_Types].xml", contentTypes);
+        var rels = Load(Required(zip, "xl/_rels/workbook.xml.rels")); var ids = new HashSet<string>(rels.Root.Elements().Select(e => (string)e.Attribute("Id")));
+        int r = 1; while (ids.Contains("rId" + r)) r++;
+        rels.Root.Add(new XElement(package + "Relationship", new XAttribute("Id", "rId" + r), new XAttribute("Type", Relations.NamespaceName + "/worksheet"), new XAttribute("Target", "/" + part))); Save(zip, "xl/_rels/workbook.xml.rels", rels);
+        var workbook = Load(Required(zip, "xl/workbook.xml")); var sheets = workbook.Root.Element(Main + "sheets");
+        sheets.Add(new XElement(Main + "sheet", new XAttribute("name", name), new XAttribute("sheetId", sheets.Elements().Select(s => (int)s.Attribute("sheetId")).DefaultIfEmpty(0).Max() + 1), new XAttribute(Relations + "id", "rId" + r))); Save(zip, "xl/workbook.xml", workbook);
     }
 
     // Small standard OOXML writer for regression fixtures and Editor re-export.

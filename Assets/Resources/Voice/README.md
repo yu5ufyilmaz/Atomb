@@ -1,0 +1,3 @@
+# Seslendirme kayıtları
+
+Her konuşmanın kaydı `Assets/Resources/Voice/<dil kodu>/<diyalog kodu>.<uzantı>` yoluna konur; örneğin `Voice/tr/start_game.wav`. Dil kodu `Assets/Resources/Localization/Languages` içindeki dilin kodudur (`tr`, `en`), diyalog kodu `Content/GameContent.xlsx` > `Diyaloglar` sütunundaki koddur. Oyun klibi `Resources.Load("Voice/<dil>/<kod>")` ile bulur; seçili ses dilinde yoksa İngilizceye, sonra diğer dillere düşer. Kayıt ekledikten sonra Unity'de **Senzora > İçerik Tablosu > Aç** penceresinde **Ses Envanterini Yenile**, ardından **Doğrula** ve **Oyuna Aktar** kullanın; `Sesler` sekmesindeki Durum, Seslendiren ve Not korunur.
