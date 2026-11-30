@@ -6,7 +6,7 @@ public class MegaphoneSystem : MonoBehaviour
     public static MegaphoneSystem Instance;
 
     [Header("Components")]
-    public AudioSource speakerSource; // Inspector'dan Spatial Blend'i 1 (3D) yapmayı unutma!
+    public AudioSource speakerSource; // Artık çalmaz; konumu megafonun varsayılan hoparlör yeridir.
 
     [Header("--- 1. OYUN BAŞLANGICI ---")]
     public AudioClip startGameClip;
@@ -72,33 +72,11 @@ public class MegaphoneSystem : MonoBehaviour
         PlayAudio(evt.clip, evt.subtitleID, soundOrigin);
     }
 
+    // Sesi, altyazıyı ve sırayı SpeechDirector yürütür. Konum verilmezse speakerSource'un yeri hoparlör sayılır.
     private void PlayAudio(AudioClip clip, string subtitleID, Transform soundOrigin = null)
     {
-        if (clip != null && speakerSource != null)
-        {
-            speakerSource.Stop();
-            speakerSource.clip = clip;
-
-            // Eğer bir konum (hoparlör) verildiyse oraya ışınla ve 3D yap
-            if (soundOrigin != null)
-            {
-                speakerSource.transform.position = soundOrigin.position;
-                speakerSource.spatialBlend = 1.0f;
-            }
-            else
-            {
-                // Konum yoksa (kafa sesi/genel anons) 2D yap
-                speakerSource.spatialBlend = 0.0f;
-            }
-
-            speakerSource.Play();
-        }
-
-        // Altyazıyı Tetikle
-        if (GlobalSubtitleManager.Instance != null)
-        {
-            GlobalSubtitleManager.Instance.Show(subtitleID, voiceSource: clip != null ? speakerSource : null);
-        }
+        if (SpeechDirector.Instance != null)
+            SpeechDirector.Instance.Speak(subtitleID, origin: soundOrigin, legacyClip: clip, hint: SpeechChannel.Megaphone);
     }
 
     // ========================================================================

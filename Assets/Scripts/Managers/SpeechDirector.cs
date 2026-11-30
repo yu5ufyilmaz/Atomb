@@ -15,7 +15,7 @@ public class SpeechDirector : MonoBehaviour
     sealed class Line
     {
         public string id; public SubtitleEntry entry; public AudioClip clip; public bool required; public Transform origin;
-        public SpeechChannel channel; public SpeechOverlap overlap; public float[] durations; public int segment; public float remaining; public int order;
+        public SpeechChannel channel; public SpeechOverlap overlap; public float[] durations; public int segment; public float remaining, heard; public int order;
     }
     sealed class Slot
     {
@@ -30,7 +30,6 @@ public class SpeechDirector : MonoBehaviour
 
     public bool IsBusy => inner.Busy || megaphone.Busy || inner.queue.Count > 0 || megaphone.queue.Count > 0;
     public bool IsClipPlaying => Voiced(inner) || Voiced(megaphone);
-    public bool IsClipPlayingExcept(string id) => (Voiced(inner) && inner.active.id != id) || (Voiced(megaphone) && megaphone.active.id != id);
     public string CurrentID
     {
         get
@@ -85,7 +84,7 @@ public class SpeechDirector : MonoBehaviour
             overlap = entry != null ? entry.overlap : SpeechOverlap.Default
         };
         Slot same = SlotOf(line.channel), other = Other(same);
-        bool sameId = !string.IsNullOrEmpty(id) && ((same.active != null && same.active.id == id) || same.queue.Exists(l => l.id == id));
+        bool sameId = !string.IsNullOrEmpty(id) && ((Speaking(same) != null && Speaking(same).id == id) || same.queue.Exists(l => l.id == id));
         switch (SpeechRules.Decide(line.channel, line.overlap, same.Busy, other.Busy, sameId))
         {
             case SpeechDecision.Ignore: return;
@@ -180,7 +179,7 @@ public class SpeechDirector : MonoBehaviour
         bool paused = GameManager.Instance != null && GameManager.Instance.isGamePaused;
         // Megafon önce: sıradaki megafon repliği bekleyen iç sesin önüne geçer.
         Tick(megaphone, paused); Tick(inner, paused);
-        if (!paused) SetDuck(Mathf.MoveTowards(SettingsManager.SpeechDuck, IsClipPlaying ? 1 : 0, Time.unscaledDeltaTime / DuckSeconds));
+        SetDuck(Mathf.MoveTowards(SettingsManager.SpeechDuck, IsClipPlaying ? 1 : 0, Time.unscaledDeltaTime / DuckSeconds));
     }
 
     void Tick(Slot slot, bool paused)
@@ -195,10 +194,10 @@ public class SpeechDirector : MonoBehaviour
         {
             if (slot.fade >= 0)
             {
-                slot.fade -= Time.deltaTime; slot.source.volume = Mathf.Clamp01(slot.fade / SpeechRules.FadeSeconds);
+                slot.fade -= Time.unscaledDeltaTime; slot.source.volume = Mathf.Clamp01(slot.fade / SpeechRules.FadeSeconds);
                 if (slot.fade <= 0) End(slot);
             }
-            else if ((slot.active.remaining -= Time.deltaTime) <= 0) Advance(slot);
+            else if ((slot.active.remaining -= Elapsed(slot)) <= 0) Advance(slot);
         }
         if (slot.active == null && slot.queue.Count > 0)
         {
@@ -209,6 +208,15 @@ public class SpeechDirector : MonoBehaviour
             if (decision == SpeechDecision.PlayAndStopOther) Fade(Other(slot));
             Begin(slot, next);
         }
+    }
+
+    // Klip çalarken altyazı oyun saatine değil sesin kendi ilerleyişine uyar; takılmada ikisi ayrışmasın.
+    static float Elapsed(Slot slot)
+    {
+        var line = slot.active;
+        if (line.clip == null || !slot.source.isPlaying) return Time.deltaTime;
+        float time = slot.source.time, elapsed = Mathf.Max(0, time - line.heard);
+        line.heard = time; return elapsed;
     }
 
     static void SetDuck(float value)

@@ -80,12 +80,12 @@ public class GlobalSubtitleManager : MonoBehaviour
         string code = GameLocalization.SubtitleCode;
         currentLanguage = code == "tr" ? GameLanguage.Turkish : code == "de" ? GameLanguage.German : GameLanguage.English;
         if (subtitleText == null) return;
-        var data = SettingsManager.Current; bool enabled = data == null || data.subtitlesEnabled;
+        var data = SettingsManager.Current; bool subtitlesOn = data == null || data.subtitlesEnabled;
         string text = ""; bool visible = false;
         for (int i = 0; i < lineEntries.Length; i++)
         {
             var entry = lineEntries[i];
-            if (entry == null || lineSegments[i] < 0 || lineSegments[i] >= entry.segments.Count || (!enabled && !lineRequired[i])) continue;
+            if (entry == null || lineSegments[i] < 0 || lineSegments[i] >= entry.segments.Count || (!subtitlesOn && !lineRequired[i])) continue;
             string line = LineText(entry, lineSegments[i], code); visible = true;
             if (line.Length == 0) continue;
             text += (text.Length > 0 ? "\n" : "") + (i == 1 ? "<i>" + line + "</i>" : line);
@@ -144,9 +144,9 @@ public class GlobalSubtitleManager : MonoBehaviour
     private void OnDestroy() { if (Instance == this) Instance = null; }
 
     // voiceSource eski çağrılar için duruyor; sesi artık SpeechDirector çalar.
-    public void Show(string id, bool required = false, AudioSource voiceSource = null)
+    public void Show(string id, bool required = false, AudioSource voiceSource = null, SpeechChannel hint = SpeechChannel.Auto)
     {
-        if (director != null) director.Speak(id, required);
+        if (director != null) director.Speak(id, required, hint: hint);
     }
 
     // Defter ayrı kanvasta (sıra 70) çizilir; altyazı yalnızca defter açıkken öne çıkar, pause ve ölüm ekranının üstüne binmez.

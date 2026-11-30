@@ -7,10 +7,10 @@ public class DialogAction : ActionBase
     public string subtitleID;
 
     [Header("Ses Ayarları (Opsiyonel)")]
-    [Tooltip("Diyalogla eşzamanlı çalacak ses dosyası")]
+    [Tooltip("Bu event'e özel kayıt. Ses klasöründe (Resources/Voice/<dil>/<id>) kayıt yoksa ilk replikte bu çalar.")]
     public AudioClip dialogClip;
 
-    [Tooltip("Sesin çıkacağı kaynak. Boş bırakırsan ses çalmaz, sadece altyazı akar.")]
+    [Tooltip("Eski alan: ses artık SpeechDirector üzerinden çalar, bu kaynak kullanılmaz.")]
     public AudioSource audioSource;
 
     [Header("Koşula Bağlı Hatırlatmalar (İsteğe Bağlı)")]
@@ -26,9 +26,8 @@ public class DialogAction : ActionBase
     private TutorialThoughtClock clock = new TutorialThoughtClock();
     private EventLogicController controller;
     private ICondition[] conditions;
-    private bool started, audioPaused;
+    private bool started;
     private string ownedSubtitle;
-    private AudioClip ownedClip;
 
     private void Start()
     {
@@ -42,29 +41,9 @@ public class DialogAction : ActionBase
     protected override void PerformAction()
     {
         if (followConditions) { started = true; return; }
-        var database = GlobalSubtitleManager.Instance != null ? GlobalSubtitleManager.Instance.database : null;
-        var clip = dialogClip != null ? dialogClip : database != null ? database.GetEntry(subtitleID)?.voiceClip : null;
-        if (clip != null) EnsureAudioSource();
-        // 1. Altyazıyı Tetikle (Mevcut GlobalSubtitleManager üzerinden)
-        if (!string.IsNullOrEmpty(subtitleID) || clip != null)
-        {
-            if (GlobalSubtitleManager.Instance != null)
-            {
-                GlobalSubtitleManager.Instance.Show(subtitleID, voiceSource: clip != null ? audioSource : null);
-            }
-            else
-            {
-                Debug.LogWarning("[DialogAction] GlobalSubtitleManager sahnede bulunamadı!");
-            }
-        }
-
-        // 2. İlgili Sesi Çal
-        if (clip != null && audioSource != null)
-        {
-            audioSource.Stop();
-            audioSource.clip = clip;
-            audioSource.Play();
-        }
+        // Ses, altyazı ve sıra SpeechDirector'da; kayıt yoksa yalnız altyazı akar.
+        if (SpeechDirector.Instance != null) SpeechDirector.Instance.Speak(subtitleID, legacyClip: dialogClip);
+        else Debug.LogWarning("[DialogAction] GlobalSubtitleManager sahnede bulunamadı!");
     }
 
     private void Update()
@@ -76,54 +55,24 @@ public class DialogAction : ActionBase
             PostponeReminder();
             return;
         }
-        if (GameManager.Instance != null && GameManager.Instance.isGamePaused)
-        {
-            if (OwnsAudio && audioSource.isPlaying) { audioSource.Pause(); audioPaused = true; }
-            return;
-        }
-        if (audioPaused) { if (OwnsAudio) audioSource.UnPause(); audioPaused = false; }
-        var subtitles = GlobalSubtitleManager.Instance;
-        if (subtitles == null) return;
-        if (ownedSubtitle != null && ((SpeechDirector.Instance != null && SpeechDirector.Instance.IsClipPlayingExcept(ownedSubtitle))
-            || (subtitles.IsPlaying && subtitles.CurrentID != ownedSubtitle))) StopOwnedSpeech();
-        bool blocked = subtitles.IsSpeechPlaying || (OwnsAudio && audioSource.isPlaying);
-        int line = clock.Advance(subtitleID, 0, Time.deltaTime, reminderDelay, blocked);
+        if (GameManager.Instance != null && GameManager.Instance.isGamePaused) return;
+        var subtitles = GlobalSubtitleManager.Instance; var speech = SpeechDirector.Instance;
+        if (subtitles == null || speech == null) return;
+        int line = clock.Advance(subtitleID, 0, Time.deltaTime, reminderDelay, speech.IsBusy);
         if (line < 0) return;
         string id = line == 0 ? subtitleID : reminderSubtitleIDs != null && reminderSubtitleIDs.Length > 0
             ? reminderSubtitleIDs[(line - 1) % reminderSubtitleIDs.Length] : null;
         if (string.IsNullOrEmpty(id)) return;
-        var entry = subtitles.database != null ? subtitles.database.GetEntry(id) : null;
-        if (entry == null) { Debug.LogWarning("[DialogAction] Altyazı bulunamadı: " + id, this); return; }
+        if (subtitles.database == null || subtitles.database.GetEntry(id) == null) { Debug.LogWarning("[DialogAction] Altyazı bulunamadı: " + id, this); return; }
         ownedSubtitle = id;
-        ownedClip = line == 0 && dialogClip != null ? dialogClip : entry.voiceClip;
-        if (ownedClip != null)
-        {
-            EnsureAudioSource();
-            audioSource.clip = ownedClip;
-            audioSource.Play();
-        }
-        subtitles.Show(id, required: requiredWithoutVoice && ownedClip == null, voiceSource: ownedClip != null ? audioSource : null);
-    }
-
-    private bool OwnsAudio => ownedClip != null && audioSource != null && audioSource.clip == ownedClip;
-
-    private void EnsureAudioSource()
-    {
-        if (audioSource != null) { SettingsManager.Instance?.RouteVoice(audioSource); return; }
-        audioSource = gameObject.AddComponent<AudioSource>();
-        audioSource.playOnAwake = false;
-        audioSource.spatialBlend = 0;
-        SettingsManager.Instance?.RouteVoice(audioSource);
+        // Zorunlu gösterim yalnız kayıt yokken geçerlidir; buna SpeechDirector karar verir.
+        speech.Speak(id, required: requiredWithoutVoice, legacyClip: line == 0 ? dialogClip : null);
     }
 
     private void StopOwnedSpeech()
     {
-        var subtitles = GlobalSubtitleManager.Instance;
-        if (subtitles != null && ownedSubtitle != null && subtitles.CurrentID == ownedSubtitle) subtitles.HideSubtitle();
-        if (OwnsAudio) audioSource.Stop();
+        if (ownedSubtitle != null && SpeechDirector.Instance != null) SpeechDirector.Instance.Stop(ownedSubtitle);
         ownedSubtitle = null;
-        ownedClip = null;
-        audioPaused = false;
     }
 
     public void ResetDialogue()

@@ -118,10 +118,11 @@ public static class ContentWorkbookPlayChecks
         } });
         try
         {
+            // Kanalı boş replik iç sestir: altyazısı italik yazılır.
             manager.database = fixture; GameLocalization.SetLanguage("tr"); manager.Show("content_sequence_regression", true);
-            yield return null; Require(manager.subtitleText.text == "İlk cümle", "First segment text/order is wrong.");
-            yield return new WaitForSeconds(.25f); Require(manager.subtitleText.text == "İkinci cümle", "Duration did not advance to second segment.");
-            GameLocalization.SetLanguage("en"); Require(manager.subtitleText.text == "Second line", "Active segment did not follow language change.");
+            yield return null; Require(manager.subtitleText.text == "<i>İlk cümle</i>", "First segment text/order is wrong.");
+            yield return new WaitForSeconds(.25f); Require(manager.subtitleText.text == "<i>İkinci cümle</i>", "Duration did not advance to second segment.");
+            GameLocalization.SetLanguage("en"); Require(manager.subtitleText.text == "<i>Second line</i>", "Active segment did not follow language change.");
             yield return new WaitForSeconds(.45f); Require(!manager.IsPlaying, "Sequence did not finish after authored durations.");
         }
         finally { manager.HideSubtitle(); manager.database = original; GameLocalization.SetLanguage(language); UnityEngine.Object.Destroy(fixture); }
@@ -140,17 +141,18 @@ public static class ContentWorkbookPlayChecks
         {
             subtitles.database = fixture;
             var action = oneShot.AddComponent<DialogAction>(); action.subtitleID = "workbook_audio_fixture";
-            action.Execute(); Require(action.audioSource != null && action.audioSource.clip == defaultClip, "Ordinary dialogue ignored the workbook audio clip.");
-            action.dialogClip = overrideClip; action.Execute(); Require(action.audioSource.clip == overrideClip, "Ordinary event override lost priority.");
-            action.audioSource.Stop(); subtitles.HideSubtitle();
+            var voice = SpeechDirector.Instance.Source(SpeechChannel.Inner);
+            action.Execute(); Require(voice.isPlaying && voice.clip == defaultClip, "Ordinary dialogue ignored the workbook audio clip.");
+            action.dialogClip = overrideClip; action.Execute(); Require(voice.isPlaying && voice.clip == overrideClip, "Ordinary event override lost priority.");
+            subtitles.HideSubtitle();
             follow.AddComponent<EventLogicController>(); var signal = follow.AddComponent<SignalCondition>();
             var repeating = follow.AddComponent<DialogAction>(); repeating.followConditions = true; repeating.subtitleID = "workbook_audio_fixture";
             repeating.dialogClip = overrideClip; repeating.reminderSubtitleIDs = new[] { "workbook_reminder_fixture" }; repeating.reminderDelay = .1f;
             yield return null; signal.ReceiveSignal();
             yield return new WaitForSeconds(.35f);
-            Require(repeating.audioSource != null && repeating.audioSource.clip == overrideClip, "Conditional dialogue ignored the explicit initial override.");
+            Require(voice.isPlaying && voice.clip == overrideClip, "Conditional dialogue ignored the explicit initial override.");
             yield return new WaitForSeconds(1.2f);
-            Require(repeating.audioSource.clip == reminderClip, "Reminder used the initial override instead of its own database clip.");
+            Require(voice.isPlaying && voice.clip == reminderClip, "Reminder used the initial override instead of its own database clip.");
         }
         finally
         {

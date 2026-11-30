@@ -489,7 +489,7 @@ public static class TutorialPlayChecks
         var endSeen = new List<string>(); float endStart = Time.realtimeSinceStartup;
         while (subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID && Time.realtimeSinceStartup - endStart < 30)
         {
-            int line = Field<int>(subtitles, "activeSegmentIndex");
+            int line = Field<int[]>(subtitles, "lineSegments")[1]; // iç ses satırı
             if (line == endSeen.Count)
             {
                 yield return new WaitForSeconds(.5f);

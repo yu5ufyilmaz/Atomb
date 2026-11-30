@@ -111,6 +111,7 @@ public static class SpeechDirectorPlayChecks
         fixture.entries.Add(Entry("fx_mega", SpeechChannel.Megaphone, SpeechOverlap.Default, 3));
         fixture.entries.Add(Entry("fx_mega2", SpeechChannel.Megaphone, SpeechOverlap.Default, 3));
         fixture.entries.Add(Entry("fx_over", SpeechChannel.Megaphone, SpeechOverlap.Overlap, 3));
+        fixture.entries.Add(Entry("fx_legacy", SpeechChannel.Auto, SpeechOverlap.Default, .5f));
         var clips = new Dictionary<string, AudioClip>();
         AudioClip Clip(string path, float seconds) { var clip = AudioClip.Create(path, Mathf.RoundToInt(seconds * 22050), 1, 22050, false); clips[path] = clip; return clip; }
         AudioClip innerClip = Clip("Voice/en/fx_inner", 4), inner2Clip = Clip("Voice/en/fx_inner2", 1), megaClip = Clip("Voice/en/fx_mega", 1.2f);
@@ -160,12 +161,15 @@ public static class SpeechDirectorPlayChecks
         Require(settings.voiceGroup == null || mega.outputAudioMixerGroup == settings.voiceGroup, "Megaphone not routed to Voice.");
 
         // Inner waits for the megaphone; a repeated megaphone line queues once and goes before the waiting inner line.
-        subtitles.Show("fx_inner2"); subtitles.Show("fx_mega2"); subtitles.Show("fx_mega2");
+        subtitles.Show("fx_inner"); subtitles.Show("fx_inner2"); subtitles.Show("fx_mega2"); subtitles.Show("fx_mega2");
         Require(director.CurrentID == "fx_mega" && !inner.isPlaying && mega.clip == megaClip, "Queued lines interrupted the megaphone.");
         yield return WaitFor(() => director.CurrentID == "fx_mega2", "Queued megaphone line", 3);
         Require(!inner.isPlaying && Text() == "fx_mega2 1", "Inner voice jumped the megaphone queue: " + Text());
+        float repeatedStart = Time.realtimeSinceStartup;
+        // The newer waiting inner line replaced the older one; the repeated megaphone line (1 s clip) plays once, not twice.
         yield return WaitFor(() => director.CurrentID == "fx_inner2", "Waiting inner line", 3);
-        Require(!mega.isPlaying && inner.isPlaying && inner.clip == inner2Clip, "Repeated megaphone line played twice or inner clip wrong.");
+        Require(Time.realtimeSinceStartup - repeatedStart < 1.6f, "Repeated megaphone line played twice: " + (Time.realtimeSinceStartup - repeatedStart) + " s.");
+        Require(!mega.isPlaying && inner.isPlaying && inner.clip == inner2Clip, "Waiting inner line was not replaced by the newer one.");
         yield return WaitFor(() => !director.IsBusy, "Queue drain", 3);
         Require(Text() == "" && !Panel() && subtitles.CurrentID == null && !subtitles.IsPlaying, "Panel stayed open after the last line.");
 
@@ -173,14 +177,24 @@ public static class SpeechDirectorPlayChecks
         subtitles.Show("fx_inner"); subtitles.Show("fx_over");
         Require(inner.isPlaying && mega.isPlaying, "Overlap line did not play over the inner voice.");
         Require(Text() == "fx_over 1\n<i>fx_inner 1</i>", "Two-line subtitle wrong: " + Text());
-        yield return WaitFor(() => !mega.isPlaying, "Overlap line end", 3);
-        Require(inner.isPlaying && Text().StartsWith("<i>fx_inner") && !Text().Contains("\n"), "Inner line did not survive the overlap line: " + Text());
+        yield return WaitFor(() => !Text().StartsWith("fx_over"), "Overlap line end", 3);
+        Require(inner.isPlaying && !mega.isPlaying && Text().StartsWith("<i>fx_inner") && !Text().Contains("\n"), "Inner line did not survive the overlap line: " + Text().Replace("\n", " | "));
 
         // Stop: subtitle goes at once, audio fades.
         director.Stop("fx_inner");
         Require(inner.isPlaying && Text() == "" && subtitles.CurrentID == null, "Stop did not clear the subtitle or cut audio without a fade.");
         yield return Wait(.35f);
         Require(!inner.isPlaying && !director.IsBusy, "Stopped line still playing.");
+
+        // Stop on a queued line removes it; stopping a line and asking for it again right away still plays it.
+        subtitles.Show("fx_mega"); subtitles.Show("fx_mega2"); director.Stop("fx_mega2");
+        float queuedStart = Time.realtimeSinceStartup;
+        yield return WaitFor(() => !director.IsBusy, "Megaphone line end", 3);
+        Require(Time.realtimeSinceStartup - queuedStart < 1.7f, "Stopped queued line still played.");
+        subtitles.Show("fx_mega"); director.Stop("fx_mega"); subtitles.Show("fx_mega");
+        yield return Wait(.4f);
+        Require(mega.isPlaying && director.CurrentID == "fx_mega" && Text() == "fx_mega 1", "Line asked again during its own fade was dropped.");
+        director.StopAll();
 
         // Megaphone position: given origin, 3D blend.
         var origin = new GameObject("Speech check origin").transform; origin.position = Camera.main.transform.position + Vector3.forward * 3;
@@ -193,7 +207,7 @@ public static class SpeechDirectorPlayChecks
         data.voiceLanguageCode = "tr";
         subtitles.Show("fx_inner2"); Require(inner.clip == inner2Clip && inner.isPlaying, "Missing Turkish recording did not fall back to English."); director.StopAll();
         var turkish = Clip("Voice/tr/fx_inner2", 1);
-        subtitles.Show("fx_inner2"); Require(inner.clip == turkish, "Chosen voice language was not preferred."); director.StopAll();
+        subtitles.Show("fx_inner2"); Require(inner.clip == turkish, "Chosen voice language was not preferred."); director.StopAll(); clips.Remove("Voice/tr/fx_inner2"); UnityEngine.Object.Destroy(turkish);
         data.voiceLanguageCode = "";
 
         // No recording: subtitle runs on authored time, holds the queue, no ducking.
@@ -221,6 +235,26 @@ public static class SpeechDirectorPlayChecks
         director.Speak("yok_boyle_id"); yield return null;
         Application.logMessageReceived -= count; Require(errors == 0, "Unknown id logged an error.");
         director.StopAll();
+
+        // Callers: the megaphone system and dialog actions hand their lines to the director instead of playing them.
+        // The scene's MegaphoneManager object is inactive, so the check brings its own.
+        var megaphoneSystem = MegaphoneSystem.Instance != null ? MegaphoneSystem.Instance : new GameObject("Speech check megaphone").AddComponent<MegaphoneSystem>();
+        megaphoneSystem.PlayEvent(new DialogueEvent { subtitleID = "fx_inner2" });
+        Require(mega.isPlaying && mega.clip == inner2Clip && !inner.isPlaying && Text() == "fx_inner2 1", "Megaphone system line did not use the megaphone channel: " + Text());
+        Require(megaphoneSystem.speakerSource == null || !megaphoneSystem.speakerSource.isPlaying, "Megaphone system still plays its own source.");
+        var actionObject = new GameObject("Speech check action"); var action = actionObject.AddComponent<DialogAction>(); action.subtitleID = "fx_legacy"; action.dialogClip = megaClip;
+        action.Execute();
+        Require(!inner.isPlaying && director.IsBusy && director.CurrentID == "fx_inner2", "One-shot dialog action interrupted the megaphone.");
+        yield return WaitFor(() => director.CurrentID == "fx_legacy", "One-shot dialog action waiting for the megaphone", 3);
+        Require(inner.isPlaying && inner.clip == megaClip && !mega.isPlaying && Text() == "<i>fx_legacy 1</i>", "Dialog action clip did not play on the inner voice: " + Text());
+        Require(actionObject.GetComponent<AudioSource>() == null && action.audioSource == null, "Dialog action still owns an audio source.");
+        UnityEngine.Object.Destroy(actionObject); if (megaphoneSystem.name == "Speech check megaphone") UnityEngine.Object.Destroy(megaphoneSystem.gameObject);
+        // Enemy line (Guderian): cuts everything, empties the queue, plain text.
+        subtitles.Show("fx_mega"); subtitles.Show("fx_mega2");
+        subtitles.HideSubtitle(); subtitles.Show("fx_inner2", hint: SpeechChannel.Megaphone);
+        Require(director.CurrentID == "fx_inner2" && Text() == "fx_inner2 1" && !inner.isPlaying, "Interrupting line not shown plain: " + Text());
+        yield return WaitFor(() => !director.IsBusy, "Interrupting line end", 3);
+        Require(Text() == "" && !mega.isPlaying, "A queued megaphone line survived the interrupt.");
 
         // Pause: clip and subtitle hold their place, the queue does not move.
         subtitles.Show("fx_inner"); yield return Wait(.3f);
