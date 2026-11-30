@@ -16,6 +16,8 @@ MonoBehaviour:
   - id: chemistry_lab_entrance
     note: "Kimya lab\u0131na ilk giri\u015F"
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Beni \xFCniversitede geride b\u0131rakt\u0131\u011F\u0131n\u0131 m\u0131
@@ -44,6 +46,8 @@ MonoBehaviour:
   - id: start_game
     note: "Kimya lab\u0131na ilk giri\u015F"
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\xDCniversitedeki o parlak koltu\u011Fu b\u0131rakmak bir hatayd\u0131
@@ -66,6 +70,8 @@ MonoBehaviour:
   - id: pressure_emergency
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Borulardaki bas\u0131n\xE7 \xE7ok fazla... t\u0131pk\u0131 kafatas\u0131n\u0131n
@@ -84,6 +90,8 @@ MonoBehaviour:
   - id: particle_room_entrance
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "K\xFCtle Spektrometresi..."
@@ -106,6 +114,8 @@ MonoBehaviour:
   - id: first_notepad
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "G\xFCzel. Okumay\u0131 unutmam\u0131\u015Fs\u0131n."
@@ -136,6 +146,8 @@ MonoBehaviour:
   - id: first_mistake
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Yanl\u0131\u015F Arthur! T\u0131pk\u0131 kazaya sebep oldu\u011Fun
@@ -162,6 +174,8 @@ MonoBehaviour:
   - id: tutorial_solved
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: Etkileyici. Makine girdini kabul etti.
@@ -181,6 +195,8 @@ MonoBehaviour:
   - id: final_code
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Be\u015F dizilim... Hepsi do\u011Fruland\u0131."
@@ -204,6 +220,8 @@ MonoBehaviour:
   - id: pressure_room_entrance
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 2
       textTR: "Borular\u0131n y\xFCk alt\u0131nda nas\u0131l inledi\u011Fini dinle."
@@ -230,6 +248,8 @@ MonoBehaviour:
   - id: tut_001
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 2
       textTR: "\xD6nce masadaki defteri a\xE7\u0131p kalibrasyon notunu almal\u0131y\u0131m."
@@ -239,6 +259,8 @@ MonoBehaviour:
   - id: tut_002
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "\u015Eifreyi ald\u0131m. \u015Eimdi bunu Turing makinesine girmem
@@ -248,6 +270,8 @@ MonoBehaviour:
   - id: tut_003
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: O ses de neydi?... Elektrikler mi kesildi?
@@ -260,6 +284,8 @@ MonoBehaviour:
   - id: tut_004
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Her yer zifiri karanl\u0131k... B\xF6yle \xE7al\u0131\u015Famam. Fenerim
@@ -274,6 +300,8 @@ MonoBehaviour:
   - id: tut_005
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "G\xFCzel, en az\u0131ndan \xF6n\xFCm\xFC g\xF6rebiliyorum. \u015Eimdi
@@ -285,6 +313,8 @@ MonoBehaviour:
   - id: tut_006
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "San\u0131r\u0131m ana \u015Fartel koridorun sonundaki odada. Oraya
@@ -307,6 +337,8 @@ MonoBehaviour:
   - id: tut_007
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Elektrik geldi, sistemler \xE7al\u0131\u015F\u0131yor. \u015Eimdi
@@ -325,6 +357,8 @@ MonoBehaviour:
   - id: tut_008
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Bas\u0131n\xE7 g\xF6stergesi tavan yapt\u0131! Kazan dairesindeki
@@ -343,6 +377,8 @@ MonoBehaviour:
   - id: tut_009
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Bas\u0131n\xE7 normale d\xF6nd\xFC, tehlike ge\xE7ti. \u0130\u015Fe
@@ -366,6 +402,8 @@ MonoBehaviour:
   - id: tut_010
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Bu osiloskoptaki frekans tan\u0131d\u0131k g\xF6r\xFCn\xFCyor... Ekrandaki
@@ -388,6 +426,8 @@ MonoBehaviour:
   - id: tut_011
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
       textTR: "Burada bir \u015Fifre var! Birini buldum, bunu not al\u0131p hemen
@@ -406,6 +446,8 @@ MonoBehaviour:
   - id: tut_012
     note: 
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 1.5
       textTR: "Bu ses... Buraya geliyor! Hemen dolab\u0131n i\xE7ine saklanmal\u0131y\u0131m!"
@@ -423,6 +465,8 @@ MonoBehaviour:
   - id: tut_board_intro
     note: "Kara tahta e\u011Fitiminin kitap ba\u015Flang\u0131c\u0131"
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\xD6nce defterdeki kalibrasyon \u015Femas\u0131na bakmal\u0131y\u0131m.
@@ -436,6 +480,8 @@ MonoBehaviour:
   - id: tut_board_terminal
     note: "\u0130lk \xF6l\xE7\xFCm\xFCn Turing kontrol\xFC"
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Sentez tamamland\u0131. Tahtan\u0131n verdi\u011Fi kodu Turing makinesine
@@ -447,6 +493,8 @@ MonoBehaviour:
   - id: thought_book_0
     note: Tutorial inner companion / book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "\u015Eu masadaki kitap... Belki burada ne oldu\u011Funu anlat\u0131yordur."
@@ -456,6 +504,8 @@ MonoBehaviour:
   - id: thought_book_1
     note: Tutorial inner companion / book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Akl\u0131m h\xE2l\xE2 o kitapta. Sen hi\xE7 merak etmedin mi?"
@@ -464,6 +514,8 @@ MonoBehaviour:
   - id: thought_book_2
     note: Tutorial inner companion / book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Hemen \xF6n\xFCndeki masada. Kitaba t\u0131klay\u0131nca birlikte
@@ -475,6 +527,8 @@ MonoBehaviour:
   - id: thought_collect_0
     note: Tutorial inner companion / collect
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Hedef, ba\u011Flant\u0131 notu, kaynaklar ve \xF6l\xE7erler... Bunlar
@@ -486,6 +540,8 @@ MonoBehaviour:
   - id: thought_collect_1
     note: Tutorial inner companion / collect
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Sayfalardaki notlar orada kalacak. Defterine s\xFCr\xFCklersen yan\u0131m\u0131zda
@@ -497,6 +553,8 @@ MonoBehaviour:
   - id: thought_collect_2
     note: Tutorial inner companion / collect
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 7
       textTR: "Bir \u015Feyler eksik h\xE2l\xE2. Hedef, Ba\u011Flant\u0131 S\u0131ras\u0131,
@@ -508,6 +566,8 @@ MonoBehaviour:
   - id: thought_leave_book_0
     note: Tutorial inner companion / leave_book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Tamam, bunlar yan\u0131m\u0131zda. Numune burada yok ama; k\xFCt\xFCphaneye
@@ -519,6 +579,8 @@ MonoBehaviour:
   - id: thought_leave_book_1
     note: Tutorial inner companion / leave_book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Kitaptaki i\u015Fimiz bitti gibi. F ile b\u0131rakt\u0131\u011F\u0131nda
@@ -530,6 +592,8 @@ MonoBehaviour:
   - id: thought_leave_book_2
     note: Tutorial inner companion / leave_book
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Notlar kaybolmayacak; defterindeler. F ile kitab\u0131 b\u0131rak\u0131p
@@ -541,6 +605,8 @@ MonoBehaviour:
   - id: thought_board_0
     note: Tutorial inner companion / board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Kara tahta... Belki bu par\xE7alar\u0131n nas\u0131l bir araya geldi\u011Fini
@@ -551,6 +617,8 @@ MonoBehaviour:
   - id: thought_board_1
     note: Tutorial inner companion / board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Tahtay\u0131 merak ediyorum. Kitaptan ald\u0131klar\u0131m\u0131z\u0131
@@ -562,6 +630,8 @@ MonoBehaviour:
   - id: thought_board_2
     note: Tutorial inner companion / board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\u015Eu kara tahtaya t\u0131klay\u0131nca \xE7al\u0131\u015Fabiliriz.
@@ -573,6 +643,8 @@ MonoBehaviour:
   - id: thought_pin_0
     note: Tutorial inner companion / pin
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Hedefle ba\u011Flant\u0131 notunu \u015Fu panoda yan yana g\xF6rebilsek,
@@ -584,6 +656,8 @@ MonoBehaviour:
   - id: thought_pin_1
     note: Tutorial inner companion / pin
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Defterde Hedefler ve Bilgiler vard\u0131. \u0130kisindeki notlar\u0131
@@ -595,6 +669,8 @@ MonoBehaviour:
   - id: thought_pin_2
     note: Tutorial inner companion / pin
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Hedef ve Ba\u011Flant\u0131 S\u0131ras\u0131... \u0130kisi de panoya
@@ -606,6 +682,8 @@ MonoBehaviour:
   - id: thought_clear_board_0
     note: Tutorial inner companion / clear_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\u015Eimdi \xF6n\xFCm\xFCzde yer olsa iyi olur. Panonun \xFCst\xFCndeki
@@ -617,6 +695,8 @@ MonoBehaviour:
   - id: thought_clear_board_1
     note: Tutorial inner companion / clear_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\u015Eu BELGELER\u0130 TOPLA tutama\u011F\u0131... Notlar dururken
@@ -628,6 +708,8 @@ MonoBehaviour:
   - id: thought_clear_board_2
     note: Tutorial inner companion / clear_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Panoyu tutamaktan kapat\u0131nca par\xE7alara yer a\xE7\u0131l\u0131yor.
@@ -639,6 +721,8 @@ MonoBehaviour:
   - id: thought_build_0
     note: Tutorial inner companion / build
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\xDC\xE7 par\xE7ay\u0131 defterden tahtaya ta\u015F\u0131yabiliriz.
@@ -650,6 +734,8 @@ MonoBehaviour:
   - id: thought_build_1
     note: Tutorial inner companion / build
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Oklar \xE7\u0131k\u0131\u015F, halkalar giri\u015F... Aralar\u0131n\u0131
@@ -661,6 +747,8 @@ MonoBehaviour:
   - id: thought_build_2
     note: Tutorial inner companion / build
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 7
       textTR: "Ba\u011Flant\u0131 notuna bir daha bakabiliriz. DENEY\u0130 \xD6L\xC7
@@ -673,6 +761,8 @@ MonoBehaviour:
   - id: thought_store_0
     note: Tutorial inner companion / store
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\u0130\u015Fte bu iz... \u0130\u015Fimize yarayacak. \xD6l\xE7\xFCm
@@ -684,6 +774,8 @@ MonoBehaviour:
   - id: thought_store_1
     note: Tutorial inner companion / store
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "O ka\u011F\u0131d\u0131 burada b\u0131rak\u0131rsak geri d\xF6nmemiz
@@ -695,6 +787,8 @@ MonoBehaviour:
   - id: thought_store_2
     note: Tutorial inner companion / store
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Tahtadaki \xF6l\xE7\xFCm ka\u011F\u0131d\u0131 h\xE2l\xE2 orada. Defterine
@@ -706,6 +800,8 @@ MonoBehaviour:
   - id: thought_leave_board_0
     note: Tutorial inner companion / leave_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\xD6l\xE7\xFCm defterde. Burada biraz fazla kald\u0131k sanki... Kap\u0131ya
@@ -717,6 +813,8 @@ MonoBehaviour:
   - id: thought_leave_board_1
     note: Tutorial inner companion / leave_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Tahtadaki i\u015Fimiz \u015Fimdilik bitti. F ile buradan ayr\u0131labiliriz."
@@ -725,6 +823,8 @@ MonoBehaviour:
   - id: thought_leave_board_2
     note: Tutorial inner companion / leave_board
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Notlar\u0131n g\xFCvende. F ile tahtadan \xE7\u0131k\u0131nca kap\u0131ya
@@ -736,6 +836,8 @@ MonoBehaviour:
   - id: thought_lock_0
     note: Tutorial inner companion / lock
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Kap\u0131 a\xE7\u0131k kalmas\u0131n... Buraya birinin rahat\xE7a
@@ -746,6 +848,8 @@ MonoBehaviour:
   - id: thought_lock_1
     note: Tutorial inner companion / lock
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Kap\u0131n\u0131n kilidini fark ettin mi? Kendimi biraz daha g\xFCvende
@@ -757,6 +861,8 @@ MonoBehaviour:
   - id: thought_lock_2
     note: Tutorial inner companion / lock
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Ofis kap\u0131s\u0131n\u0131n \xFCzerindeki kilit... \xDCzerine t\u0131klamak
@@ -766,6 +872,8 @@ MonoBehaviour:
   - id: thought_hide_0
     note: Tutorial inner companion / hide
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Ayak sesleri... Sen de duydun, de\u011Fil mi? \u015Eu dolapta bizi
@@ -777,6 +885,8 @@ MonoBehaviour:
   - id: thought_hide_1
     note: Tutorial inner companion / hide
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Yakla\u015F\u0131yor. Dolap h\xE2l\xE2 hemen orada..."
@@ -785,6 +895,8 @@ MonoBehaviour:
   - id: thought_hide_2
     note: Tutorial inner companion / hide
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\u0130\u015Faretli dolaba t\u0131klayabiliriz. \u015Eu an g\xF6r\xFCn\xFCr
@@ -796,6 +908,8 @@ MonoBehaviour:
   - id: thought_wait_hidden_0
     note: Tutorial inner companion / wait_hidden
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Ben buraday\u0131m. Biraz daha sessiz kalal\u0131m... D\u0131\u015Far\u0131da
@@ -806,6 +920,8 @@ MonoBehaviour:
   - id: thought_wait_hidden_1
     note: Tutorial inner companion / wait_hidden
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Hen\xFCz uzakla\u015Fmad\u0131. Burada beklemek daha iyi geliyor."
@@ -814,6 +930,8 @@ MonoBehaviour:
   - id: thought_wait_hidden_2
     note: Tutorial inner companion / wait_hidden
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Sesleri dinliyorum. G\xFCvenli oldu\u011Funda sana s\xF6yleyece\u011Fim."
@@ -822,6 +940,8 @@ MonoBehaviour:
   - id: thought_leave_hiding_0
     note: Tutorial inner companion / leave_hiding
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Sesler uzakla\u015Ft\u0131. San\u0131r\u0131m art\u0131k d\u0131\u015Far\u0131
@@ -832,6 +952,8 @@ MonoBehaviour:
   - id: thought_leave_hiding_1
     note: Tutorial inner companion / leave_hiding
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Art\u0131k kap\u0131n\u0131n \xF6n\xFCnde kimseyi duymuyorum. \xC7\u0131k\u0131\u015F
@@ -842,6 +964,8 @@ MonoBehaviour:
   - id: thought_leave_hiding_2
     note: Tutorial inner companion / leave_hiding
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Burada kalmak zorunda de\u011Filiz. F ile dolaptan \xE7\u0131kabiliyorsun."
@@ -850,6 +974,8 @@ MonoBehaviour:
   - id: thought_notice_lees_0
     note: Tutorial inner companion / notice_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Bir saniye... Odada bir \u015Fey de\u011Fi\u015Fti. Yaln\u0131z oldu\u011Fumuzdan
@@ -861,6 +987,8 @@ MonoBehaviour:
   - id: thought_notice_lees_1
     note: Tutorial inner companion / notice_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Odada bir \u015Fey var. Sen de g\xF6rd\xFCn m\xFC?"
@@ -869,6 +997,8 @@ MonoBehaviour:
   - id: thought_notice_lees_2
     note: Tutorial inner companion / notice_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Etraf\u0131na bakarken dikkatli ol... Birinin varl\u0131\u011F\u0131n\u0131
@@ -878,6 +1008,8 @@ MonoBehaviour:
   - id: thought_avoid_lees_0
     note: Tutorial inner companion / avoid_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Lees... Ona bakmak iyi gelmiyor. Bak\u0131\u015F\u0131n\u0131 \xE7evirsek...
@@ -889,6 +1021,8 @@ MonoBehaviour:
   - id: thought_avoid_lees_1
     note: Tutorial inner companion / avoid_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "G\xF6zlerin h\xE2l\xE2 onda m\u0131? Ben olsam ba\u015Fka yere bak\u0131p
@@ -898,6 +1032,8 @@ MonoBehaviour:
   - id: thought_avoid_lees_2
     note: Tutorial inner companion / avoid_lees
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Ba\u015F\u0131n\u0131 ondan \xE7evirince ve hareket etmeyince uzakla\u015Fabilir...
@@ -908,6 +1044,8 @@ MonoBehaviour:
   - id: thought_turing_0
     note: Tutorial inner companion / turing
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Tamam... \xD6l\xE7\xFCm\xFC h\xE2l\xE2 ta\u015F\u0131yoruz. Turing'in
@@ -919,6 +1057,8 @@ MonoBehaviour:
   - id: thought_turing_1
     note: Tutorial inner companion / turing
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Tahtadan ald\u0131\u011F\u0131m\u0131z ka\u011F\u0131t defterde. \u015Eu
@@ -930,6 +1070,8 @@ MonoBehaviour:
   - id: thought_turing_2
     note: Tutorial inner companion / turing
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Turing'e t\u0131klay\u0131nca okuyucuya ula\u015Fabiliriz. \xD6l\xE7\xFCm
@@ -941,6 +1083,8 @@ MonoBehaviour:
   - id: thought_insert_0
     note: Tutorial inner companion / insert
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Sol klavyedeki okuyucu... \xD6l\xE7\xFCm ka\u011F\u0131d\u0131 oraya
@@ -952,6 +1096,8 @@ MonoBehaviour:
   - id: thought_insert_1
     note: Tutorial inner companion / insert
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Defterinin \xD6l\xE7\xFCmler b\xF6l\xFCm\xFCndeki \u0130lk \u0130z
@@ -963,6 +1109,8 @@ MonoBehaviour:
   - id: thought_insert_2
     note: Tutorial inner companion / insert
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Ka\u011F\u0131d\u0131 sol klavyedeki yuvaya s\xFCr\xFCkleyince makine
@@ -974,6 +1122,8 @@ MonoBehaviour:
   - id: thought_reader_0
     note: Tutorial inner companion / reader
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\xC7al\u0131\u015F\u0131yor... Ka\u011F\u0131d\u0131 okumay\u0131
@@ -985,6 +1135,8 @@ MonoBehaviour:
   - id: thought_reader_1
     note: Tutorial inner companion / reader
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "H\xE2l\xE2 okuyor. \u015Eimdilik makineye biraz zaman verebiliriz."
@@ -993,6 +1145,8 @@ MonoBehaviour:
   - id: thought_reader_2
     note: Tutorial inner companion / reader
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Kod yerle\u015Fince haz\u0131r olacak. \u015Eu an i\u015Flemi bitiriyor
@@ -1003,6 +1157,8 @@ MonoBehaviour:
   - id: thought_confirm_0
     note: Tutorial inner companion / confirm
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Kod yerle\u015Fti. Enter ile s\u0131nay\u0131nca elimizdekinin do\u011Fru
@@ -1013,6 +1169,8 @@ MonoBehaviour:
   - id: thought_confirm_1
     note: Tutorial inner companion / confirm
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Haz\u0131r g\xF6r\xFCn\xFCyor. Sonucu g\xF6rmek i\xE7in Enter kalm\u0131\u015F
@@ -1023,6 +1181,8 @@ MonoBehaviour:
   - id: thought_confirm_2
     note: Tutorial inner companion / confirm
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Okuma bitti, ama hen\xFCz s\u0131namad\u0131k. Enter'a bas\u0131nca
@@ -1034,6 +1194,8 @@ MonoBehaviour:
   - id: thought_valve_room_0
     note: Tutorial inner companion / valve_room
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\u015Eu bas\u0131n\xE7 sesi... Vana odas\u0131ndan geliyor olabilir.
@@ -1045,6 +1207,8 @@ MonoBehaviour:
   - id: thought_valve_room_1
     note: Tutorial inner companion / valve_room
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Vana odas\u0131na giden kap\u0131 i\u015Faretliydi. Ses oradan geliyor
@@ -1056,6 +1220,8 @@ MonoBehaviour:
   - id: thought_valve_room_2
     note: Tutorial inner companion / valve_room
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\u0130\u015Faretli kap\u0131dan ge\xE7ince vanalara ula\u015Fabiliriz.
@@ -1067,6 +1233,8 @@ MonoBehaviour:
   - id: thought_valve_0
     note: Tutorial inner companion / valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "G\xF6sterge hi\xE7 iyi g\xF6r\xFCnm\xFCyor. Vanay\u0131 \xE7evirsek
@@ -1078,6 +1246,8 @@ MonoBehaviour:
   - id: thought_valve_1
     note: Tutorial inner companion / valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "\u0130bre h\xE2l\xE2 y\xFCksek. Vanaya t\u0131klay\u0131p fareyle
@@ -1089,6 +1259,8 @@ MonoBehaviour:
   - id: thought_valve_2
     note: Tutorial inner companion / valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Yirmi ya da alt\u0131... \u0130bre oraya inince biraz rahatlayabiliriz."
@@ -1097,6 +1269,8 @@ MonoBehaviour:
   - id: thought_leave_valve_0
     note: Tutorial inner companion / leave_valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "\u0130bre indi. Tamam, bu daha iyi... F ile vanay\u0131 b\u0131rakabiliriz."
@@ -1106,6 +1280,8 @@ MonoBehaviour:
   - id: thought_leave_valve_1
     note: Tutorial inner companion / leave_valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Bas\u0131n\xE7 art\u0131k yeterince d\xFC\u015F\xFCk. Burada daha
@@ -1116,6 +1292,8 @@ MonoBehaviour:
   - id: thought_leave_valve_2
     note: Tutorial inner companion / leave_valve
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Vanadaki i\u015Fimiz bitti. F ile geri \xE7ekilebiliriz."
@@ -1124,6 +1302,8 @@ MonoBehaviour:
   - id: thought_wait_power_0
     note: Tutorial inner companion / wait_power
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: Bu sessizlik... Bir an dinleyelim.
@@ -1132,6 +1312,8 @@ MonoBehaviour:
   - id: thought_wait_power_1
     note: Tutorial inner companion / wait_power
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Bir \u015Fey olacakm\u0131\u015F gibi geliyor. Sen de hissediyor musun?"
@@ -1141,6 +1323,8 @@ MonoBehaviour:
   - id: thought_wait_power_2
     note: Tutorial inner companion / wait_power
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "H\xE2l\xE2 buraday\u0131m. Biraz etrafa bakabiliriz."
@@ -1149,6 +1333,8 @@ MonoBehaviour:
   - id: thought_breaker_0
     note: Tutorial inner companion / breaker
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "I\u015F\u0131klar... San\u0131r\u0131m sigorta att\u0131. Ana \u015Falter
@@ -1160,6 +1346,8 @@ MonoBehaviour:
   - id: thought_breaker_1
     note: Tutorial inner companion / breaker
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Karanl\u0131kta kalmak i\xE7ime sinmiyor. Sigorta odas\u0131na bakabiliriz."
@@ -1169,6 +1357,8 @@ MonoBehaviour:
   - id: thought_breaker_2
     note: Tutorial inner companion / breaker
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Sigorta odas\u0131ndaki ana \u015Faltere t\u0131klay\u0131nca elektri\u011Fi
@@ -1180,6 +1370,8 @@ MonoBehaviour:
   - id: thought_retry_measurement_0
     note: Tutorial inner companion / rejected measurement
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 8
       textTR: "Bu kay\u0131t uymad\u0131. Defterdeki \u0130lk \u0130z \xF6l\xE7\xFCmlerinden
@@ -1191,6 +1383,8 @@ MonoBehaviour:
   - id: thought_retry_measurement_1
     note: Tutorial inner companion / rejected measurement
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 9
       textTR: "Birden fazla deneme vard\u0131. Tek k\u0131sa iz \xE7\u0131kan \xF6l\xE7\xFCm
@@ -1202,6 +1396,8 @@ MonoBehaviour:
   - id: thought_retry_measurement_2
     note: Tutorial inner companion / rejected measurement
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 9
       textTR: "Ayn\u0131 kayd\u0131 tekrar onaylay\u0131nca sonu\xE7 de\u011Fi\u015Fmiyor.
@@ -1213,6 +1409,8 @@ MonoBehaviour:
   - id: thought_close_door_0
     note: Tutorial inner companion / close_door
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Dur, kap\u0131y\u0131 a\xE7\u0131k b\u0131rakmayal\u0131m. Kapal\u0131yken
@@ -1225,6 +1423,8 @@ MonoBehaviour:
     note: 'Guderian, arka jumpscare: silah oyuncuya tutulurken. Ses timeline''da
       (yer tutucu TTS).'
     voiceClip: {fileID: 8300000, guid: 05aa37123794059408da62a03207b32a, type: 3}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 2
       textTR: "Gute Nacht. (\u0130yi geceler.)"
@@ -1233,6 +1433,8 @@ MonoBehaviour:
   - id: thought_sample_0
     note: Tutorial inner companion / sample
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Numune masada de\u011Fil. K\xFCt\xFCphanede, 'K\u0131sa ve Uzun Tepkiler'
@@ -1248,6 +1450,8 @@ MonoBehaviour:
   - id: thought_sample_1
     note: Tutorial inner companion / sample
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "K\xFCt\xFCphaneye bakal\u0131m. Yan\u0131p s\xF6nen kitap, N-12 orada
@@ -1258,6 +1462,8 @@ MonoBehaviour:
   - id: thought_sample_2
     note: Tutorial inner companion / sample
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Raf\u0131 unuttuysan defterin hedef sayfas\u0131na bak; numunenin
@@ -1269,6 +1475,8 @@ MonoBehaviour:
   - id: thought_pressure_warning
     note: Inner thought / pressure warning (PressureSystemManager)
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "Bas\u0131n\xE7 y\xFCkseliyor... vana odas\u0131na gitmeliyim."
@@ -1277,6 +1485,8 @@ MonoBehaviour:
   - id: thought_notebook_look_0
     note: Tutorial inner companion / notebook_look
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Hepsi defterde. Peki numune nerede? Defterin Hedefler sayfas\u0131
@@ -1288,6 +1498,8 @@ MonoBehaviour:
   - id: thought_notebook_look_1
     note: Tutorial inner companion / notebook_look
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Hedefler sekmesine bakal\u0131m. 'S\u0131radaki' sat\u0131r\u0131
@@ -1299,6 +1511,8 @@ MonoBehaviour:
   - id: thought_notebook_look_2
     note: Tutorial inner companion / notebook_look
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
       textTR: "Defter kapal\u0131ysa [{input:ToggleNotebook}] ile a\xE7abiliriz.
@@ -1310,6 +1524,8 @@ MonoBehaviour:
   - id: thought_flashlight_0
     note: Tutorial inner companion / flashlight lesson (shelf sign)
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
       textTR: "\u015Euras\u0131 Raf 4. Numune o rafta olmal\u0131."
@@ -1325,6 +1541,8 @@ MonoBehaviour:
   - id: thought_tutorial_end
     note: Tutorial inner companion / end of tutorial (breaker restored)
     voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
       textTR: "Elektrik geri geldi. Bundan sonra bize kimse yol g\xF6stermeyecek."
