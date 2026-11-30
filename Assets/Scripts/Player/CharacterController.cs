@@ -186,6 +186,7 @@ namespace StarterAssets
         private StarterAssetsInputs _input;
         private GameObject _mainCamera;
         private AudioSource _audioSource;
+        private PlayerBodyAudio _bodyAudio;
         private PlayerFootwork _footwork;
         private const float _threshold = 0.01f;
 
@@ -222,6 +223,11 @@ namespace StarterAssets
             _audioSource = gameObject.AddComponent<AudioSource>();
             _audioSource.playOnAwake = false; _audioSource.spatialBlend = 1f;
             _audioSource.outputAudioMixerGroup = SettingsManager.EnsureInstance().effectsGroup;
+            // Gövde sesleri (adım, iniş, kumaş, nefes) ayrı bileşende çalar; ayarları ve klipleri Resources'taki veri dosyasında.
+            _bodyAudio = GetComponent<PlayerBodyAudio>();
+            if (_bodyAudio == null) _bodyAudio = gameObject.AddComponent<PlayerBodyAudio>();
+            if (_bodyAudio.data == null) _bodyAudio.data = Resources.Load<PlayerBodyAudioData>("Audio/PlayerBodyAudio");
+            _bodyAudio.Bind(this);
             _controller = GetComponent<UnityEngine.CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
 #if ENABLE_INPUT_SYSTEM
@@ -915,33 +921,19 @@ namespace StarterAssets
             // transform.rotation = Quaternion.Euler(0.0f, yaw, 0.0f);
         }
 
-        private void OnFootstep(AnimationEvent animationEvent)
-        {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
-            {
-                if (FootstepAudioClips.Length > 0)
-                {
-                    var index = Random.Range(0, FootstepAudioClips.Length);
+        // Animasyon olayları tek kapıdan geçer: sesi yalnız PlayerBodyAudio çalar, adım iki kez duyulmaz.
+        private void OnFootstep(AnimationEvent animationEvent) { Footstep(animationEvent.animatorClipInfo.weight); }
 
-                    // YENİ KOD: Artık Mixeri yok sayan PlayClipAtPoint KULLANMIYORUZ
-                    if (_audioSource != null)
-                    {
-                        _audioSource.PlayOneShot(FootstepAudioClips[index], FootstepAudioVolume);
-                    }
-                }
-            }
+        private void OnLand(AnimationEvent animationEvent) { Landed(animationEvent.animatorClipInfo.weight); }
+
+        internal void Footstep(float weight)
+        {
+            if (weight > 0.5f && _bodyAudio != null) _bodyAudio.Step();
         }
 
-        private void OnLand(AnimationEvent animationEvent)
+        internal void Landed(float weight)
         {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
-            {
-                // YENİ KOD
-                if (_audioSource != null)
-                {
-                    _audioSource.PlayOneShot(LandingAudioClip, FootstepAudioVolume);
-                }
-            }
+            if (weight > 0.5f && _bodyAudio != null) _bodyAudio.Land();
         }
 
         // --- DIŞARIDAN STAMINA DOLDURMA (Kitap Okurken vb.) ---
