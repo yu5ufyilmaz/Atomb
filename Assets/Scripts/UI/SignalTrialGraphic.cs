@@ -9,7 +9,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     private string kind;
     private List<SignalTrial.Pulse> pulses;
     private Rect drawingRect;
-    private readonly Color ink = new Color(.12f, .19f, .20f);
+    internal Color ink = new Color(.12f, .19f, .20f); // kitaptaki hedef kaydı izi kırmızı-kahve çizer
     public static bool IsNote(NotebookBlockData note) => note != null && (MixtureGraphic.IsNote(note) || SignalTrial.IsPart(note.itemID)
         || (note.itemID ?? "").StartsWith("signal-result") || (note.itemID ?? "").StartsWith("signal-target")
         || ((note.itemID ?? "").StartsWith("signal-note/") && note.itemID != "signal-note/"));

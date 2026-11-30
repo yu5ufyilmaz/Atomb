@@ -99,6 +99,18 @@ Devam Et, seçimi yeniden yapmaz: puzzleın kayıtlı kopyasını, kitap/sayfa y
 
 Atölye ve blockout normal kayıt dosyasını kullanmaz. Çalışma laboratuvarında geliştirme için `sessionOnly` açıktır. Paketlenmiş oyunun Splash girişini bu havuzlu laboratuvara taşımak ve kalıcı kaydı etkinleştirmek için **Senzora → Puzzle Atölyesi → Paket Girişini Kur** vardır; eski ana sahne üzerine yazılmaz. **Paket Girişini Doğrula** hangi girişin etkin olduğunu bildirir.
 
+## Hedef Önizleme
+
+**Senzora → Puzzle Atölyesi → Hedef Önizleme → Aç** bütün kayıtlı hedefleri (havuzdaki ve havuz dışı `PuzzleDefinitionSO` assetleri, BlindLaboratory arşivleri ve eğitim hedefi; kaydedilmemiş taslaklar hariç) tür ve kısa özetle listeler. Bir hedefe tıkla, **Spawn**'a bas:
+
+- Play kapalıysa `scn_LaboratorySynthesis` açılır, Play'e girilir, gerçek Yeni Oyun (eğitimsiz) başlar ve oturum yalnız bu hedefle `StartNewSession` üzerinden kurulur. İlk giriş 1–2 dakika sürer. Atölye sahnesi kullanılmaz: orada el yazısı defter ve basılı kitap sayfaları yoktur.
+- Play açıksa Play'den çıkmadan oturum yeni hedefle yeniden başlar. Kitaplar ve kartlar her seferinde gerçek dağıtımla yerleşir.
+- `previewPuzzle` yalnız Play kopyasında değişir; sahne dosyası ve kullanıcı kaydı değişmez (`sessionOnly` açılır).
+
+Pencere hedefin ve her kaynak kartın kitap · raf · sayfa yerini gösterir; satırdaki **aç** o kitabı o sayfada açar. **Kitapta göster** hedef sayfasını açar. **Defter: Hedefler / Parçalar / Bilgiler** hedefi ve kaynaklarını gerçek defter bırakma yolundan toplayıp defteri o sekmede açar. **Tahtada göster** hedefi tahtaya asar ve belge panosunu ipuçlarıyla açar. **Sıfırla** spawn anındaki yerleşime döner, hiçbir şey toplanmamış olur.
+
+**Tümünü yakala** (veya işaretlileri) her hedef için `outputs/target-preview/<asset>-kitap.png`, `-defter.png`, `-tahta.png` kaydeder; sonuçlar `results.txt` dosyasına ve listedeki durum satırına yazılır, klasör açılır. Kurulamayan hedef listede hatasıyla görünür. Her eylemin menüde de karşılığı vardır. Kod: `Assets/Scripts/Editor/TargetPreviewWindow.cs`.
+
 ## Taslak güvenliği
 
 Asıl asseti doğrudan düzenlemek yerine çalışma kopyası kullanılır. Kaydetmeden Yeni/Aç/Kapat yaparsan değişen taslak `UserSettings/PuzzleWorkshop/drafts.json` altında korunur. **Başlangıç → Korunan taslaklar → Devam Et** ile geri al. Bu yerel kurtarma dosyası proje asseti veya oyun havuzu değildir; projeyi başkasına aktarırken puzzleları Kaydet ile assete dönüştür.

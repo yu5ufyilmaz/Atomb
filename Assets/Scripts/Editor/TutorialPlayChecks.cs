@@ -176,15 +176,8 @@ public static class TutorialPlayChecks
             .First(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == "tutorial/ports");
         DropAwayFromNotebook(workspace, clue, handlePoint);
         Require(docs.IsDocumentPanelOpen && !lesson.boardStep.HasTriggered, "Kart sabitlemek tahta dersini atladı.");
-        // Confirm the visible handle wins the actual UI raycast before invoking its button.
-        var window = Field<RectTransform>(workspace, "notebookWindow");
-        Vector2 oldWindow = window.anchoredPosition; window.anchoredPosition += Vector2.down * 1000; Canvas.ForceUpdateCanvases();
-        var hits = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = handlePoint }, hits);
-        Require(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(handle), "Pano kapatma kontrolü tıklanamıyor.");
-        handle.GetComponent<Button>().onClick.Invoke(); window.anchoredPosition = oldWindow;
+        // Pano açık kalır: parçalar ortadaki boş alana bırakılır, kapatma adımı yok.
         yield return new WaitForSeconds(.35f);
-        Require(!docs.IsDocumentPanelOpen && !Field<RectTransform>(docs, "shadeViewport").gameObject.activeInHierarchy, "Pano kapatılınca gövde/girdi kaldı.");
         var parts = new List<DraggableFormula>();
         for (int i = 0; i < 3; i++)
         {
@@ -192,11 +185,13 @@ public static class TutorialPlayChecks
             Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id); Canvas.ForceUpdateCanvases();
             var note = Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
                 .First(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == id);
-            Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.76f - i * .25f, .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
+            Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.62f - i * .17f, .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
             Vector2 pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
             var before = new HashSet<DraggableFormula>(board.boardTransform.GetComponentsInChildren<DraggableFormula>());
             DropAwayFromNotebook(workspace, note, pointer);
             parts.Add(board.boardTransform.GetComponentsInChildren<DraggableFormula>().Single(p => !before.Contains(p)));
+            Require(docs.IsDocumentPanelOpen && Vector2.Distance(board.boardTransform.InverseTransformPoint(parts[i].transform.position), local) < .05f,
+                "Pano açıkken parça rehber yuvasına inmedi: " + id);
         }
         board.AttemptSynthesis(); Require(!experiment.LastReading.MeetsTarget && !lesson.boardStep.HasTriggered, "Bağlanmamış parçalar doğru ölçüm sayıldı.");
         yield return null;
@@ -216,7 +211,19 @@ public static class TutorialPlayChecks
         yield return null;
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Ölçüm kartı rehberi");
         SignalTrialPlayChecks.CollectOutput();
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-board-pano.png"); yield return null; yield return null; // defter de açık: üst şeritteki pano görünür
         workspace.ToggleNotebook(); yield return new WaitForSeconds(.35f);
+        // Confirm the visible handle wins the actual UI raycast; closing the pano must not move the built parts.
+        var window = Field<RectTransform>(workspace, "notebookWindow");
+        Vector2 oldWindow = window.anchoredPosition; window.anchoredPosition += Vector2.down * 1000; Canvas.ForceUpdateCanvases();
+        var hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = handlePoint }, hits);
+        Require(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(handle), "Pano kapatma kontrolü tıklanamıyor.");
+        var placed = parts.Select(p => p.transform.position).ToList();
+        handle.GetComponent<Button>().onClick.Invoke(); window.anchoredPosition = oldWindow;
+        yield return new WaitForSeconds(.35f);
+        Require(!docs.IsDocumentPanelOpen && !Field<RectTransform>(docs, "shadeViewport").gameObject.activeInHierarchy, "Pano kapatılınca gövde/girdi kaldı.");
+        Require(parts.Select(p => p.transform.position).SequenceEqual(placed), "Panoyu kapatmak parçaları kaydırdı.");
         ScreenCapture.CaptureScreenshot("Temp/tutorial-board.png");
         interaction.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.boardStep.HasTriggered, "Tahta dersi çıkışı");
         Debug.Log("TUTORIAL PLAY STAGE PASS: real board, close button, ports, measurement and archived output");
@@ -495,7 +502,7 @@ public static class TutorialPlayChecks
         float endShown = Time.realtimeSinceStartup - endStart;
         Require(endSeen.Count == 2 && endShown >= endLines.Sum(s => s.duration) - .5f, $"Eğitim sonu düşüncesi yarıda kesildi ({endSeen.Count} satır, {endShown:F1} sn).");
         Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
-        Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → closed panel → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
+        Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → parts built with the pano open → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
     }
 
     // Direniş gerçek fare deltasını okur; sanal fare çekişin tersine sürerek oyuncu gibi kazanır.

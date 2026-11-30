@@ -29,8 +29,6 @@ public sealed partial class ChalkboardTutorial
                 NotebookWorkspaceController.ScreenPoint(documents.TargetSlot), ToBoard);
         else if (!HasPinnedCards)
             workspace.GuideNote(n => n.itemID == "tutorial/ports", "Bilgiler", BoardPoint(.5f, .6f), ToBoard);
-        else if (!panelWasClosed)
-            Mark(workspace, documents.PanelHandle, "BELGELERİ TOPLA");
         else if (!HasCorrectReading)
             GuideCircuit(workspace);
         else if (!HasStoredReading)
@@ -48,8 +46,8 @@ public sealed partial class ChalkboardTutorial
             string id = chain[i];
             if (parts.Any(p => p.formulaData?.itemID == id)) continue;
             workspace.GuideNote(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id, "Parçalar",
-                // .62: kapalı hedef kartı 120 px uzadı; .72'de ilk yuva kartın alt kenarına düşüp bırakmayı reddettiriyordu.
-                BoardPoint(.76f - i * .25f, .62f), ToBoard);
+                // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
+                BoardPoint(.62f - i * .17f, .62f), ToBoard);
             return;
         }
         for (int i = 0; i + 1 < chain.Length; i++)

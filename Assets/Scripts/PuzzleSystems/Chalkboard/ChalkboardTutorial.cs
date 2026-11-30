@@ -23,7 +23,6 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     public InteractableDoor officeDoor;
     public EventLogicController doorStep, valveRoomStep, valveStep;
     public SignalCondition doorLocked, valvePracticed, breakerRestored;
-    private bool panelWasClosed;
     private bool sawBreakerTrip;
     private bool valveUsed;
     private string lessonFingerprint;
@@ -60,7 +59,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
                     new NotebookBlockData { blockType = NotebookBlockType.Quest, questID = QuestID,
                         title = puzzle.title, description = puzzle.description, itemID = puzzle.TargetVisual },
                     new NotebookBlockData { blockType = NotebookBlockType.RuleClue, questID = QuestID, itemID = "tutorial/ports",
-                        title = "BAĞLANTI SIRASI", description = "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; BELGELERİ TOPLA ile çalışma alanını aç." }
+                        title = "BAĞLANTI SIRASI", description = "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur." }
                 } },
             // Dört aygıt kartı (DeskParts) PrepareLesson'da masa kitabının kendi sayfalarından buraya taşınır.
             new BookWorkspacePage { pageIndex = 1, title = "AYGITLARI TOPLA",
@@ -157,7 +156,6 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     {
         if (research?.Content == null || preparedSessionID == research.SessionID) return;
         preparedSessionID = research.SessionID;
-        panelWasClosed = false;
         targetSeenFor = 0; flashlightStarted = false;
         sawBreakerTrip = valveUsed = false;
         var puzzle = CreatePuzzle();
@@ -177,6 +175,16 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             // Arşivin kendi N-12 kartı yerinde kalır (kaynakçası onu gösterir); dersin kartı ayrı bir kopyadır.
             var sample = TakeCard(lessonBook, SignalTrial.Narrow);
             sample.instanceID = QuestID + "/part/" + SignalTrial.Narrow; // defter hedef sayfası bu kopyanın kitabını gösterir
+            // Kartları alınan masa kitabı sayfaları boşalır; sondaki boş sayfalar atılır ki son yayılım boş açılmasın.
+            // Yalnız sondakiler: dolu sayfaların indeksi (sourceReferences) değişmez. Sayfa sayısı ResearchPuzzleTrial'daki gibi çifte yuvarlanır.
+            var deskPages = lessonBook.synthesisPages;
+            while (deskPages.Count > 1)
+            {
+                var last = deskPages.OrderBy(p => p.pageIndex).Last();
+                if (last.blocks != null && last.blocks.Count > 0) break;
+                deskPages.Remove(last);
+            }
+            lessonBook.totalPages = Mathf.Max(2, (deskPages.Count + 1) / 2 * 2);
             research.AddTutorial(puzzle, lessonBook, pages);
             research.InsertPages(sampleBook, CreateSamplePages(sample));
         }
@@ -246,9 +254,6 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             else if (sawBreakerTrip) breakerRestored.ReceiveSignal();
         }
         if (!sampleStep.HasTriggered || boardStep.HasTriggered) return;
-        // Hedef artık panoyu açmaz; yalnız hedefi takmak "panoyu topla" adımını atlatmamalı.
-        if (!research.Board.EnsureDocuments().IsDocumentPanelOpen && HasPinnedCards)
-            panelWasClosed = true;
         if (HasCorrectReading && GameManager.Instance.activeInteraction == null)
         {
             EnsureStoredReading();
@@ -285,7 +290,6 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         TutorialManager.Instance?.CompleteTutorial();
     }
     public const string EndSubtitleID = "thought_tutorial_end";
-    internal bool PanelWasClosed => panelWasClosed;
     internal bool SawBreakerTrip => sawBreakerTrip;
 
 }

@@ -35,15 +35,15 @@ public static class PlaytestNotebookBoardChecks
         Require(title.rectTransform.anchoredPosition.x + title.textBounds.max.x < toggle.rectTransform.anchoredPosition.x + toggle.textBounds.min.x,
             code + " title runs under the toggle label.");
         Require(toggle.textInfo.lineCount <= 2 && WholeWords(toggle), code + " toggle '" + toggle.text + "' breaks mid-word.");
-        string values = "";
-        if (kind == PuzzleKind.ColorMixture)
+        // Gereklilikler satırlarındaki her yazı kendi alanına sığar (iki dilde); en küçük punto raporlanır.
+        float smallest = float.MaxValue;
+        foreach (var label in Field<RectTransform>(documents, "targetArea").Find("Tahtadaki Gereklilikler").GetComponentsInChildren<TextMeshProUGUI>())
         {
-            var label = diagram.GetComponentsInChildren<TextMeshProUGUI>().First(t => t.name == "Karışım Değerleri");
-            label.ForceMeshUpdate();
-            Require(label.textInfo.lineCount == 2 && label.textBounds.size.x <= label.rectTransform.rect.width + 1,
-                code + " mixture values not two fitting lines: " + label.textInfo.lineCount + " lines, " + label.textBounds.size.x + " > " + label.rectTransform.rect.width);
-            values = ", values " + label.fontSize.ToString("0.#") + "pt";
+            label.ForceMeshUpdate(); if (label.text.Length == 0) continue;
+            Require(label.textBounds.size.x <= label.rectTransform.rect.width + 1, code + " requirement '" + label.text + "' overflows: " + label.textBounds.size.x + " > " + label.rectTransform.rect.width);
+            smallest = Mathf.Min(smallest, label.fontSize * label.rectTransform.lossyScale.x / Field<RectTransform>(documents, "targetArea").lossyScale.x);
         }
+        string values = ", requirements min " + smallest.ToString("0.#") + "px";
         Log("header " + kind + " " + code + " PASS: title " + title.textInfo.lineCount + " lines " + title.fontSize.ToString("0.#") + "pt, toggle " + toggle.textInfo.lineCount + " lines " + toggle.fontSize.ToString("0.#") + "pt" + values);
     }
 
@@ -150,13 +150,18 @@ public static class PlaytestNotebookBoardChecks
             documents.SetDocumentPanelOpen(false, true);
             var layout = new SynthesisBoardSaveData(); documents.SaveLayout(layout); documents.LoadLayout(layout); documents.Refresh();
             yield return null; Canvas.ForceUpdateCanvases();
-            Require(Mathf.Approximately(card.rect.height, 120), kind + " collapsed card height " + card.rect.height);
-            Require(diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf, kind + " collapsed card must show the drawing and hide the clue text.");
-            var r = diagram.rectTransform; Vector2 lo = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.min)), hi = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.max));
-            Require(card.rect.Contains(lo) && card.rect.Contains(hi), kind + " drawing leaves the collapsed card.");
+            // Pano kapalıyken başlığın altında Gereklilikler: karışımda üç ölçü satırı, sinyalde yalnız izin şekli (tepe kartları açık formda); şema ve ipucu metni gizli.
+            var requirements = (RectTransform)card.Find("Tahtadaki Gereklilikler");
+            Require(requirements != null && !diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf, kind + " collapsed card must show the requirements, not the drawing or clue text.");
+            Require(card.rect.height <= 200, kind + " collapsed card too tall: " + card.rect.height);
+            var r = requirements; Vector2 lo = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.min)), hi = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.max));
+            Require(card.rect.Contains(lo) && card.rect.Contains(hi), kind + " requirements leave the collapsed card.");
             if (kind == PuzzleKind.ColorMixture)
-                Require(diagram.GetComponentsInChildren<TMP_Text>().Any(t => t.name == "Karışım Değerleri" && t.text.Length > 0), "Colour target values missing on the collapsed card.");
-            else Require(diagram.GetComponentInChildren<SignalTrialGraphic>() != null, "Signal drawing missing on the collapsed card.");
+                Require(requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.text.Contains("%")) >= 4, "Colour shares/density missing on the collapsed card.");
+            else Require(requirements.Find("Hedef Formu/Arşiv Kaydı")?.GetComponentInChildren<SignalTrialGraphic>() != null
+                && !requirements.GetComponentsInChildren<RectTransform>().Any(t => t.name.StartsWith("Tepe "))
+                && requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.color == new Color(.55f, .2f, .1f) && t.text.Length == 1) == PuzzleSimulation.Normalize(puzzle.target).Count,
+                "Collapsed signal card must show the trace with one number per peak and no peak cards.");
             Log("collapsed " + kind + " PASS: " + puzzle.title);
             // Başlık tek satır, düğme yalnız boşluktan bölünür, karışım değerleri iki sabit satır: iki dilde.
             string language = GameLocalization.CurrentCode;
@@ -181,7 +186,7 @@ public static class PlaytestNotebookBoardChecks
             }
             GameLocalization.SetLanguage(language); yield return null;
             documents.SetDocumentPanelOpen(true, true); yield return null;
-            Require(Mathf.Approximately(card.rect.height, 246) && directions.gameObject.activeSelf, kind + " expanded card changed.");
+            Require(card.Find("Tahtadaki Hedef Formu") != null || Mathf.Approximately(card.rect.height, 246) && directions.gameObject.activeSelf, kind + " expanded card changed.");
             yield return Shot("expanded-" + kind);
             documents.SetDocumentPanelOpen(false, true);
         }

@@ -181,7 +181,8 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     private DraggableFormula CreateFormula(FormulaItemSO data, Vector3 point, bool synthesized)
     {
         if (!HasValidPrefab(data) || boardTransform == null) return null;
-        Vector3 local = ClampToBoardArea(boardTransform.InverseTransformPoint(point));
+        // Araştırma tahtasında yeni parça da sürüklenen parça gibi kenar payıyla sütunların dışında kalır.
+        Vector3 local = ClampMoleculeToBoardArea(null, boardTransform.InverseTransformPoint(point));
         local.z = 0.02f;
         GameObject instance = Instantiate(data.chalkPrefab, boardTransform.TransformPoint(local), boardTransform.rotation, boardTransform);
         try
@@ -206,8 +207,8 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
 
     public Vector3 ClampToBoardArea(Vector3 localPos)
     {
-        localPos.x = Mathf.Clamp(localPos.x, minBounds.x, WorkingMaxX);
-        localPos.y = Mathf.Clamp(localPos.y, minBounds.y, maxBounds.y);
+        localPos.x = Mathf.Clamp(localPos.x, WorkingMinX, WorkingMaxX);
+        localPos.y = Mathf.Clamp(localPos.y, minBounds.y, WorkingMaxY);
         return localPos;
     }
 
@@ -215,8 +216,8 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     {
         if (IndividualPartMovement)
         {
-            proposedLocalPos.x = Mathf.Clamp(proposedLocalPos.x, minBounds.x + padding, WorkingMaxX - padding);
-            proposedLocalPos.y = Mathf.Clamp(proposedLocalPos.y, minBounds.y + padding, maxBounds.y - padding);
+            proposedLocalPos.x = Mathf.Clamp(proposedLocalPos.x, WorkingMinX + padding, WorkingMaxX - padding);
+            proposedLocalPos.y = Mathf.Clamp(proposedLocalPos.y, minBounds.y + padding, WorkingMaxY - padding);
             return proposedLocalPos;
         }
         if (root == null || boardTransform == null) return ClampToBoardArea(proposedLocalPos);
@@ -229,14 +230,16 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             low = Vector2.Min(low, new Vector2(pos.x - padding, pos.y - padding));
             high = Vector2.Max(high, new Vector2(pos.x + padding, pos.y + padding));
         }
-        if (low.x < minBounds.x) proposedLocalPos.x += minBounds.x - low.x;
+        if (low.x < WorkingMinX) proposedLocalPos.x += WorkingMinX - low.x;
         if (high.x > WorkingMaxX) proposedLocalPos.x -= high.x - WorkingMaxX;
         if (low.y < minBounds.y) proposedLocalPos.y += minBounds.y - low.y;
-        if (high.y > maxBounds.y) proposedLocalPos.y -= high.y - maxBounds.y;
+        if (high.y > WorkingMaxY) proposedLocalPos.y -= high.y - WorkingMaxY;
         return proposedLocalPos;
     }
 
     private float WorkingMaxX => documents != null ? documents.WorkingMaxX : maxBounds.x;
+    private float WorkingMinX => documents != null ? documents.WorkingMinX : minBounds.x;
+    private float WorkingMaxY => documents != null ? documents.WorkingMaxY : maxBounds.y;
 
     private void KeepFormulasInWorkingArea()
     {

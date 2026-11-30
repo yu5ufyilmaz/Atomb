@@ -16,8 +16,12 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
 
     private void OnEnable() { GameLocalization.LanguageChanged += Refresh; }
     private void OnDisable() { GameLocalization.LanguageChanged -= Refresh; }
-    public float WorkingMaxX => freeLayout ? board.maxBounds.x : surface != null
+    // Araştırma tahtasında sol sütun hedef kartı (açık formuyla), sağ sütun ölçüm cihazı + defter yuvasıdır; pano açık da kapalı da parçalar aynı ortada kalır.
+    public float WorkingMaxX => freeLayout ? board.maxBounds.x - LeftColumn / PixelsPerUnit : surface != null
         ? surface.localPosition.x - surface.rect.width * surface.localScale.x * .5f - .18f : board.maxBounds.x;
+    public float WorkingMinX => freeLayout ? board.minBounds.x + RightColumn / PixelsPerUnit : board.minBounds.x;
+    // Üstteki pano şeridinin bandı pano kapalıyken de boş kalır; açılınca hiçbir parça altında kalmaz, hiçbir şey kaymaz.
+    public float WorkingMaxY => freeLayout ? board.maxBounds.y - TopBand / PixelsPerUnit : board.maxBounds.y;
 
     public void Initialize(ChalkboardManager manager)
     {
@@ -80,15 +84,15 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
     // İki temizleme düğmesi: tahta (parçalar + tebeşir) ve mantar pano (sabitlenen kayıtlar).
     private void AddClearButtons(Vector2 center)
     {
-        ClearButton(new Vector2(center.x - 68, center.y), "TAHTAYI TEMİZLE", board.ClearChalkboard);
-        ClearButton(new Vector2(center.x + 68, center.y), "PANOYU TEMİZLE", board.ClearPinnedInformation);
+        ClearButton(surface, new Vector2(center.x - 68, center.y), "TAHTAYI TEMİZLE", board.ClearChalkboard);
+        ClearButton(surface, new Vector2(center.x + 68, center.y), "PANOYU TEMİZLE", board.ClearPinnedInformation);
     }
 
-    private void ClearButton(Vector2 position, string label, UnityEngine.Events.UnityAction action)
+    private void ClearButton(Transform parent, Vector2 position, string label, UnityEngine.Events.UnityAction action, float width = 130, float height = 26)
     {
-        var button = Paper(surface, label, position, new Vector2(130, 26), new Color(.63f, .71f, .72f));
+        var button = Paper(parent, label, position, new Vector2(width, height), new Color(.63f, .71f, .72f));
         button.gameObject.AddComponent<Button>().onClick.AddListener(action);
-        Text(button, label, Vector2.zero, new Vector2(124, 24), 12);
+        Text(button, label, Vector2.zero, new Vector2(width - 6, height - 2), 12);
     }
 
     public void Refresh()
@@ -200,7 +204,7 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
         if (input == null) return;
         bool active = board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         input.interactable = input.blocksRaycasts = active;
-        if (freeLayout) { UpdateDocumentShade(); if (shadeReveal > 0) UpdateResearchThreads(); }
+        if (freeLayout) { UpdateDocumentShade(); if (shadeReveal > 0) UpdateResearchThreads(); UpdateZoom(active); }
     }
 
     private void OnDestroy() { if (surface != null) { if (Application.isPlaying) Destroy(surface.gameObject); else DestroyImmediate(surface.gameObject); } }

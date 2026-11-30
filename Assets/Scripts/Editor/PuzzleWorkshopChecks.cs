@@ -233,7 +233,9 @@ public static class PuzzleWorkshopChecks
             for (int spread = 0; spread < book.totalPages / 2; spread++)
             {
                 yield return null;
-                ResearchTrialBookChecks.CollectVisible(); ResearchTrialBookChecks.CheckReadability();
+                // Dağıtım kartsız sayfa çifti bırakabilir (LaboratoryBlindPackChecks'teki gibi atlanır); eksik kart aşağıdaki arşiv kontrollerinde yakalanır.
+                if (book.GetComponentsInChildren<NotebookDraggableBlock>().Any(n => n.IsSource && ResearchTrialBookChecks.Visible(n)))
+                { ResearchTrialBookChecks.CollectVisible(); ResearchTrialBookChecks.CheckReadability(); }
                 if (spread + 1 == book.totalPages / 2) break;
                 book.NextPage();
                 end = Time.realtimeSinceStartup + 8;
@@ -269,7 +271,7 @@ public static class PuzzleWorkshopChecks
             Check(workspace.ShowCollectedPart(id), "Part missing from collected archive: " + id); Canvas.ForceUpdateCanvases();
             var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
                 .FirstOrDefault(b => !b.IsSource && b.isActiveAndEnabled && b.Data.itemID == id);
-            var local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.18f + i % 3 * .27f, .72f - i / 3 * .32f));
+            var local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.25f + i % 3 * .2f, .72f - i / 3 * .32f)); // hedef ve pano sütunları arasındaki çalışma alanı
             var pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
             float half = notebookWindow.rect.width * notebookWindow.localScale.x * .5f + 50;
             notebookWindow.anchoredPosition = new Vector2(pointer.x < Screen.width * .5f ? -half : -parent.rect.width + half, original.y); Canvas.ForceUpdateCanvases();

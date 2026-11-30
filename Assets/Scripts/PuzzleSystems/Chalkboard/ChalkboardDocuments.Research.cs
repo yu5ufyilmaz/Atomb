@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +8,15 @@ using UnityEngine.UI;
 public sealed partial class ChalkboardDocuments
 {
     private bool freeLayout, loadingLayout;
-    private RectTransform documentBoard, shadeViewport, shadeBottomBar, goalDirectionsViewport;
+    private RectTransform documentBoard, shadeViewport, shadeBottomBar, goalDirectionsViewport, targetForm;
+    // Kitaptaki hedef formunun genişliği (.82 sayfa × 500); yükseklik BİLGİ notları olmadan ölçülerin bittiği yer.
+    private static readonly Vector2 TargetFormDesign = new Vector2(410, 418);
+    // Tahta kenarından piksel: solda 270'lik hedef kartı + pay, sağda ölçüm cihazı + üstündeki defter yuvası;
+    // pano iki sütun arasında tepeden inen ince şerittir (8 üst pay + 60 şerit + 6 ara), açık defter onu örtmez.
+    private const float LeftColumn = 290, RightColumn = 186, TopBand = 74, StripHeight = 60, StripButton = 84;
+    private static readonly Vector2 NoteSize = new Vector2(84, 42), ZoomSize = new Vector2(218, 156);
+    private RectTransform zoomCard;
+    private string zoomID;
     private CanvasGroup shadeInput;
     private TextMeshProUGUI shadeToggleLabel;
     private bool shadeExpanded;
@@ -34,15 +43,17 @@ public sealed partial class ChalkboardDocuments
         canvas.renderMode = RenderMode.WorldSpace; canvas.worldCamera = Camera.main; canvas.sortingOrder = 5;
         input = obj.GetComponent<CanvasGroup>();
         BuildDocumentShade();
-        // Hedef belge panosundan bağımsızdır: pano toplansa da sol üstteki yuvada görünür kalır.
-        // Aynı kart panonun tek düğmesidir; ayrıntı ve belgeler birlikte açılıp toplanır.
-        targetArea = PinnedCard("Hedef Kartı", new Color(.93f, .85f, .62f), false);
+        // Hedef panodan bağımsızdır: pano kapalıyken de sol üstte başlık + Gereklilikler olarak görünür.
+        // Aynı kart panonun tek düğmesidir; açınca solda tam hedef formu, üstteki şeritte pano açılır.
+        targetArea = PinnedCard(surface, "Hedef Kartı", new Color(.93f, .85f, .62f), ZoomSize);
         targetArea.gameObject.AddComponent<Outline>().effectColor = new Color(.94f, .9f, .75f, .8f);
         targetArea.gameObject.AddComponent<Button>().onClick.AddListener(() => SetDocumentPanelOpen(!shadeExpanded));
         title = Text(targetArea, "", new Vector2(2, 49), new Vector2(184, 30), 14);
         title.fontStyle = FontStyles.Bold; title.fontSizeMin = 9; title.overflowMode = TextOverflowModes.Ellipsis;
-        // En uzun kelimeye ("DOCUMENTS") yetecek genişlik: iki satıra yalnız boşluktan bölünür.
-        shadeToggleLabel = Text(targetArea, "BELGELERİ AÇ", Vector2.zero, new Vector2(90, 36), 12);
+        // Başlığın yanındaki küçük düğme görünümü; tıklamayı kartın kendi düğmesi alır.
+        Paper(targetArea, "Pano Düğmesi", Vector2.zero, new Vector2(86, 32), new Color(.63f, .71f, .72f)).GetComponent<Image>().raycastTarget = false;
+        // En uzun kelimeye ("PINBOARD") yetecek genişlik: iki satıra yalnız boşluktan bölünür.
+        shadeToggleLabel = Text(targetArea, "PANOYU AÇ", Vector2.zero, new Vector2(82, 30), 12);
         shadeToggleLabel.fontStyle = FontStyles.Bold;
         diagram = new GameObject("Tahtadaki Hedef Şema", typeof(RectTransform), typeof(QuestDiagramGraphic)).GetComponent<QuestDiagramGraphic>();
         diagram.transform.SetParent(targetArea, false);
@@ -56,22 +67,24 @@ public sealed partial class ChalkboardDocuments
         hint.enableAutoSizing = false; hint.overflowMode = TextOverflowModes.Overflow;
         hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = hint.rectTransform.pivot = new Vector2(.5f, 1);
         directions.content = hint.rectTransform;
-        informationArea = Paper(documentBoard, "Kayıt Bırakma İpucu", new Vector2(documentBoard.rect.xMin + 125, documentBoard.rect.yMax - 200),
-            new Vector2(218, 38), new Color(.63f, .45f, .29f, .85f));
-        Text(informationArea, "KAYDI BU PANOYA BIRAK", Vector2.zero, new Vector2(208, 32), 12);
-        // Sol alt köşe serbest tebeşir alanıdır; düğmeler oraya, hedef kartıyla aynı sütuna gelir.
-        AddClearButtons(new Vector2(surface.rect.xMin + 149, surface.rect.yMin + 22));
+        // Boş şeridin kart alanında: kayıt tahtanın neresine bırakılırsa bırakılsın buraya takılır.
+        var cards = NoteRegion();
+        informationArea = Paper(documentBoard, "Kayıt Bırakma İpucu", new Vector2(cards.center.x, NoteRowY), new Vector2(cards.width - 20, 32), new Color(.63f, .45f, .29f, .85f));
+        Text(informationArea, "KAYDI BU PANOYA BIRAK", Vector2.zero, new Vector2(cards.width - 28, 28), 12);
+        // Tahta düğmesi hedef sütununun altında, pano düğmesi şeridin sağ ucunda.
+        ClearButton(surface, new Vector2(surface.rect.xMin + 149, surface.rect.yMin + 22), "TAHTAYI TEMİZLE", board.ClearChalkboard);
+        ClearButton(documentBoard, new Vector2(documentBoard.rect.xMax - 6 - StripButton / 2, NoteRowY), "PANOYU TEMİZLE", board.ClearPinnedInformation, StripButton, NoteSize.y);
         RefreshResearch();
         SetDocumentPanelOpen(false, true);
     }
 
     private void BuildDocumentShade()
     {
-        // Pano hedef kartının yanından iner; sağ sütun ölçüm cihazı ile defterindir, sol alt tahtada açık kalır.
-        float width = Mathf.Min(480, surface.rect.width - 306), height = surface.rect.height - 56;
+        // Pano hedef sütunu ile ölçüm/defter sütunu arasında tahtanın tepesinden iner; altındaki şerit iki durumda da çalışma alanı dışıdır.
+        float width = surface.rect.width - LeftColumn - RightColumn, height = StripHeight;
         shadeViewport = new GameObject("Stor Belge Panosu", typeof(RectTransform), typeof(RectMask2D), typeof(CanvasGroup)).GetComponent<RectTransform>();
         shadeViewport.SetParent(surface, false); shadeViewport.pivot = new Vector2(.5f, 1);
-        shadeViewport.anchoredPosition = new Vector2(surface.rect.xMin + 292 + width / 2, surface.rect.yMax - 14);
+        shadeViewport.anchoredPosition = new Vector2(surface.rect.xMin + LeftColumn + width / 2, surface.rect.yMax - 8);
         shadeViewport.sizeDelta = new Vector2(width, height);
         shadeInput = shadeViewport.GetComponent<CanvasGroup>();
         documentBoard = Paper(shadeViewport, "Bağımsız Belge Yüzeyi", new Vector2(0, -height / 2), new Vector2(width, height), new Color(.47f, .32f, .21f));
@@ -86,6 +99,9 @@ public sealed partial class ChalkboardDocuments
                 i * 137 % (int)(height - 12) - height / 2 + 6), new Vector2(2 + i % 4, 2), new Color(.24f, .15f, .08f, .3f));
             fleck.GetComponent<Image>().raycastTarget = false;
         }
+        // Kayıtların ipleri kart alanının ortasındaki bu raptiyeden uzanır; hedef kartı uzakta, ip çalışma alanını kesmesin.
+        var pin = Text(documentBoard, "●", new Vector2(NoteRegion().center.x, height / 2 - 5), new Vector2(14, 14), 12);
+        pin.name = "Pano Raptiyesi"; pin.color = new Color(.68f, .12f, .08f);
         shadeBottomBar = Paper(shadeViewport, "Stor Alt Çıtası", Vector2.zero, new Vector2(width, 10), new Color(.22f, .23f, .2f));
         shadeBottomBar.anchorMin = shadeBottomBar.anchorMax = new Vector2(.5f, 1);
     }
@@ -94,6 +110,7 @@ public sealed partial class ChalkboardDocuments
     {
         if (!freeLayout) return;
         shadeExpanded = open;
+        if (!open) CloseZoom();
         RefreshTargetCard();
         if (open) shadeViewport.gameObject.SetActive(true);
         if (immediate) shadeReveal = open ? 1 : 0;
@@ -120,19 +137,51 @@ public sealed partial class ChalkboardDocuments
         }
     }
 
-    private RectTransform PinnedCard(string name, Color tint, bool movable = true)
+    private static RectTransform PinnedCard(Transform parent, string name, Color tint, Vector2 size)
     {
-        var card = Paper(movable ? documentBoard : surface, name, Vector2.zero, new Vector2(218, 156), tint);
+        var card = Paper(parent, name, Vector2.zero, size, tint);
         var shadow = card.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0, 0, 0, .4f); shadow.effectDistance = new Vector2(3, -4);
-        if (movable)
-        {
-            var drag = card.gameObject.AddComponent<DraggableWorkspaceItem>();
-            drag.target = card; drag.workspaceBounds = documentBoard;
-        }
-        var pin = Text(card, "●", new Vector2(-93, 69), new Vector2(18, 18), 17);
+        var pin = Text(card, "●", new Vector2(-size.x / 2 + 16, size.y / 2 - 9), new Vector2(18, 18), size.x < 100 ? 12 : 17);
         pin.name = "Raptiye"; pin.color = new Color(.68f, .12f, .08f);
         return card;
+    }
+
+    // Küçük panodaki kayıt tıklanınca okunur boyda panonun soluna açılır; aynı kayda veya başka yere tıklamak kapatır.
+    private void ToggleZoom(NotebookBlockData note, string id)
+    {
+        bool same = zoomID == id; CloseZoom();
+        if (same) return;
+        zoomID = id;
+        zoomCard = PinnedCard(surface, "Büyütülmüş Kayıt / " + note.title, new Color(.79f, .86f, .86f), ZoomSize);
+        // z -8: panonun fiziksel çerçevesi tuvalden 5 birim öne çıkar; büyütülen kayıt onun da önünde durur.
+        // Şeridin altına, tıklanan kaydın hizasına açılır; şerit sınırında kalır ki hedef sütununu örtmesin.
+        float left = shadeViewport.anchoredPosition.x - shadeViewport.rect.width / 2, x = shadeViewport.anchoredPosition.x + noteCards[id].anchoredPosition.x;
+        x = Mathf.Clamp(x, left + ZoomSize.x / 2, left + shadeViewport.rect.width - ZoomSize.x / 2);
+        zoomCard.anchoredPosition3D = new Vector3(x, shadeViewport.anchoredPosition.y - StripHeight - 6 - ZoomSize.y / 2, -8);
+        zoomCard.gameObject.AddComponent<Button>().onClick.AddListener(CloseZoom);
+        var heading = Text(zoomCard, note.title, new Vector2(0, 49), new Vector2(180, 30), 14);
+        heading.fontStyle = FontStyles.Bold;
+        bool visual = SignalTrialGraphic.IsNote(note);
+        var body = Text(zoomCard, note.description, new Vector2(0, visual ? -53 : -16), new Vector2(196, visual ? 40 : 84), 12);
+        body.alignment = TextAlignmentOptions.TopLeft;
+        if (visual) SignalTrialGraphic.Add(zoomCard, note, new Vector2(.04f, .31f), new Vector2(.96f, .70f));
+        foreach (var localized in zoomCard.GetComponentsInChildren<LocalizedText>(true)) localized.RefreshBaseline();
+    }
+
+    private void CloseZoom()
+    {
+        if (zoomCard != null) RemoveResearchObject(zoomCard.gameObject);
+        zoomCard = null; zoomID = null;
+    }
+
+    private void UpdateZoom(bool active)
+    {
+        if (zoomCard == null) return;
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        bool Over(RectTransform rect) => RectTransformUtility.RectangleContainsScreenPoint(rect, mouse.position.ReadValue(), Camera.main);
+        // Küçük kart tıklaması kendi düğmesinde değiştirir; tahtanın başka yerine basmak büyütmeyi kapatır.
+        if (!active || mouse != null && mouse.leftButton.wasPressedThisFrame && !Over(zoomCard) && !noteCards.Values.Any(Over)) CloseZoom();
     }
 
     private void CaptureLayout()
@@ -147,31 +196,29 @@ public sealed partial class ChalkboardDocuments
         foreach (var card in noteCards.Values) RemoveResearchObject(card.gameObject);
         foreach (var links in noteThreads.Values) foreach (var line in links) RemoveResearchObject(line.gameObject);
         noteCards.Clear(); noteThreads.Clear();
-        var quest = board.PinnedQuest;
+        CloseZoom();
         RefreshTargetCard();
         informationArea.gameObject.SetActive(board.pinnedInformation.Count == 0);
-        informationArea.anchoredPosition = new Vector2(quest != null ? documentBoard.rect.xMax - 125 : documentBoard.rect.xMin + 125,
-            documentBoard.rect.yMax - (quest != null ? 90 : 200));
-        int index = 0;
+        var region = NoteRegion();
+        // Tek sıra, sabit sıra (kayıtlı eski serbest konumlar şeride sığmaz): az kayıtta kartlar genişler (uzun başlık iki satırda kalır),
+        // çok kayıtta 56'ya kadar daralır, sonra üst üste biner.
+        int index = 0, count = board.pinnedInformation.Count;
+        var size = new Vector2(Mathf.Clamp((region.width + 4) / Mathf.Max(1, count) - 4, 56, NoteSize.x * 1.5f), NoteSize.y);
+        float step = count > 1 ? Mathf.Min(size.x + 4, (region.width - size.x) / (count - 1)) : 0;
         foreach (var note in board.pinnedInformation)
         {
             if (string.IsNullOrEmpty(note.instanceID)) note.instanceID = Guid.NewGuid().ToString("N");
             string id = "note/" + note.instanceID;
-            var card = PinnedCard("Kayıt / " + note.title, new Color(.79f, .86f, .86f));
-            card.anchoredPosition = documentPositions.TryGetValue(id, out var position) ? position
-                // Sağdan sola iki sıra; dört karttan sonrası kaydırılarak dizilir, böylece hiçbiri tam örtülmez.
-                : new Vector2(documentBoard.rect.xMax - 125 - index / 2 % 2 * 238 - index / 4 * 16,
-                    documentBoard.rect.yMax - 90 - index % 2 * 175 - index / 4 * 16);
-            ClampDocument(card);
-            var heading = Text(card, note.title, new Vector2(0, 49), new Vector2(180, 30), 14);
-            heading.fontStyle = FontStyles.Bold;
+            var card = PinnedCard(documentBoard, "Kayıt / " + note.title, new Color(.79f, .86f, .86f), size);
+            card.anchoredPosition = new Vector2(region.xMin + size.x / 2 + index * step, NoteRowY);
             bool visual = SignalTrialGraphic.IsNote(note);
-            var body = Text(card, note.description, new Vector2(0, visual ? -53 : -16), new Vector2(196, visual ? 40 : 84), 12);
-            body.alignment = TextAlignmentOptions.TopLeft;
-            if (visual) SignalTrialGraphic.Add(card, note, new Vector2(.04f, .31f), new Vector2(.96f, .70f));
-            var remove = Paper(card, "Panodan Çıkar", new Vector2(98, 67), new Vector2(18, 18), new Color(.67f, .76f, .76f));
+            var heading = Text(card, note.title, new Vector2(2, visual ? 4 : -6), new Vector2(size.x - 14, visual ? 12 : 28), 10); // üst köşedeki raptiyenin altından başlar
+            heading.fontStyle = FontStyles.Bold; heading.fontSizeMin = 6; heading.overflowMode = TextOverflowModes.Ellipsis; // kart dışına taşmaz; tamamı büyütünce
+            if (visual) SignalTrialGraphic.Add(card, note, new Vector2(.05f, .06f), new Vector2(.95f, .45f));
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => ToggleZoom(note, id));
+            var remove = Paper(card, "Panodan Çıkar", new Vector2(size.x / 2 - 8, size.y / 2 - 8), new Vector2(14, 14), new Color(.67f, .76f, .76f));
             remove.gameObject.AddComponent<Button>().onClick.AddListener(() => board.RemoveInformation(note));
-            Text(remove, "×", Vector2.zero, new Vector2(18, 18), 13);
+            Text(remove, "×", Vector2.zero, new Vector2(14, 14), 11);
             noteCards[id] = card;
             var lines = new RectTransform[2];
             for (int i = 0; i < lines.Length; i++)
@@ -189,8 +236,11 @@ public sealed partial class ChalkboardDocuments
     {
         var quest = board.PinnedQuest;
         bool details = quest != null && shadeExpanded;
-        // Kapalıyken de hedefin şekli/rengi küçük bir özet olarak görünür; ipucu metni yalnız açıkken.
-        targetArea.sizeDelta = new Vector2(270, details ? 246 : quest != null ? 120 : 42);
+        if (targetForm != null) RemoveResearchObject(targetForm.gameObject);
+        targetForm = quest != null ? BuildTargetForm(quest, !details) : null;
+        // Kapalıyken başlık + aynı formun ölçü satırları (Gereklilikler) hep görünür; açıkken kitaptaki tam form.
+        // Çizilemeyen hedefte eski özet kalır: kapalıyken şekil/renk, açıkken ipucu metni.
+        targetArea.sizeDelta = new Vector2(270, targetForm != null ? 46 + targetForm.sizeDelta.y : details ? 246 : quest != null ? 120 : 42);
         float top = targetArea.sizeDelta.y / 2 - 23;
         // Açılan ayrıntı aşağı doğru büyür; kartın sol üst köşesi yuvada sabit kalır.
         targetArea.anchoredPosition = new Vector2(surface.rect.xMin + 149, surface.rect.yMax - 6 - targetArea.sizeDelta.y / 2);
@@ -201,15 +251,18 @@ public sealed partial class ChalkboardDocuments
         targetPin.GetComponent<RectTransform>().anchoredPosition = new Vector2(-targetArea.rect.width / 2 + 16, targetArea.rect.height / 2 - 9);
         if (quest != null) GameLocalization.SetFormat(title, "HEDEF / {0}", quest.title);
         else GameLocalization.Set(title, "HEDEFİ BURAYA BIRAK");
-        title.color = hint.color = shadeToggleLabel.color = quest != null ? new Color(.12f, .15f, .13f) : new Color(.94f, .9f, .75f);
+        title.color = hint.color = quest != null ? new Color(.12f, .15f, .13f) : new Color(.94f, .9f, .75f);
+        shadeToggleLabel.color = new Color(.12f, .15f, .13f); // düğme zemini hep açık renk
         title.rectTransform.anchoredPosition = quest == null ? new Vector2(-38, 8) : new Vector2(-37, top);
         title.rectTransform.sizeDelta = quest == null ? new Vector2(172, 22) : new Vector2(146, 34);
         // Başlık 11 puntoda tek satıra sığıyorsa tek satır kalır; uzun başlık iki satıra kırılır (en küçük 9, en son üç nokta).
         title.fontSize = title.fontSizeMax; // ölçü önceki otomatik küçültmeden değil, tam boydan alınır
         title.textWrappingMode = title.GetPreferredValues(title.text).x * 11 / title.fontSizeMax <= title.rectTransform.rect.width
             ? TextWrappingModes.NoWrap : TextWrappingModes.Normal;
-        GameLocalization.Set(shadeToggleLabel, shadeExpanded ? "BELGELERİ TOPLA" : "BELGELERİ AÇ");
+        GameLocalization.Set(shadeToggleLabel, shadeExpanded ? "PANOYU KAPAT" : "PANOYU AÇ");
         shadeToggleLabel.rectTransform.anchoredPosition = new Vector2(85, quest != null ? top : 0);
+        var button = (RectTransform)targetArea.Find("Pano Düğmesi");
+        button.anchoredPosition = shadeToggleLabel.rectTransform.anchoredPosition;
         GameLocalization.Set(hint, quest != null ? board.practiceQuest?.clueSummary ?? "Kayıtları karşılaştır." : "Defter > Hedefler");
         goalDirectionsViewport.gameObject.SetActive(true);
         goalDirectionsViewport.anchoredPosition = quest != null ? new Vector2(0, -60) : new Vector2(-38, -10);
@@ -221,19 +274,41 @@ public sealed partial class ChalkboardDocuments
         hint.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
             Mathf.Max(goalDirectionsViewport.rect.height, hint.preferredHeight + 2));
         hint.alignment = quest != null ? TextAlignmentOptions.TopLeft : TextAlignmentOptions.Center;
-        goalDirectionsViewport.gameObject.SetActive(quest == null || details);
+        goalDirectionsViewport.gameObject.SetActive(quest == null || details && targetForm == null);
+        title.gameObject.SetActive(targetForm == null || !details); // açık formun kendi başlığı ve HEDEF mührü var
+        if (targetForm != null) targetForm.anchoredPosition = new Vector2(0, targetArea.sizeDelta.y / 2 - 40 - targetForm.sizeDelta.y / 2);
         diagram.rectTransform.sizeDelta = new Vector2(246, 66);
         diagram.rectTransform.anchoredPosition = new Vector2(0, details ? 47 : -20);
-        diagram.gameObject.SetActive(quest != null);
+        diagram.gameObject.SetActive(quest != null && targetForm == null);
         if (quest != null) diagram.SetQuest(quest);
         // Karışım değerleri iki sabit satır (yoğunluk + miktar / pigment): satır içinde kırılmaz, sığmazsa küçülür.
         foreach (var values in diagram.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (values.name == "Karışım Değerleri") { values.textWrappingMode = TextWrappingModes.NoWrap; values.rectTransform.anchorMin = new Vector2(.31f, .06f); }
     }
 
+    // Kaynakça defterin Hedefler sayfasında; tahta yalnız ölçüleri okunacak boyda basar, BİLGİ notları sığmadığı için yok.
+    // Gereklilikler aynı formun yalnız ölçü satırlarıdır; tasarım genişliği aynı, boyu satırların bittiği yer.
+    private RectTransform BuildTargetForm(SynthesisQuestData quest, bool requirements)
+    {
+        var design = !requirements ? TargetFormDesign : new Vector2(TargetFormDesign.x, quest.puzzleKind == PuzzleKind.ColorMixture
+            ? BookPageBlockSurface.MixtureRowsHeight : BookPageBlockSurface.SignalRowsHeight);
+        var form = (RectTransform)new GameObject(requirements ? "Tahtadaki Gereklilikler" : "Tahtadaki Hedef Formu", typeof(RectTransform)).transform;
+        form.SetParent(targetArea, false); form.sizeDelta = new Vector2(262, 262 * design.y / design.x);
+        var notebook = NotebookWorkspaceController.Instance;
+        TMP_FontAsset heading = notebook?.PrintedFont(true), body = notebook?.PrintedFont(false);
+        if (heading == null) heading = title.font; if (body == null) body = hint.font;
+        if (BookPageBlockSurface.BuildTargetForm(form, quest, quest.title, board.practiceQuest?.clueSummary, design, false, false, heading, body, requirements))
+        {
+            foreach (var localized in form.GetComponentsInChildren<LocalizedText>(true)) localized.RefreshBaseline();
+            return form;
+        }
+        RemoveResearchObject(form.gameObject);
+        return null;
+    }
+
     private void UpdateResearchThreads()
     {
-        Vector2 start = documentBoard.InverseTransformPoint(targetArea.Find("Raptiye").position);
+        Vector2 start = documentBoard.InverseTransformPoint(documentBoard.Find("Pano Raptiyesi").position);
         foreach (var pair in noteThreads)
         {
             Vector2 end = documentBoard.InverseTransformPoint(noteCards[pair.Key].Find("Raptiye").position);
@@ -249,37 +324,24 @@ public sealed partial class ChalkboardDocuments
         }
     }
 
-    private void ClampDocument(RectTransform card)
-    {
-        var p = card.anchoredPosition; var r = documentBoard.rect; var half = card.rect.size * .5f;
-        p.x = Mathf.Clamp(p.x, r.xMin + half.x + 4, r.xMax - half.x - 4);
-        p.y = Mathf.Clamp(p.y, r.yMin + half.y + 4, r.yMax - half.y - 4);
-        card.anchoredPosition = p;
-    }
+    // Şeridin kart alanı (documentBoard yerelinde): sol pay 6, sağda PANOYU TEMİZLE düğmesi; kartlar raptiye/ip için üstten 9 aşağıda.
+    private Rect NoteRegion() { var r = documentBoard.rect; return Rect.MinMaxRect(r.xMin + 6, r.yMin, r.xMax - 12 - StripButton, r.yMax); }
+    private float NoteRowY => documentBoard.rect.yMax - 9 - NoteSize.y / 2;
 
     public bool TryDropDocument(NotebookBlockData note, Vector2 screenPosition)
     {
         if (!freeLayout || !board.isMachineActive || (GameManager.Instance != null && GameManager.Instance.isGamePaused)) return false;
         bool overHandle = RectTransformUtility.RectangleContainsScreenPoint(targetArea, screenPosition, Camera.main);
         if (!overHandle && !board.TryGetBoardPoint(screenPosition, out _)) return false;
-        bool placeAtPointer = shadeExpanded && !overHandle && RectTransformUtility.RectangleContainsScreenPoint(documentBoard, screenPosition, Camera.main);
-        RectTransform card;
         if (note.blockType == NotebookBlockType.Quest)
         {
             // Hedef nereye bırakılırsa bırakılsın sabit yuvaya oturur; belge panosunu açmaz.
             var quest = NotebookWorkspaceController.FindQuest(note.questID);
             return quest != null && board.TryPinQuest(quest);
         }
-        else if (note.blockType == NotebookBlockType.RuleClue)
-        {
-            if (!board.TryPinInformation(note)) return false;
-            var pinned = board.pinnedInformation.Find(n => n.questID == note.questID && n.title == note.title && n.description == note.description);
-            card = noteCards["note/" + pinned.instanceID];
-        }
-        else return false;
-        if (placeAtPointer && RectTransformUtility.ScreenPointToLocalPointInRectangle(documentBoard, screenPosition, Camera.main, out var local))
-            card.anchoredPosition = local;
-        ClampDocument(card); CaptureLayout(); UpdateResearchThreads();
+        // Kayıt tahtanın neresine bırakılırsa bırakılsın panodaki sıradaki yere takılır; kapalı pano açılır, orta alan boş kalır.
+        if (note.blockType != NotebookBlockType.RuleClue || !board.TryPinInformation(note)) return false;
+        CaptureLayout(); UpdateResearchThreads();
         SetDocumentPanelOpen(true);
         return true;
     }

@@ -191,8 +191,8 @@ public static class LaboratoryBlindPackChecks
                 Require(workspace.ShowCollectedPart(id), "A required part cannot be collected from the books."); Canvas.ForceUpdateCanvases();
                 var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
                     .FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == id);
-                // Raptiyeli hedef kartı tahtanın sol üstünü kaplar; oyuncu da parçayı kartın üstüne bırakamaz, yuvayı aşağı kaydır.
-                Vector2 slot = new Vector2(.18f + i % 3 * .27f, .72f - i / 3 * .32f), pointer;
+                // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; karta denk gelirse aşağı kaydır.
+                Vector2 slot = new Vector2(.25f + i % 3 * .2f, .72f - i / 3 * .32f), pointer;
                 float half = notebookWindow.rect.width * notebookWindow.localScale.x * .5f + 50;
                 while (true)
                 {

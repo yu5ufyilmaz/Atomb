@@ -29,10 +29,11 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
             case Context.LeaveBook: return interaction == lesson.lessonBook;
             case Context.Board: return interaction != lesson.lessonBook && !board.isMachineActive;
             case Context.Pin: return board.isMachineActive && !lesson.HasPinnedCards;
-            case Context.ClearBoard: return board.isMachineActive && lesson.HasPinnedCards && !lesson.PanelWasClosed;
-            case Context.Build: return board.isMachineActive && lesson.HasPinnedCards && lesson.PanelWasClosed && !lesson.HasCorrectReading;
-            case Context.Store: return board.isMachineActive && lesson.HasPinnedCards && lesson.PanelWasClosed && lesson.HasCorrectReading && !lesson.HasStoredReading;
-            case Context.LeaveBoard: return board.isMachineActive && lesson.HasPinnedCards && lesson.PanelWasClosed && lesson.HasCorrectReading && lesson.HasStoredReading;
+            // Pano artık çalışma alanını örtmüyor; "belgeleri topla" adımı yok. Değer sahnede serileşik olduğu için enum'da kalır, cue hiç konuşmaz.
+            case Context.ClearBoard: return false;
+            case Context.Build: return board.isMachineActive && lesson.HasPinnedCards && !lesson.HasCorrectReading;
+            case Context.Store: return board.isMachineActive && lesson.HasPinnedCards && lesson.HasCorrectReading && !lesson.HasStoredReading;
+            case Context.LeaveBoard: return board.isMachineActive && lesson.HasPinnedCards && lesson.HasCorrectReading && lesson.HasStoredReading;
             case Context.Turing: return interaction != terminal;
             case Context.Insert: return interaction == terminal && !terminal.IsReadingMeasurement && !terminal.MeasurementRejected && !terminal.HasReadMeasurement;
             case Context.Reader: return interaction == terminal && terminal.IsReadingMeasurement;

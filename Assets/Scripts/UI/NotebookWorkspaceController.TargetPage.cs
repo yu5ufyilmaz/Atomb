@@ -15,6 +15,11 @@ public partial class NotebookWorkspaceController
     private static readonly Color DoneInk = new Color(.06f, .43f, .34f), MissingInk = new Color(.52f, .31f, .04f), PenInk = new Color(.10f, .16f, .20f);
     private static readonly Vector2[] PenArrow = { new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(.62f, .95f), new Vector2(1, .5f), new Vector2(.62f, .05f) };
     private static readonly Vector2[] PenTick = { new Vector2(.05f, .55f), new Vector2(.38f, .12f), new Vector2(1.05f, 1.1f) };
+    private static readonly Vector2[] PenBox = { new Vector2(.01f, .03f), new Vector2(0, .985f), new Vector2(.99f, 1), new Vector2(1, .01f), new Vector2(-.005f, .025f) };
+    // Caveat aynı puntoda basılı yazıdan küçük görünür; defterdeki etiketler bu oranla büyür.
+    private const float HandwritingScale = 1.3f;
+    // Tik sesi yalnız aynı hedefin sayfası açıkken yeni kutu tiklenince; sayfa/sekme değişimi sessizdir.
+    private string tickedTarget; private int tickedBoxes;
 
     private sealed class TargetItem { public string title; public NotebookBlockData note; public string book; }
     // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not, aygıt sırasıyla).
@@ -122,6 +127,9 @@ public partial class NotebookWorkspaceController
             foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
                 Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));
         }
+        int ticked = spots.Sum(s => s.boxes.Count(b => b));
+        if (target != null && target.questID == tickedTarget && ticked > tickedBoxes && targetPanel.gameObject.activeInHierarchy) StartCoroutine(PencilTickLater());
+        tickedTarget = target?.questID; tickedBoxes = ticked;
 
         if (target != null)
         {
@@ -141,13 +149,13 @@ public partial class NotebookWorkspaceController
         if (puzzle != null)
         {
             Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 6), PenInk, 1.4f, .4f, 3);
-            var next = Label(targetContent, "", Vector2.zero, new Vector2(400, 22), 18);
+            var next = Label(targetContent, "", Vector2.zero, new Vector2(400, 26), 18);
             Top(next.rectTransform, new Vector2(16, -y)); next.alignment = TextAlignmentOptions.Left;
             var missing = spots.Find(s => s.boxes.Contains(false));
             if (missing != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", missing.where);
             else GameLocalization.Set(next, "Hepsi defterde. Hedefi tahtaya sürükle.");
-            Handwrite(next, 13, 18);
-            y += 24;
+            Handwrite(next, 14, 20);
+            y += 26;
         }
 
         // GEREKENLER: yalnız "?" kutuları; numune alınınca kutu açılır. Kitap bilgisi burada yazmaz.
@@ -171,6 +179,13 @@ public partial class NotebookWorkspaceController
         targetContent.anchoredPosition = Vector2.zero;
     }
 
+    // Kalem önce notu yazar (NoteAdd), sonra kutuya tik atar; tek bırakmada kaç kutu tiklenirse tiklensin tek ses.
+    private System.Collections.IEnumerator PencilTickLater()
+    {
+        yield return new WaitForSecondsRealtime(.3f);
+        UISoundPlayer.Play(UISoundKind.PencilTick);
+    }
+
     // Yer satırı: solda el yazısıyla kitap · raf, altında "3 numune, 2 not"; sağda oradaki her şey için bir kutu.
     private float SpotRow(TargetSpot spot, float y, int index, float height)
     {
@@ -182,7 +197,7 @@ public partial class NotebookWorkspaceController
         if (spot.samples > 0) parts.Add(spot.samples + " numune");
         if (spot.notes > 0) parts.Add(spot.notes + " not");
         if (spot.devices > 0) parts.Add(spot.devices + " aygıt");
-        var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 16), Mathf.Min(13, 10 * scale));
+        var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 20), Mathf.Min(13, 10 * scale));
         Top(summary.rectTransform, new Vector2(-91, -y - 15 * scale)); summary.alignment = TextAlignmentOptions.Left;
         summary.fontStyle = FontStyles.Italic; summary.color = MissingInk;
         // Kutular sağdan sola dizilir; çok kutu varsa aralık daralır, ad sütununa taşmaz.
@@ -204,14 +219,13 @@ public partial class NotebookWorkspaceController
         if (diagram != null) { diagram.anchorMin = new Vector2(.02f, .12f); diagram.anchorMax = new Vector2(.2f, .88f); diagram.offsetMin = diagram.offsetMax = Vector2.zero; }
         var title = block.transform.Find("Başlık") as RectTransform;
         if (title != null) { title.anchorMin = new Vector2(.22f, .5f); title.anchorMax = new Vector2(1, 1); title.offsetMin = new Vector2(0, 0); title.offsetMax = new Vector2(-8, -6); }
-        var progress = Label(rect, "", new Vector2(50, -12), new Vector2(320, 18), 12);
+        var progress = Label(rect, "", new Vector2(50, -12), new Vector2(320, 22), 12);
         progress.alignment = TextAlignmentOptions.Left; progress.color = done >= total && total > 0 ? DoneInk : ink;
         GameLocalization.SetFormat(progress, "Hazırlık {0} / {1}", done, total);
-        var track = Panel("Hazırlık Çubuğu", rect, new Vector2(320, 5), new Color(.09f, .11f, .095f, .15f));
-        track.anchoredPosition = new Vector2(50, -26); track.GetComponent<Image>().raycastTarget = false;
+        // Çubuk da kalemle: soluk dalgalı çizgi, üstünde dolu kısım kalın yeşil çizgi.
+        Stroke(NotebookPenStroke.Wavy(16), new Vector2(320, 4), new Vector2(50, -59), PlaceholderLine, 1f, .5f, 3, rect).name = "Hazırlık Çubuğu";
         float ratio = total > 0 ? (float)done / total : 0;
-        var fill = Panel("Hazırlık Dolgusu", track, new Vector2(320 * ratio, 5), DoneInk);
-        fill.anchorMin = fill.anchorMax = fill.pivot = new Vector2(0, .5f); fill.anchoredPosition = Vector2.zero; fill.GetComponent<Image>().raycastTarget = false;
+        if (ratio > 0) Stroke(NotebookPenStroke.Wavy(Mathf.Max(2, Mathf.RoundToInt(16 * ratio))), new Vector2(320 * ratio, 4), new Vector2(-110 + 160 * ratio, -59), DoneInk, 3f, .5f, 5, rect).name = "Hazırlık Dolgusu";
     }
 
     // Yazı tipleri ✓/○ işaretlerini taşımıyor; kutu kalemle çizilir: köşeleri hafif kaçık kare, defterdeyse yeşil tik.
@@ -226,21 +240,22 @@ public partial class NotebookWorkspaceController
     // Satır çizgisi düz piksel değil, hafif dalgalı kalem çizgisi.
     private void RowLine(float y) => Stroke(NotebookPenStroke.Wavy(18), new Vector2(436, 4), new Vector2(0, -y + 2), PlaceholderLine, 1f, .6f, (int)y).name = "Satır Çizgisi";
 
-    private NotebookPenStroke Stroke(Vector2[] points, Vector2 size, Vector2 position, Color color, float width, float wobble, int seed)
+    private NotebookPenStroke Stroke(Vector2[] points, Vector2 size, Vector2 position, Color color, float width, float wobble, int seed, Transform parent = null)
     {
         var stroke = new GameObject("Kalem Çizgisi", typeof(RectTransform), typeof(NotebookPenStroke)).GetComponent<NotebookPenStroke>();
-        stroke.rectTransform.SetParent(targetContent, false); stroke.rectTransform.sizeDelta = size; Top(stroke.rectTransform, position);
+        stroke.rectTransform.SetParent(parent != null ? parent : targetContent, false); stroke.rectTransform.sizeDelta = size; Top(stroke.rectTransform, position);
         stroke.Points = points; stroke.Width = width; stroke.Wobble = wobble; stroke.Seed = seed;
         stroke.color = color; stroke.raycastTarget = false; stroke.SetVerticesDirty();
         return stroke;
     }
 
     // El yazısı yazı tipi dinamik; metnin bir glifi yoksa kare göstermektense gövde yazı tipinde kalır.
-    private void Handwrite(TextMeshProUGUI label, float min, float max)
+    private void Handwrite(TMP_Text label, float min, float max)
     {
         label.color = PenInk;
-        if (!UsesNotebookSkin || notebookHandwritingFont == null || !notebookHandwritingFont.HasCharacters(label.text, out uint[] _, false, true)) return;
-        label.font = notebookHandwritingFont; label.enableAutoSizing = true; label.fontSizeMin = min; label.fontSizeMax = max;
+        if (UsesNotebookSkin && notebookHandwritingFont != null && notebookHandwritingFont.HasCharacters(label.text, out uint[] _, false, true))
+        { label.font = notebookHandwritingFont; label.enableAutoSizing = true; label.fontSizeMin = min; label.fontSizeMax = max; }
+        else if (UsesNotebookSkin && notebookBodyFont != null) label.font = notebookBodyFont;
         label.GetComponent<LocalizedText>()?.RefreshBaseline();
     }
 
@@ -260,18 +275,20 @@ public partial class NotebookWorkspaceController
 
     private float Heading(string text, float y)
     {
-        var label = Label(targetContent, text, Vector2.zero, new Vector2(440, 18), 12);
+        var label = Label(targetContent, text, Vector2.zero, new Vector2(440, 22), 14);
         Top(label.rectTransform, new Vector2(0, -y));
         label.alignment = TextAlignmentOptions.Left; label.fontStyle = FontStyles.Bold; label.color = new Color(.27f, .27f, .25f);
-        Stroke(NotebookPenStroke.Wavy(18), new Vector2(440, 4), new Vector2(0, -y - 16), PlaceholderLine, 1f, .5f, (int)y + 1).name = "Başlık Çizgisi";
-        return 22;
+        Stroke(NotebookPenStroke.Wavy(18), new Vector2(440, 4), new Vector2(0, -y - 18), PlaceholderLine, 1f, .5f, (int)y + 1).name = "Başlık Çizgisi";
+        return 24;
     }
 
     private RectTransform Placeholder(Transform parent, string text, Vector2 size, Vector2 position)
     {
-        var box = Panel("Boş Yuva", parent, size, PlaceholderFill);
+        var box = Panel("Boş Yuva", parent, size, UsesNotebookSkin ? Color.clear : PlaceholderFill);
         Top(box, position); box.GetComponent<Image>().raycastTarget = false;
-        var outline = box.gameObject.AddComponent<Outline>(); outline.effectColor = PlaceholderLine; outline.effectDistance = new Vector2(1, -1);
+        // Defterde boş yuva kalemle çizilmiş kutudur; köşeler biraz taşar.
+        if (UsesNotebookSkin) Stroke(PenBox, size, Vector2.zero, PlaceholderLine, 1.1f, .6f, (int)(position.x + position.y), box).name = "Yuva Çizgisi";
+        else { var outline = box.gameObject.AddComponent<Outline>(); outline.effectColor = PlaceholderLine; outline.effectDistance = new Vector2(1, -1); }
         var label = Label(box, text, new Vector2(0, size.y > 60 ? size.y * .5f - 20 : 0), new Vector2(size.x - 12, 22), 13);
         label.fontStyle = FontStyles.Italic; label.color = PlaceholderLine;
         return box;

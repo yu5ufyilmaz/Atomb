@@ -37,7 +37,7 @@ public static class PhysicalBoardChecks
         Require(ChalkboardManager.Instance.isMachineActive, "Tahtaya giriş tamamlanmadı.");
         yield return null;
         var failures = new List<string>();
-        foreach (Action check in new Action[] { NotebookControls, PhysicalControls, CompactGoals, CornerLayout })
+        foreach (Action check in new Action[] { NotebookControls, PhysicalControls, CompactGoals, CornerLayout, WorkingArea })
             try { check(); } catch (Exception error) { failures.Add(check.Method.Name + ": " + error.GetBaseException().Message); }
 
         var board = ChalkboardManager.Instance;
@@ -140,13 +140,23 @@ public static class PhysicalBoardChecks
             {
                 documents.SetDocumentPanelOpen(initiallyOpen, true);
                 Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Gerçek hedef sabitlenemedi.");
+                var card = Field<RectTransform>(documents, "targetArea");
+                if (!initiallyOpen)
+                {
+                    // Kapalı panoda başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür ve çalışma alanına binmez.
+                    Canvas.ForceUpdateCanvases();
+                    Require(card.Find("Tahtadaki Gereklilikler") != null || card.Find("Tahtadaki Hedef Şema").gameObject.activeSelf, "Kapalı hedefte gereklilikler yok: " + puzzle.title);
+                    RequireOutsideWork(board, card, 'L', "Kapalı hedef kartı");
+                }
                 documents.SetDocumentPanelOpen(true, true);
                 Canvas.ForceUpdateCanvases();
-                var card = Field<RectTransform>(documents, "targetArea");
-                Require(card.rect.width <= 290 && card.rect.height <= 270, "Tahta hedefi dev defter kartı boyutunda: " + card.rect.size);
+                Require(card.rect.width <= 290 && card.rect.height <= 330, "Tahta hedefi dev defter kartı boyutunda: " + card.rect.size);
+                RequireOutsideWork(board, card, 'L', "Açık hedef formu");
+                RequireOutsideWork(board, Field<RectTransform>(documents, "shadeViewport"), 'T', "Açık pano şeridi");
                 var bounds = ((RectTransform)card.parent).rect;
                 Require(bounds.Contains(card.anchoredPosition - card.rect.size / 2) && bounds.Contains(card.anchoredPosition + card.rect.size / 2),
                     "Hedef kartı tahtanın dışına taşıyor.");
+                if (card.Find("Tahtadaki Hedef Formu") != null) continue; // açık kart kitaptaki form; kaynakça defterin Hedefler sayfasında
                 var scroll = card.GetComponentInChildren<ScrollRect>(true);
                 Require(scroll != null && scroll.vertical && scroll.content != null, "Kompakt hedefte kaynak metni kaydırılamıyor.");
                 var hint = Field<TextMeshProUGUI>(documents, "hint"); hint.ForceMeshUpdate();
@@ -195,6 +205,43 @@ public static class PhysicalBoardChecks
         Require(notebook.yMin >= meter.yMax && notebook.yMin - meter.yMax < 40 && notebook.xMin <= meter.xMin + 2 && notebook.xMax >= meter.xMax - 2,
             "Defter ölçüm cihazının üstünde başlamıyor: " + notebook + " / " + meter);
         Require(notebook.yMax <= Screen.height && notebook.xMax <= Screen.width, "Defter ekrana sığmıyor: " + notebook);
+    }
+
+    // Sol sütun (hedef kartı) tahta yerelinde +X'te, sağ sütun (ölçüm cihazı) -X'te, pano şeridi üst bantta; köşeleri çalışma alanına girmemeli.
+    private static void RequireOutsideWork(ChalkboardManager board, RectTransform rect, char side, string label)
+    {
+        var documents = board.EnsureDocuments(); var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+        foreach (var corner in corners)
+        {
+            Vector3 p = board.boardTransform.InverseTransformPoint(corner);
+            Require(side == 'L' ? p.x >= documents.WorkingMaxX - .001f : side == 'R' ? p.x <= documents.WorkingMinX + .001f : p.y >= documents.WorkingMaxY - .001f,
+                label + " çalışma alanına biniyor: " + p.ToString("0.000") + " alan x " + documents.WorkingMinX.ToString("0.000") + ".." + documents.WorkingMaxX.ToString("0.000") + ", y ≤ " + documents.WorkingMaxY.ToString("0.000"));
+        }
+    }
+
+    // Sütunların ve pano şeridinin üstüne bırakılan parça ortadaki alana iner; pano açık/kapalı alan aynıdır, ölçüm cihazı da dışarıda.
+    private static void WorkingArea()
+    {
+        var board = ChalkboardManager.Instance; var documents = board.EnsureDocuments();
+        bool open = documents.IsDocumentPanelOpen;
+        try
+        {
+            RequireOutsideWork(board, SignalExperiment.Active.Device, 'R', "Ölçüm cihazı");
+            documents.SetDocumentPanelOpen(true, true); Canvas.ForceUpdateCanvases();
+            float maxX = documents.WorkingMaxX, minX = documents.WorkingMinX, maxY = documents.WorkingMaxY;
+            Require(maxX - minX > 1.2f && maxY - board.minBounds.y > 1f, "Orta çalışma alanı çok dar: " + (maxX - minX) + " x " + (maxY - board.minBounds.y));
+            foreach (var rect in new[] { Field<RectTransform>(documents, "targetArea"), Field<RectTransform>(documents, "shadeViewport"), SignalExperiment.Active.Device })
+            {
+                var part = board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0], Camera.main.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
+                Require(part != null, rect.name + " üstüne parça bırakılamadı.");
+                Vector3 at = board.boardTransform.InverseTransformPoint(part.transform.position);
+                board.RemoveFormula(part);
+                Require(at.x <= maxX - .149f && at.x >= minX + .149f && at.y <= maxY - .149f, rect.name + " üstüne bırakılan parça sütunun/şeridin altında kaldı: " + at.ToString("0.000"));
+            }
+            documents.SetDocumentPanelOpen(false, true);
+            Require(documents.WorkingMaxX == maxX && documents.WorkingMinX == minX && documents.WorkingMaxY == maxY, "Pano kapanınca çalışma alanı değişti.");
+        }
+        finally { documents.SetDocumentPanelOpen(open, true); }
     }
 
     private static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, Private).GetValue(target);

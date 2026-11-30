@@ -443,8 +443,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
                 label.raycastTarget = true; label.gameObject.AddComponent<Button>().onClick.AddListener(() => ShowPartsGroup(partGroup));
                 if (selected)
                 {
-                    var underline = Panel("Seçili Grup", partsContent, new Vector2(step - 24, 1), NotebookInk);
-                    Top(underline, new Vector2(-220 + step * (i + .5f), -24)); underline.GetComponent<Image>().raycastTarget = false;
+                    Stroke(NotebookPenStroke.Wavy(6), new Vector2(step - 24, 4), new Vector2(-220 + step * (i + .5f), -23), NotebookInk, 1.3f, .4f, i, partsContent).name = "Seçili Grup";
                 }
             }
             top = 34;
@@ -459,7 +458,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             var rect = (RectTransform)block.transform; rect.sizeDelta = size;
             Top(rect, position); ApplyArchiveNotePose(rect, current.slots[slot]); pageBlocks.Add(block);
             var description = block.transform.Find("Açıklama")?.GetComponent<TMP_Text>();
-            if (description != null) { description.enableAutoSizing = true; description.fontSizeMin = 9; description.fontSizeMax = 12; description.overflowMode = TextOverflowModes.Ellipsis; description.GetComponent<LocalizedText>()?.RefreshBaseline(); }
+            if (description != null) { description.enableAutoSizing = true; description.fontSizeMin = 11; description.fontSizeMax = 14; description.overflowMode = TextOverflowModes.Ellipsis; description.GetComponent<LocalizedText>()?.RefreshBaseline(); }
             var title = block.transform.Find("Başlık")?.GetComponent<TMP_Text>();
             // LocalizedText kendi referans boyutunu tutar; yeni ölçüyü referans olarak kaydetmezsek geri alır.
             if (title != null)
@@ -556,6 +555,13 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         if (IsArchiveNotebook && IsNotebookDropArea(screenPosition))
         {
             if (block.IsSource) StoreArchiveNote(block.Data);
+            // Hedefler açıkken sayfa yerinde kalır: oyuncu kutuların tiklendiğini orada görür.
+            if (currentNotebookView == NotebookView.Targets && block.Data.blockType != NotebookBlockType.Quest)
+            {
+                RefreshPage();
+                ShowFeedback("Kayıt arşivde saklanır. Tahtaya sürüklediğinde bir kopyasını kullanırsın.", true);
+                return true;
+            }
             ShowNotebookView(block.Data.blockType == NotebookBlockType.Quest ? NotebookView.Targets
                 : IsSolutionNote(block.Data) ? NotebookView.Solutions
                 : block.Data.blockType == NotebookBlockType.RuleClue ? NotebookView.Information : NotebookView.Notes);
@@ -684,7 +690,8 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             if (!CanMoveBlocks || activeBook != null || formula?.formulaData == null
                 || formula.GetConnectedParts().Count != 1 || !IsNotebookDropArea(screenPosition)) return false;
             StoreArchiveNote(PartBlock(formula.formulaData));
-            ShowNotebookView(NotebookView.Notes); RefreshPage();
+            if (currentNotebookView != NotebookView.Targets) ShowNotebookView(NotebookView.Notes);
+            RefreshPage();
             return true;
         }
         if (!CanMoveBlocks || activeBook != null || formula == null || formula.formulaData == null
@@ -895,8 +902,11 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         var obj = new GameObject("Metin", typeof(RectTransform), typeof(TextMeshProUGUI));
         obj.transform.SetParent(parent, false);
         var label = obj.GetComponent<TextMeshProUGUI>();
-        if (UsesNotebookSkin && notebookBodyFont != null) label.font = notebookBodyFont;
-        label.fontSize = fontSize;
+        // Defter penceresindeki her yazı kalemle yazılır (pencere kurulurken notebookWindow henüz boş); kitap penceresi ve rehber basılı kalır.
+        bool handwritten = UsesNotebookSkin && notebookHandwritingFont != null && (notebookWindow == null || parent.IsChildOf(notebookWindow));
+        if (handwritten) label.font = notebookHandwritingFont;
+        else if (UsesNotebookSkin && notebookBodyFont != null) label.font = notebookBodyFont;
+        label.fontSize = handwritten ? fontSize * HandwritingScale : fontSize;
         label.color = ink;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;

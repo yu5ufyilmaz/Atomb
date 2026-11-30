@@ -199,7 +199,7 @@ public static class SignalTrialSetup
             new Vector2(.25f, -.65f), new Vector2(-.45f, -.65f), new Vector2(-1.25f, -.65f) };
         if (trial.allowGameplayScene)
             for (int i = 0; i < positions.Length; i++) positions[i] = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds,
-                    new Vector2(.2f + (i % 3) * .25f, i < 3 ? .7f : .3f));
+                    new Vector2(.25f + (i % 3) * .2f, i < 3 ? .7f : .3f)); // hedef ve pano sütunları arasındaki çalışma alanı
         var parts = new List<DraggableFormula>();
         try
         {
@@ -296,26 +296,20 @@ public static class SignalTrialSetup
         var docs = board.EnsureDocuments();
         var target = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
         var surface = (RectTransform)target.parent;
-        Check(docs.WorkingMaxX == board.maxBounds.x, "The old reserved document column remains.");
+        Check(docs.WorkingMaxX < board.maxBounds.x - .8f && docs.WorkingMinX > board.minBounds.x + .5f && docs.WorkingMaxX - docs.WorkingMinX > 1.2f, "The target/pano columns do not frame a free middle work area.");
         Check(docs.TryDropDocument(firstNote, Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(.95f, -.15f, .04f)))), "Record cannot be pinned freely.");
         docs.SetDocumentPanelOpen(true, true);
         var noteCards = (Dictionary<string, RectTransform>)typeof(ChalkboardDocuments).GetField("noteCards", Private).GetValue(docs);
         var pinned = new List<RectTransform>(noteCards.Values)[0];
         var targetPosition = target.anchoredPosition;
-        foreach (var card in new[] { pinned })
-        {
-            var before = card.anchoredPosition;
-            var raycaster = surface.GetComponentInParent<UnityEngine.UI.GraphicRaycaster>();
-            var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) {
-                button = UnityEngine.EventSystems.PointerEventData.InputButton.Left,
-                position = Camera.main.WorldToScreenPoint(card.position),
-                pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = raycaster } };
-            var drag = card.GetComponent<DraggableWorkspaceItem>();
-            drag.OnBeginDrag(pointer); pointer.position += new Vector2(30, -22); drag.OnDrag(pointer); drag.OnEndDrag(pointer);
-            Check(Vector2.Distance(card.anchoredPosition, before) > 1, "Pinned card cannot be dragged.");
-            foreach (var text in card.GetComponentsInChildren<TMP_Text>())
-            { text.ForceMeshUpdate(); Check(!text.isTextOverflowing, "Board card text overflow: " + text.text); }
-        }
+        // Small pinned cards sit in a fixed grid; a click opens a readable copy beside the pano, a second click closes it.
+        pinned.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        var zoom = (RectTransform)typeof(ChalkboardDocuments).GetField("zoomCard", Private).GetValue(docs);
+        Check(zoom != null && zoom.rect.width > pinned.rect.width * 2, "Clicking a pinned card does not enlarge it.");
+        foreach (var text in zoom.GetComponentsInChildren<TMP_Text>())
+        { text.ForceMeshUpdate(); Check(!text.isTextOverflowing, "Board card text overflow: " + text.text); }
+        pinned.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        Check(typeof(ChalkboardDocuments).GetField("zoomCard", Private).GetValue(docs) == null, "Clicking the pinned card again does not close it.");
         Check(target.GetComponent<DraggableWorkspaceItem>() == null && target.anchoredPosition == targetPosition, "The target must stay in its fixed slot.");
         var saved = new GameData(); board.SaveData(ref saved);
         Check(saved.savedChalkboard.documents.Count >= 1, "Card positions were not saved.");
@@ -323,7 +317,7 @@ public static class SignalTrialSetup
         var again = new GameData(); board.SaveData(ref again);
         foreach (var item in saved.savedChalkboard.documents)
             Check(again.savedChalkboard.documents.Exists(n => n.id == item.id && Vector2.Distance(n.position, item.position) < .01f), "A card moved after reloading.");
-        Debug.Log("SIGNAL PINBOARD PASS: two records per page, compact notebook and board cards, free pinning, actual card drag handlers and saved layout roundtrip.");
+        Debug.Log("SIGNAL PINBOARD PASS: two records per page, compact notebook and board cards, free pinning, click-to-enlarge pano cards and saved layout roundtrip.");
     }
 
     [MenuItem("Senzora/Çift Kayıt/Geliştirici/Stor Panosunu Doğrula")]

@@ -26,11 +26,9 @@ public partial class NotebookWorkspaceController
         header.GetComponent<Image>().color = Color.clear;
         header.GetComponent<DraggableWorkspaceItem>().rightEdgeExtension = 44;
         var title = header.GetComponentInChildren<TMP_Text>();
-        title.font = notebookHeadingFont;
-        title.color = NotebookInk; title.characterSpacing = 1.5f;
-        title.rectTransform.sizeDelta = new Vector2(340, 36); title.fontSize = 21;
-        title.GetComponent<LocalizedText>()?.RefreshBaseline();
+        title.rectTransform.sizeDelta = new Vector2(340, 36); title.characterSpacing = 1.5f;
         GameLocalization.Set(title, "ARAŞTIRMA DEFTERİ");
+        Handwrite(title, 20, 30); title.fontStyle = FontStyles.Bold;
 
         foreach (var button in window.GetComponentsInChildren<Button>(true))
         {
@@ -45,29 +43,28 @@ public partial class NotebookWorkspaceController
             colors.pressedColor = new Color(.22f, .27f, .23f, .22f);
             colors.disabledColor = Color.clear;
             button.colors = colors;
-            label.font = notebookHeadingFont; label.color = NotebookInk;
-            label.fontSize = 16; label.fontStyle = FontStyles.Normal;
+            label.fontStyle = FontStyles.Normal;
             label.rectTransform.sizeDelta = ((RectTransform)button.transform).sizeDelta - new Vector2(4, 2);
-            label.GetComponent<LocalizedText>()?.RefreshBaseline();
+            Handwrite(label, 16, 22); label.color = NotebookInk;
         }
         var close = (RectTransform)window.Find("×");
         close.anchorMin = close.anchorMax = new Vector2(.5f, .5f);
         close.pivot = new Vector2(0, .5f);
         close.anchoredPosition = new Vector2(267, 306); close.sizeDelta = new Vector2(32, 40);
         var closeLabel = close.GetComponentInChildren<TMP_Text>();
-        closeLabel.fontSize = 22; closeLabel.rectTransform.sizeDelta = new Vector2(26, 32);
+        closeLabel.fontSizeMax = 28; closeLabel.rectTransform.sizeDelta = new Vector2(26, 32);
         closeLabel.rectTransform.anchoredPosition = new Vector2(-3, 1);
         closeLabel.GetComponent<LocalizedText>()?.RefreshBaseline();
         GameLocalization.Set(closeLabel, "×");
         StyleNotebookDivider(close, false, true);
-        pageLabel.font = notebookHeadingFont; pageLabel.color = NotebookInk;
-        statusLabel.font = notebookBodyFont; statusLabel.color = NotebookInk;
-        archiveFooter.font = notebookBodyFont; archiveFooter.color = NotebookInk;
-        foreach (var label in new[] { pageLabel, statusLabel, archiveFooter }) label.GetComponent<LocalizedText>()?.RefreshBaseline();
+        Handwrite(pageLabel, 16, 22); Handwrite(statusLabel, 15, 20); Handwrite(archiveFooter, 12, 17);
+        foreach (var label in new[] { pageLabel, statusLabel, archiveFooter }) label.color = NotebookInk;
+        // Cetveller de cetvelsiz çekilmiş kalem çizgisi.
         foreach (var rule in new[] { new Vector2(16, 282), new Vector2(16, 238), new Vector2(16, -234), new Vector2(16, -290) })
         {
-            var line = Panel("Defter Cetveli", window, new Vector2(450, 1), NotebookRule);
-            line.anchoredPosition = rule; line.GetComponent<Image>().raycastTarget = false;
+            var line = Stroke(NotebookPenStroke.Wavy(24), new Vector2(450, 4), Vector2.zero, NotebookRule, 1.1f, .5f, (int)rule.y, window);
+            line.name = "Defter Cetveli"; line.rectTransform.anchorMin = line.rectTransform.anchorMax = line.rectTransform.pivot = new Vector2(.5f, .5f);
+            line.rectTransform.anchoredPosition = rule;
         }
         foreach (string name in new[] { "Hedefler", "Parçalar", "Bilgiler", "Ölçümler" }) StyleNotebookTab(window.Find(name), name == "Hedefler");
     }
@@ -77,7 +74,7 @@ public partial class NotebookWorkspaceController
         var window = (RectTransform)page.parent;
         window.sizeDelta = new Vector2(560, 560 * notebookSprite.rect.height / notebookSprite.rect.width);
         pageLabel.rectTransform.anchoredPosition = new Vector2(16, 262);
-        pageLabel.rectTransform.sizeDelta = new Vector2(310, 28); pageLabel.fontSize = 16;
+        pageLabel.rectTransform.sizeDelta = new Vector2(310, 28);
         partsPager.GetComponent<RectTransform>().anchoredPosition = new Vector2(16, 262);
         partsPager.GetComponent<RectTransform>().sizeDelta = new Vector2(460, 36);
         partsPager.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(-211, 0);
@@ -96,11 +93,10 @@ public partial class NotebookWorkspaceController
             surface.GetComponent<Image>().color = Color.clear;
         }
         statusLabel.rectTransform.anchoredPosition = new Vector2(16, -260);
-        statusLabel.rectTransform.sizeDelta = new Vector2(442, 44); statusLabel.fontSize = 15;
+        statusLabel.rectTransform.sizeDelta = new Vector2(442, 44);
         archiveFooter.rectTransform.anchoredPosition = new Vector2(16, -310);
         // Dört tuşlu alt satır (BÜYÜT/KÜÇÜLT) tek satıra sığsın: sekmelere kadar genişler, gerekirse küçülür.
-        archiveFooter.rectTransform.sizeDelta = new Vector2(440, 26); archiveFooter.fontSize = 13;
-        archiveFooter.enableAutoSizing = true; archiveFooter.fontSizeMin = 10; archiveFooter.fontSizeMax = 13;
+        archiveFooter.rectTransform.sizeDelta = new Vector2(440, 26);
         foreach (var label in new[] { pageLabel, statusLabel, archiveFooter }) label.GetComponent<LocalizedText>()?.RefreshBaseline();
     }
 
@@ -111,9 +107,8 @@ public partial class NotebookWorkspaceController
         rect.anchoredPosition = new Vector2(selected ? 269 : 267, rect.anchoredPosition.y);
         StyleNotebookDivider(rect, selected);
         var label = tab.GetComponentInChildren<TMP_Text>();
-        label.font = notebookHeadingFont != null ? notebookHeadingFont : label.font;
-        label.color = NotebookInk; label.fontSize = 15;
-        label.rectTransform.sizeDelta = new Vector2(90, 24);
+        label.rectTransform.sizeDelta = new Vector2(86, 26); label.textWrappingMode = TextWrappingModes.NoWrap;
+        Handwrite(label, 11, 21); label.color = NotebookInk;
         label.rectTransform.anchoredPosition = new Vector2(-3, 3);
         label.rectTransform.localRotation = Quaternion.Euler(0, 0, -90);
         label.fontStyle = selected ? FontStyles.Bold : FontStyles.Normal;
@@ -161,8 +156,9 @@ public partial class NotebookWorkspaceController
         surface.GetComponent<Image>().color = Color.clear;
     }
 
+    // Ölçüm/şifre kartı defterin dışında (sürüklenirken, Turing'de) basılı fiş gibi kalır; defter sayfasında o da elle yazılır.
     private bool UsesHandwriting(NotebookDraggableBlock block) => !block.IsSource && notebookHandwritingFont != null
-        && !IsSolutionNote(block.Data);
+        && (!IsSolutionNote(block.Data) || notebookWindow != null && block.transform.IsChildOf(notebookWindow));
 
     private void ApplyArchiveNotePose(RectTransform rect, NotebookBlockData note)
     {
@@ -172,6 +168,9 @@ public partial class NotebookWorkspaceController
             ? ((hash & 255) / 255f - .5f) * 1.4f : 0;
         rect.localRotation = Quaternion.Euler(0, 0, angle);
     }
+
+    // Kitaptaki basılı hedef formunun yazıları; tahtadaki hedef kartı aynı formu bu yazılarla basar.
+    internal TMP_FontAsset PrintedFont(bool heading) => heading ? notebookHeadingFont : notebookBodyFont;
 
     public void StyleNotebookNote(NotebookDraggableBlock block)
     {

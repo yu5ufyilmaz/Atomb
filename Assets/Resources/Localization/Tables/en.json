@@ -3377,8 +3377,8 @@
         },
         {
             "key": "tutorial.first_trace.ports.description",
-            "source": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; BELGELERİ TOPLA ile çalışma alanını aç.",
-            "text": "Pulse Source → Sample N-12 → Meter. An arrow marks an output; a ring marks an input. Using one meter input is enough. Pin the target and this clue on the board; choose COLLECT DOCUMENTS to open the workspace."
+            "source": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur.",
+            "text": "Pulse Source → Sample N-12 → Meter. An arrow marks an output; a ring marks an input. Using one meter input is enough. Pin the target and this clue on the board; build the parts in the middle of the board."
         },
         {
             "key": "tutorial.first_trace.parts.title",
@@ -4909,6 +4909,216 @@
             "key": "tutorial.flashlight.charge_hint",
             "source": "Feneri Şarj Et",
             "text": "Charge Flashlight"
+        },
+        {
+            "key": "book.target.label",
+            "source": "HEDEF KAYDI",
+            "text": "TARGET RECORD"
+        },
+        {
+            "key": "book.target.stamp",
+            "source": "HEDEF",
+            "text": "TARGET"
+        },
+        {
+            "key": "book.target.specimen",
+            "source": "arşiv numunesi",
+            "text": "archive sample"
+        },
+        {
+            "key": "book.target.mix_instruction",
+            "source": "Bu numunenin aynısını analizörde üret.",
+            "text": "Reproduce this exact sample in the analyzer."
+        },
+        {
+            "key": "book.target.mix_check",
+            "source": "Aşağıdaki üç ölçü de tutmalı.",
+            "text": "All three measures below must match."
+        },
+        {
+            "key": "book.target.color",
+            "source": "RENK",
+            "text": "COLOR"
+        },
+        {
+            "key": "book.target.color_question",
+            "source": "boyaların payı",
+            "text": "share of each dye"
+        },
+        {
+            "key": "book.target.red",
+            "source": "kırmızı\n{0:P0}",
+            "text": "red\n{0:P0}"
+        },
+        {
+            "key": "book.target.green",
+            "source": "yeşil\n{0:P0}",
+            "text": "green\n{0:P0}"
+        },
+        {
+            "key": "book.target.blue",
+            "source": "mavi\n{0:P0}",
+            "text": "blue\n{0:P0}"
+        },
+        {
+            "key": "book.target.pure",
+            "source": "saf renk",
+            "text": "pure color"
+        },
+        {
+            "key": "book.target.density",
+            "source": "YOĞUNLUK",
+            "text": "DENSITY"
+        },
+        {
+            "key": "book.target.density_question",
+            "source": "ne kadar koyu",
+            "text": "how dark"
+        },
+        {
+            "key": "book.target.watery",
+            "source": "su gibi",
+            "text": "like water"
+        },
+        {
+            "key": "book.target.pure_dye",
+            "source": "saf boya",
+            "text": "pure dye"
+        },
+        {
+            "key": "book.target.dye",
+            "source": "boya",
+            "text": "dye"
+        },
+        {
+            "key": "book.target.quantity",
+            "source": "MİKTAR",
+            "text": "QUANTITY"
+        },
+        {
+            "key": "book.target.quantity_question",
+            "source": "kapta ne kadar",
+            "text": "how much in the vessel"
+        },
+        {
+            "key": "book.target.doses",
+            "source": "doz",
+            "text": "doses"
+        },
+        {
+            "key": "book.target.vessel_scale",
+            "source": "1 kap = {0} doz",
+            "text": "1 vessel = {0} doses"
+        },
+        {
+            "key": "book.target.facts",
+            "source": "BİLGİ",
+            "text": "NOTES"
+        },
+        {
+            "key": "book.target.fact.solvent",
+            "source": "Çözücü rengi değiştirmez; yalnız açar ve miktarı artırır.",
+            "text": "Solvent does not change the color; it only lightens it and adds quantity."
+        },
+        {
+            "key": "book.target.fact.density",
+            "source": "Yoğunluk = pigment / toplam miktar. Aynı renk, sulu da koyu da olabilir.",
+            "text": "Density = pigment / total quantity. The same color can be watery or dark."
+        },
+        {
+            "key": "book.target.record",
+            "source": "arşiv kaydı",
+            "text": "archive record"
+        },
+        {
+            "key": "book.target.time_axis",
+            "source": "zaman →",
+            "text": "time →"
+        },
+        {
+            "key": "book.target.signal_instruction",
+            "source": "Ölçerde bu izin aynısını üret.",
+            "text": "Reproduce this exact trace on the meter."
+        },
+        {
+            "key": "book.target.signal_check",
+            "source": "Her tepenin yeri, boyu ve genişliği tutmalı.",
+            "text": "Each peak's position, height and width must match."
+        },
+        {
+            "key": "book.target.signal_check_one",
+            "source": "Tepenin yeri, boyu ve genişliği tutmalı.",
+            "text": "The peak's position, height and width must match."
+        },
+        {
+            "key": "book.target.peak",
+            "source": "TEPE {0}",
+            "text": "PEAK {0}"
+        },
+        {
+            "key": "book.target.when",
+            "source": "ne zaman",
+            "text": "when"
+        },
+        {
+            "key": "book.target.height",
+            "source": "boyu",
+            "text": "height"
+        },
+        {
+            "key": "book.target.width",
+            "source": "genişliği",
+            "text": "width"
+        },
+        {
+            "key": "book.target.full",
+            "source": "tam",
+            "text": "full"
+        },
+        {
+            "key": "book.target.half",
+            "source": "yarım",
+            "text": "half"
+        },
+        {
+            "key": "book.target.narrow",
+            "source": "dar",
+            "text": "narrow"
+        },
+        {
+            "key": "book.target.medium",
+            "source": "orta",
+            "text": "medium"
+        },
+        {
+            "key": "book.target.wide",
+            "source": "geniş",
+            "text": "wide"
+        },
+        {
+            "key": "book.target.fact.coincident",
+            "source": "Aynı anda, aynı genişlikte gelen izlerin boyları toplanır; kayıtta tek tepe görünür.",
+            "text": "Traces arriving at the same time with the same width add their heights; the record shows a single peak."
+        },
+        {
+            "key": "book.target.fact.source",
+            "source": "Kaynak 0,18 anında tam boyda tek uyarım yollar; her parça yalnız içinden geçen izleri değiştirir.",
+            "text": "The source sends one full-height pulse at 0.18; each part changes only the traces passing through it."
+        },
+        {
+            "key": "board.doc.open_pinboard",
+            "source": "PANOYU AÇ",
+            "text": "OPEN PINBOARD"
+        },
+        {
+            "key": "board.doc.close_pinboard",
+            "source": "PANOYU KAPAT",
+            "text": "CLOSE PINBOARD"
+        },
+        {
+            "key": "board.doc.drop_record_pinboard",
+            "source": "KAYDI BU PANOYA BIRAK",
+            "text": "DROP THE RECORD ON THIS PINBOARD"
         },
         {
             "key": "subtitle.chemistry_lab_entrance.0",

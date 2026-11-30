@@ -3377,8 +3377,8 @@
         },
         {
             "key": "tutorial.first_trace.ports.description",
-            "source": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; BELGELERİ TOPLA ile çalışma alanını aç.",
-            "text": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; BELGELERİ TOPLA ile çalışma alanını aç."
+            "source": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur.",
+            "text": "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur."
         },
         {
             "key": "tutorial.first_trace.parts.title",
@@ -4909,6 +4909,216 @@
             "key": "tutorial.flashlight.charge_hint",
             "source": "Feneri Şarj Et",
             "text": "Feneri Şarj Et"
+        },
+        {
+            "key": "book.target.label",
+            "source": "HEDEF KAYDI",
+            "text": "HEDEF KAYDI"
+        },
+        {
+            "key": "book.target.stamp",
+            "source": "HEDEF",
+            "text": "HEDEF"
+        },
+        {
+            "key": "book.target.specimen",
+            "source": "arşiv numunesi",
+            "text": "arşiv numunesi"
+        },
+        {
+            "key": "book.target.mix_instruction",
+            "source": "Bu numunenin aynısını analizörde üret.",
+            "text": "Bu numunenin aynısını analizörde üret."
+        },
+        {
+            "key": "book.target.mix_check",
+            "source": "Aşağıdaki üç ölçü de tutmalı.",
+            "text": "Aşağıdaki üç ölçü de tutmalı."
+        },
+        {
+            "key": "book.target.color",
+            "source": "RENK",
+            "text": "RENK"
+        },
+        {
+            "key": "book.target.color_question",
+            "source": "boyaların payı",
+            "text": "boyaların payı"
+        },
+        {
+            "key": "book.target.red",
+            "source": "kırmızı\n{0:P0}",
+            "text": "kırmızı\n{0:P0}"
+        },
+        {
+            "key": "book.target.green",
+            "source": "yeşil\n{0:P0}",
+            "text": "yeşil\n{0:P0}"
+        },
+        {
+            "key": "book.target.blue",
+            "source": "mavi\n{0:P0}",
+            "text": "mavi\n{0:P0}"
+        },
+        {
+            "key": "book.target.pure",
+            "source": "saf renk",
+            "text": "saf renk"
+        },
+        {
+            "key": "book.target.density",
+            "source": "YOĞUNLUK",
+            "text": "YOĞUNLUK"
+        },
+        {
+            "key": "book.target.density_question",
+            "source": "ne kadar koyu",
+            "text": "ne kadar koyu"
+        },
+        {
+            "key": "book.target.watery",
+            "source": "su gibi",
+            "text": "su gibi"
+        },
+        {
+            "key": "book.target.pure_dye",
+            "source": "saf boya",
+            "text": "saf boya"
+        },
+        {
+            "key": "book.target.dye",
+            "source": "boya",
+            "text": "boya"
+        },
+        {
+            "key": "book.target.quantity",
+            "source": "MİKTAR",
+            "text": "MİKTAR"
+        },
+        {
+            "key": "book.target.quantity_question",
+            "source": "kapta ne kadar",
+            "text": "kapta ne kadar"
+        },
+        {
+            "key": "book.target.doses",
+            "source": "doz",
+            "text": "doz"
+        },
+        {
+            "key": "book.target.vessel_scale",
+            "source": "1 kap = {0} doz",
+            "text": "1 kap = {0} doz"
+        },
+        {
+            "key": "book.target.facts",
+            "source": "BİLGİ",
+            "text": "BİLGİ"
+        },
+        {
+            "key": "book.target.fact.solvent",
+            "source": "Çözücü rengi değiştirmez; yalnız açar ve miktarı artırır.",
+            "text": "Çözücü rengi değiştirmez; yalnız açar ve miktarı artırır."
+        },
+        {
+            "key": "book.target.fact.density",
+            "source": "Yoğunluk = pigment / toplam miktar. Aynı renk, sulu da koyu da olabilir.",
+            "text": "Yoğunluk = pigment / toplam miktar. Aynı renk, sulu da koyu da olabilir."
+        },
+        {
+            "key": "book.target.record",
+            "source": "arşiv kaydı",
+            "text": "arşiv kaydı"
+        },
+        {
+            "key": "book.target.time_axis",
+            "source": "zaman →",
+            "text": "zaman →"
+        },
+        {
+            "key": "book.target.signal_instruction",
+            "source": "Ölçerde bu izin aynısını üret.",
+            "text": "Ölçerde bu izin aynısını üret."
+        },
+        {
+            "key": "book.target.signal_check",
+            "source": "Her tepenin yeri, boyu ve genişliği tutmalı.",
+            "text": "Her tepenin yeri, boyu ve genişliği tutmalı."
+        },
+        {
+            "key": "book.target.signal_check_one",
+            "source": "Tepenin yeri, boyu ve genişliği tutmalı.",
+            "text": "Tepenin yeri, boyu ve genişliği tutmalı."
+        },
+        {
+            "key": "book.target.peak",
+            "source": "TEPE {0}",
+            "text": "TEPE {0}"
+        },
+        {
+            "key": "book.target.when",
+            "source": "ne zaman",
+            "text": "ne zaman"
+        },
+        {
+            "key": "book.target.height",
+            "source": "boyu",
+            "text": "boyu"
+        },
+        {
+            "key": "book.target.width",
+            "source": "genişliği",
+            "text": "genişliği"
+        },
+        {
+            "key": "book.target.full",
+            "source": "tam",
+            "text": "tam"
+        },
+        {
+            "key": "book.target.half",
+            "source": "yarım",
+            "text": "yarım"
+        },
+        {
+            "key": "book.target.narrow",
+            "source": "dar",
+            "text": "dar"
+        },
+        {
+            "key": "book.target.medium",
+            "source": "orta",
+            "text": "orta"
+        },
+        {
+            "key": "book.target.wide",
+            "source": "geniş",
+            "text": "geniş"
+        },
+        {
+            "key": "book.target.fact.coincident",
+            "source": "Aynı anda, aynı genişlikte gelen izlerin boyları toplanır; kayıtta tek tepe görünür.",
+            "text": "Aynı anda, aynı genişlikte gelen izlerin boyları toplanır; kayıtta tek tepe görünür."
+        },
+        {
+            "key": "book.target.fact.source",
+            "source": "Kaynak 0,18 anında tam boyda tek uyarım yollar; her parça yalnız içinden geçen izleri değiştirir.",
+            "text": "Kaynak 0,18 anında tam boyda tek uyarım yollar; her parça yalnız içinden geçen izleri değiştirir."
+        },
+        {
+            "key": "board.doc.open_pinboard",
+            "source": "PANOYU AÇ",
+            "text": "PANOYU AÇ"
+        },
+        {
+            "key": "board.doc.close_pinboard",
+            "source": "PANOYU KAPAT",
+            "text": "PANOYU KAPAT"
+        },
+        {
+            "key": "board.doc.drop_record_pinboard",
+            "source": "KAYDI BU PANOYA BIRAK",
+            "text": "KAYDI BU PANOYA BIRAK"
         },
         {
             "key": "subtitle.chemistry_lab_entrance.0",
