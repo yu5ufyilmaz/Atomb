@@ -17,17 +17,41 @@ MonoBehaviour:
     materials:
     - {fileID: 2100000, guid: 8b703c9ce5830e4409dda1cca4a0ca42, type: 2}
     - {fileID: 2100000, guid: b5682ce19fde41e4ea613c4326d4ea3c, type: 2}
-    steps: []
+    steps:
+    - {fileID: 8300000, guid: 5277e37011f6b324484ee7c8c277fbec, type: 3}
+    - {fileID: 8300000, guid: 38f72bf4a13b72a4d968273cef48bc7c, type: 3}
+    - {fileID: 8300000, guid: 04cd6b1d9eb808d488122a77f3cf2b07, type: 3}
+    - {fileID: 8300000, guid: 01594db0be782684a9a65ec45f55e0be, type: 3}
+    - {fileID: 8300000, guid: 04faecbeea30e7e4693a75c9021e62df, type: 3}
+    - {fileID: 8300000, guid: c8ac02666eb14984780a0bfc82094996, type: 3}
+    - {fileID: 8300000, guid: b426d267b689de943aa967664c8748ca, type: 3}
+    - {fileID: 8300000, guid: f8f7a2ea0c18c9848bb65cf23829bbd5, type: 3}
+    - {fileID: 8300000, guid: 6f88f98dd5a68304e8c8fd26f24d74d9, type: 3}
     land: {fileID: 0}
     volume: 1
   - name: karo
     materials:
     - {fileID: 2100000, guid: c3eeadaa4230fbb498f1ffee66549a1a, type: 2}
-    steps: []
+    steps:
+    - {fileID: 8300000, guid: bdbfe3153cf87a648993645b895b06e3, type: 3}
+    - {fileID: 8300000, guid: 95906635afb8e2f45a644d0acc962637, type: 3}
+    - {fileID: 8300000, guid: 08ae9aaf14efc4244a5cd8231da35bf7, type: 3}
+    - {fileID: 8300000, guid: ac5cf7ca85cc0b3439076917fce02021, type: 3}
+    - {fileID: 8300000, guid: fad30ac2d992a2f459afc9637d8a6463, type: 3}
+    - {fileID: 8300000, guid: 1b18d5a0a077e5d4c96b96e73b1c70de, type: 3}
+    - {fileID: 8300000, guid: 4e1b654fdd2d6e44f9e7d43e5f54bef1, type: 3}
+    - {fileID: 8300000, guid: 0ab9b80e408f8ac4595017493a1bd259, type: 3}
+    - {fileID: 8300000, guid: aa1032a2e45bc2a47a1911585f69c3b0, type: 3}
     land: {fileID: 0}
     volume: 1
-  cloth: []
-  turn: []
+  cloth:
+  - {fileID: 8300000, guid: 203af65e8273b4a468eceb2ba0d92214, type: 3}
+  - {fileID: 8300000, guid: 1c03d14f3c91b0b47bc40c6cf884e233, type: 3}
+  - {fileID: 8300000, guid: b79d922c86b4628429981ea21ac79b33, type: 3}
+  - {fileID: 8300000, guid: 8cc578b2a093a524bb2144b57aa85c2a, type: 3}
+  turn:
+  - {fileID: 8300000, guid: 101de97233537c44ebb4c04c794801f2, type: 3}
+  - {fileID: 8300000, guid: 4029ab41d78596a4a98e611fd55e84a5, type: 3}
   breathLight: {fileID: 8300000, guid: 7c3503598dfab744f88fe205415e75c1, type: 3}
   breathHeavy: {fileID: 8300000, guid: 9c1639e72b95f5f4eaa7f1e3f9aff83d, type: 3}
   clothWalkVolume: 0.25

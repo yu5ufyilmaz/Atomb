@@ -116,7 +116,8 @@ public static class PlayerBodyAudioPlayChecks
         // Body audio component: added at run time, four sources on the SFX group.
         var body = controller.GetComponent<PlayerBodyAudio>(); Require(body != null, "Body audio component was not added to the player.");
         var original = body.data; var copy = UnityEngine.Object.Instantiate(original != null ? original : ScriptableObject.CreateInstance<PlayerBodyAudioData>()); body.data = copy;
-        copy.surfaces = new PlayerBodyAudioData.Surface[0];   // the real floor may be mapped in the shipped asset; these checks start from the default surface
+        // The shipped asset maps real floors and carries real clips; these checks start from an empty copy and add their own fixtures.
+        copy.surfaces = new PlayerBodyAudioData.Surface[0]; copy.cloth = new AudioClip[0]; copy.turn = new AudioClip[0]; copy.breathLight = copy.breathHeavy = null;
         var made = new List<AudioClip>();
         var fixtures = new List<UnityEngine.Object>();
         AudioClip Clip(string name) { var clip = AudioClip.Create(name, 4410, 1, 22050, false); made.Add(clip); return clip; }
@@ -302,6 +303,16 @@ public static class PlayerBodyAudioPlayChecks
         split.AddComponent<MeshCollider>().sharedMesh = mesh; Physics.SyncTransforms();
         Material At(float x) => PlayerBodyAudio.SurfaceBelow(split.transform.position + new Vector3(x, 0, .3f), controller.GroundLayers, out var at) && at.collider.gameObject == split ? PlayerBodyAudio.SurfaceMaterial(at) : null;
         Require(At(-.5f) == metal && At(.5f) == other, "Multi-material floor does not pick the sub-mesh material: " + At(-.5f) + " / " + At(.5f));
+
+        // Real floor with the shipped data: where the player stands now, the step comes from the mapped surface, or from the defaults when the floor is unmapped.
+        foreach (var fixture in fixtures) if (fixture is GameObject floorObject && floorObject != null) floorObject.SetActive(false);   // the check floors must not stand in for the real one
+        yield return null; yield return null; Physics.SyncTransforms();
+        body.data = original; Set(controller, "_speed", controller.MoveSpeed); body.Step();
+        var real = original != null ? original.surfaces.FirstOrDefault(surface => surface.name == body.LastSurface) : null;
+        Require(body.LastSurface == "" ? defaults.Contains(body.LastStepClip) : real != null && (real.steps.Length == 0 || real.steps.Contains(body.LastStepClip)), "Step on the real floor does not match the shipped surface '" + body.LastSurface + "'.");
+        bool ground = PlayerBodyAudio.SurfaceBelow(controller.transform.position, controller.GroundLayers, out RaycastHit floor); var floorMaterial = ground ? PlayerBodyAudio.SurfaceMaterial(floor) : null;
+        Debug.Log("PLAYER BODY AUDIO: real floor under the player is '" + body.LastSurface + "' (collider " + (ground ? floor.collider.name + " / " + floor.collider.GetType().Name : "none") + ", material " + (floorMaterial != null ? floorMaterial.name : "none") + "), step clip " + (body.LastStepClip != null ? body.LastStepClip.name : "none") + ".");
+        body.data = copy;
 
         Application.logMessageReceived -= count; Require(errors == 0, "Body audio logged " + errors + " error(s).");
     }
