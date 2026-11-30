@@ -4383,7 +4383,7 @@
         {
             "key": "settings.language.choice.help",
             "source": "Language of the menus, texts and subtitles.",
-            "text": "Language of the menus, texts and subtitles."
+            "text": "Language of the menus and texts."
         },
         {
             "key": "settings.subtitles.help",
