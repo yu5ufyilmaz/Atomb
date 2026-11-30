@@ -43,7 +43,7 @@ public class DialogAction : ActionBase
         if (followConditions) { started = true; return; }
         // Ses, altyazı ve sıra SpeechDirector'da; kayıt yoksa yalnız altyazı akar.
         if (SpeechDirector.Instance != null) SpeechDirector.Instance.Speak(subtitleID, legacyClip: dialogClip);
-        else Debug.LogWarning("[DialogAction] GlobalSubtitleManager sahnede bulunamadı!");
+        else Debug.LogWarning("[DialogAction] SpeechDirector sahnede bulunamadı!");
     }
 
     private void Update()

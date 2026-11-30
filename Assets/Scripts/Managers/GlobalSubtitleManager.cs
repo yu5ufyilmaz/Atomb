@@ -144,9 +144,9 @@ public class GlobalSubtitleManager : MonoBehaviour
     private void OnDestroy() { if (Instance == this) Instance = null; }
 
     // voiceSource eski çağrılar için duruyor; sesi artık SpeechDirector çalar.
-    public void Show(string id, bool required = false, AudioSource voiceSource = null, SpeechChannel hint = SpeechChannel.Auto)
+    public void Show(string id, bool required = false, AudioSource voiceSource = null)
     {
-        if (director != null) director.Speak(id, required, hint: hint);
+        if (director != null) director.Speak(id, required);
     }
 
     // Defter ayrı kanvasta (sıra 70) çizilir; altyazı yalnızca defter açıkken öne çıkar, pause ve ölüm ekranının üstüne binmez.

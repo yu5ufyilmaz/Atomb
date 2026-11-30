@@ -68,12 +68,13 @@ public class SpeechDirector : MonoBehaviour
     void OnDisable() { StopAll(); SetDuck(0); }
     void OnDestroy() { if (Instance == this) Instance = null; }
 
-    public void Speak(string id, bool required = false, Transform origin = null, AudioClip legacyClip = null, SpeechChannel hint = SpeechChannel.Auto)
+    // subtitleOnly: sesi başka bir yer (ör. timeline) çalıyorsa yalnız altyazı gösterilir; klip aranmaz, müzik kısılmaz.
+    public void Speak(string id, bool required = false, Transform origin = null, AudioClip legacyClip = null, SpeechChannel hint = SpeechChannel.Auto, bool subtitleOnly = false)
     {
         if (!isActiveAndEnabled) return;
         var entry = panel != null && panel.database != null && !string.IsNullOrEmpty(id) ? panel.database.GetEntry(id) : null;
         if (entry != null && entry.segments.Count == 0) entry = null;
-        var clip = ResolveClip(id, legacyClip != null ? legacyClip : entry?.voiceClip);
+        var clip = subtitleOnly ? null : ResolveClip(id, legacyClip != null ? legacyClip : entry?.voiceClip);
         if (entry == null && clip == null) return;
         var line = new Line
         {
@@ -214,7 +215,7 @@ public class SpeechDirector : MonoBehaviour
     static float Elapsed(Slot slot)
     {
         var line = slot.active;
-        if (line.clip == null || !slot.source.isPlaying) return Time.deltaTime;
+        if (line.clip == null || !slot.source.isPlaying) return Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
         float time = slot.source.time, elapsed = Mathf.Max(0, time - line.heard);
         line.heard = time; return elapsed;
     }

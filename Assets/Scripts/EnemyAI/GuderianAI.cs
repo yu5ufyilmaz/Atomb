@@ -692,10 +692,10 @@ public class GuderianAI : MonoBehaviour
     private IEnumerator SayGoodNight(PlayableDirector director)
     {
         while (director.state == PlayState.Playing && director.time < GuteNachtTime) yield return null;
-        if (director.state != PlayState.Playing || GlobalSubtitleManager.Instance == null) yield break;
-        // Düşman repliği: süren her konuşmayı ve sırayı keser, düz yazıyla (italik iç ses değil) gösterilir.
-        GlobalSubtitleManager.Instance.HideSubtitle();
-        GlobalSubtitleManager.Instance.Show(GuteNachtLine, hint: SpeechChannel.Megaphone);
+        if (director.state != PlayState.Playing || SpeechDirector.Instance == null) yield break;
+        // Düşman repliği: süren her konuşmayı ve sırayı keser. Sesi timeline çalar; burada yalnız düz altyazı gösterilir, müzik kısılmaz.
+        SpeechDirector.Instance.StopAll();
+        SpeechDirector.Instance.Speak(GuteNachtLine, hint: SpeechChannel.Megaphone, subtitleOnly: true);
     }
 
     private void FadeAudio(AudioClip clip, float duration, bool fadeIn)

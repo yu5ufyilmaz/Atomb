@@ -239,9 +239,12 @@ public static class SpeechDirectorPlayChecks
         // Callers: the megaphone system and dialog actions hand their lines to the director instead of playing them.
         // The scene's MegaphoneManager object is inactive, so the check brings its own.
         var megaphoneSystem = MegaphoneSystem.Instance != null ? MegaphoneSystem.Instance : new GameObject("Speech check megaphone").AddComponent<MegaphoneSystem>();
+        if (megaphoneSystem.speakerSource == null) megaphoneSystem.speakerSource = megaphoneSystem.gameObject.AddComponent<AudioSource>();
+        var speaker = megaphoneSystem.speakerSource; speaker.playOnAwake = false; speaker.Stop(); speaker.clip = megaClip;
         megaphoneSystem.PlayEvent(new DialogueEvent { subtitleID = "fx_inner2" });
         Require(mega.isPlaying && mega.clip == inner2Clip && !inner.isPlaying && Text() == "fx_inner2 1", "Megaphone system line did not use the megaphone channel: " + Text());
-        Require(megaphoneSystem.speakerSource == null || !megaphoneSystem.speakerSource.isPlaying, "Megaphone system still plays its own source.");
+        Require(!speaker.isPlaying, "Megaphone system still plays its own source.");
+        Require((mega.transform.position - speaker.transform.position).sqrMagnitude < .0001f && Mathf.Approximately(mega.spatialBlend, .8f), "Megaphone line not placed at the system's speaker.");
         var actionObject = new GameObject("Speech check action"); var action = actionObject.AddComponent<DialogAction>(); action.subtitleID = "fx_legacy"; action.dialogClip = megaClip;
         action.Execute();
         Require(!inner.isPlaying && director.IsBusy && director.CurrentID == "fx_inner2", "One-shot dialog action interrupted the megaphone.");
@@ -249,12 +252,16 @@ public static class SpeechDirectorPlayChecks
         Require(inner.isPlaying && inner.clip == megaClip && !mega.isPlaying && Text() == "<i>fx_legacy 1</i>", "Dialog action clip did not play on the inner voice: " + Text());
         Require(actionObject.GetComponent<AudioSource>() == null && action.audioSource == null, "Dialog action still owns an audio source.");
         UnityEngine.Object.Destroy(actionObject); if (megaphoneSystem.name == "Speech check megaphone") UnityEngine.Object.Destroy(megaphoneSystem.gameObject);
-        // Enemy line (Guderian): cuts everything, empties the queue, plain text.
-        subtitles.Show("fx_mega"); subtitles.Show("fx_mega2");
-        subtitles.HideSubtitle(); subtitles.Show("fx_inner2", hint: SpeechChannel.Megaphone);
-        Require(director.CurrentID == "fx_inner2" && Text() == "fx_inner2 1" && !inner.isPlaying, "Interrupting line not shown plain: " + Text());
+        // Enemy line (Guderian): cuts inner and megaphone speech, empties the queue, plain text, no audio of its own, no ducking.
+        subtitles.Show("fx_inner"); subtitles.Show("fx_over"); subtitles.Show("fx_mega2");
+        Require(inner.isPlaying && mega.isPlaying && director.CurrentID == "fx_over", "Interrupt setup: inner and megaphone lines are not both speaking.");
+        director.StopAll(); director.Speak("fx_inner2", hint: SpeechChannel.Megaphone, subtitleOnly: true);
+        Require(director.CurrentID == "fx_inner2" && Text() == "fx_inner2 1", "Interrupting line is not the only, plain line: " + Text());
+        Require(!inner.isPlaying && !mega.isPlaying && !director.IsClipPlaying, "Interrupting line left speech audible or played a clip of its own.");
+        yield return WaitFor(() => SettingsManager.SpeechDuck == 0, "Duck release after the interrupt", 1);
+        Require(director.CurrentID == "fx_inner2", "Interrupting line ended before the duck released.");
         yield return WaitFor(() => !director.IsBusy, "Interrupting line end", 3);
-        Require(Text() == "" && !mega.isPlaying, "A queued megaphone line survived the interrupt.");
+        Require(Text() == "" && !mega.isPlaying && SettingsManager.SpeechDuck == 0, "A queued megaphone line survived the interrupt, or the subtitle-only line ducked the music.");
 
         // Pause: clip and subtitle hold their place, the queue does not move.
         subtitles.Show("fx_inner"); yield return Wait(.3f);
