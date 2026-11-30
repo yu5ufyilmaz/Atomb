@@ -93,7 +93,8 @@ public class SpeechDirector : MonoBehaviour
                 // Bekleyen replik kaybolmaz, sırayla çalar; aynı replik sırada iki kez birikmez.
                 if (!sameId) same.queue.Add(line);
                 break;
-            case SpeechDecision.ReplaceSame: same.queue.Clear(); End(same); Begin(same, line); break;
+            // Yenisi yalnız konuşanın yerini alır; arkada bekleyenler kaybolmaz.
+            case SpeechDecision.ReplaceSame: same.queue.RemoveAll(l => l.id == id); End(same); Begin(same, line); break;
             case SpeechDecision.PlayAndStopOther: Fade(other); Begin(same, line); break;
             default: Begin(same, line); break;
         }

@@ -174,6 +174,14 @@ public static class SpeechDirectorPlayChecks
         yield return WaitFor(() => director.CurrentID == "fx_legacy", "Second waiting inner line", 3);
         Require(Time.realtimeSinceStartup - repeatedStart < 1.6f, "Repeated waiting inner line played twice: " + (Time.realtimeSinceStartup - repeatedStart) + " s.");
         Require(Text() == "<i>fx_legacy 1</i>", "Second waiting inner line was lost: " + Text());
+        yield return WaitFor(() => !director.IsBusy, "Waiting lines end", 3);
+        // A live inner line replaces the speaking one, not the lines still waiting behind it.
+        subtitles.Show("fx_mega"); subtitles.Show("fx_inner2"); subtitles.Show("fx_legacy");
+        yield return WaitFor(() => director.CurrentID == "fx_inner2", "Waiting inner line after the megaphone", 3);
+        subtitles.Show("fx_inner");
+        Require(director.CurrentID == "fx_inner" && inner.clip == innerClip, "Live inner line did not replace the speaking one.");
+        director.Stop("fx_inner");
+        yield return WaitFor(() => director.CurrentID == "fx_legacy", "Line still waiting behind the replaced one", 2);
         yield return WaitFor(() => !director.IsBusy, "Queue drain", 3);
         Require(Text() == "" && !Panel() && subtitles.CurrentID == null && !subtitles.IsPlaying, "Panel stayed open after the last line.");
 
