@@ -7,9 +7,10 @@ public class PlayerBodyAudio : MonoBehaviour
 {
     public PlayerBodyAudioData data;
 
-    const float BreathFadeSeconds = .3f, SnapDegrees = 40;
+    const float BreathFadeSeconds = .3f, SnapDegrees = 40, TurnSmoothSeconds = .1f;
     StarterAssets.CharacterController controller;
-    float exertion, lastYaw, turnReady;
+    float exertion, lastYaw, turnReady, turnSpeed;
+    bool rested;
     int lastCloth = -1, lastTurn = -1;
 
     public float Exertion => exertion;
@@ -68,13 +69,13 @@ public class PlayerBodyAudio : MonoBehaviour
         var filter = renderer.GetComponent<MeshFilter>();
         if (mesh != null && !meshCollider.convex && mesh.subMeshCount > 1 && hit.triangleIndex >= 0 && filter != null && filter.sharedMesh == mesh)
         {
-            // Collider üçgenleri alt-mesh sırasıyla art arda dizilir.
+            // Çarpılan üçgenin indeksi hangi alt-mesh'in indeks aralığına düşüyorsa malzeme odur.
             int index = hit.triangleIndex * 3;
             for (int i = 0; i < mesh.subMeshCount && i < materials.Count; i++)
             {
                 if (mesh.GetTopology(i) != MeshTopology.Triangles) break;
-                index -= (int)mesh.GetIndexCount(i);
-                if (index < 0) return materials[i];
+                int start = (int)mesh.GetIndexStart(i);
+                if (index >= start && index < start + (int)mesh.GetIndexCount(i)) return materials[i];
             }
         }
         return materials[0];
@@ -136,13 +137,20 @@ public class PlayerBodyAudio : MonoBehaviour
     {
         if (controller == null || StepSource == null) return;
         float dt = Time.deltaTime;
-        if (dt <= 0) return;
+        if (dt <= 0)
+        {
+            // Zaman durmuş ama ses durmamışsa (ölüm ekranı) nefes o andaki seviyede dönüp durmasın: gerçek zamanla söndür.
+            if (!AudioListener.pause) { Breathe(LightBreathSource, null, 0, Time.unscaledDeltaTime); Breathe(HeavyBreathSource, null, 0, Time.unscaledDeltaTime); }
+            return;
+        }
 
         // Tek karede büyük sıçrama dönüş değil, kameranın yerine oturtulmasıdır (saklanma çıkışı, sinematik); hışırtı çalmaz.
         // Denetim kapalıyken de çalmaz: o sırada bakışı oyuncu çevirmiyordur.
+        // Fare bakışı yumuşatılmadığı için tek karenin hızı yanıltır; ~0,1 sn'lik ortalama hıza bakılır.
         float yaw = LookYaw(), turned = Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw));
         lastYaw = yaw; turnReady -= dt;
-        if (controller.enabled && turned <= SnapDegrees && data != null && data.turn != null && data.turn.Length > 0 && turnReady <= 0 && turned / dt > data.turnDegreesPerSecond)
+        turnSpeed = !controller.enabled || turned > SnapDegrees ? 0 : Mathf.Lerp(turnSpeed, turned / dt, 1 - Mathf.Exp(-dt / TurnSmoothSeconds));
+        if (data != null && data.turn != null && data.turn.Length > 0 && turnReady <= 0 && turnSpeed > data.turnDegreesPerSecond)
         {
             turnReady = data.turnCooldown; TurnCount++;
             lastTurn = PlayerBodyAudioRules.NextIndex(data.turn.Length, lastTurn, Roll());
@@ -152,7 +160,10 @@ public class PlayerBodyAudio : MonoBehaviour
         // Denetim kapalıyken (makinede, sinematikte) koşu ve tükenme sayılmaz; efor düşmeye devam eder.
         // Koşu tuşu basılı ama karakter dondurulmuşsa da koşmuyordur: gerçekten hareket etmesi gerekir.
         bool active = controller.enabled, running = active && controller.IsSprinting && controller.CurrentSpeed > .1f;
-        exertion = PlayerBodyAudioRules.Exertion(exertion, running, active && controller.IsExhausted, dt,
+        // Denetim kapalıyken efor sıfıra indiyse oyuncu dinlenmiştir. Dayanıklılık saklanırken dolmadığı için hâlâ "tükendi"
+        // görünse de, çıkınca yeniden ağır solumaz; yeniden koşana kadar tükenme sayılmaz.
+        if (running) rested = false; else if (!active && exertion <= 0) rested = true;
+        exertion = PlayerBodyAudioRules.Exertion(exertion, running, active && controller.IsExhausted && !rested, dt,
             data != null ? data.exertionRiseSeconds : 6, data != null ? data.exertionFallSeconds : 10);
         Breathe(LightBreathSource, data != null ? data.breathLight : null, PlayerBodyAudioRules.LightBreath(exertion), dt);
         Breathe(HeavyBreathSource, data != null ? data.breathHeavy : null, PlayerBodyAudioRules.HeavyBreath(exertion), dt);
@@ -160,9 +171,9 @@ public class PlayerBodyAudio : MonoBehaviour
 
     void Breathe(AudioSource source, AudioClip clip, float level, float dt)
     {
-        float full = data != null ? Mathf.Max(data.breathVolume, .01f) : 1, target = clip != null ? level * full : 0;
+        float full = data != null ? Mathf.Max(data.breathVolume, 0) : 1, target = clip != null ? level * full : 0;   // breathVolume 0 nefesi kapatır
         if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); source.time = Random.value * clip.length * .9f; }
-        source.volume = Mathf.MoveTowards(source.volume, target, full * dt / BreathFadeSeconds);
+        source.volume = Mathf.MoveTowards(source.volume, target, Mathf.Max(full, .1f) * dt / BreathFadeSeconds);
         source.pitch = PlayerBodyAudioRules.BreathPitch(exertion);
         if (source.isPlaying && target <= 0 && source.volume <= .001f) source.Stop();
     }
@@ -178,7 +189,7 @@ public class PlayerBodyAudio : MonoBehaviour
 
     void OnDisable()
     {
-        exertion = 0;
+        exertion = 0; turnSpeed = 0; rested = false;
         if (LightBreathSource != null) { LightBreathSource.Stop(); LightBreathSource.volume = 0; }
         if (HeavyBreathSource != null) { HeavyBreathSource.Stop(); HeavyBreathSource.volume = 0; }
     }

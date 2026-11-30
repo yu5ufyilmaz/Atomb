@@ -128,6 +128,7 @@ public static class PlayerBodyAudioPlayChecks
         var sources = new[] { body.StepSource, body.ClothSource, light, heavy };
         restore = () =>
         {
+            if (Time.timeScale == 0) Time.timeScale = 1;
             foreach (var source in sources) if (source != null) source.mute = false;
             if (body != null) { body.enabled = true; body.data = original; }
             if (controller != null) { controller.enabled = true; Set(controller, "isExhausted", false); Set(controller, "currentStamina", controller.maxStamina); }
@@ -198,6 +199,15 @@ public static class PlayerBodyAudioPlayChecks
         Set(controller, "isExhausted", false); Set(controller, "currentStamina", controller.maxStamina);
         yield return Wait(2f); Require(body.Exertion < .9f && body.Exertion > .5f, "Exertion did not fall gradually after recovery: " + body.Exertion);
 
+        // Real sprinting raises exertion through the input → IsSprinting → exertion path, not only through the exhaustion flag.
+        var input = controller.GetComponent<StarterAssets.StarterAssetsInputs>(); Require(input != null, "Player input component missing.");
+        yield return Hold(0, .1f);
+        float sprintEnd = Time.realtimeSinceStartup + 1.5f;
+        while (Time.realtimeSinceStartup < sprintEnd) { input.move = Vector2.up; input.sprint = true; yield return null; }
+        input.move = Vector2.zero; input.sprint = false;
+        Require(body.Exertion > .1f, "Sprinting for 1.5 s did not raise exertion: " + body.Exertion);
+        yield return Wait(.3f);
+
         // No data asset: default steps still play, cloth and breath stay silent, nothing throws.
         body.data = null; steps = body.StepCount; cloth = body.ClothCount;
         for (int i = 0; i < 10; i++) { Set(controller, "_speed", controller.MoveSpeed); body.Step(); }
@@ -211,6 +221,15 @@ public static class PlayerBodyAudioPlayChecks
         Set(controller, "isExhausted", true); controller.enabled = false; yield return Wait(3f);
         Require(body.Exertion < .8f, "Exertion stuck while the controller is disabled: " + body.Exertion);
         Set(controller, "isExhausted", false); controller.enabled = true;
+
+        // Rested while control was away (hidden in a closet, where stamina does not refill): the player is still flagged
+        // exhausted on return, but the heavy breathing must not come back until they sprint again.
+        Set(controller, "isExhausted", true); controller.enabled = false;
+        yield return Hold(0, .2f);
+        controller.enabled = true; Set(controller, "isExhausted", true); yield return null; Set(controller, "isExhausted", true);
+        yield return Wait(.5f);
+        Require(body.Exertion < .1f, "Panting came back after resting with control away: " + body.Exertion);
+        Set(controller, "isExhausted", false); Set(controller, "currentStamina", controller.maxStamina);
 
         // Losing control (hiding, sitting down) cuts a step that is still ringing.
         Set(controller, "_speed", controller.MoveSpeed); body.Step();
@@ -304,12 +323,19 @@ public static class PlayerBodyAudioPlayChecks
         Material At(float x) => PlayerBodyAudio.SurfaceBelow(split.transform.position + new Vector3(x, 0, .3f), controller.GroundLayers, out var at) && at.collider.gameObject == split ? PlayerBodyAudio.SurfaceMaterial(at) : null;
         Require(At(-.5f) == metal && At(.5f) == other, "Multi-material floor does not pick the sub-mesh material: " + At(-.5f) + " / " + At(.5f));
 
-        // Real floor with the shipped data: where the player stands now, the step comes from the mapped surface, or from the defaults when the floor is unmapped.
+        // Death screen: time is stopped but the listener is not paused. Breath must fade out on real time, not loop at a frozen level.
+        yield return Hold(1, .6f); Require(heavy.isPlaying && !AudioListener.pause, "Death-screen setup: heavy breath is not playing.");
+        Time.timeScale = 0;
+        yield return Wait(.8f);
+        bool silentWhenStopped = !light.isPlaying && !heavy.isPlaying; Time.timeScale = 1;
+        Require(silentWhenStopped, "Breath kept looping while time was stopped (death screen).");
+
+        // Real floor with the shipped data: the player's spawn floor is mapped, so the step must come from that surface's own set.
         foreach (var fixture in fixtures) if (fixture is GameObject floorObject && floorObject != null) floorObject.SetActive(false);   // the check floors must not stand in for the real one
         yield return null; yield return null; Physics.SyncTransforms();
         body.data = original; Set(controller, "_speed", controller.MoveSpeed); body.Step();
         var real = original != null ? original.surfaces.FirstOrDefault(surface => surface.name == body.LastSurface) : null;
-        Require(body.LastSurface == "" ? defaults.Contains(body.LastStepClip) : real != null && (real.steps.Length == 0 || real.steps.Contains(body.LastStepClip)), "Step on the real floor does not match the shipped surface '" + body.LastSurface + "'.");
+        Require(real != null && real.steps.Contains(body.LastStepClip), "Step on the real floor does not match the shipped surface '" + body.LastSurface + "'.");
         bool ground = PlayerBodyAudio.SurfaceBelow(controller.transform.position, controller.GroundLayers, out RaycastHit floor); var floorMaterial = ground ? PlayerBodyAudio.SurfaceMaterial(floor) : null;
         Debug.Log("PLAYER BODY AUDIO: real floor under the player is '" + body.LastSurface + "' (collider " + (ground ? floor.collider.name + " / " + floor.collider.GetType().Name : "none") + ", material " + (floorMaterial != null ? floorMaterial.name : "none") + "), step clip " + (body.LastStepClip != null ? body.LastStepClip.name : "none") + ".");
         body.data = copy;

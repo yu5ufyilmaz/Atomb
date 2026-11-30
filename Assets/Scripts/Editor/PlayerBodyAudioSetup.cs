@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// Karakter gövde seslerinin veri dosyasını klasör kuralından doldurur. Yeni ses eklendikçe yeniden çalıştırılır;
-// elle ayarlanan seviyeler (zemin seviye çarpanı, iniş klibi, veri dosyasındaki sayılar) korunur.
+// Karakter gövde seslerinin veri dosyasını klasör kuralından doldurur. Yeni ses eklendikçe yeniden çalıştırılır.
+// Birleştirir, silmez: Inspector'da eklenen zeminler, zemine elle eklenen malzemeler, seviyeler ve iniş klipleri kalır.
+// Bir klasör boşsa ya da yoksa o liste olduğu gibi bırakılır ve uyarı verilir.
 public static class PlayerBodyAudioSetup
 {
     const string Root = "Assets/Sounds/Sound Fx/Player/", DataPath = "Assets/Resources/Audio/PlayerBodyAudio.asset";
+    const string LightBreath = "Breath/Breath_Light_Loop.wav", HeavyBreath = "Breath/Breath_Heavy_Loop.wav";
     // Zemin adı, adım kliplerinin klasörü, o zemine giren malzemeler. Bina tek birleşik mesh olduğu için zemin,
     // odanın malzemesinden anlaşılır (bkz. Senzora > Karakter Sesleri > Zemin Taraması).
     static readonly (string name, string folder, string[] materials)[] Surfaces =
@@ -17,11 +20,23 @@ public static class PlayerBodyAudioSetup
         ("karo", "Tile", new[] { "Assets/Materials/Walls/M_Corridor/M_Corridor.mat" }),
     };
 
-    static AudioClip[] Clips(string folder)
+    static AudioClip[] Clips(string folder, AudioClip[] current, List<string> warnings)
     {
-        if (!Directory.Exists(Root + folder)) return new AudioClip[0];
-        return AssetDatabase.FindAssets("t:AudioClip", new[] { Root + folder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p, StringComparer.Ordinal)
-            .Select(AssetDatabase.LoadAssetAtPath<AudioClip>).Where(c => c != null).ToArray();
+        var found = Directory.Exists(Root + folder)
+            ? AssetDatabase.FindAssets("t:AudioClip", new[] { Root + folder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<AudioClip>).Where(c => c != null).ToArray()
+            : new AudioClip[0];
+        if (found.Length > 0) return found;
+        warnings.Add(Root + folder + " boş ya da yok; liste olduğu gibi bırakıldı (" + (current != null ? current.Length : 0) + " klip).");
+        return current ?? new AudioClip[0];
+    }
+
+    static AudioClip Clip(string file, AudioClip current, List<string> warnings)
+    {
+        var found = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + file);
+        if (found != null) return found;
+        warnings.Add(Root + file + " yok; alan olduğu gibi bırakıldı.");
+        return current;
     }
 
     [MenuItem("Senzora/Karakter Sesleri/Ses Verisini Doldur")]
@@ -29,22 +44,34 @@ public static class PlayerBodyAudioSetup
     {
         var data = AssetDatabase.LoadAssetAtPath<PlayerBodyAudioData>(DataPath);
         if (data == null) throw new InvalidOperationException("Veri dosyası yok: " + DataPath);
-        data.surfaces = Surfaces.Select(entry =>
+        var warnings = new List<string>();
+        var old = (data.surfaces ?? new PlayerBodyAudioData.Surface[0]).Where(s => s != null).ToList();
+        // Tablodaki malzemeler önce yüklenir: biri eksikse hiçbir şey değişmeden durulur.
+        var listed = Surfaces.Select(entry => entry.materials.Select(path =>
         {
-            var old = data.surfaces != null ? data.surfaces.FirstOrDefault(s => s != null && s.name == entry.name) : null;
-            var materials = entry.materials.Select(path =>
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null) throw new InvalidOperationException("Zemin malzemesi bulunamadı: " + path);
+            return material;
+        }).ToArray()).ToArray();
+        var surfaces = new List<PlayerBodyAudioData.Surface>();
+        for (int i = 0; i < Surfaces.Length; i++)
+        {
+            var existing = old.FirstOrDefault(s => s.name == Surfaces[i].name);
+            var materials = listed[i].Concat(existing != null && existing.materials != null ? existing.materials.Where(m => m != null) : new Material[0]).Distinct().ToArray();
+            surfaces.Add(new PlayerBodyAudioData.Surface
             {
-                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-                if (material == null) throw new InvalidOperationException("Zemin malzemesi bulunamadı: " + path);
-                return material;
-            }).ToArray();
-            return new PlayerBodyAudioData.Surface { name = entry.name, materials = materials, steps = Clips(entry.folder), land = old != null ? old.land : null, volume = old != null ? old.volume : 1 };
-        }).ToArray();
-        data.cloth = Clips("Cloth"); data.turn = Clips("Turn");
-        data.breathLight = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "Breath/Breath_Light_Loop.wav");
-        data.breathHeavy = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "Breath/Breath_Heavy_Loop.wav");
+                name = Surfaces[i].name, materials = materials, steps = Clips(Surfaces[i].folder, existing != null ? existing.steps : null, warnings),
+                land = existing != null ? existing.land : null, volume = existing != null ? existing.volume : 1
+            });
+        }
+        // Inspector'da eklenmiş, tabloda olmayan zeminler aynen kalır.
+        surfaces.AddRange(old.Where(s => Surfaces.All(entry => entry.name != s.name)));
+        data.surfaces = surfaces.ToArray();
+        data.cloth = Clips("Cloth", data.cloth, warnings); data.turn = Clips("Turn", data.turn, warnings);
+        data.breathLight = Clip(LightBreath, data.breathLight, warnings); data.breathHeavy = Clip(HeavyBreath, data.breathHeavy, warnings);
         EditorUtility.SetDirty(data); AssetDatabase.SaveAssetIfDirty(data);
-        Debug.Log("PLAYER BODY AUDIO DATA: " + string.Join(", ", data.surfaces.Select(s => s.name + " " + s.steps.Length + " adım / " + s.materials.Length + " malzeme"))
+        foreach (string warning in warnings) Debug.LogWarning("PLAYER BODY AUDIO DATA: " + warning);
+        Debug.Log("PLAYER BODY AUDIO DATA: " + string.Join(", ", data.surfaces.Select(s => s.name + " " + s.steps.Length + " adım / " + s.materials.Length + " malzeme / seviye " + s.volume))
             + "; kumaş " + data.cloth.Length + ", dönüş " + data.turn.Length + ", hafif nefes " + (data.breathLight != null ? "var" : "yok") + ", ağır nefes " + (data.breathHeavy != null ? "var" : "yok") + ".");
     }
 }

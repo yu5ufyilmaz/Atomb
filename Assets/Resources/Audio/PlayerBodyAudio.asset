@@ -27,6 +27,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b426d267b689de943aa967664c8748ca, type: 3}
     - {fileID: 8300000, guid: f8f7a2ea0c18c9848bb65cf23829bbd5, type: 3}
     - {fileID: 8300000, guid: 6f88f98dd5a68304e8c8fd26f24d74d9, type: 3}
+    - {fileID: 8300000, guid: b7b3b86851e89bb40b95d1e19b6e0bb1, type: 3}
     land: {fileID: 0}
     volume: 1
   - name: karo
@@ -57,7 +58,7 @@ MonoBehaviour:
   clothWalkVolume: 0.25
   clothSprintVolume: 0.4
   clothMinSpeed: 0.8
-  turnDegreesPerSecond: 220
+  turnDegreesPerSecond: 320
   turnCooldown: 0.6
   turnVolume: 0.35
   breathVolume: 0.5

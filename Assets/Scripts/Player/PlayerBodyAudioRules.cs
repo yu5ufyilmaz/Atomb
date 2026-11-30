@@ -30,8 +30,8 @@ public static class PlayerBodyAudioRules
         return sprinting ? Mathf.MoveTowards(current, 1, deltaTime / riseSeconds) : Mathf.MoveTowards(current, 0, deltaTime / fallSeconds);
     }
 
-    // .15 altı 0; .55'te tepe (1); 1'e doğru .4'e iner.
-    public static float LightBreath(float exertion) => exertion < .55f ? Mathf.InverseLerp(.15f, .55f, exertion) : Mathf.Lerp(1, .4f, Mathf.InverseLerp(.55f, 1, exertion));
+    // .15 altı 0; .55'te tepe (1); .9'da tamamen çekilir ki ağır katmanla aynı kayıt üst üste duyulmasın.
+    public static float LightBreath(float exertion) => exertion < .55f ? Mathf.InverseLerp(.15f, .55f, exertion) : 1 - Mathf.InverseLerp(.55f, .9f, exertion);
 
     // .6 altı 0; .95 ve üstü 1.
     public static float HeavyBreath(float exertion) => Mathf.InverseLerp(.6f, .95f, exertion);

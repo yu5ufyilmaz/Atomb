@@ -6,10 +6,12 @@ konmaz: `CharacterController.Start` oyuncuya çalışma anında ekler ve adım/i
 ## Ne duyulur
 
 - **Adım:** aynı klip art arda gelmez, perde ±%6 ve seviye ±%15 oynar. Koşarken daha yüksek ve biraz daha kalın.
-- **Zemin:** ayağın altındaki malzemeye göre klip seti değişir. Ana bina ve kütüphane yükseltisi ahşap, koridor karo.
-  Tanınmayan zemin Unity örnek paketindeki 10 klibi çalar.
+- **Zemin:** ayağın altındaki malzemeye göre klip seti değişir. Kütüphane odası (`M_LibraryWalls`) ve kütüphane
+  yükseltisi (`M_LibraryHeight`) ahşap, koridor (`M_Corridor`) karo. Eşlenmemiş odalar (parçacık, final, vana, kimya,
+  şalter odaları) ve tanınmayan her zemin Unity örnek paketindeki 10 klibi çalar. Üç set aynı ortalama seviyededir.
 - **Kıyafet:** her adımda kısık bir hışırtı; bakış hızlı çevrilince ayrı bir hışırtı. Dururken yok.
 - **Nefes:** dinlenikken duyulmaz. Koşarken hafif nefes, dayanıklılık bitince ağır soluma; dinlenince yavaşça söner.
+  Saklanırken ya da makinedeyken söner ve çıkınca, yeniden koşana kadar geri gelmez. Ölüm ekranında söner.
 - Hepsi SFX ses ayarına bağlıdır, oyun duraklayınca susar, konuşma sırasında diğer efektlerle birlikte kısılır.
 - Oyuncu denetimi kesilince (saklanma, makineye oturma) çalan adım ve kumaş sesi kesilir.
 
@@ -33,8 +35,10 @@ Genel adım seviyesi oyuncudaki `CharacterController.FootstepAudioVolume` alanı
 ## Ses eklemek ya da değiştirmek
 
 1. Dosyaları `Assets/Sounds/Sound Fx/Player/` altındaki klasöre koy: `Wood/`, `Tile/`, `Cloth/`, `Turn/`, `Breath/`.
-2. **Senzora > Karakter Sesleri > Ses Verisini Doldur**. Klip listeleri klasörlerden yeniden okunur; elle ayarlanan
-   seviyeler ve iniş klipleri korunur.
+2. **Senzora > Karakter Sesleri > Ses Verisini Doldur**. Klip listeleri klasörlerden yeniden okunur. Araç birleştirir,
+   silmez: Inspector'da eklenen zeminler ve malzemeler, seviyeler ve iniş klipleri korunur; boş ya da eksik bir klasör
+   o listeyi değiştirmez ve konsola uyarı yazar. Nefes dosyalarının adı `Breath/Breath_Light_Loop.wav` ve
+   `Breath/Breath_Heavy_Loop.wav` olmalıdır.
 3. Kaynağı ve lisansı `Assets/Sounds/Sound Fx/Player/KAYNAKLAR.md` dosyasına yaz.
 
 Yeni bir zemin türü ya da malzeme eşlemesi `Assets/Scripts/Editor/PlayerBodyAudioSetup.cs` içindeki `Surfaces`
@@ -48,14 +52,21 @@ da bileşen konmaz.
 
 **Senzora > Karakter Sesleri > Zemin Taraması** (Play dışında, oyun sahnesi açıkken) düşmanların yürüyebildiği alanın
 altındaki malzemeleri sayar ve `Temp/player-surface-survey.txt` dosyasına yazar. 2026-11-30 sonucu:
-`M_LibraryWalls` %73, `M_LibraryHeight` %15, `M_Corridor` %11.
+`M_LibraryWalls` %73, `M_LibraryHeight` %15, `M_Corridor` %11. Tarama yalnız NavMesh'i görür; binanın diğer oda
+malzemeleri (`M_ParticleRoomWalls`, `M_FinalroomWalls`, `M_ValveRoomWalls`, `M_ChemistryLabWall`, `M_SwitchRoomWalls`)
+taramada çıkmaz ve henüz bir zemine eşlenmemiştir.
+
+Alt-mesh sırası yalnız editörde doğrulandı. Yayın öncesi bir geliştirme build'inde ahşap ve karo zeminde adımın
+değiştiği dinlenmelidir; bozulursa bütün bina varsayılan seti çalar (sessizlik olmaz).
 
 ## Doğrulama
 
 **Senzora > Doğrulama > Karakter Sesleri (Play)** → `Temp/player-body-audio-play.result` içinde `PLAYER BODY AUDIO PASS`.
-Kurallar, adım çeşitlemesi, zemin seçimi, kumaş, dönüş hışırtısı, nefes katmanları, dayanıklılık bağı, denetim kesilince
-susma ve gerçek zeminde gerçek veriyle bir adım sınanır. Seviyelerin kulağa doğru gelip gelmediğini sınamaz.
+Kurallar, adım çeşitlemesi, zemin seçimi, kumaş, dönüş hışırtısı, nefes katmanları, gerçek koşuyla efor, dayanıklılık
+bağı, denetim kesilince susma, dinlendikten sonra solumanın geri gelmemesi, ölüm ekranında sönme ve gerçek zeminde
+gerçek veriyle bir adım sınanır. Seviyelerin kulağa doğru gelip gelmediğini sınamaz.
 
 ## Lisans
 
-Ahşap ve karo adımları CC-BY 3.0'dır; jenerikte yazar adı belirtilmelidir. Ayrıntı ve hazır metin `KAYNAKLAR.md` içinde.
+Karo adımları CC-BY 3.0'dır; jenerikte eser, yazar ve lisans belirtilmelidir (henüz eklenmedi). Diğer sesler CC0'dır.
+Ayrıntı ve hazır metin `Assets/Sounds/Sound Fx/Player/KAYNAKLAR.md` içinde.

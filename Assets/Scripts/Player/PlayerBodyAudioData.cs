@@ -9,7 +9,7 @@ public class PlayerBodyAudioData : ScriptableObject
     public AudioClip[] cloth = new AudioClip[0], turn = new AudioClip[0];
     public AudioClip breathLight, breathHeavy;
     public float clothWalkVolume = .25f, clothSprintVolume = .4f, clothMinSpeed = .8f;
-    public float turnDegreesPerSecond = 220, turnCooldown = .6f, turnVolume = .35f;
+    public float turnDegreesPerSecond = 320, turnCooldown = .6f, turnVolume = .35f;
     public float breathVolume = .5f, exertionRiseSeconds = 6, exertionFallSeconds = 10;
 
     // Eşleşme yoksa ya da material null ise null.
