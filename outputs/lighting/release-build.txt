@@ -1,4 +1,5 @@
-Succeeded 00:02:24.2884667 errors=0 warnings=15 size=1803 MB
+Succeeded 00:02:56.2836167 errors=0 warnings=18 size=1807 MB
+Warning: Serialized reference type mismatch: field 'playerMovementScript' expects 'CharacterController' but the stored reference is a 'CharacterController'. The reference is treated as null (and serialized as null in player builds). Re-assign the field in the Inspector to fix it.
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(27,39): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(28,42): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(29,44): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
@@ -8,9 +9,11 @@ Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(38,41): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(39,42): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(40,51): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
+Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(46,77): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
+Warning: Assets\Scripts\NewEventSystem\Conditions\ChalkboardTutorialCondition.cs(46,41): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\Player\SynthesisBlockoutPlayer.cs(80,76): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
-Warning: Assets\Scripts\UI\NotebookWorkspaceController.cs(605,48): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
+Warning: Assets\Scripts\UI\NotebookWorkspaceController.cs(636,48): warning CS0252: Possible unintended reference comparison; to get a value comparison, cast the left hand side to type 'Object'
 Warning: Assets\Scripts\Interactables\InteractableOscilloscope.cs(100,17): warning CS0414: The field 'InteractableOscilloscope.currentScore' is assigned but its value is never used
 Warning: Assets\Scripts\Interactables\InteractableBook.cs(104,19): warning CS0414: The field 'InteractableBook.animationDuration' is assigned but its value is never used
-Warning: Assets\Scripts\UI\NotebookUI.cs(45,19): warning CS0414: The field 'NotebookUI.dofTransitionDuration' is assigned but its value is never used
-Warning: Shader warning in 'HDRP/3DSMaxPhysicalMaterial/PhysicalMaterial3DsMax': array reference cannot be used as an l-value; not natively addressable, forcing loop to unroll at /Documents/UnityProjects/Atomb/Atomb/Library/PackageCache/com.unity.render-pipelines.high-definition@7f3ce09990d6/Runtime/Material/StackLit/StackLit.hlsl(4112) (on d3d11)
+Warning: Assets\Scripts\UI\NotebookUI.cs(50,19): warning CS0414: The field 'NotebookUI.dofTransitionDuration' is assigned but its value is never used
+Warning: Shader warning in 'HDRP/3DSMaxPhysicalMaterial/PhysicalMaterial3DsMax': array reference cannot be used as an l-value; not natively addressable, forcing loop to unroll at /Documents/UnityProjects/Atomb/Atomb/Library/PackageCache/com.unity.render-pipelines.high-definition@cb6a90e7f2d0/Runtime/Material/StackLit/StackLit.hlsl(4112) (on d3d11)
