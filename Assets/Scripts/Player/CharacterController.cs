@@ -301,6 +301,10 @@ namespace StarterAssets
                 transform.position.y - GroundedOffset,
                 transform.position.z
             );
+            if (!Grounded)
+            {
+                LastFallSpeed = Mathf.Max(0, -_verticalVelocity);
+            }
             Grounded = Physics.CheckSphere(
                 spherePosition,
                 GroundedRadius,
@@ -722,6 +726,13 @@ namespace StarterAssets
         public bool IsFrozen => _isFrozen;
         public float IntendedLookYaw => _cinemachineTargetYaw;
         public float IntendedLookPitch => _cinemachineTargetPitch;
+        // Karakter sesleri için salt okunur oyuncu durumu
+        public float StaminaRatio => currentStamina / maxStamina;
+        public bool IsExhausted => isExhausted;
+        public bool IsSprinting => _input != null && _input.move != Vector2.zero && _input.sprint && !isExhausted;
+        public float CurrentSpeed => _speed;
+        // Yere değdiği andaki aşağı yönlü hız (m/s); havadayken güncellenir
+        public float LastFallSpeed { get; private set; }
         private int _forcedLookFrame = -1;
         private float _centerYaw; // Kilitlendiğimizde baktığımız merkez açı
         private float _yawLimit = 50f; // Sağa/Sola kaç derece dönebiliriz?
