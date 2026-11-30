@@ -92,6 +92,14 @@ public static class PlayerBodyAudioPlayChecks
         Require(PlayerBodyAudioRules.LightBreath(.55f) > .9f && PlayerBodyAudioRules.HeavyBreath(1) == 1 && PlayerBodyAudioRules.LightBreath(1) < PlayerBodyAudioRules.LightBreath(.55f), "Breath layers do not follow exertion.");
         Require(Mathf.Approximately(PlayerBodyAudioRules.BreathPitch(1), 1.12f), "Breath pitch.");
         var data = Resources.Load<PlayerBodyAudioData>("Audio/PlayerBodyAudio"); Require(data != null && data.Find(null) == null, "Body audio data asset missing.");
+        // Shipped data: every mapped material resolves to its own surface, and no listed clip is missing.
+        foreach (var surface in data.surfaces)
+        {
+            Require(surface != null && !string.IsNullOrEmpty(surface.name) && surface.materials != null && surface.materials.Length > 0, "A shipped surface has no name or no material.");
+            foreach (var material in surface.materials) Require(material != null && data.Find(material) == surface, "Shipped surface '" + surface.name + "' has a missing material, or one that resolves to another surface.");
+            Require(surface.steps != null && surface.steps.All(clip => clip != null) && surface.volume > 0, "Shipped surface '" + surface.name + "' has a missing step clip or a zero volume.");
+        }
+        Require(data.cloth.All(clip => clip != null) && data.turn.All(clip => clip != null), "Shipped cloth/turn list has a missing clip.");
     }
 
     static IEnumerator Checks()

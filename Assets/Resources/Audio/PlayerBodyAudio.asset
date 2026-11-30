@@ -12,11 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a04b1d871cb6bac4689d301b6b26d145, type: 3}
   m_Name: PlayerBodyAudio
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBodyAudioData
-  surfaces: []
+  surfaces:
+  - name: ahsap
+    materials:
+    - {fileID: 2100000, guid: 8b703c9ce5830e4409dda1cca4a0ca42, type: 2}
+    - {fileID: 2100000, guid: b5682ce19fde41e4ea613c4326d4ea3c, type: 2}
+    steps: []
+    land: {fileID: 0}
+    volume: 1
+  - name: karo
+    materials:
+    - {fileID: 2100000, guid: c3eeadaa4230fbb498f1ffee66549a1a, type: 2}
+    steps: []
+    land: {fileID: 0}
+    volume: 1
   cloth: []
   turn: []
-  breathLight: {fileID: 0}
-  breathHeavy: {fileID: 0}
+  breathLight: {fileID: 8300000, guid: 7c3503598dfab744f88fe205415e75c1, type: 3}
+  breathHeavy: {fileID: 8300000, guid: 9c1639e72b95f5f4eaa7f1e3f9aff83d, type: 3}
   clothWalkVolume: 0.25
   clothSprintVolume: 0.4
   clothMinSpeed: 0.8
