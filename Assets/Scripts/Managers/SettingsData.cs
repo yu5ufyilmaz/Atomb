@@ -44,6 +44,8 @@ public class SettingsData
     public bool invertMouseY, invertGamepadY;
     public int languageIndex;
     public string languageCode = "";
+    // boş = arayüz dilini izle
+    public string subtitleLanguageCode = "", voiceLanguageCode = "";
     public bool subtitlesEnabled = true;
     public int subtitleSize = 1;
     public float subtitleBackground = .5f;
@@ -75,6 +77,7 @@ public class SettingsData
         if (Array.IndexOf(new[] { 30, 60, 90, 120, 144, 165, 240, -1 }, frameRateLimit) < 0) frameRateLimit = 144;
         if (string.IsNullOrWhiteSpace(languageCode)) languageCode = SettingsManager.CodeFromLegacyIndex(languageIndex);
         languageCode = languageCode.Trim().ToLowerInvariant(); languageIndex = SettingsManager.LegacyIndexFromCode(languageCode);
+        subtitleLanguageCode = subtitleLanguageCode == null ? "" : subtitleLanguageCode.Trim().ToLowerInvariant(); voiceLanguageCode = voiceLanguageCode == null ? "" : voiceLanguageCode.Trim().ToLowerInvariant();
         if (display == null) { display = DisplaySettings.Current(); display.mode = (int)(isFullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed); }
         display.width = Mathf.Clamp(display.width, 640, 16384); display.height = Mathf.Clamp(display.height, 480, 16384);
         if (display.mode != (int)FullScreenMode.Windowed && display.mode != (int)FullScreenMode.FullScreenWindow && display.mode != (int)FullScreenMode.ExclusiveFullScreen) display.mode = (int)FullScreenMode.FullScreenWindow;

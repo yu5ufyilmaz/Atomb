@@ -87,7 +87,7 @@ public class GlobalSubtitleManager : MonoBehaviour
 
     private void RefreshActiveSegment()
     {
-        string code = GameLocalization.CurrentCode;
+        string code = GameLocalization.SubtitleCode;
         currentLanguage = code == "tr" ? GameLanguage.Turkish : code == "de" ? GameLanguage.German : GameLanguage.English;
         if (subtitleText == null || activeEntry == null || activeSegmentIndex < 0 || activeSegmentIndex >= activeEntry.segments.Count) return;
         var segment = activeEntry.segments[activeSegmentIndex];
@@ -95,7 +95,7 @@ public class GlobalSubtitleManager : MonoBehaviour
         if (string.IsNullOrWhiteSpace(fallback)) fallback = !string.IsNullOrWhiteSpace(segment.textEN) ? segment.textEN : segment.textTR;
         fallback = fallback != null ? fallback.Trim() : "";
         subtitleText.text = code == "de" && !string.IsNullOrWhiteSpace(segment.textDE) ? segment.textDE.Trim()
-            : GameLocalization.Get("subtitle." + activeEntry.id + "." + activeSegmentIndex, fallback);
+            : GameLocalization.GetSubtitle("subtitle." + activeEntry.id + "." + activeSegmentIndex, fallback);
         subtitleText.text = GameInput.ResolveHints(subtitleText.text);
     }
 

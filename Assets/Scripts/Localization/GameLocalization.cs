@@ -10,12 +10,14 @@ public static class GameLocalization
 {
     [Serializable] private sealed class Table { public LocalizationEntry[] entries; }
     private static readonly List<LocalizationLanguage> languages = new List<LocalizationLanguage>();
-    private static LocalizationCatalog catalog;
-    private static string currentCode = "en";
+    private static LocalizationCatalog catalog, subtitleCatalog;
+    private static string currentCode = "en", subtitleCode = "";
     private static bool initialized;
     public static event Action LanguageChanged;
     public static int Revision { get; private set; }
     public static string CurrentCode { get { Initialize(); return currentCode; } }
+    // boşsa veya dil listesinde yoksa arayüz dili
+    public static string SubtitleCode { get { Initialize(); return ResolveSubtitleCode(); } }
     public static IReadOnlyList<LocalizationLanguage> Languages { get { Initialize(); return languages; } }
     public static LocalizationLanguage CurrentLanguage { get { Initialize(); return Find(currentCode); } }
 
@@ -24,9 +26,10 @@ public static class GameLocalization
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         initialized = false;
-        catalog = null;
+        catalog = subtitleCatalog = null;
         languages.Clear();
         currentCode = "en";
+        subtitleCode = "";
         Revision = 0;
         LanguageChanged = null;
     }
@@ -38,6 +41,7 @@ public static class GameLocalization
         initialized = true;
         LoadLanguages();
         currentCode = LoadSavedLanguageCode();
+        subtitleCode = LoadSavedSubtitleCode();
         RebuildCatalog();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -72,6 +76,22 @@ public static class GameLocalization
         return ResolveCode(currentCode);
     }
 
+    private static string LoadSavedSubtitleCode()
+    {
+        try
+        {
+            if (SettingsManager.Instance != null && SettingsManager.Instance.currentSettings != null) return SettingsManager.Instance.currentSettings.subtitleLanguageCode ?? "";
+            string path = System.IO.Path.Combine(Application.persistentDataPath, "SettingsSave.json");
+            if (System.IO.File.Exists(path))
+            {
+                var saved = JsonUtility.FromJson<SettingsData>(System.IO.File.ReadAllText(path));
+                if (saved != null) return saved.subtitleLanguageCode ?? "";
+            }
+        }
+        catch (Exception) { }
+        return "";
+    }
+
     public static void ReloadLanguages()
     {
         Initialize();
@@ -93,7 +113,19 @@ public static class GameLocalization
         LanguageChanged?.Invoke();
     }
 
+    public static void SetSubtitleLanguage(string code)
+    {
+        Initialize();
+        code = code == null ? "" : code.Trim();
+        if (string.Equals(code, subtitleCode, StringComparison.OrdinalIgnoreCase)) return;
+        subtitleCode = code;
+        RebuildCatalog();
+        Revision++;
+        LanguageChanged?.Invoke();
+    }
+
     public static string Get(string key, string fallback = null) { Initialize(); return GameInput.ResolveHints(catalog.Get(key, fallback)); }
+    public static string GetSubtitle(string key, string fallback) { Initialize(); return GameInput.ResolveHints(subtitleCatalog.Get(key, fallback)); }
     public static string Translate(string source) { Initialize(); return GameInput.ResolveHints(catalog.Translate(source)); }
     public static string Format(string canonicalFormat, params object[] arguments) { Initialize(); return GameInput.ResolveHints(catalog.Format(canonicalFormat, arguments)); }
 
@@ -170,16 +202,29 @@ public static class GameLocalization
         return Find("en") != null ? "en" : languages.Count > 0 ? languages[0].code : "en";
     }
 
+    private static string ResolveSubtitleCode()
+    {
+        var language = string.IsNullOrEmpty(subtitleCode) ? null : Find(subtitleCode);
+        return language != null ? language.code : currentCode;
+    }
+
     private static void RebuildCatalog()
+    {
+        catalog = BuildCatalog(currentCode);
+        string subtitle = ResolveSubtitleCode();
+        subtitleCatalog = string.Equals(subtitle, currentCode, StringComparison.OrdinalIgnoreCase) ? catalog : BuildCatalog(subtitle);
+    }
+
+    private static LocalizationCatalog BuildCatalog(string code)
     {
         var entries = new List<LocalizationEntry>();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        AddLanguageEntries(Find(currentCode), visited, entries);
+        AddLanguageEntries(Find(code), visited, entries);
         AddLanguageEntries(Find("en"), visited, entries);
         CultureInfo culture;
-        try { culture = CultureInfo.GetCultureInfo(currentCode); }
+        try { culture = CultureInfo.GetCultureInfo(code); }
         catch (CultureNotFoundException) { culture = CultureInfo.InvariantCulture; }
-        catalog = new LocalizationCatalog(entries, culture);
+        return new LocalizationCatalog(entries, culture);
     }
 
     private static void AddLanguageEntries(LocalizationLanguage language, HashSet<string> visited, List<LocalizationEntry> entries)

@@ -17,7 +17,7 @@ public static class SettingsMenuChecks
         var originalScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var fixtureScene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);
         UnityEngine.SceneManagement.SceneManager.SetActiveScene(fixtureScene);
-        try { GameLocalization.ReloadLanguages(); DataChecks(); StorageChecks(); PresentationChecks(); LayoutChecks(); File.WriteAllText("Temp/settings-menu.result", "PASS " + DateTime.Now.ToString("s")); Debug.Log("SETTINGS DATA AND UI PASS"); }
+        try { GameLocalization.ReloadLanguages(); DataChecks(); LanguageChecks(); StorageChecks(); PresentationChecks(); LayoutChecks(); File.WriteAllText("Temp/settings-menu.result", "PASS " + DateTime.Now.ToString("s")); Debug.Log("SETTINGS DATA AND UI PASS"); }
         catch (Exception e) { File.WriteAllText("Temp/settings-menu.result", "FAIL " + e); Debug.LogException(e); }
         finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(fixtureScene,true); if(originalScene.IsValid())UnityEngine.SceneManagement.SceneManager.SetActiveScene(originalScene); }
     }
@@ -37,6 +37,26 @@ public static class SettingsMenuChecks
         bool rejected = false;
         try { parse.Invoke(null, new object[] { "broken json", Array.Empty<Resolution>() }); } catch (TargetInvocationException) { rejected = true; }
         Require(rejected, "Corrupt settings must be detected, not silently treated as a valid record.");
+    }
+    static void LanguageChecks()
+    {
+        var legacy = SettingsData.Parse("{\"languageCode\":\"tr\"}", null);
+        Require(legacy.subtitleLanguageCode == "" && legacy.voiceLanguageCode == "", "Eski ayar dosyası altyazı/ses diline değer atadı.");
+        var messy = SettingsData.Parse("{\"languageCode\":\"en\",\"subtitleLanguageCode\":\" TR \",\"voiceLanguageCode\":\"xx\"}", null);
+        Require(messy.subtitleLanguageCode == "tr", "Altyazı dil kodu normalleştirilmedi.");
+        // Ayar dosyasına yazmamak için yalnız GameLocalization sürülür; başlangıç dilleri geri yüklenir.
+        string language = GameLocalization.CurrentCode, subtitle = GameLocalization.SubtitleCode == language ? "" : GameLocalization.SubtitleCode;
+        try
+        {
+            GameLocalization.SetLanguage("en"); GameLocalization.SetSubtitleLanguage("tr");
+            Require(GameLocalization.SubtitleCode == "tr" && GameLocalization.CurrentCode == "en", "Altyazı dili arayüzden ayrılmadı.");
+            Require(GameLocalization.GetSubtitle("settings.language", "?") != GameLocalization.Get("settings.language", "?"), "Altyazı kataloğu arayüz kataloğuyla aynı.");
+            GameLocalization.SetSubtitleLanguage("xx");
+            Require(GameLocalization.SubtitleCode == "en", "Bilinmeyen altyazı dili arayüzü izlemedi.");
+            GameLocalization.SetSubtitleLanguage(""); GameLocalization.SetLanguage("tr");
+            Require(GameLocalization.SubtitleCode == "tr", "Boş altyazı dili arayüz değişimini izlemedi.");
+        }
+        finally { GameLocalization.SetLanguage(language); GameLocalization.SetSubtitleLanguage(subtitle); }
     }
     static void StorageChecks()
     {
