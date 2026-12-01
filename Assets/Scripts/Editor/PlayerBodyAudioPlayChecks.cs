@@ -186,6 +186,9 @@ public static class PlayerBodyAudioPlayChecks
         IEnumerator Hold(float value, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) { Set(body, "exertion", value); yield return null; } }
         yield return Hold(0, .6f);
         Require(!light.isPlaying && !heavy.isPlaying, "Breath audible at rest.");
+        // The loop files begin in the gap between two breaths; a breath that starts must start there, not mid-breath.
+        yield return Hold(.55f, .15f);
+        Require(light.isPlaying && light.time < .5f, "Light breath did not start from the beginning of its loop: " + light.time);
         yield return Hold(.55f, .8f);
         float expected = PlayerBodyAudioRules.LightBreath(.55f) * copy.breathVolume;
         Require(light.isPlaying && Mathf.Abs(light.volume - expected) <= expected * .2f, "Light breath level does not follow exertion: " + light.volume + " vs " + expected);
@@ -224,9 +227,10 @@ public static class PlayerBodyAudioPlayChecks
 
         // Rested while control was away (hidden in a closet, where stamina does not refill): the player is still flagged
         // exhausted on return, but the heavy breathing must not come back until they sprint again.
-        Set(controller, "isExhausted", true); controller.enabled = false;
+        Set(controller, "currentStamina", 0f); Set(controller, "isExhausted", true); controller.enabled = false;
         yield return Hold(0, .2f);
-        controller.enabled = true; Set(controller, "isExhausted", true); yield return null; Set(controller, "isExhausted", true);
+        controller.enabled = true; Set(controller, "currentStamina", 0f); Set(controller, "isExhausted", true); yield return null;
+        Set(controller, "currentStamina", 0f); Set(controller, "isExhausted", true);
         yield return Wait(.5f);
         Require(body.Exertion < .1f, "Panting came back after resting with control away: " + body.Exertion);
         Set(controller, "isExhausted", false); Set(controller, "currentStamina", controller.maxStamina);

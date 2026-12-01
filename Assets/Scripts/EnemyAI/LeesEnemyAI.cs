@@ -301,8 +301,8 @@ public class LeesEnemyAI : MonoBehaviour
             }
             else
             {
+                // Odada belirip beklerken adım sesi yok: Lees yürümüyor. Adım yalnız arkadan yaklaşırken duyulur.
                 currentIgnoranceTimer += Time.deltaTime;
-                stepProgress = currentIgnoranceTimer / Mathf.Max(.01f, maxIgnoranceTime);
                 if (currentIgnoranceTimer >= maxIgnoranceTime)
                     TriggerDeath("Onu görmezden geldin.");
             }

@@ -172,7 +172,8 @@ public class PlayerBodyAudio : MonoBehaviour
     void Breathe(AudioSource source, AudioClip clip, float level, float dt)
     {
         float full = data != null ? Mathf.Max(data.breathVolume, 0) : 1, target = clip != null ? level * full : 0;   // breathVolume 0 nefesi kapatır
-        if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); source.time = Random.value * clip.length * .9f; }
+        // Döngü dosyaları iki nefes arasındaki sessizlikte başlar; baştan çalınca ilk duyulan şey bir nefesin başıdır.
+        if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); }
         source.volume = Mathf.MoveTowards(source.volume, target, Mathf.Max(full, .1f) * dt / BreathFadeSeconds);
         source.pitch = PlayerBodyAudioRules.BreathPitch(exertion);
         if (source.isPlaying && target <= 0 && source.volume <= .001f) source.Stop();
