@@ -344,6 +344,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         var copy = note.Clone();
         copy.instanceID = Guid.NewGuid().ToString("N"); copy.rotation = 0;
         (note.blockType == NotebookBlockType.Quest ? notebook.EnsureCollectedQuests() : notebook.EnsureWorkspacePage().blocks).Add(copy);
+        MarkUnseen(copy);
     }
 
     private List<NotebookBlockData> ArchivedParts()
@@ -427,6 +428,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         int pageCount = pages.Count;
         partsArchivePage = Mathf.Clamp(partsArchivePage, 0, pageCount - 1);
         var current = pages[partsArchivePage];
+        if (page.gameObject.activeSelf) MarkSeen("Parçalar/" + current.group);
         float top = 8;
         if (!string.IsNullOrEmpty(current.group))
         {
@@ -445,6 +447,8 @@ public partial class NotebookWorkspaceController : MonoBehaviour
                 {
                     Stroke(NotebookPenStroke.Wavy(6), new Vector2(step - 24, 4), new Vector2(-220 + step * (i + .5f), -23), NotebookInk, 1.3f, .4f, i, partsContent).name = "Seçili Grup";
                 }
+                if (unseenSections.Contains("Parçalar/" + partGroup))
+                    NoticeDot(partsContent, new Vector2(-220 + step * (i + .5f) + Mathf.Min(label.preferredWidth, step - 4) / 2 + 5, -4));
             }
             top = 34;
         }
@@ -555,10 +559,10 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         if (IsArchiveNotebook && IsNotebookDropArea(screenPosition))
         {
             if (block.IsSource) StoreArchiveNote(block.Data);
-            // Hedefler açıkken sayfa yerinde kalır: oyuncu kutuların tiklendiğini orada görür.
+            // Hedefler açıkken sekme yerinde kalır, sayfa kaydın hedefine çevrilir: oyuncu kutuların tiklendiğini orada görür.
             if (currentNotebookView == NotebookView.Targets && block.Data.blockType != NotebookBlockType.Quest)
             {
-                RefreshPage();
+                RefreshTargetsFor(block.Data);
                 ShowFeedback("Kayıt arşivde saklanır. Tahtaya sürüklediğinde bir kopyasını kullanırsın.", true);
                 return true;
             }
@@ -689,8 +693,10 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         {
             if (!CanMoveBlocks || activeBook != null || formula?.formulaData == null
                 || formula.GetConnectedParts().Count != 1 || !IsNotebookDropArea(screenPosition)) return false;
-            StoreArchiveNote(PartBlock(formula.formulaData));
-            if (currentNotebookView != NotebookView.Targets) ShowNotebookView(NotebookView.Notes);
+            var part = PartBlock(formula.formulaData);
+            StoreArchiveNote(part);
+            if (currentNotebookView == NotebookView.Targets) { RefreshTargetsFor(part); return true; }
+            ShowNotebookView(NotebookView.Notes);
             RefreshPage();
             return true;
         }

@@ -1,0 +1,11 @@
+RUNNING 2026-12-02T13:33:27.0472291Z
+first Kayıt A-17 (0), second Kayıt B-29 (1), part mix-solvent used by second: False, archived parts 4
+shot outputs/notebook-target-notice-2026-12-02/1-second-target-open.png
+target turn PASS: page 1 -> 0
+tab dot PASS
+shot outputs/notebook-target-notice-2026-12-02/2-first-target-with-parts-dot.png
+group dot PASS: İŞLEM
+shot outputs/notebook-target-notice-2026-12-02/3-group-dot.png
+dots cleared PASS
+shot outputs/notebook-target-notice-2026-12-02/4-dots-cleared.png
+PASS

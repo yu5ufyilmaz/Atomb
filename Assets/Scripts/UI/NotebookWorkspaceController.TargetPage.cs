@@ -179,6 +179,24 @@ public partial class NotebookWorkspaceController
         targetContent.anchoredPosition = Vector2.zero;
     }
 
+    // Hedefler açıkken arşive giren kayıt hangi hedefe aitse sayfa ona çevrilir. Sıra: notun hedefi; açık hedef
+    // bu parçayı kullanıyorsa yerinde kalır; parçanın kitaba konduğu hedef ("hedef/..." kimliği); parçayı kullanan ilk hedef.
+    private void RefreshTargetsFor(NotebookBlockData note)
+    {
+        var targets = notebook.EnsureCollectedQuests();
+        bool Uses(NotebookBlockData target) => note.blockType == NotebookBlockType.PartClue && AllowedParts(PuzzleOf(target.questID)).Exists(p => p.id == note.itemID);
+        int previous = targetArchivePage, owner = string.IsNullOrEmpty(note.questID) ? -1 : targets.FindIndex(t => t.questID == note.questID);
+        if (owner < 0 && !(previous < targets.Count && Uses(targets[previous])))
+        {
+            owner = targets.FindIndex(t => note.instanceID != null && note.instanceID.StartsWith(t.questID + "/"));
+            if (owner < 0) owner = targets.FindIndex(Uses);
+        }
+        if (owner < 0 || owner == previous) { RefreshPage(); return; }
+        ResetNotebookPageTurn();
+        targetArchivePage = owner; RefreshPage();
+        BeginNotebookPageTurn(owner - previous);
+    }
+
     // Kalem önce notu yazar (NoteAdd), sonra kutuya tik atar; tek bırakmada kaç kutu tiklenirse tiklensin tek ses.
     private System.Collections.IEnumerator PencilTickLater()
     {

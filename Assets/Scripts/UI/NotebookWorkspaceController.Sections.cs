@@ -106,6 +106,7 @@ public partial class NotebookWorkspaceController
                     if (UsesNotebookSkin) StyleNotebookTab(button, selected);
                 }
             }
+            MarkSeen(view == NotebookView.Targets ? "Hedefler" : view == NotebookView.Information ? "Bilgiler" : showingSolutions ? "Ölçümler" : null);
             GameLocalization.Set(pageLabel, view == NotebookView.Targets ? "HEDEF ARŞİVİ" : view == NotebookView.Information ? "BİLGİ ARŞİVİ" : "PARÇA ARŞİVİ");
             if (view == NotebookView.Notes) RefreshPartsArchive();
             if (view == NotebookView.Targets) RefreshCollectedTargets();
