@@ -110814,6 +110814,8 @@ MonoBehaviour:
     invertGamepadY: 0
     languageIndex: 0
     languageCode: 
+    subtitleLanguageCode: 
+    voiceLanguageCode: 
     subtitlesEnabled: 1
     subtitleSize: 1
     subtitleBackground: 0.5
@@ -166341,6 +166343,7 @@ GameObject:
   - component: {fileID: 5866666021288599346}
   - component: {fileID: 5866666021288599347}
   - component: {fileID: 5866666021288599349}
+  - component: {fileID: 5866666021288599350}
   m_Layer: 7
   m_Name: Lees_Enemy
   m_TagString: Enemy
@@ -198030,6 +198033,8 @@ MonoBehaviour:
   ignorePlayer: 0
   leesAnimator: {fileID: 5866666021288599346}
   timelineJumpscare: {fileID: 1267202821}
+  timelineStartTime: 0.2
+  neckSnap: {fileID: 5866666021288599350}
   timelineJumpscareBehind: {fileID: 1267202821}
   obstacleMask:
     serializedVersion: 2
@@ -198179,6 +198184,44 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &5866666021288599350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148702601202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b733aee57bcfbed4bb41f9ced00ce494, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LeesNeckSnapJumpscare
+  dummy: {fileID: 5964129232515536884}
+  playerBody: {fileID: 8509160}
+  pose: {fileID: -1272952322207662325, guid: ad44db49d8d890844b982d0fd93fa99f, type: 3}
+  poseTime: 2
+  poseSpeed: 0.35
+  output: {fileID: -5450689512536956137, guid: eb77e92b6f1d5b840b1b4a3d85cc0cd7, type: 2}
+  choke: {fileID: 8300000, guid: ee0b9f5f389615c41b6614d7dc57f7e9, type: 3}
+  neckSnap: {fileID: 8300000, guid: b322bdcf3ffeb364aaa38ee4ba59e489, type: 3}
+  sting: {fileID: 8300000, guid: 1e329910c4b3d3c4092a119bd02a1489, type: 3}
+  ringing: {fileID: 8300000, guid: 5efcd258efa9c114784f42030d2e2f12, type: 3}
+  thud: {fileID: 8300000, guid: e9a6d58a3de6f6449a27ea709cb86abe, type: 3}
+  chokeOffset: 2.37
+  neckSnapPeak: 0.7
+  stingAttack: 0.08
+  grabTime: 0.35
+  strainTime: 0.5
+  snapTime: 0.12
+  faceTime: 1.45
+  fallTime: 0.42
+  floorTime: 1.5
+  faceDistance: 0.5
+  faceFov: 60
+  finalTwist: 172
+  tilt: 16
+  faceLight: 12
+  effects: 1
 --- !u!4 &5868010205926810472
 Transform:
   m_ObjectHideFlags: 0

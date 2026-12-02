@@ -1,6 +1,6 @@
-RUNNING 2026-12-02T07:36:19.9258456Z
+RUNNING 2026-12-02T11:19:19.5731620Z
 PRACTICE idle player caught
 BEGIN movement=True, pause=False, timeScale=1, result=False, gamePause=True
-TIMELINE playing; duration=6.483333333332
-PASS 11 real Play assertions
-2026-12-02T07:36:30.6403479Z
+NECK SNAP playing; duration=3.99
+PASS 12 real Play assertions
+2026-12-02T11:19:34.9587960Z

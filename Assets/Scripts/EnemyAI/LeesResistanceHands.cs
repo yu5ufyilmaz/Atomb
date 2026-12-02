@@ -18,33 +18,36 @@ public sealed class LeesResistanceHands : MonoBehaviour
     public void Present(LeesResistanceModel model, float endingTime = 0)
     {
         if (model == null || viewCamera == null) { Hide(); return; }
-        // The gameplay camera lives under a scaled character skeleton; the workshop camera doesn't.
-        // Cancel that inherited scale for both the meshes and their local fill light.
-        Vector3 inherited = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
-        transform.localScale = new Vector3(1 / inherited.x, 1 / inherited.y, 1 / inherited.z);
         float reveal = model.State == LeesResistanceModel.Phase.Approaching
             ? Mathf.InverseLerp(model.Settings.approachSeconds * .55f, model.Settings.approachSeconds, model.Elapsed) : 1;
         if (model.State == LeesResistanceModel.Phase.Ready) reveal = 0;
         if (model.State == LeesResistanceModel.Phase.Survived) reveal *= 1 - Mathf.Clamp01(endingTime / .65f);
-        if (reveal <= .001f) { Hide(); return; }
+        bool struggling = model.State == LeesResistanceModel.Phase.Struggling;
+        Show(reveal, struggling, model.PullDirection, model.PullStrength / Mathf.Max(1, model.Settings.pullDegreesPerSecond), model.Elapsed, model.Danger);
+    }
+    /// <summary>The grip without a running struggle: the kill keeps the hands on while it wrenches the head.</summary>
+    public void Show(float reveal, bool struggling, int pullDirection, float pull, float elapsed, float danger)
+    {
+        if (viewCamera == null || reveal <= .001f) { Hide(); return; }
+        // The gameplay camera lives under a scaled character skeleton; the workshop camera doesn't.
+        // Cancel that inherited scale for both the meshes and their local fill light.
+        Vector3 inherited = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
+        transform.localScale = new Vector3(1 / inherited.x, 1 / inherited.y, 1 / inherited.z);
         KeepHandsInFocus();
         if (fillLight != null) fillLight.enabled = true;
-        Pose(leftHand, leftAnchor, -1, reveal, model);
-        Pose(rightHand, rightAnchor, 1, reveal, model);
+        Pose(leftHand, leftAnchor, -1, reveal, struggling, pullDirection, pull, elapsed, danger);
+        Pose(rightHand, rightAnchor, 1, reveal, struggling, pullDirection, pull, elapsed, danger);
     }
-    void Pose(Transform hand, Vector2 anchor, int side, float reveal, LeesResistanceModel model)
+    void Pose(Transform hand, Vector2 anchor, int side, float reveal, bool struggling, int pullDirection, float pull, float elapsed, float danger)
     {
         if (hand == null) return;
-        hand.gameObject.SetActive(reveal > .001f);
-        if (reveal <= .001f) return;
-        float pressure = model.State == LeesResistanceModel.Phase.Struggling && model.PullDirection == side
-            ? model.PullStrength / Mathf.Max(1, model.Settings.pullDegreesPerSecond) : .1f;
-        float pulse = Mathf.Sin(model.Elapsed * 18) * pressure;
+        hand.gameObject.SetActive(true);
+        float pressure = struggling && pullDirection == side ? pull : .1f;
+        float pulse = Mathf.Sin(elapsed * 18) * pressure;
         // Pressure used to move the hands by millimetres (3 Nov playtest): the pulling hand now digs in, both tremble.
-        float struggle = model.State == LeesResistanceModel.Phase.Struggling ? 1 : 0;
-        float tremble = struggle * (.003f + Mathf.Clamp01(model.Danger) * .007f);
+        float tremble = struggling ? .003f + Mathf.Clamp01(danger) * .007f : 0;
         float seed = side * 13.7f;
-        Vector2 shake = new Vector2(Mathf.PerlinNoise(model.Elapsed * 11, seed) - .5f, Mathf.PerlinNoise(seed, model.Elapsed * 13) - .5f) * 2 * tremble;
+        Vector2 shake = new Vector2(Mathf.PerlinNoise(elapsed * 11, seed) - .5f, Mathf.PerlinNoise(seed, elapsed * 13) - .5f) * 2 * tremble;
         Vector3 point = viewCamera.ViewportToWorldPoint(new Vector3(anchor.x, anchor.y, depth));
         Vector3 offset = new Vector3(side * ((1 - reveal) * .2f - pressure * .06f) + shake.x,
             (1 - reveal) * .04f + pulse * .006f + shake.y, -pressure * .035f);

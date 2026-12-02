@@ -95,7 +95,8 @@ public sealed class LeesResistanceController : MonoBehaviour
                 && suspendDuringResistance[i] != playerMovement
                 && !(playerMovement != null && suspendDuringResistance[i] is Cinemachine.CinemachineBrain))
                 suspendDuringResistance[i].enabled = false;
-        if (hud != null) hud.gameObject.SetActive(true);
+        // Present, not a bare SetActive: the HUD's authored words ("ARKANA BAKMA") showed for a frame the first time it woke.
+        hud?.Present(Model, false, !useGamePause);
         ownsCamera = true; endingTime = 0; audioLevel = 0;
         grabHit = flipJolt = 0; lastPhase = Model.State; lastPullDirection = 0;
         locallyPaused = false; CaptureCursor(); hands?.Hide();

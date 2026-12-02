@@ -25,27 +25,179 @@ public static class LeesResistancePlayChecks
         LeesEnemyAI.Instance.StartCoroutine(Flow());
     }
 
-    static bool captureDeath;
+    static bool captureDeath, captureDirect;
+    // The same frames for a death outside the struggle (no grip yet): he grabs, then turns.
+    [MenuItem("Senzora/LEES Mücadelesi/Ölüm Karelerini Yakala (Mücadelesiz)")]
+    public static void CaptureDirectDeath() { captureDirect = true; Run(); }
     // Frames from the catch into the jumpscare timeline: outputs/lees-death-transition/*.png + timing.txt.
     [MenuItem("Senzora/LEES Mücadelesi/Ölüm Geçişini Kareyle Yakala")]
     public static void CaptureDeathTransition() { captureDeath = true; Run(); }
 
-    static IEnumerator CaptureTransition(LeesEnemyAI enemy, LeesResistanceController control)
+    // First-person frames (dense through the hand-over, then every .2 s) and a witness view from the player's side,
+    // under a capture-only lamp: the death spots are too dark to judge the staging otherwise.
+    static IEnumerator CaptureTransition(LeesEnemyAI enemy, LeesResistanceController control, bool direct = false)
     {
         const string dir = "outputs/lees-death-transition";
         Directory.CreateDirectory(dir); foreach (var f in Directory.GetFiles(dir)) File.Delete(f);
-        while (control.Model.State != LeesResistanceModel.Phase.Caught) yield return null;
-        float caught = Time.time, next = 0; int shot = 0; var log = new System.Text.StringBuilder();
-        while (Time.time - caught < 3)
+        var player = enemy.playerTransform;
+        var lamp = Lamp(player.position + Vector3.up * 2.3f); lamp.SetActive(false); // lit only for the witness render: first-person frames keep the real look
+        while (!direct && control.Model.State != LeesResistanceModel.Phase.Caught) yield return null;
+        Time.captureDeltaTime = 1f / 30; // the same moments every run, whatever the editor's frame rate
+        float caught = Time.time, next = 0, nextWitness = 0; int shot = 0; var log = new System.Text.StringBuilder();
+        var director = enemy.timelineJumpscare; bool started = false;
+        while (Time.time - caught < 12 && Time.timeScale > 0)
         {
-            var director = enemy.timelineJumpscare;
-            double tl = director != null && director.state == PlayState.Playing ? director.time : -1;
-            log.AppendLine($"t={Time.time - caught:F2} timeline={tl:F2} cam={Camera.main.transform.eulerAngles} state={enemy.currentState} heartbeat={(control.heartbeatAudio != null && control.heartbeatAudio.isPlaying)}");
-            if (Time.time - caught >= next) { ScreenCapture.CaptureScreenshot($"{dir}/{shot++:D2}_{Time.time - caught:F2}.png"); next += .1f; }
-            if (tl > 1.3) break;
+            var snap = enemy.neckSnap;
+            bool playing = snap != null && snap.IsPlaying || director != null && director.state == PlayState.Playing;
+            if (started && !playing) break;
+            started |= playing;
+            double tl = !playing ? -1 : snap != null && snap.IsPlaying ? snap.Clock : director.time;
+            var eye = Camera.main.transform;
+            log.AppendLine($"t={Time.time - caught:F2} timeline={tl:F2} cam={eye.eulerAngles} camLocal={player.InverseTransformPoint(eye.position)} fov={Camera.main.fieldOfView:F0} state={enemy.currentState} exposure={Exposure(snap)} sound={Voices(snap)} arms={Arms(snap, eye)}");
+            if (Time.time - caught >= next)
+            {
+                ScreenCapture.CaptureScreenshot($"{dir}/{shot++:D2}_t{Time.time - caught:F2}_tl{tl:F2}.png");
+                next += tl < 1 ? .05f : .2f;
+            }
+            if (tl >= nextWitness)
+            {
+                // Side-on to the pair, close enough to read his arms.
+                Vector3 at = eye.position, from = player.position + player.right * 2.4f + Vector3.up * 1.5f - player.forward * .3f;
+                if (snap != null && snap.IsPlaying && snap.dummy != null)
+                {
+                    Vector3 his = snap.dummy.GetBoneTransform(HumanBodyBones.Chest).position, across = Vector3.Cross(Vector3.up, his - eye.position).normalized;
+                    at = (eye.position + his) / 2;
+                    // Whichever side has room: a wall a step away swallows the view.
+                    float right = Physics.Raycast(at, across, out var r, 1.6f, ~0, QueryTriggerInteraction.Ignore) ? r.distance : 1.6f, left = Physics.Raycast(at, -across, out var l, 1.6f, ~0, QueryTriggerInteraction.Ignore) ? l.distance : 1.6f;
+                    from = at + (right >= left ? across : -across) * (Mathf.Max(right, left) - .15f) + Vector3.up * .2f;
+                }
+                lamp.transform.position = at + Vector3.up * 1.2f; lamp.SetActive(true);
+                File.WriteAllBytes($"{dir}/witness_tl{tl:F2}.png", Shot(from, at, 55, 960, 540).EncodeToPNG());
+                lamp.SetActive(false);
+                nextWitness += tl > .3f && tl < 3 ? .1f : .4f;
+            }
             yield return null;
         }
+        Time.captureDeltaTime = 0;
+        UnityEngine.Object.Destroy(lamp);
         File.WriteAllText(dir + "/timing.txt", log.ToString());
+    }
+
+    // Per arm: reach asked for against arm length, how far the hand ends from its mark, and where the elbow sits in the view.
+    static string Arms(LeesNeckSnapJumpscare snap, Transform eye)
+    {
+        if (snap == null || !snap.IsPlaying || snap.dummy == null) return "-";
+        var text = "";
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var upper = snap.dummy.GetBoneTransform(side > 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            var lower = snap.dummy.GetBoneTransform(side > 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            var hand = snap.dummy.GetBoneTransform(side > 0 ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            Vector3 mark = eye.position + eye.right * (side * .17f) - eye.up * .16f + eye.forward * .1f;
+            float length = Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position);
+            text += $"{(side > 0 ? "L" : "R")} reach={Vector3.Distance(upper.position, mark) / length:F2} miss={Vector3.Distance(hand.position, mark):F2} elbow={eye.InverseTransformPoint(lower.position).ToString("F2")} hand={eye.InverseTransformPoint(hand.position).ToString("F2")} ";
+        }
+        return text;
+    }
+
+    // Post exposure the kill's own volumes ask for: the blackout must reach the frame.
+    static string Exposure(LeesNeckSnapJumpscare snap)
+    {
+        if (snap == null) return "-";
+        var text = "";
+        foreach (var volume in snap.GetComponentsInChildren<UnityEngine.Rendering.Volume>())
+            if (volume.sharedProfile.TryGet<UnityEngine.Rendering.HighDefinition.ColorAdjustments>(out var color) && color.postExposure.overrideState)
+                text += $"{color.postExposure.value:F1}@{volume.priority:F0}x{volume.weight:F0} ";
+        return text;
+    }
+
+    // What is audible and how far into its clip: the crack has to land inside the whip.
+    static string Voices(LeesNeckSnapJumpscare snap)
+    {
+        if (snap == null) return "-";
+        var text = "";
+        foreach (var voice in snap.GetComponentsInChildren<AudioSource>())
+            if (voice.isPlaying) text += $"{voice.name.Replace("LEES neck snap ", "")}:{voice.time:F2}/{voice.volume:F2} ";
+        return text;
+    }
+
+    static GameObject Lamp(Vector3 position)
+    {
+        var go = new GameObject("LEES capture lamp", typeof(Light), typeof(UnityEngine.Rendering.HighDefinition.HDAdditionalLightData));
+        go.transform.position = position;
+        var light = go.GetComponent<Light>(); light.type = LightType.Point; light.color = new Color(.9f, .9f, .85f);
+        light.lightUnit = UnityEngine.Rendering.LightUnit.Lumen; light.intensity = 250; light.range = 10;
+        return go;
+    }
+
+    static Texture2D Shot(Vector3 from, Vector3 at, float fov, int width, int height)
+    {
+        var host = new GameObject("LEES capture camera") { hideFlags = HideFlags.HideAndDontSave };
+        var lens = host.AddComponent<Camera>(); lens.fieldOfView = fov; lens.nearClipPlane = .05f;
+        // The game's autofocus and motion blur smear a one-off render.
+        var data = host.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData>(); data.customRenderingSettings = true;
+        foreach (var field in new[] { UnityEngine.Rendering.HighDefinition.FrameSettingsField.DepthOfField, UnityEngine.Rendering.HighDefinition.FrameSettingsField.MotionBlur })
+        { data.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field] = true; data.renderingPathCustomFrameSettings.SetEnabled(field, false); }
+        host.transform.position = from; host.transform.LookAt(at);
+        var target = new RenderTexture(width, height, 24); lens.targetTexture = target; lens.Render();
+        RenderTexture.active = target;
+        var image = new Texture2D(width, height, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+        RenderTexture.active = null; lens.targetTexture = null;
+        UnityEngine.Object.DestroyImmediate(target); UnityEngine.Object.DestroyImmediate(host);
+        return image;
+    }
+
+    static readonly string[] ClipFiles =
+    {
+        "Assets/Animations/Senzora/LeesJumpscare_01.fbx", "Assets/Animations/Senzora/LeesJumpscare_011.fbx",
+        "Assets/Animations/Senzora/LeesJumpscare_Behind.fbx", "Assets/Animations/Senzora/leesjumpscare_chr01_MIXAMO.fbx",
+        "Assets/Animations/Lees/LeesJumpscare.fbx", "Assets/Animations/Lees/LeesLooking.fbx",
+        "Assets/Animations/Lees/LeesNervously Look Around.fbx", "Assets/Animations/Lees/LeesIdle.fbx",
+    };
+
+    // One contact sheet per Lees clip (front row, side row, 8 moments) to pick poses from: outputs/lees-jumpscare-clips.
+    [MenuItem("Senzora/LEES Mücadelesi/Animasyon Kağıtlarını Çıkar")]
+    public static void ClipSheets()
+    {
+        Require(Application.isPlaying, "Play gerekli.");
+        const string dir = "outputs/lees-jumpscare-clips"; const int cols = 10, size = 384;
+        Directory.CreateDirectory(dir); foreach (var f in Directory.GetFiles(dir)) File.Delete(f);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/EnemyDummies/Lees_Dummy.prefab");
+        var origin = new Vector3(0, 300, 0);
+        var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.position = origin + Vector3.down * .05f; floor.transform.localScale = new Vector3(10, .1f, 10);
+        var lamp = Lamp(origin + new Vector3(1.5f, 2.6f, 2));
+        var log = new System.Text.StringBuilder();
+        foreach (var path in ClipFiles)
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                var clip = asset as AnimationClip;
+                if (clip == null || clip.name.StartsWith("__preview__")) continue;
+                var dummy = UnityEngine.Object.Instantiate(prefab, origin, Quaternion.identity); dummy.SetActive(true);
+                var animator = dummy.GetComponent<Animator>();
+                var sheet = new Texture2D(cols * size, 2 * size, TextureFormat.RGB24, false);
+                log.AppendLine($"{Path.GetFileName(path)} / {clip.name}: {clip.length:F2} s, human={clip.isHumanMotion}, loop={clip.isLooping}");
+                for (int i = 0; i < cols; i++)
+                {
+                    float t = clip.length * i / (cols - 1);
+                    dummy.transform.SetPositionAndRotation(origin, Quaternion.identity);
+                    clip.SampleAnimation(dummy, t);
+                    // Mocap roots sit anywhere: stand the pose on the floor over the origin so every tile frames it.
+                    var hips = animator.GetBoneTransform(HumanBodyBones.Hips).position;
+                    float sole = Mathf.Min(animator.GetBoneTransform(HumanBodyBones.LeftToes).position.y, animator.GetBoneTransform(HumanBodyBones.RightToes).position.y);
+                    dummy.transform.position += new Vector3(origin.x - hips.x, origin.y - sole, origin.z - hips.z);
+                    var head = animator.GetBoneTransform(HumanBodyBones.Head); var hand = animator.GetBoneTransform(HumanBodyBones.RightHand); var left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                    log.AppendLine($"  t={t:F2} root={dummy.transform.position - origin} yaw={dummy.transform.eulerAngles.y:F0} head={head.position - origin} headFwd={head.forward} L={left.position - origin} R={hand.position - origin}");
+                    var front = Shot(origin + new Vector3(0, 1.3f, 2.9f), origin + Vector3.up * 1.05f, 45, size, size);
+                    var side = Shot(origin + new Vector3(2.9f, 1.3f, 0), origin + Vector3.up * 1.05f, 45, size, size);
+                    sheet.SetPixels(i * size, size, size, size, front.GetPixels()); sheet.SetPixels(i * size, 0, size, size, side.GetPixels());
+                    UnityEngine.Object.DestroyImmediate(front); UnityEngine.Object.DestroyImmediate(side);
+                }
+                File.WriteAllBytes($"{dir}/{Path.GetFileNameWithoutExtension(path)}__{clip.name}.png", sheet.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(sheet); UnityEngine.Object.DestroyImmediate(dummy);
+            }
+        UnityEngine.Object.Destroy(floor); UnityEngine.Object.Destroy(lamp);
+        File.WriteAllText(dir + "/clips.txt", log.ToString());
+        Debug.Log("LEES CLIP SHEETS: " + dir);
     }
 
     [MenuItem("Senzora/LEES Mücadelesi/İlk Bakış ve Yeniden Spawnı Doğrula")]
@@ -169,10 +321,23 @@ public static class LeesResistancePlayChecks
         // Even a stale safe-spawn flag must not grant invulnerability outside the tutorial.
         enemy.isSafeSpawn = true;
         typeof(LeesEnemyAI).GetField("lastPlayerPos", Private).SetValue(enemy, enemy.playerTransform.position);
+        if (captureDirect)
+        {
+            captureDirect = false;
+            // Facing the room, so the fall has floor to land on.
+            movement.ForceCameraRotation(enemy.playerTransform.eulerAngles.y + 150, 4);
+            for (int i = 0; i < 30; i++) yield return null;
+            enemy.StartCoroutine(CaptureTransition(enemy, control, true));
+            yield return null;
+            enemy.TriggerDeath("Onu görmezden geldin.");
+            File.AppendAllText(Result, "DIRECT death triggered; neck snap=" + (enemy.neckSnap != null && enemy.neckSnap.IsPlaying) + "\n");
+            yield break;
+        }
         control.BeginResistance();
         if (captureDeath) { captureDeath = false; enemy.StartCoroutine(CaptureTransition(enemy, control)); }
         File.AppendAllText(Result, $"BEGIN movement={movement.enabled}, pause={control.IsPaused}, timeScale={Time.timeScale}, result={control.keepResultVisible}, gamePause={control.useGamePause}\n");
         Require(control.IsRunning && movement.enabled && !movement.IsFrozen, "Resistance must leave player movement available.");
+        Require(!control.useGamePause || control.hud.title == null || !control.hud.title.gameObject.activeInHierarchy, "The HUD's authored words (ARKANA BAKMA) must not show in the game, not even on the frame it wakes.");
         Require(!movement.ExternalCameraControl && !control.IsPaused && Time.timeScale == 1, "Approach must not grab the camera or pause the game.");
         bool reachedGrip = false;
         float deadline = Time.realtimeSinceStartup + control.tuning.approachSeconds + 9;
@@ -184,8 +349,9 @@ public static class LeesResistancePlayChecks
         Require(reachedGrip, "Actual grip must take only the camera while the motor remains live.");
         Require(enemy.currentState == LeesEnemyAI.LeesState.Jumpscare, "Letting go must enter death, never restart resistance.");
         Require(!control.IsRunning && !control.hud.gameObject.activeSelf, "Gameplay death must clear minigame UI.");
-        Require(enemy.timelineJumpscare != null && enemy.timelineJumpscare.state == PlayState.Playing, "The actual LEES jumpscare timeline must be playing.");
-        File.AppendAllText(Result, "TIMELINE playing; duration=" + enemy.timelineJumpscare.duration + "\n");
+        bool neckSnap = enemy.neckSnap != null && enemy.neckSnap.IsPlaying;
+        Require(neckSnap || enemy.timelineJumpscare != null && enemy.timelineJumpscare.state == PlayState.Playing, "The actual LEES kill (neck snap or timeline) must be playing.");
+        File.AppendAllText(Result, neckSnap ? "NECK SNAP playing; duration=" + enemy.neckSnap.Duration + "\n" : "TIMELINE playing; duration=" + enemy.timelineJumpscare.duration + "\n");
         var death = DeathUIManager.Instance;
         Require(death != null, "Actual death UI is required.");
         var panel = (GameObject)typeof(DeathUIManager).GetField("deathScreenPanel", Private).GetValue(death);

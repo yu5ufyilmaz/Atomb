@@ -29,6 +29,9 @@ public class LeesEnemyAI : MonoBehaviour
     public PlayableDirector timelineJumpscare;
     [Tooltip("Timeline'ın başındaki durgun kısım atlanır; kamera geçişi ve boğulma sesi hemen başlar (sn).")]
     public float timelineStartTime = .2f;
+    [Tooltip("Atanmış ve açıksa Timeline yerine bu ölüm oynar; bileşeni kapatınca eski Timeline'a dönülür.")]
+    public LeesNeckSnapJumpscare neckSnap;
+    bool UseNeckSnap => neckSnap != null && neckSnap.isActiveAndEnabled && neckSnap.dummy != null && playerCamera != null;
 
     [Tooltip("Arkadan (Odadan çıkarken vb.) yakaladığında oynayacak Timeline")]
     public PlayableDirector timelineJumpscareBehind; // <--- YENİ EKLENDİ
@@ -551,6 +554,8 @@ public class LeesEnemyAI : MonoBehaviour
         if (currentState == LeesState.Jumpscare || !GameManager.TryBeginDeath())
             return;
         StopShock();
+        // Before the struggle lets the head go: the kill starts from the view as it is now.
+        if (UseNeckSnap) neckSnap.Prepare(playerCamera, playerTransform, resistance);
         if (resistance != null) resistance.CancelResistance();
         if (playerInputs != null) playerInputs.look = Vector2.zero;
 
@@ -584,6 +589,7 @@ public class LeesEnemyAI : MonoBehaviour
             yield return null;
         }
         yield return new WaitForSeconds(0.2f);
+        if (UseNeckSnap) neckSnap.Prepare(playerCamera, playerTransform, null); // the view moved while leaving the interaction
         ExecuteDeathNow(reason, spawnBehind);
     }
 
@@ -593,7 +599,7 @@ public class LeesEnemyAI : MonoBehaviour
         currentState = LeesState.Jumpscare; // Kilitleme
 
         // Eğer Inspector'dan Timeline atandıysa YENİ sistemi çalıştır
-        if (timelineJumpscare != null)
+        if (UseNeckSnap || timelineJumpscare != null)
         {
             StartCoroutine(ExecuteTimelineJumpscareRoutine(reason));
         }
@@ -645,15 +651,23 @@ public class LeesEnemyAI : MonoBehaviour
             playerMoveScript.enabled = false;
         }
 
-        // KAMERA BEYNİNİ KAPATMA KISMI SİLİNDİ! (Timeline kamerayı kendi devralacak)
+        if (UseNeckSnap)
+        {
+            neckSnap.Begin();
+            while (neckSnap.IsPlaying) yield return null;
+        }
+        else
+        {
+            // KAMERA BEYNİNİ KAPATMA KISMI SİLİNDİ! (Timeline kamerayı kendi devralacak)
 
-        // 4. TIMELINE'I BAŞLAT
-        timelineJumpscare.Play();
-        float skip = Mathf.Clamp(timelineStartTime, 0, (float)timelineJumpscare.duration);
-        timelineJumpscare.time = skip; timelineJumpscare.Evaluate();
+            // 4. TIMELINE'I BAŞLAT
+            timelineJumpscare.Play();
+            float skip = Mathf.Clamp(timelineStartTime, 0, (float)timelineJumpscare.duration);
+            timelineJumpscare.time = skip; timelineJumpscare.Evaluate();
 
-        // 5. TIMELINE'IN BİTMESİNİ BEKLE
-        yield return new WaitForSeconds((float)timelineJumpscare.duration - skip);
+            // 5. TIMELINE'IN BİTMESİNİ BEKLE
+            yield return new WaitForSeconds((float)timelineJumpscare.duration - skip);
+        }
 
         // 6. ÖLÜM EKRANINI ÇAĞIR
         if (DeathUIManager.Instance != null)
