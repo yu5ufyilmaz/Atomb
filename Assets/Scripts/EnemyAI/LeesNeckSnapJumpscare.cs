@@ -342,6 +342,25 @@ public sealed class LeesNeckSnapJumpscare : MonoBehaviour
         // The black stays: the death screen draws over it.
     }
 
+    /// <summary>Tutorial rewind: take back the kill's camera, look, sounds and body so the lesson can go on.</summary>
+    public void ResetAfterRewind()
+    {
+        if (IsPlaying && eye != null) eye.nearClipPlane = startNear;
+        prepared = IsPlaying = false; cues.Clear();
+        foreach (var voice in voices.Values) if (voice != null) Destroy(voice.gameObject);
+        voices.Clear();
+        if (heart != null) heart.Stop();
+        if (graph.IsValid()) graph.Destroy();
+        if (hands != null) hands.Hide();
+        if (dummyRenderers != null) foreach (var item in dummyRenderers) if (item != null) item.enabled = false;
+        if (playerBody != null) playerBody.SetActive(true);
+        if (volume != null) { volume.weight = 0; eyelids.weight = 0; lamp.enabled = false; }
+        if (eye == null) return;
+        eye.fieldOfView = startFov;
+        var brain = eye.GetComponent<Cinemachine.CinemachineBrain>();
+        if (brain != null) brain.enabled = true;
+    }
+
     void OnDestroy()
     {
         if (graph.IsValid()) graph.Destroy();

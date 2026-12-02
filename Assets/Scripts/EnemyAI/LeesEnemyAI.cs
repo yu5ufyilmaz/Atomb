@@ -674,6 +674,27 @@ public class LeesEnemyAI : MonoBehaviour
             DeathUIManager.Instance.ShowDeathScreen(reason);
     }
 
+    // Tutorial death rewind: clear the kill and stand him in the same room again for another try.
+    public void RestartPracticeForRewind()
+    {
+        StopAllCoroutines();
+        if (neckSnap != null) neckSnap.ResetAfterRewind();
+        if (timelineJumpscare != null) timelineJumpscare.Stop();
+        currentState = LeesState.Hidden;
+        StartCoroutine(RespawnPracticeRoutine());
+    }
+
+    private IEnumerator RespawnPracticeRoutine()
+    {
+        // A spawn point the player can see is refused; keep trying until he can appear unseen.
+        while (currentState != LeesState.Active)
+        {
+            isSafeSpawn = true;
+            SpawnLeesInRoom();
+            if (currentState != LeesState.Active) yield return new WaitForSeconds(.5f);
+        }
+    }
+
     private void StartFadeAudio(AudioClip clip, bool fadeIn)
     {
         if (audioSource == null)

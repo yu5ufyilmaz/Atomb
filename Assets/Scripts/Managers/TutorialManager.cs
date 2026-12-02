@@ -39,7 +39,17 @@ public class TutorialManager : MonoBehaviour
     // 3 Nov playtest: a tutorial death keeps its jumpscare, then the lesson resumes inside the wardrobe.
     public bool TryRewindDeath()
     {
-        // Only Guderian's catch: the wardrobe is his lesson, and other deaths leave their own enemy state behind.
+        // 2 Dec playtest: LEES's practice kill keeps its jumpscare too, then he stands in the room again for another try.
+        var lees = LeesEnemyAI.Instance;
+        if (IsRunning && GameManager.Instance != null && lees != null && lees.isSafeSpawn
+            && lees.currentState == LeesEnemyAI.LeesState.Jumpscare)
+        {
+            if (JumpscareManager.Instance != null) JumpscareManager.Instance.ResetAfterRewind();
+            GameManager.Instance.CancelDeath();
+            lees.RestartPracticeForRewind();
+            return true;
+        }
+        // Otherwise only Guderian's catch: the wardrobe is his lesson, and other deaths leave their own enemy state behind.
         if (!IsRunning || deathRespawnSpot == null || GameManager.Instance == null || GuderianAI.Instance == null
             || GuderianAI.Instance.currentState != GuderianAI.GuderianState.Jumpscare) return false;
         // The locker catch leaves the spot occupied: caught while hidden (peeking, leaving) vs. caught in the open.
