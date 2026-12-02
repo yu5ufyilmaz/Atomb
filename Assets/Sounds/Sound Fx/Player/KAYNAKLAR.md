@@ -9,10 +9,10 @@ Bu klasördeki sesler `Assets/Resources/Audio/PlayerBodyAudio.asset` içinden ç
 | `Tile/Tile_Step_0..8.wav` | https://opengameart.org/content/footsteps-on-different-surfaces (`footsteps_0.zip`, `tile/0..8.ogg`) | congusbongus; özgün kayıtlar: swuing, http://www.freesound.org/people/swuing/sounds/38873/ ve ceberation, https://freesound.org/people/ceberation/sounds/235524/ | **CC-BY 3.0** | Mono wav, varsayılan setin ortalama seviyesine eşitlendi |
 | `Cloth/Cloth_0..3.wav` | https://opengameart.org/content/50-rpg-sound-effects (`cloth1..4.ogg`) | Kenney Vleugels | CC0 1.0 | Mono wav, tepe −6 dB, 0,28 sn'ye kırpıldı, sonu söndürüldü |
 | `Turn/Turn_0..1.wav` | Aynı paket, `cloth1.ogg` ve `cloth3.ogg` | Kenney Vleugels | CC0 1.0 | Mono wav, tepe −6 dB |
-| `Breath/Breath_Heavy_Loop.wav` | https://opengameart.org/content/breathing-tired (`breathing tired.wav`) | mikeask | CC0 1.0 | Mono, 70 Hz altı kesildi, nefesler arası hışırtı bastırıldı, dikişsiz döngü, tepe −6 dB |
-| `Breath/Breath_Light_Loop.wav` | Aynı kayıt | mikeask | CC0 1.0 | %25 yavaşlatıldı, 2,2 kHz üstü kısıldı, dikişsiz döngü, tepe −9 dB |
+| `Breath/Light/Breath_Light_0..5.wav` | https://opengameart.org/content/horror-sound-effects-library (`Horror Sound Library.zip`, `Wav/Breath Scared/Breath_Scared_00, 02, 04, 05, 06, 07.wav`) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | **CC-BY 3.0** | Mono, baştaki ve sondaki sessizlik kırpıldı, ortalama seviye −27 dB'ye eşitlendi |
+| `Breath/Heavy/Breath_Heavy_0..8.wav` | Aynı paket, `Breath_Scared_08, 09, 11, 13, 14, 15, 16, 17, 18.wav` | Little Robot Sound Factory | **CC-BY 3.0** | Mono, kırpıldı, ortalama seviye −21 dB'ye eşitlendi |
 
-## İsim belirtme zorunluluğu (CC-BY 3.0) — yalnız karo adımları
+## İsim belirtme zorunluluğu (CC-BY 3.0) — karo adımları ve nefesler
 
 Karo adım sesleri CC-BY 3.0 lisanslıdır: ticari kullanım serbesttir; eserin adı, yazarı, kaynağı ve lisansı
 belirtilmeli, değişiklik yapıldığı söylenmelidir. Oyunun jeneriğinde şu satır bulunmalıdır:
@@ -24,12 +24,21 @@ belirtilmeli, değişiklik yapıldığı söylenmelidir. Oyunun jeneriğinde şu
 Üst kaynakların lisansları (freesound sayfalarında, 2026-11-30): swuing kayıtları CC-BY 4.0, ceberation kaydı CC-BY 3.0.
 İkisi de ticari kullanıma izin verir ve isim belirtme ister; yukarıdaki satır üçünü de anar.
 
-**Durum:** bu satır oyunun jeneriğine henüz eklenmedi. Herkese açık bir build'den önce eklenmelidir.
+Nefesler de CC-BY 3.0'dır. Jenerikte şu satır da bulunmalıdır:
+
+> "Horror Sound Effects Library" by Little Robot Sound Factory (www.littlerobotsoundfactory.com), licensed CC-BY 3.0
+> (https://creativecommons.org/licenses/by/3.0/). Trimmed, converted to mono and level-adjusted.
+
+**Durum:** bu satırlar oyunun jeneriğine henüz eklenmedi. Herkese açık bir build'den önce eklenmelidir.
+
+Nefes paketindeki 01, 03, 10 ve 12 numaralı kayıtlar alınmadı: içlerinde ince, sesli bir kısım var ve başka birinin sesi gibi
+duyulabilir. İlk kurulumdaki nefes (mikeask, "breathing tired", iki döngü) bırakıldı: biri diğerinin yavaşlatılmışıydı ve iki
+ayrı kişi gibi duyuluyordu, en yüksek eforda da üç nefeslik döngü kendini belli ediyordu.
 
 Aynı paketin ahşap seti (`wood/0..8.ogg`) denendi ve bırakıldı: dokuz klip tek bir kaydın varyantıydı.
 
 ## Klasör kuralı
 
-`Wood/` ahşap adımları, `Tile/` karo adımları, `Cloth/` adım hışırtıları, `Turn/` dönüş hışırtıları, `Breath/` nefes
-döngüleri (dosya adları tam olarak `Breath_Light_Loop.wav` ve `Breath_Heavy_Loop.wav` olmalı). Yapay zekâ ile üretilmiş
+`Wood/` ahşap adımları, `Tile/` karo adımları, `Cloth/` adım hışırtıları, `Turn/` dönüş hışırtıları, `Breath/Light/` orta
+eforda çalan tek tek nefesler, `Breath/Heavy/` yüksek eforda çalan tek tek nefesler (hepsi aynı sesten olmalı). Yapay zekâ ile üretilmiş
 ses kullanılmaz.

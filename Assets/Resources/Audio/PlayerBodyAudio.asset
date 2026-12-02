@@ -53,8 +53,23 @@ MonoBehaviour:
   turn:
   - {fileID: 8300000, guid: 101de97233537c44ebb4c04c794801f2, type: 3}
   - {fileID: 8300000, guid: 4029ab41d78596a4a98e611fd55e84a5, type: 3}
-  breathLight: {fileID: 8300000, guid: 7c3503598dfab744f88fe205415e75c1, type: 3}
-  breathHeavy: {fileID: 8300000, guid: 9c1639e72b95f5f4eaa7f1e3f9aff83d, type: 3}
+  breathsLight:
+  - {fileID: 8300000, guid: 1d3115b4c6063f4408839003f7d324ce, type: 3}
+  - {fileID: 8300000, guid: 568b65eb375b71c4bb778f673655bd8f, type: 3}
+  - {fileID: 8300000, guid: 9a6ead9a2f4089f41a6c4713432c2059, type: 3}
+  - {fileID: 8300000, guid: 76d2380c7c2087a43ae9f382be6b4f5d, type: 3}
+  - {fileID: 8300000, guid: 0b06552b593ac00498c608a8d4a52c56, type: 3}
+  - {fileID: 8300000, guid: 52ceb92140a830e489a6d861b65fb844, type: 3}
+  breathsHeavy:
+  - {fileID: 8300000, guid: ebd6160205f3e7246bd0626d54c712a7, type: 3}
+  - {fileID: 8300000, guid: c2f6d8b7b5901fa4680c5037a48c9cae, type: 3}
+  - {fileID: 8300000, guid: 60f20f29517f44c429fc6d78f24815c0, type: 3}
+  - {fileID: 8300000, guid: 1881f1c80dcdf2f4a972f5ebf744433e, type: 3}
+  - {fileID: 8300000, guid: 8dafbe905f938a44fa1a94065f33503d, type: 3}
+  - {fileID: 8300000, guid: 99070baf06122ea49b6bfd0df91811aa, type: 3}
+  - {fileID: 8300000, guid: f1d9fa32ca3acd54faeb8b0472455323, type: 3}
+  - {fileID: 8300000, guid: ac8d007913b57ec46add1e5b6a3981e9, type: 3}
+  - {fileID: 8300000, guid: 6d743317247a4db47a6addcaa0f34796, type: 3}
   clothWalkVolume: 0.25
   clothSprintVolume: 0.4
   clothMinSpeed: 0.8

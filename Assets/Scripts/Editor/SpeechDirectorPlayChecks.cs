@@ -295,6 +295,23 @@ public static class SpeechDirectorPlayChecks
         Require(SettingsManager.SpeechDuck == 0 && Mathf.Abs(Mixer("Music") - music) < .01f && !inner.isPlaying && !director.IsBusy, "Disabled director left the music ducked.");
         director.enabled = true;
 
+        // Real recordings: every line with a file under Resources/Voice plays that file through the real database and loader.
+        director.StopAll(); subtitles.database = database; SpeechDirector.LoadClip = loader;
+        var languages = GameLocalization.Languages.Select(l => l.code).ToArray(); var recorded = new List<string>();
+        foreach (var entry in database.entries)
+        {
+            if (entry.segments.Count == 0) continue;
+            var real = SpeechRules.ClipCandidates(entry.id, SettingsManager.VoiceCode, languages).Select(path => Resources.Load<AudioClip>(path)).FirstOrDefault(clip => clip != null);
+            if (real == null) continue;
+            subtitles.Show(entry.id);
+            var source = director.Source(entry.channel == SpeechChannel.Megaphone ? SpeechChannel.Megaphone : SpeechChannel.Inner);
+            Require(director.CurrentID == entry.id && source.isPlaying && source.clip == real && Panel() && Text().Length > 0, "Recorded line does not play its own file: " + entry.id);
+            recorded.Add(entry.id + " " + real.length.ToString("0.0") + "s");
+            director.StopAll();
+        }
+        Debug.Log("SPEECH DIRECTOR: " + recorded.Count + " recorded line(s) play their own file: " + string.Join(", ", recorded));
+        subtitles.database = fixture; SpeechDirector.LoadClip = fromFixture;
+
         // Real scene reload (restart / back to menu path) with one line speaking, one overlapping and one queued:
         // the speech system throws nothing during teardown, nothing carries over, the music is not left ducked.
         subtitles.Show("fx_inner"); subtitles.Show("fx_over"); subtitles.Show("fx_mega2"); yield return Wait(.4f);

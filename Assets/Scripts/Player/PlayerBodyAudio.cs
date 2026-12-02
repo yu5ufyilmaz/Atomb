@@ -7,9 +7,9 @@ public class PlayerBodyAudio : MonoBehaviour
 {
     public PlayerBodyAudioData data;
 
-    const float BreathFadeSeconds = .3f, SnapDegrees = 40, TurnSmoothSeconds = .1f;
+    const float BreathFadeSeconds = .3f, SnapDegrees = 40, TurnSmoothSeconds = .1f, BreathPitchJitter = .04f, BreathVolumeJitter = .1f, BreathPauseJitter = .2f;
     StarterAssets.CharacterController controller;
-    float exertion, lastYaw, turnReady, turnSpeed;
+    float exertion, lastYaw, turnReady, turnSpeed, breathWait;
     bool rested;
     int lastCloth = -1, lastTurn = -1;
 
@@ -24,25 +24,25 @@ public class PlayerBodyAudio : MonoBehaviour
     public AudioClip LastLandClip { get; private set; }
     public AudioSource StepSource { get; private set; }
     public AudioSource ClothSource { get; private set; }
-    public AudioSource LightBreathSource { get; private set; }
-    public AudioSource HeavyBreathSource { get; private set; }
+    public AudioSource BreathSource { get; private set; }
+    public int BreathCount { get; private set; }
+    public AudioClip LastBreathClip { get; private set; }
 
     public void Bind(StarterAssets.CharacterController owner)
     {
         controller = owner;
         if (StepSource != null) return;
-        StepSource = Create("Step audio", 1, false); ClothSource = Create("Cloth audio", 1, false);
+        StepSource = Create("Step audio", 1); ClothSource = Create("Cloth audio", 1);
         // Nefes oyuncunun kendi nefesi: 2D.
-        LightBreathSource = Create("Light breath audio", 0, true); HeavyBreathSource = Create("Heavy breath audio", 0, true);
+        BreathSource = Create("Breath audio", 0);
         lastYaw = LookYaw();
     }
 
-    AudioSource Create(string name, float spatialBlend, bool loop)
+    AudioSource Create(string name, float spatialBlend)
     {
         var go = new GameObject(name); go.transform.SetParent(transform, false);
-        var source = go.AddComponent<AudioSource>(); source.playOnAwake = false; source.spatialBlend = spatialBlend; source.loop = loop;
+        var source = go.AddComponent<AudioSource>(); source.playOnAwake = false; source.spatialBlend = spatialBlend;
         source.outputAudioMixerGroup = SettingsManager.EnsureInstance().effectsGroup;
-        if (loop) source.volume = 0;
         return source;
     }
 
@@ -139,8 +139,12 @@ public class PlayerBodyAudio : MonoBehaviour
         float dt = Time.deltaTime;
         if (dt <= 0)
         {
-            // Zaman durmuş ama ses durmamışsa (ölüm ekranı) nefes o andaki seviyede dönüp durmasın: gerçek zamanla söndür.
-            if (!AudioListener.pause) { Breathe(LightBreathSource, null, 0, Time.unscaledDeltaTime); Breathe(HeavyBreathSource, null, 0, Time.unscaledDeltaTime); }
+            // Zaman durmuş ama ses durmamışsa (ölüm ekranı) çalan nefes gerçek zamanla söner, yenisi başlamaz.
+            if (!AudioListener.pause && BreathSource.isPlaying)
+            {
+                BreathSource.volume = Mathf.MoveTowards(BreathSource.volume, 0, Time.unscaledDeltaTime / BreathFadeSeconds);
+                if (BreathSource.volume <= .001f) BreathSource.Stop();
+            }
             return;
         }
 
@@ -165,18 +169,28 @@ public class PlayerBodyAudio : MonoBehaviour
         if (running) rested = false; else if (!active && exertion <= 0) rested = true;
         exertion = PlayerBodyAudioRules.Exertion(exertion, running, active && controller.IsExhausted && !rested, dt,
             data != null ? data.exertionRiseSeconds : 6, data != null ? data.exertionFallSeconds : 10);
-        Breathe(LightBreathSource, data != null ? data.breathLight : null, PlayerBodyAudioRules.LightBreath(exertion), dt);
-        Breathe(HeavyBreathSource, data != null ? data.breathHeavy : null, PlayerBodyAudioRules.HeavyBreath(exertion), dt);
+        Breathe(dt);
     }
 
-    void Breathe(AudioSource source, AudioClip clip, float level, float dt)
+    // Nefesler tek tek çalar: biri biter, efora göre kısalan bir duraklama geçer, sonraki başlar. Aynı nefes art arda gelmez.
+    // Efor eşiğin altına inince çalan nefes kesilmez, kendi sonuna kadar çalar.
+    void Breathe(float dt)
     {
-        float full = data != null ? Mathf.Max(data.breathVolume, 0) : 1, target = clip != null ? level * full : 0;   // breathVolume 0 nefesi kapatır
-        // Döngü dosyaları iki nefes arasındaki sessizlikte başlar; baştan çalınca ilk duyulan şey bir nefesin başıdır.
-        if (target > 0 && (!source.isPlaying || source.clip != clip)) { source.clip = clip; source.Play(); }
-        source.volume = Mathf.MoveTowards(source.volume, target, Mathf.Max(full, .1f) * dt / BreathFadeSeconds);
-        source.pitch = PlayerBodyAudioRules.BreathPitch(exertion);
-        if (source.isPlaying && target <= 0 && source.volume <= .001f) source.Stop();
+        float level = data != null ? PlayerBodyAudioRules.BreathLevel(exertion) * Mathf.Max(data.breathVolume, 0) : 0;   // breathVolume 0 nefesi kapatır
+        if (level <= 0) { breathWait = 0; return; }
+        if (BreathSource.isPlaying) return;
+        breathWait -= dt;
+        if (breathWait > 0) return;
+        bool heavy = PlayerBodyAudioRules.HeavyBreath(exertion);
+        AudioClip[] first = heavy ? data.breathsHeavy : data.breathsLight, second = heavy ? data.breathsLight : data.breathsHeavy;
+        var clips = first != null && first.Length > 0 ? first : second;
+        if (clips == null || clips.Length == 0) return;
+        var clip = clips[PlayerBodyAudioRules.NextIndex(clips.Length, System.Array.IndexOf(clips, LastBreathClip), Roll())];
+        breathWait = PlayerBodyAudioRules.BreathPause(exertion) * Jitter(BreathPauseJitter);
+        if (clip == null) return;
+        LastBreathClip = clip; BreathCount++;
+        BreathSource.clip = clip; BreathSource.pitch = Jitter(BreathPitchJitter); BreathSource.volume = level * Jitter(BreathVolumeJitter);
+        BreathSource.Play();
     }
 
     void OnEnable() { lastYaw = LookYaw(); }
@@ -190,8 +204,7 @@ public class PlayerBodyAudio : MonoBehaviour
 
     void OnDisable()
     {
-        exertion = 0; turnSpeed = 0; rested = false;
-        if (LightBreathSource != null) { LightBreathSource.Stop(); LightBreathSource.volume = 0; }
-        if (HeavyBreathSource != null) { HeavyBreathSource.Stop(); HeavyBreathSource.volume = 0; }
+        exertion = 0; turnSpeed = 0; rested = false; breathWait = 0;
+        if (BreathSource != null) BreathSource.Stop();
     }
 }

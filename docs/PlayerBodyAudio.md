@@ -10,8 +10,10 @@ konmaz: `CharacterController.Start` oyuncuya çalışma anında ekler ve adım/i
   yükseltisi (`M_LibraryHeight`) ahşap, koridor (`M_Corridor`) karo. Eşlenmemiş odalar (parçacık, final, vana, kimya,
   şalter odaları) ve tanınmayan her zemin Unity örnek paketindeki 10 klibi çalar. Üç set aynı ortalama seviyededir.
 - **Kıyafet:** her adımda kısık bir hışırtı; bakış hızlı çevrilince ayrı bir hışırtı. Dururken yok.
-- **Nefes:** dinlenikken duyulmaz. Koşarken hafif nefes, dayanıklılık bitince ağır soluma; dinlenince yavaşça söner.
-  Saklanırken ya da makinedeyken söner ve çıkınca, yeniden koşana kadar geri gelmez. Ölüm ekranında söner.
+- **Nefes:** dinlenikken duyulmaz. Nefesler tek tek çalar, döngü yoktur: biri biter, kısa bir duraklama geçer, sonraki
+  başlar; aynı nefes art arda gelmez. Koşarken hafif nefesler seyrek gelir, efor arttıkça sıklaşır ve yükselir; yüksek
+  eforda ağır nefes setine geçilir. Dinlenince seyrekleşip biter; çalan nefes yarıda kesilmez. Saklanırken ya da
+  makinedeyken biter ve çıkınca, yeniden koşana kadar geri gelmez. Ölüm ekranında söner.
 - Hepsi SFX ses ayarına bağlıdır, oyun duraklayınca susar, konuşma sırasında diğer efektlerle birlikte kısılır.
 - Oyuncu denetimi kesilince (saklanma, makineye oturma) çalan adım ve kumaş sesi kesilir.
 
@@ -34,11 +36,12 @@ Genel adım seviyesi oyuncudaki `CharacterController.FootstepAudioVolume` alanı
 
 ## Ses eklemek ya da değiştirmek
 
-1. Dosyaları `Assets/Sounds/Sound Fx/Player/` altındaki klasöre koy: `Wood/`, `Tile/`, `Cloth/`, `Turn/`, `Breath/`.
+1. Dosyaları `Assets/Sounds/Sound Fx/Player/` altındaki klasöre koy: `Wood/`, `Tile/`, `Cloth/`, `Turn/`, `Breath/Light/`,
+   `Breath/Heavy/`.
 2. **Senzora > Karakter Sesleri > Ses Verisini Doldur**. Klip listeleri klasörlerden yeniden okunur. Araç birleştirir,
    silmez: Inspector'da eklenen zeminler ve malzemeler, seviyeler ve iniş klipleri korunur; boş ya da eksik bir klasör
-   o listeyi değiştirmez ve konsola uyarı yazar. Nefes dosyalarının adı `Breath/Breath_Light_Loop.wav` ve
-   `Breath/Breath_Heavy_Loop.wav` olmalıdır.
+   o listeyi değiştirmez ve konsola uyarı yazar. Nefesler `Breath/Light/` ve `Breath/Heavy/` klasörlerinden okunur;
+   her dosya tek bir nefestir ve hepsi aynı sesten olmalıdır.
 3. Kaynağı ve lisansı `Assets/Sounds/Sound Fx/Player/KAYNAKLAR.md` dosyasına yaz.
 
 Yeni bir zemin türü ya da malzeme eşlemesi `Assets/Scripts/Editor/PlayerBodyAudioSetup.cs` içindeki `Surfaces`
@@ -62,11 +65,12 @@ değiştiği dinlenmelidir; bozulursa bütün bina varsayılan seti çalar (sess
 ## Doğrulama
 
 **Senzora > Doğrulama > Karakter Sesleri (Play)** → `Temp/player-body-audio-play.result` içinde `PLAYER BODY AUDIO PASS`.
-Kurallar, adım çeşitlemesi, zemin seçimi, kumaş, dönüş hışırtısı, nefes katmanları, gerçek koşuyla efor, dayanıklılık
+Kurallar, adım çeşitlemesi, zemin seçimi, kumaş, dönüş hışırtısı, tek tek nefesler (sıklık, set, tekrar etmeme), gerçek koşuyla efor, dayanıklılık
 bağı, denetim kesilince susma, dinlendikten sonra solumanın geri gelmemesi, ölüm ekranında sönme ve gerçek zeminde
 gerçek veriyle bir adım sınanır. Seviyelerin kulağa doğru gelip gelmediğini sınamaz.
 
 ## Lisans
 
-Karo adımları CC-BY 3.0'dır; jenerikte eser, yazar ve lisans belirtilmelidir (henüz eklenmedi). Diğer sesler CC0'dır.
+Karo adımları ve nefesler CC-BY 3.0'dır; jenerikte eser, yazar ve lisans belirtilmelidir (henüz eklenmedi). Diğer sesler
+CC0'dır.
 Ayrıntı ve hazır metin `Assets/Sounds/Sound Fx/Player/KAYNAKLAR.md` içinde.

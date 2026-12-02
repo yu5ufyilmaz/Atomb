@@ -30,11 +30,12 @@ public static class PlayerBodyAudioRules
         return sprinting ? Mathf.MoveTowards(current, 1, deltaTime / riseSeconds) : Mathf.MoveTowards(current, 0, deltaTime / fallSeconds);
     }
 
-    // .15 altı 0; .55'te tepe (1); .9'da tamamen çekilir ki ağır katmanla aynı kayıt üst üste duyulmasın.
-    public static float LightBreath(float exertion) => exertion < .55f ? Mathf.InverseLerp(.15f, .55f, exertion) : 1 - Mathf.InverseLerp(.55f, .9f, exertion);
+    // Nefes tek tek çalınır. .15 altı duyulmaz (0); .15'te .45, tam eforda 1.
+    public static float BreathLevel(float exertion) => exertion < .15f ? 0 : Mathf.Lerp(.45f, 1, Mathf.InverseLerp(.15f, 1, exertion));
 
-    // .6 altı 0; .95 ve üstü 1.
-    public static float HeavyBreath(float exertion) => Mathf.InverseLerp(.6f, .95f, exertion);
+    // .6 ve üstünde ağır nefes seti, altında hafif set.
+    public static bool HeavyBreath(float exertion) => exertion >= .6f;
 
-    public static float BreathPitch(float exertion) => 1 + .12f * exertion;
+    // Bir nefesin bitişiyle sonrakinin başı arasındaki duraklama: .15 eforda 1.3 sn, tam eforda .2 sn.
+    public static float BreathPause(float exertion) => Mathf.Lerp(1.3f, .2f, Mathf.InverseLerp(.15f, 1, exertion));
 }

@@ -11,7 +11,6 @@ using UnityEngine;
 public static class PlayerBodyAudioSetup
 {
     const string Root = "Assets/Sounds/Sound Fx/Player/", DataPath = "Assets/Resources/Audio/PlayerBodyAudio.asset";
-    const string LightBreath = "Breath/Breath_Light_Loop.wav", HeavyBreath = "Breath/Breath_Heavy_Loop.wav";
     // Zemin adı, adım kliplerinin klasörü, o zemine giren malzemeler. Bina tek birleşik mesh olduğu için zemin,
     // odanın malzemesinden anlaşılır (bkz. Senzora > Karakter Sesleri > Zemin Taraması).
     static readonly (string name, string folder, string[] materials)[] Surfaces =
@@ -29,14 +28,6 @@ public static class PlayerBodyAudioSetup
         if (found.Length > 0) return found;
         warnings.Add(Root + folder + " boş ya da yok; liste olduğu gibi bırakıldı (" + (current != null ? current.Length : 0) + " klip).");
         return current ?? new AudioClip[0];
-    }
-
-    static AudioClip Clip(string file, AudioClip current, List<string> warnings)
-    {
-        var found = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + file);
-        if (found != null) return found;
-        warnings.Add(Root + file + " yok; alan olduğu gibi bırakıldı.");
-        return current;
     }
 
     [MenuItem("Senzora/Karakter Sesleri/Ses Verisini Doldur")]
@@ -68,10 +59,10 @@ public static class PlayerBodyAudioSetup
         surfaces.AddRange(old.Where(s => Surfaces.All(entry => entry.name != s.name)));
         data.surfaces = surfaces.ToArray();
         data.cloth = Clips("Cloth", data.cloth, warnings); data.turn = Clips("Turn", data.turn, warnings);
-        data.breathLight = Clip(LightBreath, data.breathLight, warnings); data.breathHeavy = Clip(HeavyBreath, data.breathHeavy, warnings);
+        data.breathsLight = Clips("Breath/Light", data.breathsLight, warnings); data.breathsHeavy = Clips("Breath/Heavy", data.breathsHeavy, warnings);
         EditorUtility.SetDirty(data); AssetDatabase.SaveAssetIfDirty(data);
         foreach (string warning in warnings) Debug.LogWarning("PLAYER BODY AUDIO DATA: " + warning);
         Debug.Log("PLAYER BODY AUDIO DATA: " + string.Join(", ", data.surfaces.Select(s => s.name + " " + s.steps.Length + " adım / " + s.materials.Length + " malzeme / seviye " + s.volume))
-            + "; kumaş " + data.cloth.Length + ", dönüş " + data.turn.Length + ", hafif nefes " + (data.breathLight != null ? "var" : "yok") + ", ağır nefes " + (data.breathHeavy != null ? "var" : "yok") + ".");
+            + "; kumaş " + data.cloth.Length + ", dönüş " + data.turn.Length + ", hafif nefes " + data.breathsLight.Length + ", ağır nefes " + data.breathsHeavy.Length + ".");
     }
 }

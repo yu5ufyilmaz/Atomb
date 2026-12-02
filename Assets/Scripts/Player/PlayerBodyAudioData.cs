@@ -7,7 +7,8 @@ public class PlayerBodyAudioData : ScriptableObject
     [System.Serializable] public class Surface { public string name; public Material[] materials; public AudioClip[] steps; public AudioClip land; public float volume = 1; }
     public Surface[] surfaces = new Surface[0];
     public AudioClip[] cloth = new AudioClip[0], turn = new AudioClip[0];
-    public AudioClip breathLight, breathHeavy;
+    // Tek tek nefesler, aynı sesten: hafif set orta eforda, ağır set yüksek eforda çalar.
+    public AudioClip[] breathsLight = new AudioClip[0], breathsHeavy = new AudioClip[0];
     public float clothWalkVolume = .25f, clothSprintVolume = .4f, clothMinSpeed = .8f;
     public float turnDegreesPerSecond = 320, turnCooldown = .6f, turnVolume = .35f;
     public float breathVolume = .5f, exertionRiseSeconds = 6, exertionFallSeconds = 10;
