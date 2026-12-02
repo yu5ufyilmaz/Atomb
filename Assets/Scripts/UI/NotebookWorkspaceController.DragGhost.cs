@@ -14,7 +14,8 @@ public partial class NotebookWorkspaceController
     private Vector3 ghostFrom, ghostTo;
     private float ghostTime;
 
-    public void ShowBookExitLocked() => ShowFeedback("Önce tüm notları deftere sürükle.", false);
+    public void ShowBookExitLocked() => ShowFeedback(ChalkboardTutorial.HasCollectedCards(notebook)
+        ? "Önce defterin Hedefler sayfasına bak." : "Önce tüm notları deftere sürükle.", false);
 
     internal static Vector3 ScreenPoint(Vector3 world)
     {
@@ -163,7 +164,11 @@ public partial class NotebookWorkspaceController
         tag.anchorMin = tag.anchorMax = anchor;
         tag.pivot = pivot;
         tag.anchoredPosition = offset;
-        Label(tag, label, Vector2.zero, tag.sizeDelta, 16).color = paper;
+        var text = Label(tag, label, Vector2.zero, tag.sizeDelta, 16);
+        text.color = paper;
+        // Kart rehberinde şerit kart kadar geniş; uzun etiket (ATIM SONLANDIRICISINI SÜRÜKLE) kırpılmasın diye metne göre büyür.
+        float fit = text.GetPreferredValues(text.text).x + 20;
+        if (fit > width) tag.sizeDelta = text.rectTransform.sizeDelta = new Vector2(fit, 34);
     }
 
     private void UpdateDragGhost(float delta)

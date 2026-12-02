@@ -5,15 +5,19 @@ using UnityEngine;
 public sealed partial class ChalkboardTutorial
 {
     private const string ToBoard = "TAHTAYA SÜRÜKLE";
+    public const string FamiliesSubtitleID = "thought_device_families_0", WrongFamilySubtitleID = "thought_wrong_family_0";
     private float nextGuidePoll;
+    private bool familiesTold;
+    private DraggableFormula warnedPart;
 
     private void UpdateGuide()
     {
         var workspace = NotebookWorkspaceController.Instance;
         if (workspace == null) return;
         var interaction = GameManager.Instance.activeInteraction;
-        if (lessonBook.ExitLocked && ReferenceEquals(interaction, lessonBook)) workspace.GuideBook(lessonBook);
-        else if (collectedStep.HasTriggered && !notebookStep.HasTriggered) workspace.GuideTargets(QuestID);
+        // Hedefler adımı önce: kitap bu adımda da kilitli, GuideBook ise kart kalmayınca rehberi siler.
+        if (collectedStep.HasTriggered && !notebookStep.HasTriggered) workspace.GuideTargets(QuestID);
+        else if (lessonBook.ExitLocked && ReferenceEquals(interaction, lessonBook)) workspace.GuideBook(lessonBook);
         else if (flashlightStep.HasTriggered && !sampleStep.HasTriggered && ReferenceEquals(interaction, sampleBook)) workspace.GuideBook(sampleBook);
         else if (sampleStep.HasTriggered && !boardStep.HasTriggered && research.Board.isMachineActive) GuideBoard(workspace);
         else if (terminalReadyStep.HasTriggered && !terminalAccepted.IsMet() && ReferenceEquals(interaction, experiment.terminal)) GuideTerminal(workspace);
@@ -36,18 +40,34 @@ public sealed partial class ChalkboardTutorial
         else workspace.ClearGuide();
     }
 
-    // Önce üç parça tahtaya iner, sonra zincir soldan sağa bağlanır, en son ölçülür.
+    // Önce numune Hedefler sayfasından iner (bulmacanın istediği numune orada yazar), sonra atım başlatıcısı ve sonlandırıcısı
+    // Parçalar'dan; zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
     private void GuideCircuit(NotebookWorkspaceController workspace)
     {
         string[] chain = { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter };
         var parts = research.Board.boardTransform.GetComponentsInChildren<DraggableFormula>();
-        for (int i = 0; i < chain.Length; i++)
+        var wrong = parts.FirstOrDefault(p => p.formulaData != null && System.Array.IndexOf(chain, p.formulaData.itemID) < 0);
+        if (wrong != null)
+        {
+            if (wrong != warnedPart) { warnedPart = wrong; GlobalSubtitleManager.Instance?.Show(WrongFamilySubtitleID, required: true); }
+            Mark(workspace, wrong.transform.position, "YANLIŞ TÜR: SAĞ TIKLA KALDIR");
+            return;
+        }
+        if (!familiesTold && parts.Any(p => p.formulaData?.itemID == SignalTrial.Narrow))
+        {
+            familiesTold = true;
+            GlobalSubtitleManager.Instance?.Show(FamiliesSubtitleID, required: true);
+        }
+        foreach (int i in new[] { 1, 0, 2 })
         {
             string id = chain[i];
             if (parts.Any(p => p.formulaData?.itemID == id)) continue;
-            workspace.GuideNote(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id, "Parçalar",
-                // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
-                BoardPoint(.62f - i * .17f, .62f), ToBoard);
+            // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
+            Vector3 slot = BoardPoint(.62f - i * .17f, .62f);
+            System.Predicate<NotebookBlockData> card = n => n.blockType == NotebookBlockType.PartClue && n.itemID == id;
+            if (i != 1) workspace.GuideNote(card, "Parçalar", slot, i == 0 ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE");
+            else if (workspace.ShowsTarget(QuestID)) workspace.GuideNote(card, "Hedefler", slot, ToBoard); // GEREKENLER çipi
+            else workspace.GuideTargets(QuestID);
             return;
         }
         for (int i = 0; i + 1 < chain.Length; i++)

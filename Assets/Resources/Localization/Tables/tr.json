@@ -5146,6 +5146,26 @@
             "text": "Arayüzle aynı"
         },
         {
+            "key": "notebook.ws.tutorial_exit_targets",
+            "source": "Önce defterin Hedefler sayfasına bak.",
+            "text": "Önce defterin Hedefler sayfasına bak."
+        },
+        {
+            "key": "notebook.ws.tutorial_drag_pulse_starter",
+            "source": "ATIM BAŞLATICISINI SÜRÜKLE",
+            "text": "ATIM BAŞLATICISINI SÜRÜKLE"
+        },
+        {
+            "key": "notebook.ws.tutorial_drag_pulse_finisher",
+            "source": "ATIM SONLANDIRICISINI SÜRÜKLE",
+            "text": "ATIM SONLANDIRICISINI SÜRÜKLE"
+        },
+        {
+            "key": "notebook.ws.tutorial_remove_wrong_part",
+            "source": "YANLIŞ TÜR: SAĞ TIKLA KALDIR",
+            "text": "YANLIŞ TÜR: SAĞ TIKLA KALDIR"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
@@ -5508,32 +5528,32 @@
         {
             "key": "subtitle.thought_book_0.0",
             "source": "",
-            "text": "Şu masadaki kitap... Belki burada ne olduğunu anlatıyordur."
+            "text": "Deneycinin el kitabı şunda çıkartman gereken notlar var."
         },
         {
             "key": "subtitle.thought_book_1.0",
             "source": "",
-            "text": "Aklım hâlâ o kitapta. Sen hiç merak etmedin mi?"
+            "text": "Hala notlarını almadın. hiç mi merak etmiyorsun."
         },
         {
             "key": "subtitle.thought_book_2.0",
             "source": "",
-            "text": "Hemen önündeki masada. Kitaba tıklayınca birlikte bakabiliriz."
+            "text": "Çalışma masanın üstündeki kitap. Notlarını o kitaptan çıkartacaksın."
         },
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "Hedef, bağlantı notu, kaynaklar ve ölçerler... Bunlar defterinde dursa iyi olur. Tab ile açabiliyorsun."
+            "text": "Hedef, bağlantı notu, kaynaklar ve ölçerler... Bunlar defterinde dursa iyi olur."
         },
         {
             "key": "subtitle.thought_collect_1.0",
             "source": "",
-            "text": "Sayfalardaki notlar orada kalacak. Defterine sürüklersen yanımızda da olur."
+            "text": "Sayfada duran notları görüyorsun değil mi onları defterine kaydetmen lazım."
         },
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Bir şeyler eksik hâlâ. Hedef, Bağlantı Sırası, yan sayfadaki kaynaklar ve ölçerler... Hepsi lazım olabilir."
+            "text": "Anlamadığın nedir. Hedef, Bağlantı Sırası, yan sayfadaki kaynaklar ve ölçerler... Bunların hepsi lazım olabilir."
         },
         {
             "key": "subtitle.thought_leave_book_0.0",
@@ -5598,7 +5618,7 @@
         {
             "key": "subtitle.thought_build_0.0",
             "source": "",
-            "text": "Üç parçayı defterden tahtaya taşıyabiliriz. Nasıl bağlanacakları aldığımız notta yazıyordu."
+            "text": "Önce numune. Defterin Hedefler sayfasında, GEREKENLER'in altında duruyor; oradan tahtaya sürükleyebiliriz."
         },
         {
             "key": "subtitle.thought_build_1.0",
@@ -5949,6 +5969,21 @@
             "key": "subtitle.thought_tutorial_end.1",
             "source": "",
             "text": "Laboratuvardaki bulmacaları artık kendimiz çözmeliyiz. Kitaplar ve defter yanımızda."
+        },
+        {
+            "key": "subtitle.thought_device_families_0.0",
+            "source": "",
+            "text": "Başlatıcı da sonlandırıcı da ikişer tane: biri atım, biri karışım için."
+        },
+        {
+            "key": "subtitle.thought_device_families_0.1",
+            "source": "",
+            "text": "Bu numune atım istiyor. Parçalar'dan atım başlatıcısını ve atım sonlandırıcısını alalım."
+        },
+        {
+            "key": "subtitle.thought_wrong_family_0.0",
+            "source": "",
+            "text": "Bu aygıt bu hatta uymuyor. Başlatıcı da sonlandırıcı da atım olmalı; sağ tıklayıp kaldıralım."
         }
     ]
 }

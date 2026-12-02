@@ -156,7 +156,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     {
         if (research?.Content == null || preparedSessionID == research.SessionID) return;
         preparedSessionID = research.SessionID;
-        targetSeenFor = 0; flashlightStarted = false;
+        targetSeenFor = 0; flashlightStarted = false; familiesTold = false;
         sawBreakerTrip = valveUsed = false;
         var puzzle = CreatePuzzle();
         lessonFingerprint = puzzle.Fingerprint();
@@ -231,6 +231,8 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             targetSeenFor = workspace != null && workspace.ShowsTarget(QuestID) ? targetSeenFor + Time.unscaledDeltaTime : 0;
             if (targetSeenFor >= TargetLookSeconds) notebookLooked.ReceiveSignal();
         }
+        // Kartlar toplansa da kitap Hedefler sayfasına bakılana kadar bırakılmaz: defter kitapta katlanıp kitap kapanırsa sayfa hiç görünmüyor, ders takılıyordu.
+        if (collectedStep.HasTriggered) lessonBook.ExitLocked = !notebookStep.HasTriggered;
         // Kitaptan çıkılıp Tab defteri de kapanınca kamera raf levhasına döner.
         if (notebookStep.HasTriggered && !flashlightStarted && GameManager.Instance.activeInteraction == null
             && !(NotebookWorkspaceController.Instance?.IsStandaloneOpen ?? false))

@@ -5146,6 +5146,26 @@
             "text": "Same as interface"
         },
         {
+            "key": "notebook.ws.tutorial_exit_targets",
+            "source": "Önce defterin Hedefler sayfasına bak.",
+            "text": "Check the Targets page in your notebook first."
+        },
+        {
+            "key": "notebook.ws.tutorial_drag_pulse_starter",
+            "source": "ATIM BAŞLATICISINI SÜRÜKLE",
+            "text": "DRAG THE PULSE INITIATOR"
+        },
+        {
+            "key": "notebook.ws.tutorial_drag_pulse_finisher",
+            "source": "ATIM SONLANDIRICISINI SÜRÜKLE",
+            "text": "DRAG THE PULSE TERMINATOR"
+        },
+        {
+            "key": "notebook.ws.tutorial_remove_wrong_part",
+            "source": "YANLIŞ TÜR: SAĞ TIKLA KALDIR",
+            "text": "WRONG KIND: RIGHT-CLICK TO REMOVE"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
@@ -5598,7 +5618,7 @@
         {
             "key": "subtitle.thought_build_0.0",
             "source": "",
-            "text": "We can bring the three parts from your notebook onto the board. That note had the connection order."
+            "text": "The sample comes first. It's under REQUIRED on the notebook's Targets page; we can drag it onto the board from there."
         },
         {
             "key": "subtitle.thought_build_1.0",
@@ -5949,6 +5969,21 @@
             "key": "subtitle.thought_tutorial_end.1",
             "source": "",
             "text": "We'll have to solve the puzzles around the lab ourselves now. We have the books and the notebook."
+        },
+        {
+            "key": "subtitle.thought_device_families_0.0",
+            "source": "",
+            "text": "There are two initiators and two terminators: one pair for pulses, one for mixtures."
+        },
+        {
+            "key": "subtitle.thought_device_families_0.1",
+            "source": "",
+            "text": "This sample needs pulses. Let's take the pulse initiator and the pulse terminator from Parts."
+        },
+        {
+            "key": "subtitle.thought_wrong_family_0.0",
+            "source": "",
+            "text": "That device doesn't fit this line. The initiator and the terminator both have to be pulse ones; let's right-click to remove it."
         }
     ]
 }

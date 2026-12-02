@@ -497,7 +497,8 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "\u015Eu masadaki kitap... Belki burada ne oldu\u011Funu anlat\u0131yordur."
+      textTR: "Deneycinin el kitab\u0131 \u015Funda \xE7\u0131kartman gereken notlar
+        var."
       textEN: That book on the desk... Maybe it can tell us what happened here.
       textDE: Das Buch auf dem Tisch... Vielleicht steht darin, was hier passiert
         ist.
@@ -508,7 +509,7 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Akl\u0131m h\xE2l\xE2 o kitapta. Sen hi\xE7 merak etmedin mi?"
+      textTR: "Hala notlar\u0131n\u0131 almad\u0131n. hi\xE7 mi merak etmiyorsun."
       textEN: I'm still thinking about that book. Aren't you curious?
       textDE: Ich denke noch an das Buch. Bist du gar nicht neugierig?
   - id: thought_book_2
@@ -518,8 +519,8 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Hemen \xF6n\xFCndeki masada. Kitaba t\u0131klay\u0131nca birlikte
-        bakabiliriz."
+      textTR: "\xC7al\u0131\u015Fma masan\u0131n \xFCst\xFCndeki kitap. Notlar\u0131n\u0131
+        o kitaptan \xE7\u0131kartacaks\u0131n."
       textEN: On the desk right in front of you. Click the book and we can take a
         look.
       textDE: Auf dem Tisch direkt vor dir. Klick auf das Buch, dann sehen wir gemeinsam
@@ -532,7 +533,7 @@ MonoBehaviour:
     segments:
     - duration: 6
       textTR: "Hedef, ba\u011Flant\u0131 notu, kaynaklar ve \xF6l\xE7erler... Bunlar
-        defterinde dursa iyi olur. Tab ile a\xE7abiliyorsun."
+        defterinde dursa iyi olur."
       textEN: The target, connection note, sources and meters... We could keep them
         in your notebook. Tab opens it.
       textDE: "Das Ziel, die Verbindungsnotiz, Quellen und Messger\xE4te... Im Notizbuch
@@ -544,8 +545,8 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Sayfalardaki notlar orada kalacak. Defterine s\xFCr\xFCklersen yan\u0131m\u0131zda
-        da olur."
+      textTR: "Sayfada duran notlar\u0131 g\xF6r\xFCyorsun de\u011Fil mi onlar\u0131
+        defterine kaydetmen laz\u0131m."
       textEN: Those notes will stay on the pages. Drag them into your notebook and
         we can take them with us.
       textDE: Die Notizen bleiben auf den Seiten. Ziehst du sie ins Notizbuch, haben
@@ -557,8 +558,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 7
-      textTR: "Bir \u015Feyler eksik h\xE2l\xE2. Hedef, Ba\u011Flant\u0131 S\u0131ras\u0131,
-        yan sayfadaki kaynaklar ve \xF6l\xE7erler... Hepsi laz\u0131m olabilir."
+      textTR: "Anlamad\u0131\u011F\u0131n nedir. Hedef, Ba\u011Flant\u0131 S\u0131ras\u0131,
+        yan sayfadaki kaynaklar ve \xF6l\xE7erler... Bunlar\u0131n hepsi laz\u0131m
+        olabilir."
       textEN: Something's still missing. The target, connection order, and the sources
         and meters on the other page... We may need all of them.
       textDE: "Etwas fehlt noch. Ziel, Verbindungsfolge, Quellen und Messger\xE4te
@@ -724,13 +726,13 @@ MonoBehaviour:
     channel: 0
     overlap: 0
     segments:
-    - duration: 6
-      textTR: "\xDC\xE7 par\xE7ay\u0131 defterden tahtaya ta\u015F\u0131yabiliriz.
-        Nas\u0131l ba\u011Flanacaklar\u0131 ald\u0131\u011F\u0131m\u0131z notta yaz\u0131yordu."
-      textEN: We can bring the three parts from your notebook onto the board. That
-        note had the connection order.
-      textDE: "Die drei Teile k\xF6nnen vom Notizbuch auf die Tafel. Die Reihenfolge
-        stand auf unserer Notiz."
+    - duration: 7
+      textTR: "\xD6nce numune. Defterin Hedefler sayfas\u0131nda, GEREKENLER'in alt\u0131nda
+        duruyor; oradan tahtaya s\xFCr\xFCkleyebiliriz."
+      textEN: The sample comes first. It's under REQUIRED on the notebook's Targets
+        page; we can drag it onto the board from there.
+      textDE: "Zuerst die Probe. Sie steht im Notizbuch auf der Ziele-Seite unter
+        BEN\xD6TIGT; von dort ziehen wir sie auf die Tafel."
   - id: thought_build_1
     note: Tutorial inner companion / build
     voiceClip: {fileID: 0}
@@ -1555,3 +1557,36 @@ MonoBehaviour:
         the books and the notebook.
       textDE: "Die R\xE4tsel im Labor m\xFCssen wir jetzt selbst l\xF6sen. Wir haben
         die B\xFCcher und das Notizbuch."
+  - id: thought_device_families_0
+    note: 'Tutorial inner companion / board: two device families (sample on board)'
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Ba\u015Flat\u0131c\u0131 da sonland\u0131r\u0131c\u0131 da iki\u015Fer
+        tane: biri at\u0131m, biri kar\u0131\u015F\u0131m i\xE7in."
+      textEN: 'There are two initiators and two terminators: one pair for pulses,
+        one for mixtures.'
+      textDE: "Es gibt je zwei Starter und Abschl\xFCsse: ein Paar f\xFCr Impulse,
+        eins f\xFCr Mischungen."
+    - duration: 6
+      textTR: "Bu numune at\u0131m istiyor. Par\xE7alar'dan at\u0131m ba\u015Flat\u0131c\u0131s\u0131n\u0131
+        ve at\u0131m sonland\u0131r\u0131c\u0131s\u0131n\u0131 alal\u0131m."
+      textEN: This sample needs pulses. Let's take the pulse initiator and the pulse
+        terminator from Parts.
+      textDE: Diese Probe braucht Impulse. Nehmen wir den Impuls-Starter und den
+        Impuls-Abschluss aus den Teilen.
+  - id: thought_wrong_family_0
+    note: 'Tutorial inner companion / board: wrong-family device placed'
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Bu ayg\u0131t bu hatta uymuyor. Ba\u015Flat\u0131c\u0131 da sonland\u0131r\u0131c\u0131
+        da at\u0131m olmal\u0131; sa\u011F t\u0131klay\u0131p kald\u0131ral\u0131m."
+      textEN: That device doesn't fit this line. The initiator and the terminator
+        both have to be pulse ones; let's right-click to remove it.
+      textDE: "Dieses Ger\xE4t passt nicht in diese Leitung. Starter und Abschluss
+        m\xFCssen beide f\xFCr Impulse sein; ein Rechtsklick entfernt es."
