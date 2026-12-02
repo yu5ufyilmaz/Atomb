@@ -105,7 +105,12 @@ public sealed class LeesResistanceController : MonoBehaviour
 
     void Update()
     {
-        if (!ownsCamera) return;
+        if (!ownsCamera)
+        {
+            // A catch leaves the strain look on; it fades under the jumpscare instead of cutting out.
+            if (strainVolume != null && strainVolume.weight > 0) strainVolume.weight = Mathf.MoveTowards(strainVolume.weight, 0, Time.deltaTime / .6f);
+            return;
+        }
         if (GamePaused) { if (hud != null) hud.gameObject.SetActive(false); return; }
         if (!useGamePause && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) SetPaused(!locallyPaused);
         if (IsPaused)
@@ -122,10 +127,11 @@ public sealed class LeesResistanceController : MonoBehaviour
         else
         {
             endingTime += Time.deltaTime;
-            if (endingTime >= .65f)
+            bool escaped = Model.State == LeesResistanceModel.Phase.Survived;
+            // A catch hands over as soon as the head is yanked to the edge (.3 s); a long hold there killed the scare (2 Dec).
+            if (endingTime >= (escaped ? .65f : .3f))
             {
-                bool escaped = Model.State == LeesResistanceModel.Phase.Survived;
-                Release();
+                Release(!escaped);
                 if (keepResultVisible) hud?.Present(Model, false, !useGamePause);
                 if (escaped) onEscaped.Invoke(); else onCaught.Invoke();
                 return;
@@ -201,11 +207,13 @@ public sealed class LeesResistanceController : MonoBehaviour
     }
     void OnApplicationFocus(bool hasFocus) { focused = hasFocus; if (!hasFocus && !useGamePause) SetPaused(true); }
     void OnDisable() { Release(); }
-    void Release()
+    void Release() { Release(false); }
+    // caught: keep the yanked head and the strain look so the jumpscare starts from them, not from a snap back.
+    void Release(bool caught)
     {
         if (!ownsCamera) return;
         ownsCamera = false; locallyPaused = false;
-        if (cameraClaimed)
+        if (cameraClaimed && !caught)
         {
             if (headPivot != null) { headPivot.localRotation = originalRotation; headPivot.localPosition = originalPosition; }
             if (viewCamera != null) viewCamera.fieldOfView = originalFov;
@@ -216,7 +224,7 @@ public sealed class LeesResistanceController : MonoBehaviour
             if (suspendDuringResistance[i] != null && suspendDuringResistance[i] != this)
                 suspendDuringResistance[i].enabled = previousEnabled[i];
         heartbeatAudio?.Stop(); hands?.Hide();
-        if (strainVolume != null) strainVolume.weight = 0;
+        if (strainVolume != null && !caught) strainVolume.weight = 0;
         if (hud != null) hud.gameObject.SetActive(false);
         Cursor.lockState = previousLock; Cursor.visible = previousCursor;
     }

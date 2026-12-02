@@ -25,6 +25,29 @@ public static class LeesResistancePlayChecks
         LeesEnemyAI.Instance.StartCoroutine(Flow());
     }
 
+    static bool captureDeath;
+    // Frames from the catch into the jumpscare timeline: outputs/lees-death-transition/*.png + timing.txt.
+    [MenuItem("Senzora/LEES Mücadelesi/Ölüm Geçişini Kareyle Yakala")]
+    public static void CaptureDeathTransition() { captureDeath = true; Run(); }
+
+    static IEnumerator CaptureTransition(LeesEnemyAI enemy, LeesResistanceController control)
+    {
+        const string dir = "outputs/lees-death-transition";
+        Directory.CreateDirectory(dir); foreach (var f in Directory.GetFiles(dir)) File.Delete(f);
+        while (control.Model.State != LeesResistanceModel.Phase.Caught) yield return null;
+        float caught = Time.time, next = 0; int shot = 0; var log = new System.Text.StringBuilder();
+        while (Time.time - caught < 3)
+        {
+            var director = enemy.timelineJumpscare;
+            double tl = director != null && director.state == PlayState.Playing ? director.time : -1;
+            log.AppendLine($"t={Time.time - caught:F2} timeline={tl:F2} cam={Camera.main.transform.eulerAngles} state={enemy.currentState} heartbeat={(control.heartbeatAudio != null && control.heartbeatAudio.isPlaying)}");
+            if (Time.time - caught >= next) { ScreenCapture.CaptureScreenshot($"{dir}/{shot++:D2}_{Time.time - caught:F2}.png"); next += .1f; }
+            if (tl > 1.3) break;
+            yield return null;
+        }
+        File.WriteAllText(dir + "/timing.txt", log.ToString());
+    }
+
     [MenuItem("Senzora/LEES Mücadelesi/İlk Bakış ve Yeniden Spawnı Doğrula")]
     public static void FirstSight()
     {
@@ -147,6 +170,7 @@ public static class LeesResistancePlayChecks
         enemy.isSafeSpawn = true;
         typeof(LeesEnemyAI).GetField("lastPlayerPos", Private).SetValue(enemy, enemy.playerTransform.position);
         control.BeginResistance();
+        if (captureDeath) { captureDeath = false; enemy.StartCoroutine(CaptureTransition(enemy, control)); }
         File.AppendAllText(Result, $"BEGIN movement={movement.enabled}, pause={control.IsPaused}, timeScale={Time.timeScale}, result={control.keepResultVisible}, gamePause={control.useGamePause}\n");
         Require(control.IsRunning && movement.enabled && !movement.IsFrozen, "Resistance must leave player movement available.");
         Require(!movement.ExternalCameraControl && !control.IsPaused && Time.timeScale == 1, "Approach must not grab the camera or pause the game.");

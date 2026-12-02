@@ -1,0 +1,12 @@
+t=0.00 timeline=-1.00 cam=(359.26, 220.97, 352.01) state=Active heartbeat=True
+t=0.17 timeline=-1.00 cam=(359.80, 222.16, 352.24) state=Active heartbeat=True
+t=0.34 timeline=0.20 cam=(359.80, 221.90, 352.25) state=Jumpscare heartbeat=False
+t=0.50 timeline=0.37 cam=(347.51, 171.42, 359.74) state=Jumpscare heartbeat=False
+t=0.63 timeline=0.53 cam=(329.36, 167.93, 1.03) state=Jumpscare heartbeat=False
+t=0.74 timeline=0.65 cam=(329.23, 167.82, 1.08) state=Jumpscare heartbeat=False
+t=0.84 timeline=0.76 cam=(329.31, 164.98, 1.11) state=Jumpscare heartbeat=False
+t=0.95 timeline=0.87 cam=(329.29, 158.00, 1.13) state=Jumpscare heartbeat=False
+t=1.06 timeline=0.98 cam=(329.17, 147.83, 1.15) state=Jumpscare heartbeat=False
+t=1.18 timeline=1.09 cam=(328.97, 135.12, 1.18) state=Jumpscare heartbeat=False
+t=1.29 timeline=1.21 cam=(328.78, 120.78, 1.24) state=Jumpscare heartbeat=False
+t=1.42 timeline=1.32 cam=(328.61, 106.50, 1.29) state=Jumpscare heartbeat=False

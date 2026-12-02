@@ -1,6 +1,6 @@
-RUNNING 2026-12-02T07:25:06.3257061Z
+RUNNING 2026-12-02T07:36:19.9258456Z
 PRACTICE idle player caught
 BEGIN movement=True, pause=False, timeScale=1, result=False, gamePause=True
 TIMELINE playing; duration=6.483333333332
 PASS 11 real Play assertions
-2026-12-02T07:25:17.5656390Z
+2026-12-02T07:36:30.6403479Z

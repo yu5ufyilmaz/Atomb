@@ -27,6 +27,8 @@ public class LeesEnemyAI : MonoBehaviour
 
     [Header("Timeline Jumpscare")]
     public PlayableDirector timelineJumpscare;
+    [Tooltip("Timeline'ın başındaki durgun kısım atlanır; kamera geçişi ve boğulma sesi hemen başlar (sn).")]
+    public float timelineStartTime = .2f;
 
     [Tooltip("Arkadan (Odadan çıkarken vb.) yakaladığında oynayacak Timeline")]
     public PlayableDirector timelineJumpscareBehind; // <--- YENİ EKLENDİ
@@ -647,9 +649,11 @@ public class LeesEnemyAI : MonoBehaviour
 
         // 4. TIMELINE'I BAŞLAT
         timelineJumpscare.Play();
+        float skip = Mathf.Clamp(timelineStartTime, 0, (float)timelineJumpscare.duration);
+        timelineJumpscare.time = skip; timelineJumpscare.Evaluate();
 
         // 5. TIMELINE'IN BİTMESİNİ BEKLE
-        yield return new WaitForSeconds((float)timelineJumpscare.duration);
+        yield return new WaitForSeconds((float)timelineJumpscare.duration - skip);
 
         // 6. ÖLÜM EKRANINI ÇAĞIR
         if (DeathUIManager.Instance != null)
