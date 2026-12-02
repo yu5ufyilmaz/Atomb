@@ -58,6 +58,16 @@ public class GuderianAI : MonoBehaviour
     public float lockedDoorBreachTime = 5.0f;
     public float walkSpeed = 2.5f;
     public float doorAnimationDelay = 1.0f;
+    public float naturalWalkSpeed = 1.33f; // Yürüyüş klibinin 1x hızda kaymadan gittiği hız (m/s)
+    public float maxWalkRate = 1.5f;
+    public float walkAcceleration = 3f;
+    public float speedDampTime = 0.1f;
+    public float turnSpeed = 180f; // °/sn; dönüşü agent değil bu script yapar
+    public float fullSpeedAngle = 20f; // yöne bu açıdan yakınken tam hız
+    public float stopAngle = 60f; // yöne bu açıdan uzakken yerinde döner
+    private const float ArriveDistance = 0.05f; // bu kadar kalınca durmuş sayılır
+    private float currentSpeed; // Update'in sürdüğü gövde hızı (m/s)
+    public float[] stepContactTimes = { 0.25f, 0.725f }; // AdamWalk döngüsünde sol/sağ ayağın yere değdiği faz (0-1)
 
     [Header("Jumpscare Ayarları")]
     public float jumpscareDistance = 1.0f;
@@ -95,6 +105,7 @@ public class GuderianAI : MonoBehaviour
     public float debugBreachProgress;
     public float debugApproachProgress;
     public float debugCooldown;
+    public int debugFootstepCount;
 
     private RoomManager activeRoom;
     private float currentSearchTimer;
@@ -104,6 +115,7 @@ public class GuderianAI : MonoBehaviour
     // Animasyon ID'leri (Performans için hashlenmiş)
     private int _animIDSpeed;
     private int _animIDAttack;
+    private int _animIDWalkRate;
 
     // Performans: Player referansı önbelleği
     private Transform cachedPlayer;
@@ -124,6 +136,8 @@ public class GuderianAI : MonoBehaviour
         if (agent != null)
         {
             agent.speed = walkSpeed;
+            agent.acceleration = walkAcceleration;
+            agent.updateRotation = false; // Gövde yoldan önce dönsün, yana kaymasın (Update'te)
             agent.enabled = false;
         }
 
@@ -134,6 +148,7 @@ public class GuderianAI : MonoBehaviour
         // Animasyon parametre ID'lerini al
         _animIDSpeed = Animator.StringToHash("Speed");
         _animIDAttack = Animator.StringToHash("Attack");
+        _animIDWalkRate = Animator.StringToHash("WalkRate");
 
         // Performans: Player referansını önbelleğe al
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -171,13 +186,61 @@ public class GuderianAI : MonoBehaviour
         // Hız Senkronizasyonu ve Animasyon (Sadece aktifse)
         if (agent != null && agent.enabled && agent.isOnNavMesh && !agent.isStopped)
         {
+            // Önce dön, sonra yürü: açı stopAngle'dan büyükken yerinde döner, fullSpeedAngle altında tam hız.
+            // Hız 0'ken desiredVelocity sıfırlanır, yön bu yüzden steeringTarget'tan.
+            Vector3 dir = agent.steeringTarget - transform.position;
+            dir.y = 0f;
+            float targetSpeed = walkSpeed;
+            // Agent bu karede verilen hızı bir sonraki karede uygular; o karede gövde bir adım daha dönmüş olur.
+            Quaternion heading = transform.rotation;
+            if (dir.sqrMagnitude > 0.01f) // varışta (10 cm içinde) yön anlamsız: dönme
+            {
+                Quaternion look = Quaternion.LookRotation(dir);
+                float step = turnSpeed * Time.deltaTime;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, look, step);
+                heading = Quaternion.RotateTowards(transform.rotation, look, step);
+                targetSpeed *= Mathf.InverseLerp(
+                    stopAngle,
+                    fullSpeedAngle,
+                    Vector3.Angle(transform.forward, dir)
+                );
+            }
+            // Varış freni: kalan yolda walkAcceleration ile durabileceği hızdan hızlı gitme
+            bool arrived = false;
+            if (agent.pathPending)
+                targetSpeed = 0f;
+            else
+            {
+                // Fren eğrisi varış eşiğinde sıfıra iner: eşikte ani duruş olmaz
+                targetSpeed = Mathf.Min(
+                    targetSpeed,
+                    Mathf.Sqrt(2f * walkAcceleration * Mathf.Max(0f, agent.remainingDistance - agent.stoppingDistance - ArriveDistance))
+                );
+                arrived = agent.remainingDistance <= agent.stoppingDistance + ArriveDistance; // MoveToTarget ile aynı eşik
+            }
+            currentSpeed = arrived ? 0f : Mathf.MoveTowards(currentSpeed, targetSpeed, walkAcceleration * Time.deltaTime);
+            // Gövde yalnız baktığı yöne ilerler: köşeleri yay çizerek döner, yana kaymaz
+            Vector3 forward = heading * Vector3.forward;
+            forward.y = 0f;
             agent.speed = walkSpeed;
+            agent.velocity = forward.normalized * currentSpeed;
             // NavMesh hızını animatöre gönder
             if (animator != null)
-                animator.SetFloat(_animIDSpeed, agent.velocity.magnitude);
+            {
+                float v = agent.velocity.magnitude;
+                // Kalkışta yumuşak, duruşta gecikmesiz: sönüm yalnız hız artarken
+                if (v < 0.1f || v <= animator.GetFloat(_animIDSpeed))
+                    animator.SetFloat(_animIDSpeed, v);
+                else
+                    animator.SetFloat(_animIDSpeed, v, speedDampTime, Time.deltaTime);
+
+                // Bacak hızı gövde hızına eşlensin, ayak kaymasın
+                animator.SetFloat(_animIDWalkRate, GetWalkRate(v), speedDampTime, Time.deltaTime);
+            }
         }
         else
         {
+            currentSpeed = 0f; // bir sonraki yürüyüş eski hızla başlamasın
             // Agent durduysa animasyonu da durdur (Idle)
             if (animator != null)
                 animator.SetFloat(_animIDSpeed, 0f);
@@ -518,6 +581,7 @@ public class GuderianAI : MonoBehaviour
         // 1. Agent'ı aç
         if (!agent.enabled)
             agent.enabled = true;
+        currentSpeed = 0f; // yarıda kesilmiş önceki yürüyüşün hızı taşınmasın
 
         // ---> YENİ: Ayak sesi zamanlayıcısını başlat
         float stepTimer = footstepInterval;
@@ -541,7 +605,10 @@ public class GuderianAI : MonoBehaviour
                 );
 
                 if (animator != null)
+                {
                     animator.SetFloat(_animIDSpeed, walkSpeed);
+                    animator.SetFloat(_animIDWalkRate, GetWalkRate(walkSpeed));
+                }
 
                 // ---> YENİ: Manuel yürürken ayak sesi çal
                 stepTimer -= Time.deltaTime;
@@ -561,37 +628,88 @@ public class GuderianAI : MonoBehaviour
             yield return null;
 
         // 4. Hedefe varmayı bekle
-        while (agent.enabled && agent.remainingDistance > agent.stoppingDistance + 0.1f)
+        int walkState = Animator.StringToHash("AdamWalk");
+        float lastWalkTime = -1f; // önceki karenin AdamWalk normalizedTime'ı; -1: yürüyüş durumu yoktu
+        while (agent.enabled && agent.remainingDistance > agent.stoppingDistance + ArriveDistance)
         {
             if (agent.isStopped)
             {
+                lastWalkTime = -1f;
                 yield return null;
                 continue;
             }
 
-            // ---> YENİ: NavMesh ile odada devriye atarken ayak sesi çal
-            stepTimer -= Time.deltaTime;
-            if (stepTimer <= 0f)
+            // Ayak sesi: AdamWalk fazı bir temas anını geçince çalar (idle'dan geçişte hedef durum okunur)
+            float walkTime = -1f;
+            if (animator != null)
             {
-                PlayGuderianFootstep();
-                stepTimer = footstepInterval; // Scriptin başındaki 0.8 saniyelik süreyi kullanır
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                if (state.shortNameHash != walkState && animator.IsInTransition(0))
+                    state = animator.GetNextAnimatorStateInfo(0);
+                if (state.shortNameHash == walkState)
+                    walkTime = state.normalizedTime;
             }
+            // Geri giden süre yeni giriş demektir (sıfırdan başlar); o kare sarma sayılmaz
+            if (
+                lastWalkTime >= 0f
+                && walkTime > lastWalkTime
+                && CrossedContact(
+                    Mathf.Repeat(lastWalkTime, 1f),
+                    Mathf.Repeat(walkTime, 1f),
+                    stepContactTimes
+                )
+            )
+                PlayGuderianFootstep();
+            lastWalkTime = walkTime;
 
             yield return null;
         }
 
-        // Durdur
+        // Durdur: hızı sıfırlamak yerine agent'ın frenlemesini bekle (en çok 1,5 sn)
+        float stopTimer = 1.5f;
+        while (
+            stopTimer > 0f
+            && agent.enabled
+            && agent.isOnNavMesh
+            && agent.velocity.sqrMagnitude > 0.01f
+        )
+        {
+            stopTimer -= Time.deltaTime;
+            yield return null;
+        }
+
         if (agent.enabled && agent.isOnNavMesh)
         {
-            agent.velocity = Vector3.zero;
             if (animator != null)
                 animator.SetFloat(_animIDSpeed, 0f);
         }
     }
 
+    // Yürüyüş klibinin oynatma hızı: gövde hızı / klibin doğal hızı
+    private float GetWalkRate(float speed)
+    {
+        if (naturalWalkSpeed <= 0f)
+            return 1f;
+        return Mathf.Min(speed / naturalWalkSpeed, maxWalkRate);
+    }
+
+    // Faz prev'den cur'a ilerlerken (sarma dahil) bir temas anı geçildi mi; prev == cur ise ilerleme yok
+    public static bool CrossedContact(float prev, float cur, float[] contacts)
+    {
+        if (contacts == null || prev == cur)
+            return false;
+        foreach (float c in contacts)
+        {
+            if (prev < cur ? c > prev && c <= cur : c > prev || c <= cur)
+                return true;
+        }
+        return false;
+    }
+
     // ---> YENİ: Ayak seslerini Guderian'ın kendi üzerinden çalan metot
     private void PlayGuderianFootstep()
     {
+        debugFootstepCount++;
         if (footstepSounds != null && footstepSounds.Length > 0 && audioSource != null)
         {
             // 4 sesten birini rastgele seç
