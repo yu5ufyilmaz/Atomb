@@ -46357,10 +46357,8 @@ MonoBehaviour:
   putDownBlend: 0.6
   tipOut: 0.025
   tipPastFingers: 0.015
-  liftOut: 0.005
-  webClearance: 0.03
-  curlSign: -1
-  fingerRadius: 0.008
+  knuckleSide: 0.016
+  knuckleLift: 0.006
 --- !u!4 &652494992
 Transform:
   m_ObjectHideFlags: 0
@@ -94064,8 +94062,8 @@ MonoBehaviour:
   filterTowardPositiveY: 1
   pickUpTime: 7.45
   restTime: 14.95
-  pickUpBlend: 0.35
-  settleTime: 0.45
+  pickUpBlend: 0.1
+  settleTime: 0.35
   putDownBlend: 0.6
   filterOut: 0.012
 --- !u!4 &1313418197
@@ -166837,15 +166835,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntroHandClearance
   reachStart: 6.9
-  reachEnd: 7.7
+  reachEnd: 7.9
   rimHeight: 1.37
-  poseStart: 7.9
-  poseEnd: 10.1
-  ramp: 0.35
-  viewForward: 0.14
-  viewHeight: -0.065
-  filterOut: 0.012
-  curlSign: 1
 --- !u!1 &919132149087384592
 GameObject:
   m_ObjectHideFlags: 0

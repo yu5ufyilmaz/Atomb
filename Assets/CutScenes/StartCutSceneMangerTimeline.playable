@@ -1769,9 +1769,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 030f85c3f73729f4f976f66ffb23b875, type: 3}
-  m_Name: AnimationPlayableAsset
+  m_Name: AnimationPlayableAsset of Scene
   m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AnimationPlayableAsset
-  m_Clip: {fileID: -1272952322207662325, guid: 1be99243f2ffbc547a291d3b6c94c440, type: 3}
+  m_Clip: {fileID: -623603649343465320, guid: 1b4db759b46441a1bf7eebd45d8cb4a8, type: 3}
   m_Position: {x: 21.765945, y: 0.5003581, z: -3.348368}
   m_EulerAngles: {x: 0, y: -181.143, z: 0}
   m_UseTrackMatchFields: 1

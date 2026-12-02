@@ -12,19 +12,23 @@ public class IntroCigarette : MonoBehaviour
     [Tooltip("Filtre ucu kaynağın yerel +Y yönünde mi")]
     public bool filterTowardPositiveY = true;
     public float pickUpTime = 7.45f, restTime = 14.95f;
-    [Tooltip("Dinlenme pozundan kavramaya kayma süresi (s)")]
-    public float pickUpBlend = 0.35f;
-    [Tooltip("Kaymadan sonra yatay duruştan içme yönüne dönme süresi (s)")]
-    public float settleTime = 0.45f;
+    [Tooltip("Parmaklar kapanırken kalan konum farkının kapanma süresi (s); el zaten sigaranın üstünde")]
+    public float pickUpBlend = 0.1f;
+    [Tooltip("Alındıktan sonra yatay duruştan parmak arasındaki duruşa dönme süresi (s); parmakların tuttuğu noktadan döner")]
+    public float settleTime = 0.35f;
     [Tooltip("restTime'dan önce elden küllüğe geri kayma süresi (s)")]
     public float putDownBlend = 0.6f;
-    [Tooltip("Filtre ucunun avuçtan taşması (m); IntroHandClearance.filterOut ile aynı")]
+    [Tooltip("Filtre ucunun avuçtan taşması (m)")]
     public float filterOut = 0.012f;
 
     Animator player;
     PlayableDirector intro;
     Vector3 restPosition; Quaternion restRotation;
     float halfLength;
+
+    // Where the fingers clamp it while it lies on the rim: filterOut in from the filter end. IntroHandClearance reaches for this.
+    public Vector3 RestClamp => restPosition - restRotation * Vector3.forward * (halfLength - filterOut);
+    public float PickUpTime => pickUpTime;
 
     void Awake()
     {
@@ -62,15 +66,13 @@ public class IntroCigarette : MonoBehaviour
             return;
         }
         // Between index and middle finger, perpendicular to them: filter out of the palm, lit end out of the back of the hand.
+        // It is picked up as it lay and swings into that hold about the point the fingers clamp, not about its middle.
         IntroHandClearance.Grip(player, out var clamp, out var fingers, out var palm);
-        var grip = clamp + palm * (filterOut - halfLength);
-        var gripRotation = Quaternion.LookRotation(-palm, fingers);
-        float blend = Mathf.InverseLerp(pickUpTime, pickUpTime + pickUpBlend, time); // slides from the rim into the fingers
-        // Picked up flat as it lay (the palm faces down here); it settles into the smoking hold while the hand rises.
-        float settle = Mathf.InverseLerp(pickUpTime + pickUpBlend, pickUpTime + pickUpBlend + settleTime, time);
+        float blend = Mathf.InverseLerp(pickUpTime, pickUpTime + pickUpBlend, time);
+        float settle = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(pickUpTime, pickUpTime + settleTime, time));
         float putDown = Mathf.InverseLerp(restTime - putDownBlend, restTime, time); // back onto the rim as the body leans away
-        transform.SetPositionAndRotation(
-            Vector3.Lerp(Vector3.Lerp(restPosition, grip, blend), restPosition, putDown),
-            Quaternion.Slerp(Quaternion.Slerp(restRotation, gripRotation, settle), restRotation, putDown));
+        var rotation = Quaternion.Slerp(Quaternion.Slerp(restRotation, Quaternion.LookRotation(-palm, fingers), settle), restRotation, putDown);
+        var held = clamp + rotation * Vector3.forward * (halfLength - filterOut);
+        transform.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(restPosition, held, blend), restPosition, putDown), rotation);
     }
 }

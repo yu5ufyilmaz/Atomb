@@ -29,6 +29,9 @@ public static class IntroCaptureChecks
         Require(Application.isPlaying && GameManager.Instance != null && SaveManager.Instance != null, "Laboratuvarda Play gerekli.");
         SaveManager.Instance.sessionOnly = true; // gerçek Yeni Oyun yolu kayıt dosyasını silmesin
         File.Delete(Result);
+        // A run that threw mid-shot leaves its HideAndDontSave camera alive across Play sessions, drawing over the game view.
+        foreach (var stray in Resources.FindObjectsOfTypeAll<Camera>().Where(lens => lens.name is "Head Camera" or "Close Camera"))
+            Object.DestroyImmediate(stray.gameObject);
         GameManager.Instance.StartCoroutine(Flow());
     }
 
@@ -71,7 +74,7 @@ public static class IntroCaptureChecks
         var lHand = player.GetBoneTransform(HumanBodyBones.LeftHand);
         var rHand = player.GetBoneTransform(HumanBodyBones.RightHand);
         var animTrack = timeline.GetOutputTracks().OfType<AnimationTrack>().First(track => director.GetGenericBinding(track) == player);
-        float nextFrame = 0, nextSample = 0, nextSide = 0;
+        float nextFrame = 0, nextSample = 0, nextSide = 0, nextPick = 0;
         var penTimes = new System.Collections.Generic.Queue<float>(new[] { 9.2f, 11f, 12.5f, 13.5f }); // right hand with the pen
         var closeTimes = new System.Collections.Generic.Queue<float>(new[] { 0.2f, 9.5f, 10.4f, 11f, 12.5f, 14.5f });
         var boneTimes = new System.Collections.Generic.Queue<float>(new[] { 7.1f, 7.2f, 7.3f, 7.4f, 7.5f, 7.6f, 7.7f, 9f, 9.5f, 11f });
@@ -98,6 +101,11 @@ public static class IntroCaptureChecks
                 yield return null; continue;
             }
             if (time >= nextFrame - .001f) { ScreenCapture.CaptureScreenshot($"{Folder}/t{time.ToString("00.0", Invariant)}.png"); nextFrame += time >= 13.5f ? .25f : .5f; }
+            else if (time >= 7f && time <= 8.7f && time >= nextPick - .001f) // the cigarette coming into the hand, 15 per second
+            {
+                ScreenCapture.CaptureScreenshot($"{Folder}/p{time.ToString("00.00", Invariant)}.png"); nextPick = time + 1f / 15;
+                log.AppendLine($"# pick {F(time)} | clamp to cigarette {F(Vector3.Distance(LeftClamp(player), GameObject.Find("IntroCigarette").transform.position))}");
+            }
             if (time >= nextSide - .001f) { SideShot(player, head, time); nextSide += 1f; }
             if (boneTimes.Count > 0 && time >= boneTimes.Peek() - .001f)
             {
@@ -120,6 +128,12 @@ public static class IntroCaptureChecks
                 string stamp = penTimes.Dequeue().ToString("00.0", Invariant);
                 CloseUp(new Bounds(rHand.position, Vector3.one * 0.25f), (facing * 0.8f + Vector3.up * 0.5f + side * 0.6f).normalized, $"pen-front-{stamp}");
                 CloseUp(new Bounds(rHand.position, Vector3.one * 0.25f), (-facing * 0.3f + Vector3.up * 0.8f + side * 0.6f).normalized, $"pen-top-{stamp}");
+                // The right hand in its own frame (thumb side, palm, back, fingertips), as tools/blender/intro-smoke/render.py shows it.
+                var along = (player.GetBoneTransform(HumanBodyBones.RightMiddleProximal).position - rHand.position).normalized;
+                var across = Vector3.ProjectOnPlane(player.GetBoneTransform(HumanBodyBones.RightIndexProximal).position - player.GetBoneTransform(HumanBodyBones.RightLittleProximal).position, along).normalized;
+                var knuckles = new Bounds(player.GetBoneTransform(HumanBodyBones.RightIndexProximal).position, Vector3.one * 0.1f);
+                CloseUp(knuckles, across, $"rhand-thumb-{stamp}"); CloseUp(knuckles, -Vector3.Cross(across, along), $"rhand-palm-{stamp}");
+                CloseUp(knuckles, Vector3.Cross(across, along), $"rhand-back-{stamp}"); CloseUp(knuckles, along, $"rhand-tip-{stamp}");
                 var pen = GameObject.Find("IntroPen"); // tight shots on the grip: from the player's eye and from the thumb side
                 if (pen != null)
                 {
