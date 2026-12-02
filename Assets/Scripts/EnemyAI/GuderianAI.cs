@@ -168,6 +168,15 @@ public class GuderianAI : MonoBehaviour
 
         if (GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies)
         {
+            // Dönüşü biz sürüyoruz: agent kendi başına yürürse gövde dönmeden yana kayar
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.speed = 0f;
+                agent.velocity = Vector3.zero;
+                currentSpeed = 0f;
+                if (animator != null)
+                    animator.SetFloat(_animIDSpeed, 0f);
+            }
             return; // Eğer sistem durdurulmuşsa hiçbir sayacı ilerletme, burada kal!
         }
         // Global Durdurma Kontrolü
@@ -707,8 +716,14 @@ public class GuderianAI : MonoBehaviour
     }
 
     // ---> YENİ: Ayak seslerini Guderian'ın kendi üzerinden çalan metot
+    private int lastFootstepFrame = -1;
+
     private void PlayGuderianFootstep()
     {
+        // Arama biterken iki MoveToTarget aynı fazı okur: aynı karede ikinci adımı çalma
+        if (Time.frameCount == lastFootstepFrame)
+            return;
+        lastFootstepFrame = Time.frameCount;
         debugFootstepCount++;
         if (footstepSounds != null && footstepSounds.Length > 0 && audioSource != null)
         {
