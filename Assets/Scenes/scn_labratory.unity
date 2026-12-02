@@ -20854,7 +20854,7 @@ MonoBehaviour:
     survivalSeconds: 8
     pullDegreesPerSecond: 28
     mouseDegreesPerPixel: 0.045
-    failureAngle: 80
+    failureAngle: 40
     directionWarningSeconds: 0.25
     strainRate: 0.4
   motionIntensity: 0.9

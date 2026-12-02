@@ -137,28 +137,12 @@ public static class LeesResistancePlayChecks
         enemy.transform.position = enemy.playerTransform.position - back * 4;
         typeof(LeesEnemyAI).GetField("resistanceApproachStart", Private).SetValue(enemy, enemy.transform.position);
         typeof(LeesEnemyAI).GetField("resistanceApproachForward", Private).SetValue(enemy, back);
-        var tutorial = TutorialManager.Instance;
-        Require(tutorial != null, "Saved scene must have its real tutorial manager.");
-        var authoredEvents = tutorial.tutorialEventsParent;
-        var practice = new GameObject("LEES practice check");
-        tutorial.tutorialEventsParent = practice; tutorial.isTutorialEnabled = true;
-        enemy.isSafeSpawn = true;
-        int retries = 0; UnityEngine.Events.UnityAction countRetry = () => retries++;
-        control.onCaught.AddListener(countRetry); control.BeginResistance();
-        Vector3 standing = enemy.playerTransform.position;
-        inputs.move = Vector2.right;
-        float moveDeadline = Time.realtimeSinceStartup + enemy.movementGraceTime + .15f;
-        while (Time.realtimeSinceStartup < moveDeadline) yield return null;
-        inputs.move = Vector2.zero;
-        Require(Vector3.Distance(standing, enemy.playerTransform.position) > .01f, "Movement input must actually move the body during resistance.");
-        float retryDeadline = Time.realtimeSinceStartup + 3;
-        while (retries == 0 && Time.realtimeSinceStartup < retryDeadline) yield return null;
-        Require(retries == 1 && control.IsRunning && enemy.currentState == LeesEnemyAI.LeesState.Active,
-            "Moving during the safe tutorial must fail and retry the lesson, without dying.");
-        control.onCaught.RemoveListener(countRetry); control.CancelResistance();
-        tutorial.CompleteTutorial(); tutorial.tutorialEventsParent = authoredEvents; UnityEngine.Object.Destroy(practice);
-        File.AppendAllText(Result, "PRACTICE movement and retry passed\n");
-        yield return new WaitForSeconds(.4f);
+        Require(TutorialManager.Instance != null, "Saved scene must have its real tutorial manager.");
+        // 2 Dec playtest: the tutorial struggle is easier but must still kill a player who does nothing.
+        var idle = new LeesResistanceModel(control.practiceTuning); idle.Begin(7);
+        for (int i = 0; i < 60 * 20 && idle.State != LeesResistanceModel.Phase.Caught && idle.State != LeesResistanceModel.Phase.Survived; i++) idle.Step(1 / 60f, 0);
+        Require(idle.State == LeesResistanceModel.Phase.Caught, "An idle player must be caught in the tutorial struggle.");
+        File.AppendAllText(Result, "PRACTICE idle player caught\n");
         // Even a stale safe-spawn flag must not grant invulnerability outside the tutorial.
         enemy.isSafeSpawn = true;
         typeof(LeesEnemyAI).GetField("lastPlayerPos", Private).SetValue(enemy, enemy.playerTransform.position);

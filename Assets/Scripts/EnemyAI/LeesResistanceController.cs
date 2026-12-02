@@ -15,7 +15,8 @@ public sealed class LeesResistanceController : MonoBehaviour
     public LeesResistanceModel.Tuning tuning = new LeesResistanceModel.Tuning();
     [Tooltip("Eğitimdeki güvenli karşılaşma: daha kısa ve daha zayıf çekiş.")]
     public LeesResistanceModel.Tuning practiceTuning = new LeesResistanceModel.Tuning
-    { survivalSeconds = 8, pullDegreesPerSecond = 28, failureAngle = 80, strainRate = .4f, mouseDegreesPerPixel = .045f };
+    // failureAngle stays under the ~45° an idle pull reaches, so doing nothing still loses (2 Dec playtest).
+    { survivalSeconds = 8, pullDegreesPerSecond = 28, failureAngle = 40, strainRate = .4f, mouseDegreesPerPixel = .045f };
     [Range(0, 1)] public float motionIntensity = .9f;
     [Tooltip("Enable in the workshop to keep the retry prompt after a result.")]
     public bool keepResultVisible;

@@ -170,6 +170,8 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         if (isOccupied && !inTransition)
         {
             HandlePeeking();
+            // The move script is off while hidden, so its own regen does not run.
+            if (playerMoveScript != null) playerMoveScript.ExternalStaminaRegen(Time.deltaTime);
 
             // Sol tık artık peek yaptığı için çıkış sadece F tuşuna bağlandı
             if (GameInput.Pressed("Cancel"))

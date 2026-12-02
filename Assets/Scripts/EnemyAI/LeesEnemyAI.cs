@@ -395,15 +395,6 @@ public class LeesEnemyAI : MonoBehaviour
     public void ResistanceCaught()
     {
         if (currentState != LeesState.Active) return;
-        if (IsPracticeEncounter)
-        {
-            currentMovementGraceTimer = 0;
-            resistanceApproachStart = transform.position;
-            resistanceApproachForward = playerCamera.transform.forward; resistanceApproachForward.y = 0;
-            resistanceApproachForward.Normalize();
-            resistance.BeginResistance(true);
-            return;
-        }
         TriggerDeath("Başını çevirdi.", true);
     }
     // Arkası dönükken yaklaşma: ilerleme 0→1 boyunca adım aralığı 0.9→0.35 s, ses 0.4→1.0.
@@ -555,11 +546,6 @@ public class LeesEnemyAI : MonoBehaviour
 
     public void TriggerDeath(string reason, bool spawnBehind = false)
     {
-        if (IsPracticeEncounter)
-        {
-            if (resistance != null && resistance.IsRunning) resistance.CatchForMovement();
-            return;
-        }
         if (currentState == LeesState.Jumpscare || !GameManager.TryBeginDeath())
             return;
         StopShock();
