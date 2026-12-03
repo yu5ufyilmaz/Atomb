@@ -47,10 +47,23 @@ public class DynomaFlashLight : MonoBehaviour
     [SerializeField]
     private float readingIntensityScale = 0.03f;
 
+    private FlashlightHand hand;
+
+    /// <summary>Fener kullanılamaz: oyun başlamadı (giriş sinematiği) ya da ölüm/final sinematiği sürüyor
+    /// (GameManager.BeginEnding; eğitim geri sarması CancelDeath ile açar). Işık kapalı, enerji donar, el feneri gizler.</summary>
+    public static bool Suspended => GameManager.Instance != null && (!GameManager.Instance.isGameStarted || GameManager.Instance.IsGameplayOver);
+
     private void Start()
     {
         if (targetLight == null)
             targetLight = GetComponent<Light>();
+
+        // Işık elden çıkıp sallansın; sahneye elle eklenmişse onun ayarları kalır.
+        if (targetLight != null && !targetLight.TryGetComponent<FlashlightHandSway>(out _))
+            targetLight.gameObject.AddComponent<FlashlightHandSway>();
+        // Fener sağ elde görünür; ışık yanınca kol kalkar.
+        if (targetLight != null && !targetLight.TryGetComponent(out hand))
+            hand = targetLight.gameObject.AddComponent<FlashlightHand>();
 
         // Başlangıç durumunu ayarla
         UpdateLight();
@@ -61,8 +74,11 @@ public class DynomaFlashLight : MonoBehaviour
     {
         if (GameManager.Instance != null && !GameManager.Instance.isGameStarted)
             return;
-        HandleInput();
-        HandleDrain();
+        if (!Suspended)
+        {
+            HandleInput();
+            HandleDrain();
+        }
         UpdateLight();
         UpdateUI(); // Her karede barı güncelle
     }
@@ -88,6 +104,8 @@ public class DynomaFlashLight : MonoBehaviour
 
         // Maksimumu geçmesin
         currentEnergy = Mathf.Clamp(currentEnergy, 0, maxEnergy);
+        if (hand != null)
+            hand.Squeeze();
 
         // Ses çal (Pitch rastgeleliği mekanik his verir)
         if (audioSource && crankSound)
@@ -126,7 +144,7 @@ public class DynomaFlashLight : MonoBehaviour
             targetLight.intensity *= readingIntensityScale;
 
         // Hiç enerji yoksa ışığı tamamen kapat (Performans için)
-        targetLight.enabled = (currentEnergy > 0);
+        targetLight.enabled = currentEnergy > 0 && !Suspended;
     }
 
     // --- YENİ EKLENEN KISIM: UI GÜNCELLEME ---
