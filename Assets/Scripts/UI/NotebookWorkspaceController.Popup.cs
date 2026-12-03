@@ -19,6 +19,9 @@ public partial class NotebookWorkspaceController
     private Vector2 unzoomedNotebookPosition;
     private StarterAssets.CharacterController zoomFrozenPlayer;
     public bool IsNotebookZoomed => notebookZoomed;
+    // Tamamen açık defterin penceresi; tahta bu alanı dolu sayar (kapalı ya da açılıyorken null).
+    public RectTransform OpenWindow => IsActive && notebookExpanded && notebookReveal >= 1 && notebookWindow != null
+        && notebookWindow.gameObject.activeInHierarchy ? notebookWindow : null;
     private float NotebookScale => notebookZoomed ? bounds.rect.height * .95f / notebookWindow.sizeDelta.y
         : notebook == null || !notebook.useScreenSpaceNotebook ? 1f
         : ChalkboardManager.Instance != null && ChalkboardManager.Instance.isMachineActive ? boardNotebookScale : .8f;

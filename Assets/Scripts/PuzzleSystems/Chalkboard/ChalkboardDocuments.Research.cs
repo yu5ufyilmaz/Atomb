@@ -12,8 +12,8 @@ public sealed partial class ChalkboardDocuments
     // Kitaptaki hedef formunun genişliği (.82 sayfa × 500); yükseklik BİLGİ notları olmadan ölçülerin bittiği yer.
     private static readonly Vector2 TargetFormDesign = new Vector2(410, 418);
     // Tahta kenarından piksel: solda 270'lik hedef kartı + pay, sağda ölçüm cihazı + üstündeki defter yuvası;
-    // pano iki sütun arasında tepeden inen ince şerittir (8 üst pay + 60 şerit + 6 ara), açık defter onu örtmez.
-    private const float LeftColumn = 290, RightColumn = 186, TopBand = 74, StripHeight = 60, StripButton = 84;
+    // pano iki sütun arasında tepeden inen ince şerittir (8 üst pay + 60 şerit), açık defter onu örtmez.
+    private const float LeftColumn = 290, RightColumn = 186, StripHeight = 60, StripButton = 84;
     private static readonly Vector2 NoteSize = new Vector2(84, 42), ZoomSize = new Vector2(218, 156);
     private RectTransform zoomCard;
     private string zoomID;
@@ -72,7 +72,7 @@ public sealed partial class ChalkboardDocuments
         informationArea = Paper(documentBoard, "Kayıt Bırakma İpucu", new Vector2(cards.center.x, NoteRowY), new Vector2(cards.width - 20, 32), new Color(.63f, .45f, .29f, .85f));
         Text(informationArea, "KAYDI BU PANOYA BIRAK", Vector2.zero, new Vector2(cards.width - 28, 28), 12);
         // Tahta düğmesi hedef sütununun altında, pano düğmesi şeridin sağ ucunda.
-        ClearButton(surface, new Vector2(surface.rect.xMin + 149, surface.rect.yMin + 22), "TAHTAYI TEMİZLE", board.ClearChalkboard);
+        boardClearButton = ClearButton(surface, new Vector2(surface.rect.xMin + 149, surface.rect.yMin + 22), "TAHTAYI TEMİZLE", board.ClearChalkboard);
         ClearButton(documentBoard, new Vector2(documentBoard.rect.xMax - 6 - StripButton / 2, NoteRowY), "PANOYU TEMİZLE", board.ClearPinnedInformation, StripButton, NoteSize.y);
         RefreshResearch();
         SetDocumentPanelOpen(false, true);
@@ -80,7 +80,7 @@ public sealed partial class ChalkboardDocuments
 
     private void BuildDocumentShade()
     {
-        // Pano hedef sütunu ile ölçüm/defter sütunu arasında tahtanın tepesinden iner; altındaki şerit iki durumda da çalışma alanı dışıdır.
+        // Pano hedef sütunu ile ölçüm/defter sütunu arasında tahtanın tepesinden iner; şerit yalnız pano açıkken dolu sayılır.
         float width = surface.rect.width - LeftColumn - RightColumn, height = StripHeight;
         shadeViewport = new GameObject("Stor Belge Panosu", typeof(RectTransform), typeof(RectMask2D), typeof(CanvasGroup)).GetComponent<RectTransform>();
         shadeViewport.SetParent(surface, false); shadeViewport.pivot = new Vector2(.5f, 1);

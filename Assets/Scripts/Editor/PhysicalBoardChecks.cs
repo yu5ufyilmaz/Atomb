@@ -143,16 +143,13 @@ public static class PhysicalBoardChecks
                 var card = Field<RectTransform>(documents, "targetArea");
                 if (!initiallyOpen)
                 {
-                    // Kapalı panoda başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür ve çalışma alanına binmez.
+                    // Kapalı panoda başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür.
                     Canvas.ForceUpdateCanvases();
                     Require(card.Find("Tahtadaki Gereklilikler") != null || card.Find("Tahtadaki Hedef Şema").gameObject.activeSelf, "Kapalı hedefte gereklilikler yok: " + puzzle.title);
-                    RequireOutsideWork(board, card, 'L', "Kapalı hedef kartı");
                 }
                 documents.SetDocumentPanelOpen(true, true);
                 Canvas.ForceUpdateCanvases();
                 Require(card.rect.width <= 290 && card.rect.height <= 330, "Tahta hedefi dev defter kartı boyutunda: " + card.rect.size);
-                RequireOutsideWork(board, card, 'L', "Açık hedef formu");
-                RequireOutsideWork(board, Field<RectTransform>(documents, "shadeViewport"), 'T', "Açık pano şeridi");
                 var bounds = ((RectTransform)card.parent).rect;
                 Require(bounds.Contains(card.anchoredPosition - card.rect.size / 2) && bounds.Contains(card.anchoredPosition + card.rect.size / 2),
                     "Hedef kartı tahtanın dışına taşıyor.");
@@ -207,39 +204,37 @@ public static class PhysicalBoardChecks
         Require(notebook.yMax <= Screen.height && notebook.xMax <= Screen.width, "Defter ekrana sığmıyor: " + notebook);
     }
 
-    // Sol sütun (hedef kartı) tahta yerelinde +X'te, sağ sütun (ölçüm cihazı) -X'te, pano şeridi üst bantta; köşeleri çalışma alanına girmemeli.
-    private static void RequireOutsideWork(ChalkboardManager board, RectTransform rect, char side, string label)
-    {
-        var documents = board.EnsureDocuments(); var corners = new Vector3[4]; rect.GetWorldCorners(corners);
-        foreach (var corner in corners)
-        {
-            Vector3 p = board.boardTransform.InverseTransformPoint(corner);
-            Require(side == 'L' ? p.x >= documents.WorkingMaxX - .001f : side == 'R' ? p.x <= documents.WorkingMinX + .001f : p.y >= documents.WorkingMaxY - .001f,
-                label + " çalışma alanına biniyor: " + p.ToString("0.000") + " alan x " + documents.WorkingMinX.ToString("0.000") + ".." + documents.WorkingMaxX.ToString("0.000") + ", y ≤ " + documents.WorkingMaxY.ToString("0.000"));
-        }
-    }
-
-    // Sütunların ve pano şeridinin üstüne bırakılan parça ortadaki alana iner; pano açık/kapalı alan aynıdır, ölçüm cihazı da dışarıda.
+    // Görünen dolu alanların (hedef kartı, açık pano, ölçüm cihazı) üstüne bırakılan parça kenarlarına iner;
+    // kapalı panonun şeridi boş tahtadır, pano açılınca oradaki parça şeridin dışına kayar.
     private static void WorkingArea()
     {
         var board = ChalkboardManager.Instance; var documents = board.EnsureDocuments();
         bool open = documents.IsDocumentPanelOpen;
+        var strip = Field<RectTransform>(documents, "documentBoard");
+        Vector3 Local(Vector3 world) => board.boardTransform.InverseTransformPoint(world);
+        DraggableFormula Spawn(RectTransform rect) => board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0],
+            Camera.main.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
         try
         {
-            RequireOutsideWork(board, SignalExperiment.Active.Device, 'R', "Ölçüm cihazı");
             documents.SetDocumentPanelOpen(true, true); Canvas.ForceUpdateCanvases();
-            float maxX = documents.WorkingMaxX, minX = documents.WorkingMinX, maxY = documents.WorkingMaxY;
-            Require(maxX - minX > 1.2f && maxY - board.minBounds.y > 1f, "Orta çalışma alanı çok dar: " + (maxX - minX) + " x " + (maxY - board.minBounds.y));
-            foreach (var rect in new[] { Field<RectTransform>(documents, "targetArea"), Field<RectTransform>(documents, "shadeViewport"), SignalExperiment.Active.Device })
+            foreach (var rect in new[] { Field<RectTransform>(documents, "targetArea"), strip, SignalExperiment.Active.Device })
             {
-                var part = board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0], Camera.main.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
+                var part = Spawn(rect);
                 Require(part != null, rect.name + " üstüne parça bırakılamadı.");
-                Vector3 at = board.boardTransform.InverseTransformPoint(part.transform.position);
+                Vector3 at = Local(part.transform.position);
                 board.RemoveFormula(part);
-                Require(at.x <= maxX - .149f && at.x >= minX + .149f && at.y <= maxY - .149f, rect.name + " üstüne bırakılan parça sütunun/şeridin altında kaldı: " + at.ToString("0.000"));
+                Require(!documents.BlockedAreas().Any(r => r.Overlaps(new Rect(at.x - .149f, at.y - .149f, .298f, .298f))),
+                    rect.name + " üstüne bırakılan parça dolu alanın altında kaldı: " + at.ToString("0.000"));
             }
-            documents.SetDocumentPanelOpen(false, true);
-            Require(documents.WorkingMaxX == maxX && documents.WorkingMinX == minX && documents.WorkingMaxY == maxY, "Pano kapanınca çalışma alanı değişti.");
+            documents.SetDocumentPanelOpen(false, true); Canvas.ForceUpdateCanvases();
+            var free = Spawn(strip);
+            Require(free != null && Vector2.Distance(Local(free.transform.position), Local(strip.TransformPoint(strip.rect.center))) < .05f,
+                "Kapalı panonun şeridine parça konamadı.");
+            documents.SetDocumentPanelOpen(true, true); Canvas.ForceUpdateCanvases();
+            board.KeepFormulasInWorkingArea(true);
+            Vector3 slid = Local(free.targetPosition);
+            board.RemoveFormula(free);
+            Require(!documents.BlockedAreas().Any(r => r.Contains(slid)), "Pano açılınca şeritteki parça altında kaldı: " + slid.ToString("0.000"));
         }
         finally { documents.SetDocumentPanelOpen(open, true); }
     }

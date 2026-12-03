@@ -296,7 +296,6 @@ public static class SignalTrialSetup
         var docs = board.EnsureDocuments();
         var target = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
         var surface = (RectTransform)target.parent;
-        Check(docs.WorkingMaxX < board.maxBounds.x - .8f && docs.WorkingMinX > board.minBounds.x + .5f && docs.WorkingMaxX - docs.WorkingMinX > 1.2f, "The target/pano columns do not frame a free middle work area.");
         Check(docs.TryDropDocument(firstNote, Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(.95f, -.15f, .04f)))), "Record cannot be pinned freely.");
         docs.SetDocumentPanelOpen(true, true);
         var noteCards = (Dictionary<string, RectTransform>)typeof(ChalkboardDocuments).GetField("noteCards", Private).GetValue(docs);

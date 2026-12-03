@@ -218,9 +218,10 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         {
             proposedLocalPos.x = Mathf.Clamp(proposedLocalPos.x, WorkingMinX + padding, WorkingMaxX - padding);
             proposedLocalPos.y = Mathf.Clamp(proposedLocalPos.y, minBounds.y + padding, WorkingMaxY - padding);
-            return proposedLocalPos;
+            return AvoidBlocked(proposedLocalPos, (Vector2)proposedLocalPos - Vector2.one * padding, (Vector2)proposedLocalPos + Vector2.one * padding);
         }
         if (root == null || boardTransform == null) return ClampToBoardArea(proposedLocalPos);
+        Vector3 start = proposedLocalPos;
         Vector3 delta = proposedLocalPos - boardTransform.InverseTransformPoint(root.transform.position);
         Vector2 low = new Vector2(float.MaxValue, float.MaxValue);
         Vector2 high = new Vector2(float.MinValue, float.MinValue);
@@ -234,20 +235,38 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         if (high.x > WorkingMaxX) proposedLocalPos.x -= high.x - WorkingMaxX;
         if (low.y < minBounds.y) proposedLocalPos.y += minBounds.y - low.y;
         if (high.y > WorkingMaxY) proposedLocalPos.y -= high.y - WorkingMaxY;
-        return proposedLocalPos;
+        Vector2 moved = proposedLocalPos - start;
+        return AvoidBlocked(proposedLocalPos, low + moved, high + moved);
+    }
+
+    // Hedef kartı, açık pano, ölçüm cihazı ve açık defter gibi dolu alanlardan kutuyu dışarı iter.
+    private Vector3 AvoidBlocked(Vector3 position, Vector2 low, Vector2 high)
+    {
+        if (documents == null || !documents.HasBlockedAreas) return position;
+        Vector2 shift = documents.FitOutsideBlocked(low, high);
+        position.x += shift.x; position.y += shift.y;
+        return position;
     }
 
     private float WorkingMaxX => documents != null ? documents.WorkingMaxX : maxBounds.x;
     private float WorkingMinX => documents != null ? documents.WorkingMinX : minBounds.x;
     private float WorkingMaxY => documents != null ? documents.WorkingMaxY : maxBounds.y;
 
-    private void KeepFormulasInWorkingArea()
+    // slide: pano/defter açılınca altında kalan parçalar yerine ışınlanmaz, kenara kayar.
+    public void KeepFormulasInWorkingArea(bool slide = false)
     {
         if (boardTransform == null) return;
         foreach (var part in boardTransform.GetComponentsInChildren<DraggableFormula>())
         {
             if (part.GetRootFormula() != part) continue;
             if (!part.CanMoveOnBoard) continue;
+            if (slide)
+            {
+                if (part.isDragged) continue;
+                Vector3 target = boardTransform.InverseTransformPoint(part.targetPosition);
+                part.targetPosition += boardTransform.TransformVector(ClampMoleculeToBoardArea(part, target) - target);
+                continue;
+            }
             Vector3 current = boardTransform.InverseTransformPoint(part.transform.position);
             Vector3 bounded = ClampMoleculeToBoardArea(part, current);
             part.transform.position += boardTransform.TransformVector(bounded - current);

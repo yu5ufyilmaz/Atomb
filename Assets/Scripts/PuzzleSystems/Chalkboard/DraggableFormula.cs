@@ -24,6 +24,9 @@ public class DraggableFormula : MonoBehaviour
 
     private Camera mainCam;
     private bool initialized;
+    private static DraggableFormula lastDragged;
+    // Şu an elde taşınan parça (yoksa null); tahta dolu alanları yalnız sürüklerken gösterir.
+    public static DraggableFormula Dragged => lastDragged != null && lastDragged.isDragged ? lastDragged : null;
 
     public bool CanMoveOnBoard => gameObject.scene.name == "scn_SynthesisBlockout"
         || ResearchPuzzleTrial.IsResearch(ChalkboardManager.Instance)
@@ -204,7 +207,7 @@ public class DraggableFormula : MonoBehaviour
             {
                 DraggableFormula root = GetRootFormula();
                 root.SyncMovementTarget();
-                root.isDragged = true;
+                root.isDragged = true; lastDragged = root;
                 Transform board = ChalkboardManager.Instance.boardTransform;
                 Vector3 normal = board != null ? board.forward : -mainCam.transform.forward;
                 if (new Plane(normal, root.transform.position).Raycast(ray, out float distance))
