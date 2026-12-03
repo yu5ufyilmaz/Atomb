@@ -1,0 +1,21 @@
+RUNNING before 2026-12-03T14:41:26.0238084Z
+light unit=Lumen range=20 spot=59.38387/33.84507 cullingMask=-1 renderingLayers=1
+before/walk-lit: centreMeanLuma=97.4 clipped=0.56% on=True intensity=800
+book: enabled=True activeInHierarchy=True intensity=24 lightInCam=(-0.005,0.012,0.000) angle(light,cam)=0.7° angle(light,target)=21.6° targetDist=0.58m beamHit=DM_Book@0.51m parentActive=True targetRenderer=Plaka layer=Default rl=1 still=True
+before/book-lit: centreMeanLuma=109.2 clipped=0.00% on=True intensity=24
+before/book-empty: centreMeanLuma=47.2 clipped=0.00% on=False intensity=0
+board: enabled=True activeInHierarchy=True intensity=800 lightInCam=(0.070,0.132,-0.362) angle(light,cam)=25.8° angle(light,target)=22.7° targetDist=1.92m beamHit=BOARD@1.52m parentActive=True targetRenderer=Plane layer=Default rl=1 still=True
+before/board-lit: centreMeanLuma=2.0 clipped=0.00% on=True intensity=800
+before/board-empty: centreMeanLuma=0.0 clipped=0.00% on=False intensity=0
+turing: enabled=True activeInHierarchy=True intensity=800 lightInCam=(0.080,-0.073,-0.481) angle(light,cam)=25.9° angle(light,target)=36.1° targetDist=2.09m beamHit=TuringMachine@1.69m parentActive=True targetRenderer=cark-1 layer=Interactable rl=1 still=True
+before/turing-lit: centreMeanLuma=20.2 clipped=0.00% on=True intensity=800
+before/turing-empty: centreMeanLuma=17.6 clipped=0.00% on=False intensity=0
+oscilloscope: sahnede yok
+retro-oscilloscope: enabled=True activeInHierarchy=False intensity=800 lightInCam=(0.335,0.193,0.311) angle(light,cam)=8.9° angle(light,target)=76.9° targetDist=1.33m beamHit=NewProbs@0.69m parentActive=False targetRenderer=OsiloskopTennis layer=Interactable rl=1 still=True
+before/retro-oscilloscope-lit: centreMeanLuma=0.2 clipped=0.00% on=True intensity=800
+before/retro-oscilloscope-empty: centreMeanLuma=0.2 clipped=0.00% on=True intensity=800
+mass-spectrometer: girilemedi (activeInteraction=null)
+pressure-valve: enabled=True activeInHierarchy=True intensity=800 lightInCam=(-0.017,0.042,-0.120) angle(light,cam)=90.8° angle(light,target)=90.8° targetDist=1.73m beamHit=SM_ScienceInstitute@3.25m parentActive=True targetRenderer=DM_Valve layer=Default rl=1 still=True
+before/pressure-valve-lit: centreMeanLuma=2.5 clipped=0.00% on=True intensity=800
+before/pressure-valve-empty: centreMeanLuma=2.5 clipped=0.00% on=False intensity=0
+DONE flashlight reading

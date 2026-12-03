@@ -191,7 +191,7 @@ public class InteractableRetroOscilloscope : MonoBehaviour, IInteractable, IForc
         if (interactVCam)
         {
             interactVCam.Priority = 102;
-            _playerFollowCamera.SetActive(false);
+            // Takip kamerası kapatılmaz: fener ışığı onun çocuğu, kapanırsa söner; öncelik 102 geçişi zaten yapar.
         }
 
         yield return new WaitForSeconds(1.5f);

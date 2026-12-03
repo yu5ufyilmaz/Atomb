@@ -1,6 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI; // UI işlemleri için bu kütüphane şart
 
+// Formül silme SetActive(false) ile anında olur; imleç testi tahtadan önce çalışsın diye erken sıra.
+[DefaultExecutionOrder(-50)]
 public class DynomaFlashLight : MonoBehaviour
 {
     [Header("Bileşenler")]
@@ -47,6 +51,10 @@ public class DynomaFlashLight : MonoBehaviour
     [SerializeField]
     private float readingIntensityScale = 0.03f;
 
+    [Tooltip("Tahta/makine görünümünde şiddet çarpanı: ışık gerçek kameradan ~1 m'deki yüzeye düşer, parlak metal ve cam patlamasın")]
+    [SerializeField]
+    private float machineIntensityScale = 0.4f;
+
     private FlashlightHand hand;
 
     /// <summary>Fener kullanılamaz: oyun başlamadı (giriş sinematiği) ya da ölüm/final sinematiği sürüyor
@@ -85,16 +93,29 @@ public class DynomaFlashLight : MonoBehaviour
 
     private void HandleInput()
     {
-        // Tahta, kitap ve makinelerde sağ tık etkileşime aittir; saklanırken fener kullanılabilir kalır.
-        var interaction = GameManager.Instance != null ? GameManager.Instance.activeInteraction : null;
-        if (interaction != null && !(interaction is InteractableHidingSpot))
-            return;
-
-        // Sağ Tık Basılınca Şarj Et
-        if (GameInput.Pressed("ChargeFlashlight"))
+        // Sağ tık her yerde feneri kurar (karanlıkta tahta/kitap/makine okunabilsin); imleç altındaki formülü/bağı ya da defter bloğunu silen tık kurmaz.
+        if (GameInput.Pressed("ChargeFlashlight") && !PointerDeletes())
         {
             ChargeFlashlight();
         }
+    }
+
+    private static readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+
+    private static bool PointerDeletes()
+    {
+        var events = EventSystem.current;
+        if (events != null)
+        {
+            events.RaycastAll(new PointerEventData(events) { position = Input.mousePosition }, uiHits);
+            var block = uiHits.Count > 0 ? uiHits[0].gameObject.GetComponentInParent<NotebookDraggableBlock>() : null;
+            if (block != null && !block.IsSource) return true;
+        }
+        var interaction = GameManager.Instance != null ? GameManager.Instance.activeInteraction : null;
+        if (!(interaction is InteractableChalkboard) || Camera.main == null) return false;
+        foreach (var hit in Physics.RaycastAll(Camera.main.ScreenPointToRay(Input.mousePosition), 100f))
+            if (hit.collider.GetComponentInParent<DraggableFormula>() != null) return true;
+        return false;
     }
 
     private void ChargeFlashlight()
@@ -142,6 +163,8 @@ public class DynomaFlashLight : MonoBehaviour
         targetLight.intensity = Mathf.Lerp(minIntensity, maxIntensity, percentage / 0.02f);
         if (NotebookUI.Instance != null && NotebookUI.Instance.IsReading)
             targetLight.intensity *= readingIntensityScale;
+        else if (FlashlightHandSway.Engaged())
+            targetLight.intensity *= machineIntensityScale;
 
         // Hiç enerji yoksa ışığı tamamen kapat (Performans için)
         targetLight.enabled = currentEnergy > 0 && !Suspended;

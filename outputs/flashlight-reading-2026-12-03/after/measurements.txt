@@ -1,0 +1,24 @@
+RUNNING after 2026-12-03T14:47:40.1067122Z
+light unit=Lumen range=20 spot=59.38387/33.84507 cullingMask=-1 renderingLayers=1
+after/walk-lit: centreMeanLuma=97.4 clipped=0.51% on=True intensity=800
+book: enabled=True activeInHierarchy=True intensity=24 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=21.7° targetDist=0.58m beamHit=DM_Book@0.51m parentActive=True targetRenderer=Plaka layer=Default rl=1 still=True atCamera=True
+after/book-lit: centreMeanLuma=109.0 clipped=0.00% on=True intensity=24
+after/book-empty: centreMeanLuma=47.3 clipped=0.00% on=False intensity=0
+board: enabled=True activeInHierarchy=True intensity=320 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=1.1° targetDist=1.55m beamHit=BOARD@1.01m parentActive=True targetRenderer=Plane layer=Default rl=1 still=True atCamera=True
+board FlashlightOnBoard=1.00
+after/board-lit: centreMeanLuma=10.0 clipped=0.00% on=True intensity=320
+after/board-empty: centreMeanLuma=0.0 clipped=0.00% on=False intensity=0
+turing: enabled=True activeInHierarchy=True intensity=320 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=22.6° targetDist=1.61m beamHit=TuringMachine@1.03m parentActive=True targetRenderer=cark-1 layer=Interactable rl=1 still=True atCamera=True
+after/turing-lit: centreMeanLuma=43.7 clipped=0.01% on=True intensity=320
+after/turing-empty: centreMeanLuma=17.6 clipped=0.00% on=False intensity=0
+oscilloscope: sahnede yok
+retro-oscilloscope: enabled=True activeInHierarchy=True intensity=320 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=52.7° targetDist=1.31m beamHit=OsiloskopTennis@0.14m parentActive=True targetRenderer=OsiloskopTennis layer=Interactable rl=1 still=True atCamera=True
+after/retro-oscilloscope-lit: centreMeanLuma=54.1 clipped=0.28% on=True intensity=320
+after/retro-oscilloscope-empty: centreMeanLuma=0.2 clipped=0.00% on=False intensity=0
+mass-spectrometer: enabled=True activeInHierarchy=True intensity=320 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=7.8° targetDist=1.37m beamHit=MassSpec_System_Fixed@1.04m parentActive=True targetRenderer=DM_ChemistryMassSpectrometryMagnet2 layer=Default rl=1 still=True atCamera=True
+after/mass-spectrometer-lit: centreMeanLuma=59.3 clipped=0.58% on=True intensity=320
+after/mass-spectrometer-empty: centreMeanLuma=0.0 clipped=0.00% on=False intensity=0
+pressure-valve: enabled=True activeInHierarchy=True intensity=320 lightInCam=(0.000,0.000,0.000) angle(light,cam)=0.0° angle(light,target)=4.2° targetDist=1.61m beamHit=Pressure_Valve_Interactable@1.08m parentActive=True targetRenderer=DM_Valve layer=Default rl=1 still=True atCamera=True
+after/pressure-valve-lit: centreMeanLuma=30.0 clipped=0.02% on=True intensity=320
+after/pressure-valve-empty: centreMeanLuma=2.5 clipped=0.00% on=False intensity=0
+DONE flashlight reading

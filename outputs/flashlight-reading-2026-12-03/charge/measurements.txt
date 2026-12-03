@@ -1,0 +1,20 @@
+RUNNING 2026-12-03T15:28:34.0760803Z
+book HUD: Cursors alpha=0.00 | PROGRESSBARS alpha=0.00 | UI/Canvas/PROGRESSBARS/StamineBar own=1.00 effective=0.00 | UI/Canvas/PROGRESSBARS/HandLightBar own=1.00 effective=0.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=0.00
+charge/book-empty: centreMeanLuma=45.8 clipped=0.00% on=False intensity=0
+book: energy 0.0 -> 44.1 after 3 right clicks, legacyMouse=(863.22, 541.10) want=(864.00, 540.00) light=True intensity=24 still=True handModel=True raise=0.00
+charge/book-charged: centreMeanLuma=108.3 clipped=0.00% on=True intensity=24
+book-charged HUD: Cursors alpha=0.00 | PROGRESSBARS alpha=0.00 | UI/Canvas/PROGRESSBARS/StamineBar own=0.35 effective=0.00 | UI/Canvas/PROGRESSBARS/HandLightBar own=1.00 effective=0.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=0.00
+board dark: energy=0.0 veilAlpha=1.00
+board-empty HUD: Cursors alpha=0.00 | PROGRESSBARS alpha=0.00 | UI/Canvas/PROGRESSBARS/StamineBar own=0.35 effective=0.00 | UI/Canvas/PROGRESSBARS/HandLightBar own=0.35 effective=0.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=0.00 | text 'Defter' UI/Canvas/ControlsPanel/Chalkboard/Icon (1)/Text (TMP) effective=1.00
+charge/board-empty: centreMeanLuma=0.0 clipped=0.00% on=False intensity=0
+board empty-space: energy 0.0 -> 42.7 after 3 right clicks, legacyMouse=(1254.75, 552.10) want=(1255.22, 550.00) veilAlpha=0.10 FlashlightOnBoard=1.00 light=True intensity=320 handModel=True raise=0.00
+charge/board-charged: centreMeanLuma=10.0 clipped=0.00% on=True intensity=320
+board-charged HUD: Cursors alpha=0.00 | PROGRESSBARS alpha=0.00 | UI/Canvas/PROGRESSBARS/StamineBar own=0.35 effective=0.00 | UI/Canvas/PROGRESSBARS/HandLightBar own=1.00 effective=0.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=0.00 | text 'Defter' UI/Canvas/ControlsPanel/Chalkboard/Icon (1)/Text (TMP) effective=1.00
+charge/board-formula: centreMeanLuma=10.5 clipped=0.00% on=True intensity=320
+board formula right click: erased=True energy 39.6 -> 38.7 (charge adds 15, drain ~0.2) legacyMouse=(715.85, 541.10) want=(717.64, 540.57)
+charge/board-after-erase: centreMeanLuma=10.0 clipped=0.00% on=True intensity=320
+turing: energy 0.0 -> 43.0 after 3 right clicks, light=True intensity=320
+charge/turing-charged: centreMeanLuma=43.7 clipped=0.01% on=True intensity=320
+turing-charged HUD: Cursors alpha=0.00 | PROGRESSBARS alpha=0.00 | UI/Canvas/PROGRESSBARS/StamineBar own=0.35 effective=0.00 | UI/Canvas/PROGRESSBARS/HandLightBar own=1.00 effective=0.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=0.00
+after exit HUD: Cursors alpha=1.00 | PROGRESSBARS alpha=1.00 | UI/Canvas/PROGRESSBARS/StamineBar own=0.35 effective=0.35 | UI/Canvas/PROGRESSBARS/HandLightBar own=1.00 effective=1.00 | UI/Canvas/PROGRESSBARS/PressureBar own=1.00 effective=1.00 | text 'Defter' UI/Canvas/PROGRESSBARS/TabButton/Text (TMP) effective=0.27
+DONE flashlight charge

@@ -71,16 +71,21 @@ public class FlashlightHandSway : MonoBehaviour
         Vector2 sway = SwayAngles(speed, walk, sprint, _phase, Time.time,
             walkSway, sprintSway, breathSway, SettingsManager.Current?.headBob ?? 1f) * w;
 
+        // Tahta/makine kendi sanal kamerasına geçer, ışığın ebeveyni oyuncuda kalır: etkileşimde ışık gerçek kameraya (brain çıktısı) yaslanır.
+        Transform view = Camera.main != null ? Camera.main.transform : transform.parent;
+        Vector3 anchor = Vector3.Lerp(view.position, transform.parent.position, w);
+        Quaternion anchorRot = Quaternion.Slerp(view.rotation, transform.parent.rotation, w);
+
         Vector3 offset = handOffset * w;
         Quaternion aim = Quaternion.LookRotation(Vector3.forward * convergeDistance - offset)
             * Quaternion.Euler(sway.x, sway.y, 0f);
-        Quaternion target = transform.parent.rotation * aim;
+        Quaternion target = anchorRot * aim;
         _smoothed = _hasSmoothed ? Quaternion.Slerp(_smoothed, target, 1f - Mathf.Exp(-followRate * dt)) : target;
         _smoothed = ClampLag(_smoothed, target, maxLagDegrees);
         _hasSmoothed = true;
 
         // Dünya uzayında yaz: PlayerFollowCamera ölçeği 3.75, yerel ofset metre olmaz.
-        transform.position = transform.parent.position + transform.parent.rotation * offset;
+        transform.position = anchor + anchorRot * offset;
         transform.rotation = Quaternion.Slerp(target, _smoothed, w);
     }
 

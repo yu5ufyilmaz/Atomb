@@ -117,7 +117,7 @@ public static class FlashlightHandSwayPlayChecks
         float onBoard = darkness != null ? (float)typeof(BoardDarkness).GetMethod("FlashlightOnBoard", Any).Invoke(darkness, null) : -1f;
         File.AppendAllText(Result, $"board localPos={light.transform.localPosition.magnitude:0.0000} localRotAngle={Quaternion.Angle(light.transform.localRotation, Quaternion.identity):0.000} FlashlightOnBoard={onBoard:0.00}\n");
         yield return Shot("d-board", light, cam);
-        Require(light.transform.localPosition.magnitude < .001f, "Tahtada el ofseti sıfırlanmadı.");
+        Require(AtCamera(light, cam), "Tahtada ışık gerçek kameraya oturmadı.");
         GameManager.Instance.activeInteraction.ForceExit();
         end = Time.realtimeSinceStartup + 15;
         while (GameManager.Instance.activeInteraction != null && Time.realtimeSinceStartup < end) yield return null;
@@ -130,13 +130,301 @@ public static class FlashlightHandSwayPlayChecks
         yield return new WaitForSeconds(1.5f);
         File.AppendAllText(Result, $"notebook reading={notebook.IsReading} localPos={light.transform.localPosition.magnitude:0.0000} intensity={light.intensity:0.0}\n");
         yield return Shot("e-notebook", light, cam);
-        if (notebook.IsReading) Require(light.transform.localPosition.magnitude < .001f, "Okurken el ofseti sıfırlanmadı.");
+        if (notebook.IsReading) Require(AtCamera(light, cam), "Okurken ışık gerçek kameraya oturmadı.");
         notebook.ToggleNotebook();
         yield return new WaitForSeconds(.5f);
 
         GlobalEnemyManager.Instance.stopAllEnemies = false;
         File.AppendAllText(Result, "PASS flashlight hand sway\n");
         Debug.Log("FLASHLIGHT SWAY PASS");
+    }
+
+    // Etkileşim/okumada ışık gerçek kameradan (brain çıktısı) düz çıkar.
+    static bool AtCamera(Light light, Camera cam) =>
+        Vector3.Distance(light.transform.position, cam.transform.position) < .005f && Quaternion.Angle(light.transform.rotation, cam.transform.rotation) < .5f;
+
+    // ---- Karanlıkta fener okunan kitaba ve oturulan tahta/makineye düşüyor mu: dolu ve boş fenerle kare + ışık/parlaklık ölçümü ----
+    const string ReadDir = "outputs/flashlight-reading-2026-12-03";
+    static string readTag = "after";
+
+    [MenuItem("Senzora/Doğrulama/Fener Okuma ve Makine Play")]
+    public static void RunReading()
+    {
+        Dir = ReadDir + "/" + readTag;
+        Directory.CreateDirectory(Dir);
+        File.WriteAllText(Result, "RUNNING " + readTag + " " + DateTime.UtcNow.ToString("O") + "\n");
+        Require(Application.isPlaying, "Play gerekli.");
+        SaveManager.Instance.sessionOnly = true;
+        UnityEngine.Object.FindFirstObjectByType<MainMenuManager>().StartCoroutine(ReadingFlow());
+    }
+
+    [MenuItem("Senzora/Doğrulama/Fener Okuma ve Makine Play (önce)")]
+    public static void RunReadingBefore() { readTag = "before"; try { RunReading(); } finally { readTag = "after"; } }
+
+    static IEnumerator ReadingFlow()
+    {
+        string tag = readTag;
+        yield return ResearchGuidanceChecks.EnterNormalGame(false);
+        var game = GameManager.Instance;
+        GlobalEnemyManager.Instance.stopAllEnemies = true;
+        var breaker = BreakerBox.Instance;
+        breaker.isSystemActive = false; // ölçerken rastgele atmasın
+        var dynamo = UnityEngine.Object.FindFirstObjectByType<DynomaFlashLight>();
+        var light = (Light)typeof(DynomaFlashLight).GetField("targetLight", Any).GetValue(dynamo);
+        var energy = typeof(DynomaFlashLight).GetField("currentEnergy", Any);
+        var inputs = UnityEngine.Object.FindFirstObjectByType<StarterAssets.StarterAssetsInputs>();
+        var player = UnityEngine.Object.FindFirstObjectByType<StarterAssets.CharacterController>();
+        File.AppendAllText(Result, $"light unit={light.lightUnit} range={light.range} spot={light.spotAngle}/{light.innerSpotAngle} cullingMask={light.cullingMask} renderingLayers={light.renderingLayerMask}\n");
+
+        // Normal yürüyüş (ışıklar açık).
+        energy.SetValue(dynamo, 100f);
+        inputs.move = Vector2.up;
+        yield return new WaitForSeconds(1f);
+        yield return ReadShot(tag, "walk-lit", light);
+        inputs.move = Vector2.zero;
+        yield return new WaitForSeconds(.5f);
+
+        InteractableBook book = null; float best = float.MaxValue;
+        foreach (var b in UnityEngine.Object.FindObjectsByType<InteractableBook>(FindObjectsSortMode.None))
+        {
+            float d = Vector3.Distance(b.transform.position, player.transform.position);
+            if (b.isActiveAndEnabled && d < best) { best = d; book = b; }
+        }
+        var cases = new (string name, MonoBehaviour target)[]
+        {
+            ("book", book),
+            ("board", UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>()),
+            ("turing", UnityEngine.Object.FindFirstObjectByType<InteractableTuringMachine>()),
+            ("oscilloscope", UnityEngine.Object.FindFirstObjectByType<InteractableOscilloscope>()),
+            ("retro-oscilloscope", UnityEngine.Object.FindFirstObjectByType<InteractableRetroOscilloscope>()),
+            ("mass-spectrometer", UnityEngine.Object.FindFirstObjectByType<InteractableMassSpectrometer>()),
+            ("pressure-valve", UnityEngine.Object.FindFirstObjectByType<InteractablePressureValve>()),
+        };
+        foreach (var (name, target) in cases)
+        {
+            if (target == null) { File.AppendAllText(Result, $"{name}: sahnede yok\n"); continue; }
+            energy.SetValue(dynamo, 100f);
+            if (target is InteractableMassSpectrometer spectrometer) spectrometer.SetPower(true);
+            ((IInteractable)target).Interact();
+            float end = Time.realtimeSinceStartup + 15;
+            while (!ReferenceEquals(game.activeInteraction, target) && Time.realtimeSinceStartup < end) yield return null;
+            if (!ReferenceEquals(game.activeInteraction, target)) { File.AppendAllText(Result, $"{name}: girilemedi (activeInteraction={game.activeInteraction?.GetType().Name ?? "null"})\n"); continue; }
+            yield return new WaitForSeconds(3f); // kamera süzülmesi + kitap uçuşu
+            breaker.ForceTrip();
+            yield return new WaitForSeconds(.6f);
+            energy.SetValue(dynamo, 100f);
+            yield return new WaitForSeconds(.4f);
+            File.AppendAllText(Result, $"{name}: {LightState(light, target)} still={ReferenceEquals(game.activeInteraction, target)} atCamera={AtCamera(light, Camera.main)}\n");
+            if (name == "board") File.AppendAllText(Result, $"board FlashlightOnBoard={(float)typeof(BoardDarkness).GetMethod("FlashlightOnBoard", Any).Invoke(UnityEngine.Object.FindFirstObjectByType<BoardDarkness>(), null):0.00}\n");
+            yield return ReadShot(tag, name + "-lit", light);
+            energy.SetValue(dynamo, 0f);
+            yield return new WaitForSeconds(.5f);
+            yield return ReadShot(tag, name + "-empty", light);
+            breaker.Interact();
+            yield return new WaitForSeconds(.6f);
+            if (game.activeInteraction != null) game.activeInteraction.ForceExit();
+            end = Time.realtimeSinceStartup + 15;
+            while (game.activeInteraction != null && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(1.5f);
+        }
+        GlobalEnemyManager.Instance.stopAllEnemies = false;
+        File.AppendAllText(Result, "DONE flashlight reading\n");
+        Debug.Log("FLASHLIGHT READING DONE");
+    }
+
+    // Işık nerede, nereye bakıyor, ışın ekseni neye çarpıyor; hedefin ışık katmanları.
+    static string LightState(Light light, MonoBehaviour target)
+    {
+        Transform cam = Camera.main.transform;
+        Vector3 local = Quaternion.Inverse(cam.rotation) * (light.transform.position - cam.position);
+        string hit = Physics.Raycast(light.transform.position, light.transform.forward, out RaycastHit h, 30f, ~0, QueryTriggerInteraction.Ignore)
+            ? $"{h.collider.name}@{h.distance:0.00}m" : "none";
+        var r = target.GetComponentInChildren<Renderer>();
+        Vector3 to = (r != null ? r.bounds.center : target.transform.position) - light.transform.position;
+        return $"enabled={light.enabled} activeInHierarchy={light.gameObject.activeInHierarchy} intensity={light.intensity:0.###} lightInCam=({local.x:0.000},{local.y:0.000},{local.z:0.000}) angle(light,cam)={Vector3.Angle(light.transform.forward, cam.forward):0.0}° angle(light,target)={Vector3.Angle(light.transform.forward, to):0.0}° targetDist={to.magnitude:0.00}m beamHit={hit} parentActive={light.transform.parent.gameObject.activeInHierarchy} targetRenderer={(r != null ? r.name + " layer=" + LayerMask.LayerToName(r.gameObject.layer) + " rl=" + r.renderingLayerMask : "none")}";
+    }
+
+    // Kareyi kaydeder; ekranın orta yarısında ortalama parlaklık ve kırpılmış (>=250) piksel oranı.
+    static IEnumerator ReadShot(string tag, string name, Light light)
+    {
+        yield return new WaitForEndOfFrame();
+        var tex = ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes($"{Dir}/{name}.png", tex.EncodeToPNG());
+        var px = tex.GetPixels32();
+        int w = tex.width, h = tex.height, n = 0, clipped = 0; double sum = 0;
+        for (int y = h / 4; y < h * 3 / 4; y++)
+            for (int x = w / 4; x < w * 3 / 4; x++)
+            {
+                var c = px[y * w + x];
+                float l = .2126f * c.r + .7152f * c.g + .0722f * c.b;
+                sum += l; n++; if (l >= 250f) clipped++;
+            }
+        UnityEngine.Object.Destroy(tex);
+        File.AppendAllText(Result, $"{tag}/{name}: centreMeanLuma={sum / n:0.0} clipped={clipped * 100f / n:0.00}% on={light.enabled} intensity={light.intensity:0.###}\n");
+    }
+
+    // ---- Okurken/tahtada sağ tıkla kurma: gerçek girdi yolu (sanal fare), karanlıkta boş fenerden; formül silen tık kurmamalı ----
+    [MenuItem("Senzora/Doğrulama/Fener Kurma Play")]
+    public static void RunCharge()
+    {
+        Dir = ReadDir + "/charge";
+        Directory.CreateDirectory(Dir);
+        foreach (var old in Directory.GetFiles(Dir, "*.png")) File.Delete(old);
+        File.WriteAllText(Result, "RUNNING " + DateTime.UtcNow.ToString("O") + "\n");
+        Require(Application.isPlaying, "Play gerekli.");
+        SaveManager.Instance.sessionOnly = true;
+        UnityEngine.Object.FindFirstObjectByType<MainMenuManager>().StartCoroutine(ChargeFlow());
+    }
+
+    static UnityEngine.InputSystem.Mouse fakeMouse;
+
+    // Köşe HUD'u (ControlsUIManager.hudElementsToHide) ve ekranda görünen "Defter" yazıları: görünür mü, hangi grup açıyor.
+    static string HudState()
+    {
+        float Alpha(Transform t) { float a = 1f; for (; t != null; t = t.parent) { var g = t.GetComponent<CanvasGroup>(); if (g != null) a *= g.alpha; } return a; }
+        string Path(Transform t) => t.parent == null ? t.name : Path(t.parent) + "/" + t.name;
+        var list = (System.Collections.Generic.List<GameObject>)typeof(ControlsUIManager).GetField("hudElementsToHide", Any).GetValue(ControlsUIManager.Instance);
+        var parts = list.Where(o => o != null).Select(o => $"{o.name} alpha={o.GetComponent<CanvasGroup>()?.alpha:0.00}").ToList();
+        foreach (var fade in UnityEngine.Object.FindObjectsByType<HudGaugeFade>(FindObjectsSortMode.None))
+            parts.Add($"{Path(fade.transform)} own={fade.GetComponent<CanvasGroup>().alpha:0.00} effective={Alpha(fade.transform):0.00}");
+        foreach (var text in UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
+            if (text.isActiveAndEnabled && text.text.Trim() == "Defter" && Alpha(text.transform) * text.alpha > .01f)
+                parts.Add($"text '{text.text}' {Path(text.transform)} effective={Alpha(text.transform) * text.alpha:0.00}");
+        return string.Join(" | ", parts);
+    }
+
+    // İmleci (eski Input.mousePosition da okusun diye gerçek fareyi de) noktaya taşır ve bir sağ tık yapar.
+    static IEnumerator RightClick(Vector2 at)
+    {
+        foreach (var m in UnityEngine.InputSystem.InputSystem.devices.OfType<UnityEngine.InputSystem.Mouse>())
+            if (m != fakeMouse) m.WarpCursorPosition(at);
+        var state = new UnityEngine.InputSystem.LowLevel.MouseState { position = at };
+        UnityEngine.InputSystem.InputSystem.QueueStateEvent(fakeMouse, state); yield return null; yield return null;
+        UnityEngine.InputSystem.InputSystem.QueueStateEvent(fakeMouse, state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right)); yield return null; yield return null;
+        UnityEngine.InputSystem.InputSystem.QueueStateEvent(fakeMouse, state); yield return null; yield return null;
+    }
+
+    static IEnumerator ChargeFlow()
+    {
+        yield return ResearchGuidanceChecks.EnterNormalGame(false);
+        var game = GameManager.Instance;
+        GlobalEnemyManager.Instance.stopAllEnemies = true;
+        var breaker = BreakerBox.Instance;
+        breaker.isSystemActive = false;
+        var dynamo = UnityEngine.Object.FindFirstObjectByType<DynomaFlashLight>();
+        var light = (Light)typeof(DynomaFlashLight).GetField("targetLight", Any).GetValue(dynamo);
+        var energy = typeof(DynomaFlashLight).GetField("currentEnergy", Any);
+        float E() => (float)energy.GetValue(dynamo);
+        var player = UnityEngine.Object.FindFirstObjectByType<StarterAssets.CharacterController>();
+        var hand = light.GetComponent<FlashlightHand>();
+        var settings = UnityEngine.InputSystem.InputSystem.settings; var isolated = UnityEngine.Object.Instantiate(settings);
+        isolated.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        UnityEngine.InputSystem.InputSystem.settings = isolated;
+        fakeMouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+        try
+        {
+            // Kitap.
+            InteractableBook book = null; float best = float.MaxValue;
+            foreach (var b in UnityEngine.Object.FindObjectsByType<InteractableBook>(FindObjectsSortMode.None))
+            {
+                float d = Vector3.Distance(b.transform.position, player.transform.position);
+                if (b.isActiveAndEnabled && d < best) { best = d; book = b; }
+            }
+            energy.SetValue(dynamo, 0f);
+            // Oyuna girer girmez açılır: giriş sonu HUD belirmesi (1.5 sn) sürerken oturmak da sınanır.
+            book.Interact();
+            float end = Time.realtimeSinceStartup + 15;
+            while (!(ReferenceEquals(game.activeInteraction, book) && book.isOpen && !book.isAnimating) && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(1f);
+            breaker.ForceTrip(); yield return new WaitForSeconds(.6f);
+            File.AppendAllText(Result, "book HUD: " + HudState() + "\n");
+            yield return ReadShot("charge", "book-empty", light);
+            Vector2 page = new Vector2(Screen.width * .45f, Screen.height * .5f);
+            float before = E();
+            for (int i = 0; i < 3; i++) yield return RightClick(page);
+            File.AppendAllText(Result, $"book: energy {before:0.0} -> {E():0.0} after 3 right clicks, legacyMouse={(Vector2)Input.mousePosition} want={page} light={light.enabled} intensity={light.intensity:0.##} still={ReferenceEquals(game.activeInteraction, book)} handModel={(hand.Model != null && hand.Model.gameObject.activeInHierarchy)} raise={hand.Raise:0.00}\n");
+            yield return new WaitForSeconds(.4f);
+            yield return ReadShot("charge", "book-charged", light);
+            File.AppendAllText(Result, "book-charged HUD: " + HudState() + "\n");
+            breaker.Interact(); yield return new WaitForSeconds(.6f);
+            game.activeInteraction?.ForceExit();
+            end = Time.realtimeSinceStartup + 15;
+            while (game.activeInteraction != null && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(1.5f);
+
+            // Tahta: karanlıkta perde kapalı, boş yere sağ tık kurar ve perdeyi açar; formülün üstünde sağ tık siler, kurmaz.
+            energy.SetValue(dynamo, 0f);
+            var boardManager = UnityEngine.Object.FindFirstObjectByType<ChalkboardManager>();
+            UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>().Interact();
+            end = Time.realtimeSinceStartup + 15;
+            while (!boardManager.isMachineActive && Time.realtimeSinceStartup < end) yield return null;
+            Require(boardManager.isMachineActive, "Tahta açılmadı.");
+            yield return new WaitForSeconds(3f);
+            breaker.ForceTrip(); yield return new WaitForSeconds(.8f);
+            var veil = boardManager.boardTransform.Find("Karanlık Perdesi").GetComponent<UnityEngine.UI.Image>();
+            var darkness = boardManager.GetComponent<BoardDarkness>();
+            float OnBoard() => (float)typeof(BoardDarkness).GetMethod("FlashlightOnBoard", Any).Invoke(darkness, null);
+            File.AppendAllText(Result, $"board dark: energy={E():0.0} veilAlpha={veil.color.a:0.00}\n");
+            File.AppendAllText(Result, "board-empty HUD: " + HudState() + "\n");
+            yield return ReadShot("charge", "board-empty", light);
+            Transform surface = boardManager.boardTransform;
+            Vector2 ToScreen(Vector2 local) => Camera.main.WorldToScreenPoint(surface.TransformPoint(new Vector3(local.x, local.y, 0f)));
+            Vector2 lo = boardManager.minBounds, hi = boardManager.maxBounds;
+            Vector2 empty = ToScreen(new Vector2(Mathf.Lerp(lo.x, hi.x, .3f), Mathf.Lerp(lo.y, hi.y, .5f)));
+            before = E();
+            for (int i = 0; i < 3; i++) yield return RightClick(empty);
+            yield return new WaitForSeconds(.5f);
+            File.AppendAllText(Result, $"board empty-space: energy {before:0.0} -> {E():0.0} after 3 right clicks, legacyMouse={(Vector2)Input.mousePosition} want={empty} veilAlpha={veil.color.a:0.00} FlashlightOnBoard={OnBoard():0.00} light={light.enabled} intensity={light.intensity:0.##} handModel={(hand.Model != null && hand.Model.gameObject.activeInHierarchy)} raise={hand.Raise:0.00}\n");
+            yield return ReadShot("charge", "board-charged", light);
+            File.AppendAllText(Result, "board-charged HUD: " + HudState() + "\n");
+
+            Vector2 spot = ToScreen(new Vector2(Mathf.Lerp(lo.x, hi.x, .65f), Mathf.Lerp(lo.y, hi.y, .5f)));
+            var formula = boardManager.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0], spot);
+            Require(formula != null, "Formül tahtaya konmadı.");
+            yield return new WaitForSeconds(1f);
+            Vector2 on = Camera.main.WorldToScreenPoint(formula.GetComponentInChildren<Collider>().bounds.center);
+            yield return ReadShot("charge", "board-formula", light);
+            before = E();
+            yield return RightClick(on);
+            yield return null;
+            bool erased = formula == null || !formula.gameObject.activeInHierarchy;
+            File.AppendAllText(Result, $"board formula right click: erased={erased} energy {before:0.0} -> {E():0.0} (charge adds 15, drain ~0.2) legacyMouse={(Vector2)Input.mousePosition} want={on}\n");
+            yield return ReadShot("charge", "board-after-erase", light);
+            breaker.Interact(); yield return new WaitForSeconds(.6f);
+            game.activeInteraction?.ForceExit();
+            end = Time.realtimeSinceStartup + 15;
+            while (game.activeInteraction != null && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(1.5f);
+
+            // Bir makine: Turing.
+            energy.SetValue(dynamo, 0f);
+            var turing = UnityEngine.Object.FindFirstObjectByType<InteractableTuringMachine>();
+            turing.Interact();
+            end = Time.realtimeSinceStartup + 15;
+            while (!ReferenceEquals(game.activeInteraction, turing) && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(3f);
+            breaker.ForceTrip(); yield return new WaitForSeconds(.6f);
+            before = E();
+            for (int i = 0; i < 3; i++) yield return RightClick(new Vector2(UnityEngine.Screen.width * .3f, UnityEngine.Screen.height * .5f));
+            yield return new WaitForSeconds(.4f);
+            File.AppendAllText(Result, $"turing: energy {before:0.0} -> {E():0.0} after 3 right clicks, light={light.enabled} intensity={light.intensity:0.##}\n");
+            yield return ReadShot("charge", "turing-charged", light);
+            File.AppendAllText(Result, "turing-charged HUD: " + HudState() + "\n");
+            breaker.Interact(); yield return new WaitForSeconds(.6f);
+            game.activeInteraction?.ForceExit();
+            end = Time.realtimeSinceStartup + 15;
+            while (game.activeInteraction != null && Time.realtimeSinceStartup < end) yield return null;
+            yield return new WaitForSeconds(2f);
+            File.AppendAllText(Result, "after exit HUD: " + HudState() + "\n");
+        }
+        finally
+        {
+            UnityEngine.InputSystem.InputSystem.RemoveDevice(fakeMouse); fakeMouse = null;
+            UnityEngine.InputSystem.InputSystem.settings = settings; UnityEngine.Object.Destroy(isolated);
+            GlobalEnemyManager.Instance.stopAllEnemies = false;
+        }
+        File.AppendAllText(Result, "DONE flashlight charge\n");
+        Debug.Log("FLASHLIGHT CHARGE DONE");
     }
 
     // ---- Elde fener (FlashlightHand): kapalı/açık, kalkış, sıkma, yürüme/koşu, hızlı dönüş, bakış, tahta, iniş ----

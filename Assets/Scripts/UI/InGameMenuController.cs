@@ -314,6 +314,9 @@ public class InGameMenuController : MonoBehaviour
 
         while (elapsedTime < duration)
         {
+            // Giriş bitince hemen kitap/makineye oturulursa HUD'u o gizledi (ControlsUIManager); kalkınca o geri açar.
+            if (GameManager.Instance != null && GameManager.Instance.activeInteraction != null)
+                yield break;
             elapsedTime += Time.deltaTime;
             canvasGroup.alpha = Mathf.Clamp01(elapsedTime / duration);
             yield return null;
