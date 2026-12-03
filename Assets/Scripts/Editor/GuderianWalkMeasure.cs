@@ -104,6 +104,81 @@ public static class GuderianWalkMeasure
         return (count > 0 ? sum / count : float.NaN, contact);
     }
 
+    // Gömülme ölçüsü: dört klipte ayak/parmak kemiği ve deri ağının en alt noktası, Guderian'ın zemin yüksekliğine göre (kök Y - agent baseOffset).
+    // Ayrıca her odanın devriye noktalarında NavMesh yüksekliği ile görünen zemin (aşağı ışın) farkı.
+    const string FeetOut = "outputs/guderian-walk-b-2026-12-02/feet-height.txt";
+    static readonly string[] FeetClips = { "Assets/Animations/Adam/Walking.fbx", "Assets/Animations/Adam/Looking Around.fbx", "Assets/Animations/Guderian/Guderian_HeavyWalk.fbx", "Assets/Animations/Guderian/Guderian_Idle.fbx" };
+
+    [MenuItem("Senzora/Doğrulama/Guderian Ayak Yüksekliği")]
+    public static void FeetHeight()
+    {
+        var ai = SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<GuderianAI>(true)).FirstOrDefault();
+        if (ai == null || ai.animator == null) { Fail("sahnede GuderianAI/animator yok"); return; }
+        var animator = ai.animator;
+        var agent = ai.agent != null ? ai.agent : ai.GetComponent<UnityEngine.AI.NavMeshAgent>();
+        float baseOffset = agent != null ? agent.baseOffset : 0f, ground = ai.transform.position.y - baseOffset;
+        var lines = new List<string> { $"scene={SceneManager.GetActiveScene().name} root={ai.transform.position} baseOffset={F(baseOffset)} spawnYOffset={F(ai.spawnYOffset)} model={animator.name} modelLocalY={F(animator.transform.localPosition.y)} modelScale={F(animator.transform.lossyScale.y)}",
+            "cm, zemine göre (+ yukarıda, - gömülü); sole = deri ağının en alt noktası" };
+
+        var reenabled = new List<GameObject>();
+        for (var t = animator.transform; t != null; t = t.parent)
+            if (!t.gameObject.activeSelf) { t.gameObject.SetActive(true); reenabled.Add(t.gameObject); }
+        var skins = animator.GetComponentsInChildren<SkinnedMeshRenderer>(false);
+        var baked = new Mesh();
+        AnimationMode.StartAnimationMode();
+        try
+        {
+            var bones = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes }.Select(animator.GetBoneTransform).ToArray();
+            foreach (var path in FeetClips)
+            {
+                var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+                if (clip == null) { lines.Add($"{path}: klip yok"); continue; }
+                const int n = 60;
+                var sole = new float[n]; var bone = new float[bones.Length, n]; float rootDrift = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    AnimationMode.BeginSampling();
+                    AnimationMode.SampleAnimationClip(animator.gameObject, clip, clip.length * i / n);
+                    AnimationMode.EndSampling();
+                    rootDrift = Mathf.Max(rootDrift, Mathf.Abs(animator.transform.position.y - (ai.transform.position.y + animator.transform.localPosition.y * ai.transform.lossyScale.y)));
+                    float min = float.PositiveInfinity;
+                    foreach (var s in skins)
+                    {
+                        s.BakeMesh(baked, true);
+                        var tr = s.transform;
+                        foreach (var v in baked.vertices) min = Mathf.Min(min, (tr.position + tr.rotation * v).y);
+                    }
+                    sole[i] = (min - ground) * 100;
+                    for (int b = 0; b < bones.Length; b++) bone[b, i] = bones[b] != null ? (bones[b].position.y - ground) * 100 : float.NaN;
+                }
+                string Stat(IEnumerable<float> v) => $"min={F(v.Min())} mean={F(v.Average())} max={F(v.Max())}";
+                lines.Add($"{clip.name} ({path}) length={F(clip.length)} rootDriftCm={F(rootDrift * 100)}");
+                lines.Add($"  sole {Stat(sole)}");
+                string[] names = { "LeftFoot", "RightFoot", "LeftToes", "RightToes" };
+                for (int b = 0; b < bones.Length; b++) lines.Add($"  {names[b]} {Stat(Enumerable.Range(0, n).Select(i => bone[b, i]))}");
+            }
+        }
+        finally
+        {
+            AnimationMode.StopAnimationMode();
+            Object.DestroyImmediate(baked);
+            foreach (var go in reenabled) go.SetActive(false);
+        }
+
+        // Konum: devriye ve kapı noktalarında NavMesh (agent'ın gövdeyi koyduğu yer) ile görünen zemin (aşağı ışının ilk çarpması).
+        lines.Add("points: name navY floorY nav-floor(cm) floorHit");
+        foreach (var room in Object.FindObjectsByType<RoomManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var p in room.guderianPatrolPoints.Append(room.doorInsidePoint).Where(p => p != null))
+            {
+                bool nav = UnityEngine.AI.NavMesh.SamplePosition(p.position, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas);
+                bool floor = Physics.Raycast(new Vector3(hit.position.x, (nav ? hit.position.y : p.position.y) + .5f, hit.position.z), Vector3.down, out var down, 3f, ~0, QueryTriggerInteraction.Ignore);
+                lines.Add($"  {room.name}/{p.name} {(nav ? F(hit.position.y) : "-")} {(floor ? F(down.point.y) : "-")} {(nav && floor ? F((hit.position.y - down.point.y) * 100) : "-")} {(floor ? down.collider.name : "")}");
+            }
+        Directory.CreateDirectory(Path.GetDirectoryName(FeetOut));
+        File.WriteAllLines(FeetOut, lines);
+        Debug.Log("GUDERIAN FEET HEIGHT DONE " + FeetOut + $" sceneDirty={SceneManager.GetActiveScene().isDirty}");
+    }
+
     static IEnumerable<AnimatorState> AllStates(AnimatorStateMachine sm) =>
         sm.states.Select(s => s.state).Concat(sm.stateMachines.SelectMany(c => AllStates(c.stateMachine)));
 

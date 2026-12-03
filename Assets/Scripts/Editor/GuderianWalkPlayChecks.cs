@@ -19,13 +19,13 @@ using Object = UnityEngine.Object;
 public static class GuderianWalkPlayChecks
 {
     const string Pending = "Senzora.GuderianWalk.PlayChecks", BaselineKey = "Senzora.GuderianWalk.Baseline", DoorWatchKey = "Senzora.GuderianWalk.DoorWatch", Scene = "Assets/Scenes/scn_LaboratorySynthesis.unity", Result = "Temp/guderian-walk.result";
-    const string Shots = "outputs/guderian-walk-2026-12-02/";
+    const string Shots = "outputs/guderian-walk-2026-12-02/", WatchShots = "outputs/guderian-walk-b-2026-12-02/", SlowWatchKey = "Senzora.GuderianWalk.SlowWatch", FeetKey = "Senzora.GuderianWalk.Feet";
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     const int Legs = 4;
     const float MinStance = .1f; // sn; savrulma ortasında tabana bir an değen parmak basış sayılmaz
     static GuderianWalkPlayChecks() { EditorApplication.playModeStateChanged += StateChanged; }
 
-    static bool baseline, doorWatch;
+    static bool baseline, doorWatch, slowWatch, feet;
 
     [MenuItem("Senzora/Doğrulama/Guderian Yürüyüş Kayması (Play)")]
     public static void Start() => Start(false);
@@ -37,7 +37,15 @@ public static class GuderianWalkPlayChecks
     [MenuItem("Senzora/Doğrulama/Guderian Giriş Çıkış İzleme (Play)")]
     public static void StartDoorWatch() => Start(false, true);
 
-    static void Start(bool baselineMode, bool doorWatchMode = false)
+    // Aynı izleme, yalnız çalışma zamanında walkSpeed 1,20 (yeni klibin doğal hızına yakın); sahneye yazılmaz.
+    [MenuItem("Senzora/Doğrulama/Guderian Giriş Çıkış İzleme (Play, 1,20 m/s)")]
+    public static void StartSlowDoorWatch() => Start(false, true, true);
+
+    // Gömülme: Guderian odanın her devriye noktasına yürür, idle'da durur; deri ağının en alt noktası zemine (aşağı ışın) ve NavMesh'e göre ölçülür, ayak karesi alınır.
+    [MenuItem("Senzora/Doğrulama/Guderian Ayak Zemin (Play)")]
+    public static void StartFeet() => Start(false, false, false, true);
+
+    static void Start(bool baselineMode, bool doorWatchMode = false, bool slowWatchMode = false, bool feetMode = false)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Guderian yürüyüş kontrolünü Play dışından başlat.");
         // Saf mantık Play'e girmeden: adım sesi temas karşılaştırması bozuksa Play turu harcanmaz.
@@ -48,7 +56,7 @@ public static class GuderianWalkPlayChecks
             if (EditorSceneManager.GetSceneManagerSetup().Any(s => SceneManager.GetSceneByPath(s.path).isDirty)) throw new InvalidOperationException("Önce açık sahneleri kaydet.");
             EditorSceneManager.OpenScene(Scene);
         }
-        File.Delete(Result); SessionState.SetBool(BaselineKey, baselineMode); SessionState.SetBool(DoorWatchKey, doorWatchMode); SessionState.SetBool(Pending, true); EditorApplication.isPlaying = true;
+        File.Delete(Result); SessionState.SetBool(BaselineKey, baselineMode); SessionState.SetBool(DoorWatchKey, doorWatchMode); SessionState.SetBool(SlowWatchKey, slowWatchMode); SessionState.SetBool(FeetKey, feetMode); SessionState.SetBool(Pending, true); EditorApplication.isPlaying = true;
     }
 
     static string CrossedContactFailure()
@@ -71,7 +79,7 @@ public static class GuderianWalkPlayChecks
     {
         if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Pending, false))
         {
-            SessionState.SetBool(Pending, false); baseline = SessionState.GetBool(BaselineKey, false); doorWatch = SessionState.GetBool(DoorWatchKey, false);
+            SessionState.SetBool(Pending, false); baseline = SessionState.GetBool(BaselineKey, false); doorWatch = SessionState.GetBool(DoorWatchKey, false); slowWatch = SessionState.GetBool(SlowWatchKey, false); feet = SessionState.GetBool(FeetKey, false);
             EditorApplication.delayCall += () => SettingsManager.EnsureInstance().StartCoroutine(Watch());
         }
     }
@@ -88,7 +96,7 @@ public static class GuderianWalkPlayChecks
             if (failure != null) break; if (!next) { stack.Pop(); continue; }
             if (iterator.Current is IEnumerator child) stack.Push(child); else yield return iterator.Current;
         }
-        string verdict = failure != null ? "GUDERIAN WALK SLIP FAIL " + failure : baseline ? "GUDERIAN WALK SLIP BASELINE" : doorWatch ? "GUDERIAN DOOR WATCH DONE" : "GUDERIAN WALK SLIP PASS";
+        string verdict = failure != null ? "GUDERIAN WALK SLIP FAIL " + failure : baseline ? "GUDERIAN WALK SLIP BASELINE" : doorWatch ? "GUDERIAN DOOR WATCH DONE" : feet ? "GUDERIAN FEET DONE" : "GUDERIAN WALK SLIP PASS";
         File.WriteAllText(Result, summary + verdict + "\n");
         if (failure == null) Debug.Log(verdict); else Debug.LogError(verdict);
         EditorApplication.delayCall += () => EditorApplication.isPlaying = false;
@@ -110,6 +118,8 @@ public static class GuderianWalkPlayChecks
 
         var guderian = GuderianAI.Instance; var game = GameManager.Instance;
         Require(guderian != null && guderian.agent != null && guderian.animator != null, "GuderianAI, agent ya da animator yok.");
+        if (slowWatch) guderian.walkSpeed = 1.2f; // yalnız bu Play turunda
+        string watchTag = "unity-" + Mathf.RoundToInt(guderian.walkSpeed * 100);
         // Başka saldırı araya girmesin; stopAllEnemies kullanılmaz çünkü Guderian'ın Update'i (Speed parametresi) da durur.
         GlobalEnemyManager.Instance.stopAllEnemies = false;
         GlobalEnemyManager.Instance.isAttackInProgress = true;
@@ -168,7 +178,7 @@ public static class GuderianWalkPlayChecks
         }
         // Kamera kalkıştan önce yerinde: ilk karelerde HDRP pozlama geçmişi oturmamış olur.
         for (float until = Time.time + 1f; Time.time < until; ) { Frame(b); yield return null; }
-        Directory.CreateDirectory(Shots);
+        Directory.CreateDirectory(Shots); Directory.CreateDirectory(WatchShots);
         // İzleme yalnız kapı karelerini, kontrol yalnız kendi karelerini yeniler.
         foreach (var old in Directory.GetFiles(Shots, "*.png")) if (Path.GetFileName(old).StartsWith("door-") == doorWatch) File.Delete(old);
 
@@ -176,7 +186,7 @@ public static class GuderianWalkPlayChecks
         float walkSpeed = guderian.walkSpeed; int steadyFrames = 0;
         // Adım sayımı: yalnız düz yürüyüşlerin kararlı karelerinde AdamWalk'ın ilerlediği döngü ve çalan adım sesi.
         int walkHash = Animator.StringToHash("AdamWalk"), stepsCounted = 0; float cyclesCounted = 0;
-        for (int leg = 0; leg < (doorWatch ? 0 : Legs); leg++)
+        for (int leg = 0; leg < (doorWatch || feet ? 0 : Legs); leg++)
         {
             Vector3 target = leg % 2 == 0 ? b : a;
             bool done = false;
@@ -296,7 +306,7 @@ public static class GuderianWalkPlayChecks
                 }
                 if (Time.deltaTime <= 0 || moved.magnitude / Time.deltaTime < .2f) continue;
                 if (shots != null && shot < 4 && shootNow() && Time.time >= nextShot)
-                { ScreenCapture.CaptureScreenshot(Shots + shots + "-" + shot + ".png"); shot++; nextShot = Time.time + .25f; }
+                { ScreenCapture.CaptureScreenshot((doorWatch ? WatchShots : Shots) + shots + "-" + shot + ".png"); shot++; nextShot = Time.time + .25f; }
                 if (!measure) continue;
                 float lat = Mathf.Abs(Vector3.Dot(moved, body.right)), mis = Vector3.Angle(moved, Flat(body.forward));
                 slide += lat; misaligns.Add(mis);
@@ -311,11 +321,63 @@ public static class GuderianWalkPlayChecks
             // Kapı kapalı başlar; Guderian dışarıda, son çıkışındaki gibi odaya sırtı dönük ve görünmez.
             if (door.isOpen) door.SetOpen(false);
             model.SetActive(false);
-            yield return Walk("door-in", outside, Flat(outside - inside), DoorIn, DoorFrame, measure, shoot ? "door-in" : null, () => Flat(guderian.transform.position - inside).magnitude < 1.2f); // kapı kanadının arkasından çıkınca
+            yield return Walk("door-in", outside, Flat(outside - inside), DoorIn, DoorFrame, measure, shoot ? watchTag + "-in" : null, () => Flat(guderian.transform.position - inside).magnitude < 1.2f); // kapı kanadının arkasından çıkınca
             // Çıkış: devriye noktasından, kapıya sırtı dönük; ExitSequence kapı içi + dış noktalarına yürür, kapıyı kapatır.
-            yield return Walk("door-out", roomPoint, Flat(roomPoint - inside), () => (IEnumerator)exit.Invoke(guderian, null), DoorFrame, measure, shoot ? "door-out" : null, LastStretch);
+            yield return Walk("door-out", roomPoint, Flat(roomPoint - inside), () => (IEnumerator)exit.Invoke(guderian, null), DoorFrame, measure, shoot ? watchTag + "-out" : null, LastStretch);
             // ExitSequence saldırıyı bitirip Guderian'ı gizler; kontrol düzeni geri gelsin.
             GlobalEnemyManager.Instance.isAttackInProgress = true; guderian.currentState = GuderianAI.GuderianState.Entering; model.SetActive(true);
+        }
+        if (feet)
+        {
+            var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(false); var baked = new Mesh();
+            var lockers = room.hidingSpots.Where(h => h != null).Select(h => h.transform.position).ToList();
+            float LockerDist(Vector3 p) => lockers.Count == 0 ? float.NaN : lockers.Min(l => Flat(l - p).magnitude);
+            int nearest = Enumerable.Range(0, points.Count).OrderBy(i => LockerDist(points[i].position)).First();
+            var feetLines = new List<string> { $"mode=feet room={room.name} baseOffset={F(guderian.agent.baseOffset)} lockers={lockers.Count} cm: sole-floor / sole-nav / nav-floor (+ havada, - gömülü)" };
+            guderian.agent.enabled = true; guderian.agent.Warp(points[0].position);
+            for (int i = 0; i < points.Count; i++)
+            {
+                bool walked = false;
+                guderian.StartCoroutine(Run((IEnumerator)move.Invoke(guderian, new object[] { points[i].position }), () => walked = true));
+                float Sole() { float m = float.PositiveInfinity; foreach (var s in skins) { s.BakeMesh(baked, true); var tr = s.transform; foreach (var v in baked.vertices) m = Mathf.Min(m, (tr.position + tr.rotation * v).y); } return m; }
+                float Floor() { var h = Physics.RaycastAll(guderian.transform.position + Vector3.up * .5f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore).Where(x => !x.transform.IsChildOf(guderian.transform)).OrderBy(x => x.distance).ToList(); return h.Count > 0 ? h[0].point.y : float.NaN; }
+                // Yürürken ve duruşta (Speed < 0,1'den sonraki 1,5 sn) her karede deri ağının en alt noktası - zemin; en kötü anın fazı ve durumu.
+                float walkMin = float.PositiveInfinity, stopMin = float.PositiveInfinity, stopStart = -1; string walkAt = "", stopAt = "";
+                for (float until = Time.time + 30; Time.time < until && (stopStart < 0 || Time.time < stopStart + 1.5f); )
+                {
+                    yield return new WaitForEndOfFrame();
+                    if (stopStart < 0) Follow();
+                    float d = (Sole() - Floor()) * 100, speed = animator.GetFloat(speedParam);
+                    var info = animator.GetCurrentAnimatorStateInfo(0);
+                    string where = $"{(info.IsName("AdamWalk") ? "walk" : info.IsName("New Animation") ? "idle" : "other")}@{F(info.normalizedTime % 1)} trans={animator.IsInTransition(0)} speed={F(speed)}";
+                    if (stopStart < 0 && walked && speed < .1f) stopStart = Time.time;
+                    if (stopStart < 0) { if (speed >= .1f && d < walkMin) { walkMin = d; walkAt = where; } }
+                    else if (d < stopMin) { stopMin = d; stopAt = where + $" t={F(Time.time - stopStart)}"; }
+                }
+                feetLines.Add($"{i} walk min sole-floor={F(walkMin)} [{walkAt}] stop(1,5 sn) min={F(stopMin)} [{stopAt}]");
+                float sole = float.PositiveInfinity; var at = guderian.transform.position;
+                float nav = at.y - guderian.agent.baseOffset, floor = float.NaN; string floorName = "-";
+                var hits = Physics.RaycastAll(at + Vector3.up * .5f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore).Where(h => !h.transform.IsChildOf(guderian.transform)).OrderBy(h => h.distance).ToList();
+                if (hits.Count > 0) { floor = hits[0].point.y; floorName = hits[0].collider.name; }
+                for (float until = Time.time + 1f; Time.time < until; ) // idle salınımı: 1 sn içindeki en alt nokta
+                {
+                    yield return new WaitForEndOfFrame();
+                    foreach (var s in skins) { s.BakeMesh(baked, true); var tr = s.transform; foreach (var v in baked.vertices) sole = Mathf.Min(sole, (tr.position + tr.rotation * v).y); }
+                }
+                var st = animator.GetCurrentAnimatorStateInfo(0);
+                feetLines.Add($"{i} {points[i].name} locker={F(LockerDist(points[i].position))} sole-floor={F((sole - floor) * 100)} sole-nav={F((sole - nav) * 100)} nav-floor={F((nav - floor) * 100)} floor={floorName} idle={st.IsName("New Animation")} speed={F(animator.GetFloat(speedParam))}");
+                // Yakın ayak karesi: yandan, diz hizasından ayaklara.
+                Vector3 side = Vector3.Cross(Vector3.up, Flat(guderian.transform.forward).normalized);
+                view.transform.position = at - Vector3.up * guderian.agent.baseOffset + side * 1.1f + Vector3.up * .35f; view.transform.LookAt(at - Vector3.up * (guderian.agent.baseOffset - .1f));
+                yield return null; yield return new WaitForEndOfFrame();
+                string tag = SessionState.GetString(FeetKey + ".tag", "before");
+                ScreenCapture.CaptureScreenshot(WatchShots + $"feet-idle-{tag}-{i}.png");
+                if (i == nearest) ScreenCapture.CaptureScreenshot(WatchShots + $"feet-idle-{tag}.png");
+                yield return null; yield return null;
+            }
+            Object.Destroy(baked); Object.Destroy(cameraObject);
+            summary = string.Join("\n", feetLines) + $"\nnearestLocker={nearest}\n";
+            yield break;
         }
         if (doorWatch)
         {
@@ -323,7 +385,7 @@ public static class GuderianWalkPlayChecks
             Object.Destroy(cameraObject);
             misaligns.Sort();
             summary = string.Join("\n",
-                "mode=door-watch",
+                $"mode=door-watch walkSpeed={F(guderian.walkSpeed)} naturalWalkSpeed={F(guderian.naturalWalkSpeed)}",
                 $"room={doorRoom.name} door={door.name} lateral={string.Join(",", lateral.Select(x => x.name + ":" + F(x.slide)))}",
                 $"misalignP95={F(misaligns.Count == 0 ? float.NaN : misaligns[(int)(.95f * (misaligns.Count - 1))])} misalignMax={F(misaligns.Count == 0 ? float.NaN : misaligns[misaligns.Count - 1])}",
                 $"turnInfo={string.Join(" ", turnInfo)}") + "\n";

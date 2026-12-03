@@ -1,0 +1,27 @@
+    // Printed by tools/blender/dynamo-flashlight/grip.py (GRIP_CS_BEGIN..END), in (across, along, back) of the right hand:
+    // across = little -> index knuckle, along = wrist -> middle knuckle, back = back of the hand.
+    // Per finger (thumb, index, middle, ring, little) the three segment directions, open then squeezed.
+    static readonly Vector3[] OpenDirs =
+    {
+        new Vector3(-0.2988f, 0.2988f, -0.9063f), new Vector3(-0.6543f, 0.6544f, -0.3789f), new Vector3(-0.8245f, 0.2639f, 0.5005f), // Thumb
+        new Vector3(-0.0526f, 0.9148f, -0.4005f), new Vector3(-0.0328f, 0.6465f, -0.7622f), new Vector3(-0.0187f, 0.4406f, -0.8975f), // Index
+        new Vector3(-0.0928f, 0.8273f, -0.5540f), new Vector3(-0.0372f, 0.2958f, -0.9545f), new Vector3(0.0049f, -0.0649f, -0.9979f), // Mid
+        new Vector3(-0.1545f, 0.8388f, -0.5220f), new Vector3(-0.0764f, 0.3677f, -0.9268f), new Vector3(-0.0122f, 0.0356f, -0.9993f), // Ring
+        new Vector3(-0.1967f, 0.7895f, -0.5813f), new Vector3(-0.0713f, 0.2115f, -0.9748f), new Vector3(0.0393f, -0.2156f, -0.9757f), // Pinky
+    };
+    static readonly Vector3[] SqueezeDirs =
+    {
+        new Vector3(-0.2988f, 0.2988f, -0.9063f), new Vector3(-0.6543f, 0.6544f, -0.3789f), new Vector3(-0.8245f, 0.2639f, 0.5005f), // Thumb
+        new Vector3(-0.0234f, 0.2474f, -0.9686f), new Vector3(0.0768f, -0.7673f, -0.6366f), new Vector3(0.1003f, -0.9918f, -0.0795f), // Index
+        new Vector3(-0.0333f, 0.2965f, -0.9545f), new Vector3(0.0745f, -0.7001f, -0.7101f), new Vector3(0.1055f, -0.9621f, -0.2516f), // Mid
+        new Vector3(-0.0437f, 0.2981f, -0.9535f), new Vector3(0.0934f, -0.6965f, -0.7114f), new Vector3(0.1392f, -0.9883f, 0.0622f), // Ring
+        new Vector3(-0.0848f, 0.5299f, -0.8438f), new Vector3(0.0417f, -0.3750f, -0.9261f), new Vector3(0.1115f, -0.7859f, -0.6083f), // Pinky
+    };
+    // Flashlight root from the wrist joint (Unity m at modelScale 1.00), beam and body-top directions.
+    static readonly Vector3 GripCentre = new Vector3(-0.0442f, 0.1050f, -0.0490f), GripBeam = new Vector3(-1.0000f, 0.0000f, 0.0000f), GripUp = new Vector3(-0.0000f, -1.0000f, 0.0000f);
+    const float LeverOpenDeg = 28;
+open flex {'Index': 20, 'Mid': 30, 'Ring': 28, 'Pinky': 32}
+squeeze flex {'Mid': (69, 62, 31), 'Ring': (69, 62, 49), 'Pinky': (54, 55, 27), 'Index': (72, 65, 35)}
+open depth mm {'Palm': 1.1957221007685754, 'Pinky': 0.8720767816913285, 'Thumb': 1.1283640572316047}
+squeeze depth mm {'Palm': 1.0135926340724428, 'Mid': 0.8569948182925464, 'Ring': 1.4654214622452855, 'Pinky': 1.3762696774676442, 'Thumb': 1.1283640572316047}
+body out 0.0490 thumb above 0.0490

@@ -1,0 +1,3 @@
+RUNNING 2026-12-02T13:44:13.9580820Z
+state=Active over=False panel=False timeScale=1 body=True mover=True frozen=False inputs=True brain=True safe=True
+PASS lees tutorial rewind

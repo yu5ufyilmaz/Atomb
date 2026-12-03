@@ -1,0 +1,24 @@
+RUNNING 2026-12-02T22:33:35.3999296Z
+hierarchy light.parent=PlayerFollowCamera vcamScale=(3.75, 3.75, 3.75) cam=MainCamera camScale=(0.07, 0.07, 0.07) camToVcam=0.004m/0.65°
+a-still-wall: spotAngleFromCenter=9.84° hitDist=1.45m lightInCam=(0.218,-0.298,0.149) on=True
+still 128f: spotAngle min=9.70° max=9.81° maxFrameStep=0.00° beamPitch=[-3.11,-3.01]° beamYaw=[-2.14,-2.03]° beamRelCamMaxFrameStep=0.000° camTurnTotal=0.0°
+b-walk-0: spotAngleFromCenter=0.86° hitDist=9.47m lightInCam=(0.220,-0.310,0.154) on=True
+b-walk-1: spotAngleFromCenter=3.12° hitDist=8.87m lightInCam=(0.221,-0.311,0.154) on=True
+b-walk-2: spotAngleFromCenter=1.43° hitDist=8.22m lightInCam=(0.222,-0.310,0.154) on=True
+b-walk-3: spotAngleFromCenter=1.23° hitDist=7.53m lightInCam=(0.222,-0.309,0.154) on=True
+walk speed=2.00 grounded=True headBob=0.9
+walk 62f: spotAngle min=0.22° max=2.26° maxFrameStep=0.18° beamPitch=[-4.71,-1.83]° beamYaw=[-3.15,-1.27]° beamRelCamMaxFrameStep=0.220° camTurnTotal=0.0°
+sprint speed=5.33 grounded=True
+b-sprint-0: spotAngleFromCenter=2.29° hitDist=3.88m lightInCam=(0.218,-0.298,0.149) on=True
+b-sprint-1: spotAngleFromCenter=3.31° hitDist=3.45m lightInCam=(0.217,-0.296,0.148) on=True
+sprint 61f: spotAngle min=10.15° max=15.34° maxFrameStep=0.84° beamPitch=[-2.48,-0.17]° beamYaw=[-3.76,-1.86]° beamRelCamMaxFrameStep=0.493° camTurnTotal=0.0°
+stopping 62f: spotAngle min=14.39° max=14.51° maxFrameStep=0.01° beamPitch=[-2.46,-2.39]° beamYaw=[-1.86,-1.62]° beamRelCamMaxFrameStep=0.000° camTurnTotal=0.0°
+c-fastturn-0: spotAngleFromCenter=9.02° hitDist=1.95m lightInCam=(0.213,-0.294,0.146) on=True
+c-fastturn-1: spotAngleFromCenter=11.03° hitDist=5.39m lightInCam=(0.212,-0.296,0.147) on=True
+fastturn maxAngle(cam fwd, light fwd)=13.82°
+board activeInteraction=InteractableChalkboard reading=False
+board localPos=0.0000 localRotAngle=0.000 FlashlightOnBoard=1.00
+d-board: spotAngleFromCenter=7.96° hitDist=1.36m lightInCam=(0.059,0.128,-0.351) on=True
+notebook reading=False localPos=0.1070 intensity=800.0
+e-notebook: spotAngleFromCenter=3.41° hitDist=3.26m lightInCam=(0.220,-0.289,0.146) on=True
+PASS flashlight hand sway

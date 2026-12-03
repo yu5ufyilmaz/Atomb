@@ -1,0 +1,7 @@
+MODEL root rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00)
+  DynamoFlashlight localPos=(0.0000, 0.0000, 0.0000) localEuler=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000)
+  Body localPos=(0.0000, 0.0000, 0.0000) localEuler=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) bounds=(0.0368, 0.0618, 0.1212) centre=(0.0000, -0.0021, -0.0017) mats=Flashlight_Body,Flashlight_Metal
+  Bulb localPos=(0.0000, 0.0000, 0.0000) localEuler=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) bounds=(0.0060, 0.0060, 0.0060) centre=(0.0000, 0.0040, 0.0537) mats=Flashlight_Bulb
+  Lens localPos=(0.0000, 0.0000, 0.0000) localEuler=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) bounds=(0.0206, 0.0206, 0.0013) centre=(0.0000, 0.0040, 0.0572) mats=Flashlight_Glass
+  Lever localPos=(0.0000, -0.0305, 0.0400) localEuler=(342.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) bounds=(0.0190, 0.0355, 0.0890) centre=(0.0000, -0.0451, -0.0005) mats=Flashlight_Metal
+  LightPoint localPos=(0.0000, 0.0040, 0.0600) localEuler=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000)

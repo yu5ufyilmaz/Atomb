@@ -58,7 +58,7 @@ public class GuderianAI : MonoBehaviour
     public float lockedDoorBreachTime = 5.0f;
     public float walkSpeed = 2.5f;
     public float doorAnimationDelay = 1.0f;
-    public float naturalWalkSpeed = 1.33f; // Yürüyüş klibinin 1x hızda kaymadan gittiği hız (m/s)
+    public float naturalWalkSpeed = 1.23f; // Yürüyüş klibinin 1x hızda kaymadan gittiği hız (m/s)
     public float maxWalkRate = 1.5f;
     public float walkAcceleration = 3f;
     public float speedDampTime = 0.1f;
@@ -67,7 +67,7 @@ public class GuderianAI : MonoBehaviour
     public float stopAngle = 60f; // yöne bu açıdan uzakken yerinde döner
     private const float ArriveDistance = 0.05f; // bu kadar kalınca durmuş sayılır
     private float currentSpeed; // Update'in sürdüğü gövde hızı (m/s)
-    public float[] stepContactTimes = { 0.25f, 0.725f }; // AdamWalk döngüsünde sol/sağ ayağın yere değdiği faz (0-1)
+    public float[] stepContactTimes = { 0.258f, 0.758f }; // AdamWalk döngüsünde sol/sağ ayağın yere değdiği faz (0-1)
 
     [Header("Jumpscare Ayarları")]
     public float jumpscareDistance = 1.0f;

@@ -1,0 +1,32 @@
+scene=scn_LaboratorySynthesis root=(-8.19, 0.76, -2.09) baseOffset=1 spawnYOffset=1 model=Guderian_Model modelLocalY=-1 modelScale=0.264
+cm, zemine göre (+ yukarıda, - gömülü); sole = deri ağının en alt noktası
+Walking (Assets/Animations/Adam/Walking.fbx) length=1.0333 rootDriftCm=0
+  sole min=-10.0635 mean=-0.8554 max=1.6712
+  LeftFoot min=10.0595 mean=14.2967 max=25.0884
+  RightFoot min=10.2927 mean=14.7455 max=24.6517
+  LeftToes min=4.0245 mean=7.6256 max=18.941
+  RightToes min=3.7813 mean=7.837 max=15.1272
+LookingAround (Assets/Animations/Adam/Looking Around.fbx) length=6.0667 rootDriftCm=0
+  sole min=-0.926 mean=0.2839 max=1.4158
+  LeftFoot min=10.3891 mean=11.4765 max=14.434
+  RightFoot min=10.2849 mean=10.8077 max=12.0037
+  LeftToes min=4.4721 mean=5.1728 max=6.2939
+  RightToes min=4.2774 mean=4.8942 max=6.2523
+Guderian_HeavyWalk (Assets/Animations/Guderian/Guderian_HeavyWalk.fbx) length=1.25 rootDriftCm=0
+  sole min=-3.3847 mean=-0.755 max=1.2999
+  LeftFoot min=9.9847 mean=14.5375 max=24.9929
+  RightFoot min=10.003 mean=14.544 max=24.76
+  LeftToes min=4.0451 mean=7.872 max=17.9306
+  RightToes min=4.0874 mean=7.858 max=18.0388
+Guderian_Idle (Assets/Animations/Guderian/Guderian_Idle.fbx) length=5.5 rootDriftCm=0
+  sole min=-0.3152 mean=0.0281 max=0.3681
+  LeftFoot min=10.3895 mean=10.4813 max=10.5724
+  RightFoot min=10.3899 mean=10.4813 max=10.5726
+  LeftToes min=4.5429 mean=4.6354 max=4.726
+  RightToes min=4.4988 mean=4.5909 max=4.6815
+points: name navY floorY nav-floor(cm) floorHit
+  Office_Room_Area/Guderian_Patrol_1 0.1243 0.0956 2.8684 SM_ScienceInstitute
+  Office_Room_Area/Guderian_Patrol_1 (1) 0.1243 0.0956 2.8684 SM_ScienceInstitute
+  Office_Room_Area/Guderian_Patrol_1 (2) 0.1445 0.0956 4.8838 SM_ScienceInstitute
+  Office_Room_Area/Guderian_Patrol_1 (3) 0.551 0.502 4.8988 SM_LibraryHeight
+  Office_Room_Area/Guderian_Inside_Pos 0.1243 0.0956 2.8684 SM_ScienceInstitute

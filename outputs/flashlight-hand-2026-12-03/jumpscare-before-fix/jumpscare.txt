@@ -1,0 +1,27 @@
+RUNNING 2026-12-03T05:59:27.9715867Z
+intro: model=False light=False raise=0.00 over=False energy=100.0 playerSkinsVisible=6 brain=True
+intro frames=854 flashlightVisibleOrLit=0 started=True
+lees before: model=True light=True raise=1.00 over=False energy=97.0 playerSkinsVisible=6 brain=True
+lees 0.4s: model=False light=True raise=0.00 over=True energy=95.4 playerSkinsVisible=6 brain=False
+lees 1.5s: model=False light=True raise=0.00 over=True energy=92.4 playerSkinsVisible=3 brain=False
+lees 3.0s: model=False light=True raise=0.00 over=True energy=87.8 playerSkinsVisible=3 brain=False
+lees jumpscare frames=181 flashlightVisibleOrLit=181
+lees after rewind: model=True light=True raise=1.00 over=False energy=79.4 playerSkinsVisible=6 brain=True
+guderian before: model=True light=True raise=1.00 over=False energy=95.5 playerSkinsVisible=6 brain=True
+guderian binding Cinemachine Track: MainCamera (CinemachineBrain)
+guderian binding Activation Track: Guderian_Dummy (GameObject) active=False
+guderian binding Animation Track: Guderian_Dummy (Animator)
+guderian binding Animation Track (1): PlayerFollowCamera_JS (Animator)
+guderian binding Activation Track (1): Geometry (GameObject) active=True
+guderian binding Activation Track (2): BlackBar (GameObject) active=False
+guderian binding Animation Track (2): BlackBar (Animator)
+guderian binding Audio Track: Guderian_Dummy (AudioSource)
+guderian binding Activation Track (3): ImpactFrame (GameObject) active=False
+guderian binding Audio Track (Foley): Guderian_Dummy (AudioSource)
+guderian binding Audio Track (Steps): Guderian_Dummy (AudioSource)
+guderian 0.5s: model=True light=True raise=1.00 over=True energy=93.1 playerSkinsVisible=9 brain=True
+guderian 2.0s: model=True light=True raise=1.00 over=True energy=88.6 playerSkinsVisible=9 brain=True
+guderian 4.5s: model=True light=True raise=1.00 over=True energy=81.1 playerSkinsVisible=9 brain=True
+guderian jumpscare frames=437 flashlightVisibleOrLit=437
+guderian after: model=True light=True raise=1.00 over=False energy=56.9 playerSkinsVisible=0 brain=False timeScale=1
+DONE
