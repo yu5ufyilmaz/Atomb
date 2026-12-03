@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-public enum SpeechChannel { Auto, Inner, Megaphone }      // Auto: tabloda boş; çağıranın ipucu kullanılır
+public enum SpeechChannel { Auto, Inner, Megaphone, Mother } // Auto: tabloda boş; çağıranın ipucu kullanılır
 public enum SpeechOverlap { Default, Wait, Cut, Overlap } // Default: megafon Cut, iç ses Wait
 public enum SpeechDecision { Play, PlayAndStopOther, Queue, ReplaceSame, Ignore }
 

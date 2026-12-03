@@ -23,7 +23,7 @@ public sealed class ContentWorkbookFile
 {
     public static readonly string[] Names = { "Metinler", "Diyaloglar", "Altyazilar", "Baglantilar", "Kontroller", "Kilavuz", "Sesler" };
     // Sıra SpeechChannel / SpeechOverlap enum değerleriyle aynıdır; boş hücre Auto / Default.
-    public static readonly string[] Channels = { "", "iç ses", "megafon" };
+    public static readonly string[] Channels = { "", "iç ses", "megafon", "anne" };
     public static readonly string[] Overlaps = { "", "bekle", "kes", "üst üste" };
     public static readonly string[] VoiceStates = { "yok", "geçici", "kayıtlı", "onaylı" };
     public static readonly string[][] Headers = {
@@ -88,7 +88,7 @@ public sealed class ContentWorkbookFile
         Each("Diyaloglar", (r, line) => {
             string id = ContentSheet.Cell(r, 0);
             if (!Regex.IsMatch(id, @"^[A-Za-z_][A-Za-z0-9_]*$") || !dialogues.Add(id)) Error("Diyaloglar", line, "boş/geçersiz veya yinelenen diyalog kodu: " + id);
-            if (!Channels.Contains(ContentSheet.Cell(r, 3))) Error("Diyaloglar", line, "Kanal boş, megafon veya iç ses olmalı: " + ContentSheet.Cell(r, 3));
+            if (!Channels.Contains(ContentSheet.Cell(r, 3))) Error("Diyaloglar", line, "Kanal boş, megafon, iç ses veya anne olmalı: " + ContentSheet.Cell(r, 3));
             if (!Overlaps.Contains(ContentSheet.Cell(r, 4))) Error("Diyaloglar", line, "Çakışma boş, bekle, kes veya üst üste olmalı: " + ContentSheet.Cell(r, 4));
         });
         // Sesler oyuna aktarılmaz; yalnız takip. Disk karşılaştırması Unity tarafında (ContentWorkbookProject.CheckVoiceFiles).

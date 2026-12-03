@@ -42,6 +42,7 @@ public class SpeechDirector : MonoBehaviour
 
     static bool Voiced(Slot slot) => slot.active != null && slot.active.clip != null;
     static Line Speaking(Slot slot) => slot.fade < 0 ? slot.active : null;
+    // shortcut: mother shares the inner slot (2D, dry, inner subtitle row) until she gets her own treatment.
     Slot SlotOf(SpeechChannel channel) => channel == SpeechChannel.Megaphone ? megaphone : inner;
     Slot Other(Slot slot) => slot == megaphone ? inner : megaphone;
 

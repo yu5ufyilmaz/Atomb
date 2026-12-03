@@ -43,7 +43,44 @@ public static class TutorialPlayChecks
         SaveManager.Instance.sessionOnly = true; // the real New Game path and the quit autosave must not touch the user's save
         // A run stopped mid-click leaves a temporary input settings object behind; start from the project asset.
         if (EditorBuildSettings.TryGetConfigObject("com.unity.input.settings", out InputSettings projectInput)) InputSystem.settings = projectInput;
+        speakers.Clear();
+        ResearchPuzzleTrial.Active.StartCoroutine(WatchSpeakers());
         ResearchPuzzleTrial.Active.StartCoroutine(Flow());
+    }
+
+    // Kanıt: hangi replik hangi altyazı satırında, hangi kanalla, ne zaman göründü (satır 0 megafon, 1 iç ses/anne).
+    private sealed class Seen { public int row; public SpeechChannel channel; public float first, last; }
+    private static readonly Dictionary<string, Seen> speakers = new Dictionary<string, Seen>();
+    private static IEnumerator WatchSpeakers()
+    {
+        while (true)
+        {
+            var subtitles = GlobalSubtitleManager.Instance;
+            if (subtitles != null)
+            {
+                var entries = Field<SubtitleEntry[]>(subtitles, "lineEntries");
+                for (int row = 0; row < entries.Length; row++)
+                {
+                    var entry = entries[row]; if (entry == null) continue;
+                    if (!speakers.TryGetValue(entry.id, out var seen)) speakers[entry.id] = seen = new Seen { row = row, channel = entry.channel, first = Time.realtimeSinceStartup };
+                    seen.last = Time.realtimeSinceStartup;
+                }
+            }
+            yield return null;
+        }
+    }
+
+    private static void ReportSpeakers()
+    {
+        bool Shown(string prefix, int row, SpeechChannel channel) => speakers.Any(p => p.Key.StartsWith(prefix) && p.Value.row == row && p.Value.channel == channel);
+        Debug.Log("TUTORIAL SPEAKERS: " + string.Join(", ", speakers.OrderBy(p => p.Value.first).Select(p => $"{p.Key}[row {p.Value.row}, {p.Value.channel}]")));
+        Require(Shown("megaphone_", 0, SpeechChannel.Megaphone) && Shown("thought_", 1, SpeechChannel.Inner) && Shown("mother_", 1, SpeechChannel.Mother),
+            "Megafon, iç ses ve anne replikleri beklenen satır/kanalda görünmedi.");
+        speakers.TryGetValue(InGameMenuController.IntroMegaphoneID, out var intro); speakers.TryGetValue(InGameMenuController.IntroThoughtID, out var introThought);
+        speakers.TryGetValue("megaphone_book_0", out var book);
+        Require(intro != null && introThought != null && book != null && intro.last <= introThought.first + .1f && introThought.last <= book.first,
+            "Intro replikleri sırayla oynamadı veya ilk kitap repliğiyle çakıştı.");
+        Debug.Log($"TUTORIAL SPEAKERS PASS: intro megaphone {intro.first:F1}-{intro.last:F1}s, intro thought {introThought.first:F1}-{introThought.last:F1}s, first book line at {book.first:F1}s (gap {book.first - introThought.last:F1}s).");
     }
 
     private static IEnumerator Flow()
@@ -93,7 +130,7 @@ public static class TutorialPlayChecks
         var sampleBook = lesson.sampleBook; var subtitles = GlobalSubtitleManager.Instance;
         Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases();
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null && Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ", "Hedefler sekmesi rehberi");
-        yield return WaitFor(() => subtitles.CurrentID == "thought_notebook_look_0", "Defterin Hedefler sayfası altyazısı", 10);
+        yield return WaitFor(() => subtitles.CurrentID == "megaphone_notebook_look_0", "Defterin Hedefler sayfası altyazısı", 10);
         yield return new WaitForSeconds(1.2f);
         Capture("2-notebook-look-guide"); yield return null;
         Require(!lesson.notebookStep.HasTriggered && !lesson.flashlightStep.HasTriggered, "Hedefler sayfasına bakılmadan defter adımı geçti.");
@@ -138,7 +175,7 @@ public static class TutorialPlayChecks
         Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(chalkboard.gameObject), "Numune alınmadan tahta açılabiliyor.");
         RequireAllowed(sampleBook.gameObject);
         Require(sampleBook.emissionIntensity > 0, "Numune kitabı yanıp sönmüyor (ışık kapalı).");
-        yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "thought_sample_0", "Kütüphane kitabı altyazısı", 20);
+        yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "megaphone_sample_0", "Kütüphane kitabı altyazısı", 20);
         var partBook = typeof(NotebookWorkspaceController).GetMethod("PartBook", BindingFlags.Static | BindingFlags.NonPublic);
         string sampleWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID });
         string deviceWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Meter, ChalkboardTutorial.QuestID });
@@ -511,26 +548,28 @@ public static class TutorialPlayChecks
         yield return WaitFor(() => !manager.IsRunning, "Şalter sonrası eğitim tamamlanması");
         Require(!PlayerInteraction.Instance.isTutorialMode && BreakerBox.Instance.isSystemActive && PressureSystemManager.Instance.isSystemActive,
             "Eğitim bittiğinde normal oynanış açılmadı.");
-        // 28 Nov: the closing thought survives the tutorial root being disabled and plays both lines to the end.
-        Require(subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID, "Eğitim sonu düşüncesi gösterilmedi: " + subtitles.CurrentID);
-        var endLines = subtitles.database.GetEntry(ChalkboardTutorial.EndSubtitleID).segments;
-        Require(endLines.Count == 2, "Eğitim sonu düşüncesi iki satır değil.");
-        var endSeen = new List<string>(); float endStart = Time.realtimeSinceStartup;
-        while (subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID && Time.realtimeSinceStartup - endStart < 30)
+        // 3 Dec: the megaphone closes the tutorial, the inner voice follows it; both survive the tutorial root being disabled.
+        Require(subtitles.CurrentID == ChalkboardTutorial.EndSubtitleID, "Eğitim sonu megafon repliği gösterilmedi: " + subtitles.CurrentID);
+        string[] endIDs = { ChalkboardTutorial.EndSubtitleID, ChalkboardTutorial.EndThoughtID };
+        var endLines = endIDs.SelectMany(id => subtitles.database.GetEntry(id).segments).ToArray();
+        var endSeen = new List<string>(); var endKeys = new HashSet<string>(); float endStart = Time.realtimeSinceStartup;
+        while (endIDs.Contains(subtitles.CurrentID) && Time.realtimeSinceStartup - endStart < 40)
         {
-            int line = Field<int[]>(subtitles, "lineSegments")[1]; // iç ses satırı
-            if (line == endSeen.Count)
+            string id = subtitles.CurrentID;
+            int line = Field<int[]>(subtitles, "lineSegments")[id == ChalkboardTutorial.EndSubtitleID ? 0 : 1]; // megafon üst, iç ses alt satır
+            if (endKeys.Add(id + "#" + line))
             {
                 yield return new WaitForSeconds(.5f);
-                Require(subtitles.subtitlePanel.activeInHierarchy && !string.IsNullOrWhiteSpace(subtitles.subtitleText.text), "Eğitim sonu satırı ekranda değil: " + (line + 1));
-                endSeen.Add(subtitles.subtitleText.text);
-                Capture("6-tutorial-end-line" + (line + 1));
+                Require(subtitles.subtitlePanel.activeInHierarchy && !string.IsNullOrWhiteSpace(subtitles.subtitleText.text), $"Eğitim sonu satırı ekranda değil: {id} {line + 1}");
+                endSeen.Add(id + ": " + subtitles.subtitleText.text);
+                Capture("6-tutorial-end-" + id + "-" + (line + 1));
             }
             yield return null;
         }
         float endShown = Time.realtimeSinceStartup - endStart;
-        Require(endSeen.Count == 2 && endShown >= endLines.Sum(s => s.duration) - .5f, $"Eğitim sonu düşüncesi yarıda kesildi ({endSeen.Count} satır, {endShown:F1} sn).");
-        Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
+        Require(endSeen.Count == endLines.Length && endShown >= endLines.Sum(l => l.duration) - 1, $"Eğitim sonu replikleri yarıda kesildi ({endSeen.Count}/{endLines.Length} satır, {endShown:F1} sn).");
+        Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial megaphone then thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
+        ReportSpeakers();
         Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → parts built with the pano open → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
     }
 

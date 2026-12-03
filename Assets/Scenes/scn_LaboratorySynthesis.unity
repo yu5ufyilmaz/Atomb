@@ -46355,10 +46355,6 @@ MonoBehaviour:
   putDownTime: 14.35
   pickUpBlend: 0.3
   putDownBlend: 0.6
-  tipOut: 0.025
-  tipPastFingers: 0.015
-  knuckleSide: 0.016
-  knuckleLift: 0.006
 --- !u!4 &652494992
 Transform:
   m_ObjectHideFlags: 0
@@ -98711,14 +98707,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_sample_0
+  subtitleID: megaphone_sample_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_sample_1
-  - thought_sample_2
+  - megaphone_sample_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &1370255313
@@ -112281,6 +112277,16 @@ MonoBehaviour:
   lockedDoorBreachTime: 5
   walkSpeed: 1.75
   doorAnimationDelay: 1
+  naturalWalkSpeed: 1.23
+  maxWalkRate: 1.5
+  walkAcceleration: 3
+  speedDampTime: 0.1
+  turnSpeed: 180
+  fullSpeedAngle: 20
+  stopAngle: 60
+  stepContactTimes:
+  - 0.258
+  - 0.758
   jumpscareDistance: 1
   lookAtDoorThreshold: 60
   spawnYOffset: 1
@@ -112302,6 +112308,7 @@ MonoBehaviour:
   debugBreachProgress: 0
   debugApproachProgress: 0
   debugCooldown: 0
+  debugFootstepCount: 0
   guderianJumpscareProfile:
     duration: 2.5
     enemyEyeHeightOffset: 0.5
@@ -138854,14 +138861,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_notebook_look_0
+  subtitleID: megaphone_notebook_look_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_notebook_look_1
-  - thought_notebook_look_2
+  - megaphone_notebook_look_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &1946589963
@@ -156126,7 +156133,6 @@ Transform:
   - {fileID: 2900000017}
   - {fileID: 2900000024}
   - {fileID: 2900000031}
-  - {fileID: 2900000038}
   - {fileID: 2900000045}
   - {fileID: 2900000052}
   - {fileID: 2900000059}
@@ -156241,14 +156247,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_book_0
+  subtitleID: megaphone_book_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_book_1
-  - thought_book_2
+  - megaphone_book_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000008
@@ -156362,7 +156368,7 @@ MonoBehaviour:
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
-  - thought_collect_1
+  - megaphone_collect_1
   - thought_collect_2
   reminderDelay: 30
   requiredWithoutVoice: 1
@@ -156471,14 +156477,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_leave_book_0
+  subtitleID: megaphone_leave_book_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_leave_book_1
-  - thought_leave_book_2
+  - megaphone_leave_book_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000022
@@ -156586,14 +156592,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_board_0
+  subtitleID: megaphone_board_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_board_1
-  - thought_board_2
+  - megaphone_board_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000029
@@ -156701,14 +156707,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_pin_0
+  subtitleID: megaphone_pin_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_pin_1
-  - thought_pin_2
+  - megaphone_pin_2
   reminderDelay: 30
   requiredWithoutVoice: 1
 --- !u!114 &2900000036
@@ -156725,121 +156731,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChalkboardTutorialCondition
   lesson: {fileID: 1006456097}
   context: 4
---- !u!1 &2900000037
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2900000038}
-  - component: {fileID: 2900000039}
-  - component: {fileID: 2900000040}
-  - component: {fileID: 2900000041}
-  - component: {fileID: 2900000043}
-  - component: {fileID: 2900000042}
-  m_Layer: 0
-  m_Name: clear_board
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2900000038
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2900000001}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2900000039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2350ebc7d48054446bec7126651cd467, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
-  requireAllConditions: 1
-  triggerOnlyOnce: 1
---- !u!114 &2900000040
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
-  requireTriggered: 1
---- !u!114 &2900000041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 2080874728}
-  requireTriggered: 0
---- !u!114 &2900000042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 942e52852a30b8d4981b66bc52f37d43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogAction
-  delay: 0
-  subtitleID: thought_clear_board_0
-  dialogClip: {fileID: 0}
-  audioSource: {fileID: 0}
-  followConditions: 1
-  contextOwner: {fileID: 248469711}
-  reminderSubtitleIDs:
-  - thought_clear_board_1
-  - thought_clear_board_2
-  reminderDelay: 10
-  requiredWithoutVoice: 1
---- !u!114 &2900000043
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2900000037}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90da6f6e897e41afb104745c53b9730d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChalkboardTutorialCondition
-  lesson: {fileID: 1006456097}
-  context: 5
 --- !u!1 &2900000044
 GameObject:
   m_ObjectHideFlags: 0
@@ -156931,14 +156822,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_build_0
+  subtitleID: megaphone_build_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_build_1
-  - thought_build_2
+  - megaphone_build_2
   reminderDelay: 30
   requiredWithoutVoice: 1
 --- !u!114 &2900000050
@@ -157046,14 +156937,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_store_0
+  subtitleID: megaphone_store_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_store_1
-  - thought_store_2
+  - megaphone_store_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000057
@@ -157161,14 +157052,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_leave_board_0
+  subtitleID: megaphone_leave_board_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_leave_board_1
-  - thought_leave_board_2
+  - megaphone_leave_board_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000064
@@ -157275,14 +157166,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_lock_0
+  subtitleID: mother_lock_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_lock_1
-  - thought_lock_2
+  - mother_lock_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000071
@@ -157375,14 +157266,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_hide_0
+  subtitleID: mother_hide_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_hide_1
-  - thought_hide_2
+  - mother_hide_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000077
@@ -157475,14 +157366,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_wait_hidden_0
+  subtitleID: mother_wait_hidden_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_wait_hidden_1
-  - thought_wait_hidden_2
+  - mother_wait_hidden_2
   reminderDelay: 30
   requiredWithoutVoice: 1
 --- !u!1 &2900000083
@@ -157575,14 +157466,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_leave_hiding_0
+  subtitleID: mother_leave_hiding_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_leave_hiding_1
-  - thought_leave_hiding_2
+  - mother_leave_hiding_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000089
@@ -157675,14 +157566,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_notice_lees_0
+  subtitleID: mother_notice_lees_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_notice_lees_1
-  - thought_notice_lees_2
+  - mother_notice_lees_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000095
@@ -157775,14 +157666,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_avoid_lees_0
+  subtitleID: mother_avoid_lees_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_avoid_lees_1
-  - thought_avoid_lees_2
+  - mother_avoid_lees_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000101
@@ -157876,14 +157767,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_turing_0
+  subtitleID: megaphone_turing_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_turing_1
-  - thought_turing_2
+  - megaphone_turing_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000107
@@ -157991,14 +157882,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_insert_0
+  subtitleID: megaphone_insert_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_insert_1
-  - thought_insert_2
+  - megaphone_insert_2
   reminderDelay: 30
   requiredWithoutVoice: 1
 --- !u!114 &2900000114
@@ -158106,14 +157997,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_reader_0
+  subtitleID: megaphone_reader_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_reader_1
-  - thought_reader_2
+  - megaphone_reader_2
   reminderDelay: 30
   requiredWithoutVoice: 1
 --- !u!114 &2900000121
@@ -158221,14 +158112,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_confirm_0
+  subtitleID: megaphone_confirm_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_confirm_1
-  - thought_confirm_2
+  - megaphone_confirm_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000128
@@ -158336,14 +158227,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_retry_measurement_0
+  subtitleID: megaphone_retry_measurement_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_retry_measurement_1
-  - thought_retry_measurement_2
+  - megaphone_retry_measurement_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000135
@@ -158450,14 +158341,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_valve_room_0
+  subtitleID: megaphone_valve_room_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_valve_room_1
-  - thought_valve_room_2
+  - megaphone_valve_room_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!1 &2900000142
@@ -158551,14 +158442,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_valve_0
+  subtitleID: megaphone_valve_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_valve_1
-  - thought_valve_2
+  - megaphone_valve_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000148
@@ -158666,14 +158557,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_leave_valve_0
+  subtitleID: megaphone_leave_valve_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_leave_valve_1
-  - thought_leave_valve_2
+  - megaphone_leave_valve_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000155
@@ -158781,14 +158672,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_wait_power_0
+  subtitleID: megaphone_wait_power_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
-  reminderSubtitleIDs:
-  - thought_wait_power_1
-  - thought_wait_power_2
+  reminderSubtitleIDs: []
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000162
@@ -158896,14 +158785,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogAction
   delay: 0
-  subtitleID: thought_breaker_0
+  subtitleID: megaphone_breaker_0
   dialogClip: {fileID: 0}
   audioSource: {fileID: 0}
   followConditions: 1
   contextOwner: {fileID: 248469711}
   reminderSubtitleIDs:
   - thought_breaker_1
-  - thought_breaker_2
+  - megaphone_breaker_2
   reminderDelay: 10
   requiredWithoutVoice: 1
 --- !u!114 &2900000169
@@ -166836,7 +166725,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntroHandClearance
   reachStart: 6.9
   reachEnd: 7.9
-  rimHeight: 1.37
 --- !u!1 &919132149087384592
 GameObject:
   m_ObjectHideFlags: 0

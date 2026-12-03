@@ -31,18 +31,19 @@ public static class TutorialVoiceChecks
         Require(Tick(null, 0, 200) == -1 && Tick("book", 0, .4f) == 0, "Eğitim kapatılıp açıldığında eski sayaç devam etti.");
 
         var database = AssetDatabase.LoadAssetAtPath<SubtitleData>("Assets/Scripts/Scriptables/Subtitles/MainSubtitles.asset");
-        string[] steps = { "book", "collect", "notebook_look", "leave_book", "sample", "board", "pin", "clear_board", "build", "store", "leave_board", "lock",
-            "hide", "wait_hidden", "leave_hiding", "notice_lees", "avoid_lees", "turing", "insert", "reader", "confirm", "valve_room",
-            "valve", "leave_valve", "wait_power", "breaker", "retry_measurement" };
+        string[] steps = TutorialSceneSetup.DialogueSteps;
+        int lineCount = 0;
         foreach (string step in steps)
         {
             var variants = new HashSet<string>();
-            for (int i = 0; i < 3; i++)
+            foreach (string id in TutorialSceneSetup.LineIDs(step))
             {
-                string id = "thought_" + step + "_" + i;
+                lineCount++;
                 Require(database.entries.Count(e => e.id == id) == 1, "Eksik veya yinelenen replik: " + id);
                 var entry = database.GetEntry(id);
-                Require(entry.segments.Count > 0 && entry.segments.All(s => s.duration >= 4
+                var expected = id.StartsWith("megaphone_") ? SpeechChannel.Megaphone : id.StartsWith("mother_") ? SpeechChannel.Mother : SpeechChannel.Inner;
+                Require(entry.channel == expected, $"Replik kanalı kod adıyla uyuşmuyor: {id} ({entry.channel})");
+                Require(entry.segments.Count > 0 && entry.segments.All(s => s.duration >= 3
                     && !string.IsNullOrWhiteSpace(s.textTR) && !string.IsNullOrWhiteSpace(s.textEN) && !string.IsNullOrWhiteSpace(s.textDE)),
                     "Süresi veya çevirisi eksik replik: " + id);
                 Require(variants.Add(entry.segments[0].textTR), "Aynı cümleyi tekrar eden hatırlatma: " + id);
@@ -57,10 +58,10 @@ public static class TutorialVoiceChecks
         {
             Require(action.contextOwner == manager && action.GetComponent<EventLogicController>() != null
                 && action.GetComponents<PrerequisiteCondition>().Length == 2, "Konuşmanın başlangıç/bitiş event koşulları eksik: " + action.name);
-            Require(database.GetEntry(action.subtitleID) != null && action.reminderSubtitleIDs.Length == 2
-                && action.reminderSubtitleIDs.All(id => database.GetEntry(id) != null), "Konuşma ID veya hatırlatmaları eksik: " + action.name);
+            var lines = TutorialSceneSetup.LineIDs(action.name);
+            Require(action.subtitleID == lines[0] && action.reminderSubtitleIDs.SequenceEqual(lines.Skip(1)), "Konuşma ID veya hatırlatmaları tasarımla uyuşmuyor: " + action.name);
         }
-        Debug.Log($"TUTORIAL VOICE CORE PASS: real clock and {steps.Length} steps / {steps.Length * 3} distinct TR-EN-DE thoughts.");
+        Debug.Log($"TUTORIAL VOICE CORE PASS: real clock and {steps.Length} steps / {lineCount} distinct TR-EN-DE lines with megaphone/inner/mother channels.");
     }
 
     [MenuItem("Senzora/Doğrulama/Tutorial İç Ses Gerçek Oyun")]

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class ChalkboardTutorial
 {
     private const string ToBoard = "TAHTAYA SÜRÜKLE";
-    public const string FamiliesSubtitleID = "thought_device_families_0", WrongFamilySubtitleID = "thought_wrong_family_0";
+    public const string FamiliesSubtitleID = "megaphone_device_families_0", WrongFamilySubtitleID = "megaphone_wrong_family_0";
     private float nextGuidePoll;
     private bool familiesTold;
     private DraggableFormula warnedPart;
@@ -49,7 +49,13 @@ public sealed partial class ChalkboardTutorial
         var wrong = parts.FirstOrDefault(p => p.formulaData != null && System.Array.IndexOf(chain, p.formulaData.itemID) < 0);
         if (wrong != null)
         {
-            if (wrong != warnedPart) { warnedPart = wrong; GlobalSubtitleManager.Instance?.Show(WrongFamilySubtitleID, required: true); }
+            if (wrong != warnedPart)
+            {
+                warnedPart = wrong;
+                // Megafon kendi yuvasında sıraya girer; uyarı konuşan repliğin (ör. aile açıklaması) bitmesini beklemesin.
+                SpeechDirector.Instance?.Stop(SpeechDirector.Instance.CurrentID);
+                GlobalSubtitleManager.Instance?.Show(WrongFamilySubtitleID, required: true);
+            }
             Mark(workspace, wrong.transform.position, "YANLIŞ TÜR: SAĞ TIKLA KALDIR");
             return;
         }

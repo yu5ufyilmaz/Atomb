@@ -2,7 +2,7 @@
 
 Sahne: `Assets/Scenes/scn_LaboratorySynthesis.unity`.
 
-`TutorialSequence` altındaki mevcut eventler ilerlemeyi, whitelist'i, kamera ve düşman aksiyonlarını yönetir. `Konuşma Eventleri` altındaki 25 event konuşmaları yönetir. Çalışma zamanında `TutorialManager` tarafından event diyaloglarının yerine geçen ayrı bir anlatıcı bulunmaz.
+`TutorialSequence` altındaki mevcut eventler ilerlemeyi, whitelist'i, kamera ve düşman aksiyonlarını yönetir. `Konuşma Eventleri` altındaki 26 event konuşmaları yönetir. Çalışma zamanında `TutorialManager` tarafından event diyaloglarının yerine geçen ayrı bir anlatıcı bulunmaz.
 
 Her konuşma düğümünde:
 
@@ -10,6 +10,8 @@ Her konuşma düğümünde:
 - İlk `PrerequisiteCondition` konuşmanın başlayacağı eventi, ikincisi biteceği eventi seçer. `Require Triggered` kapalıyken eventin henüz tetiklenmemiş olması gerekir.
 - Gereken düğümlerde `ChalkboardTutorialCondition` kitabın, kartların, tahtanın veya ölçüm okuyucusunun canlı durumunu gözler. Diyalog metni veya event sırası bu bileşende tutulmaz.
 - `DialogAction`: giriş için `Subtitle ID`, farklı hatırlatmalar için `Reminder Subtitle IDs`, bekleme için `Reminder Delay`. Kayıtlar ve çeviriler `MainSubtitles.asset` içindedir. `Follow Conditions` kapalıyken önceki tek seferlik diyalog davranışı sürer; açıkken eventin AND/OR koşulları yeniden değerlendirilir. Bu özellik tutorial dışındaki eventlerde de kullanılabilir.
+
+Üç konuşan var: megafon (oyuncuyu yönlendirir, "Doktor" der; üst altyazı satırı, kayıt gelirse hoparlör filtreli), iç ses (birinci tekil şahıs, ipucu) ve anne (kapı, dolap ve Lees bölümünde megafonun yerine; "Johan" der). Kod adı konuşanı gösterir: `megaphone_*`, `thought_*`, `mother_*`; sondaki sayı kademedir (0 giriş, 1 ve 2 hatırlatma). Kanal `GameContent.xlsx` Diyaloglar sekmesinde `megafon` / `iç ses` / `anne` olarak yazılır; anne şimdilik iç sesin yuvasını ve altyazı satırını kullanır. Hiçbir replik tuş veya buton adı söylemez. Adım başına konuşan sırası `TutorialSceneSetup.LineIDs` içindedir; tam liste `docs/SeslendirmeAkisi-2026-12-03.md` bölüm 6.
 
 Her aksiyon kendi konuşma geçmişini tutar. Kitabı kapatıp açmak veya aynı tutorial oturumunu kapatıp açmak giriş repliğini tekrar oynatmaz. Yeni araştırma oturumu geçmişi sıfırlar. Koşulun kaybolması yalnızca o aksiyona ait konuşmayı durdurur; başka konuşmalar ve duraklama sırasında hatırlatma sayacı işlemez. İlerleme, hatırlatma beklemesini yeniler. Eski, çakışan tutorial `DialogAction` bileşenleri sahnede kapalı tutulur; diğer aksiyonlar korunur.
 

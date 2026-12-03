@@ -28,7 +28,7 @@ public sealed partial class ChalkboardTutorial
         doorFocus.waitUntilInput = false;
         doorFocus.autoReleaseTime = float.MaxValue;
         doorFocus.Execute();
-        GlobalSubtitleManager.Instance?.Show("thought_close_door_0", required: true);
+        GlobalSubtitleManager.Instance?.Show("megaphone_close_door_0", required: true);
         ControlsUIManager.Instance?.ShowMachineUI(ControlsUIManager.MachineType.DoorLesson);
         // Kapı kanadı isabet alanının dışında kalabilir; ders tıklamayı raycast'e bırakmaz.
         while (officeDoor.isOpen)

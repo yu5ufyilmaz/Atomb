@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class ChalkboardTutorial
 {
     private const float TargetLookSeconds = 2;
-    public const string FlashlightSubtitleID = "thought_flashlight_0";
+    public const string FlashlightSubtitleID = "megaphone_flashlight_0";
     private float targetSeenFor;
     private bool flashlightStarted;
     private LookAction flashlightFocus;

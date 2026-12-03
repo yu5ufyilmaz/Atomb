@@ -5526,384 +5526,379 @@
             "text": "Synthesis complete. If I enter the code from the board into the Turing machine, the lock will open."
         },
         {
-            "key": "subtitle.thought_book_0.0",
+            "key": "subtitle.megaphone_intro_0.0",
             "source": "",
-            "text": "That book on the desk... Maybe it can tell us what happened here."
+            "text": "Doctor... Wake up!"
+        },
+        {
+            "key": "subtitle.megaphone_intro_0.1",
+            "source": "",
+            "text": "Wake up, Doctor Senekas. Get to work."
+        },
+        {
+            "key": "subtitle.thought_intro_0.0",
+            "source": "",
+            "text": "I ran from Germany... from my family... from the dark itself."
+        },
+        {
+            "key": "subtitle.thought_intro_0.1",
+            "source": "",
+            "text": "But sleep never followed me to America."
+        },
+        {
+            "key": "subtitle.megaphone_book_0.0",
+            "source": "",
+            "text": "Instead of sitting there doing nothing, open the book in front of you, Doctor. It tells you what to do."
         },
         {
             "key": "subtitle.thought_book_1.0",
             "source": "",
-            "text": "I'm still thinking about that book. Aren't you curious?"
+            "text": "The handbook on the desk... It should tell me what I need to do."
         },
         {
-            "key": "subtitle.thought_book_2.0",
+            "key": "subtitle.megaphone_book_2.0",
             "source": "",
-            "text": "On the desk right in front of you. Click the book and we can take a look."
+            "text": "Still sitting there? The book is on your desk, Doctor. Open it!"
         },
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "The target, connection note, sources and meters... We could keep them in your notebook. Tab opens it."
+            "text": "The target, the connection note, the sources and the meters... I should copy them all into my notebook."
         },
         {
-            "key": "subtitle.thought_collect_1.0",
+            "key": "subtitle.megaphone_collect_1.0",
             "source": "",
-            "text": "Those notes will stay on the pages. Drag them into your notebook and we can take them with us."
+            "text": "Are you just going to stare at the book? Get those notes into your notebook!"
         },
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Something's still missing. The target, connection order, and the sources and meters on the other page... We may need all of them."
+            "text": "Something's still missing. The target, the connection order, the sources and meters on the other page... I'll need all of them."
         },
         {
-            "key": "subtitle.thought_leave_book_0.0",
+            "key": "subtitle.megaphone_leave_book_0.0",
             "source": "",
-            "text": "Good, we have these. The sample isn't here, though; let's check the library."
+            "text": "Your notes are in your notebook. Put that book down. The sample isn't here."
         },
         {
             "key": "subtitle.thought_leave_book_1.0",
             "source": "",
-            "text": "I think we're done with the book. F puts it down, then we can head to the library."
+            "text": "The notes are in my notebook; they won't get lost. I should put the book down and check the library."
         },
         {
-            "key": "subtitle.thought_leave_book_2.0",
+            "key": "subtitle.megaphone_leave_book_2.0",
             "source": "",
-            "text": "The notes won't disappear; they're in your notebook. F lets us leave the book and look around."
+            "text": "Close that book already! Are you going to sit at that desk all night?"
         },
         {
-            "key": "subtitle.thought_board_0.0",
+            "key": "subtitle.megaphone_board_0.0",
             "source": "",
-            "text": "The chalkboard... Maybe we can work out how these pieces fit together there."
+            "text": "Go to the chalkboard. You'll put the pieces together there."
         },
         {
             "key": "subtitle.thought_board_1.0",
             "source": "",
-            "text": "I'm curious about the board. We could try out what we took from the book."
+            "text": "The chalkboard... I can try out what I took from the book there."
         },
         {
-            "key": "subtitle.thought_board_2.0",
+            "key": "subtitle.megaphone_board_2.0",
             "source": "",
-            "text": "Clicking that chalkboard lets us work. Your notes are in the notebook; Tab brings them up."
+            "text": "To the board, Doctor! We don't have all the time in the world."
         },
         {
-            "key": "subtitle.thought_pin_0.0",
+            "key": "subtitle.megaphone_pin_0.0",
             "source": "",
-            "text": "It would be easier to think with the target and connection note side by side on that panel."
+            "text": "Pin the target and the connection note on the panel. Keep them where you can see them."
         },
         {
             "key": "subtitle.thought_pin_1.0",
             "source": "",
-            "text": "Your notebook had Targets and Information. We can move a note from each onto the panel."
+            "text": "If I could see the target and the connection order side by side, thinking would be easier."
         },
         {
-            "key": "subtitle.thought_pin_2.0",
+            "key": "subtitle.megaphone_pin_2.0",
             "source": "",
-            "text": "The target and connection order... Drag both onto the panel and we'll have them in sight."
+            "text": "I said pin the notes on the panel, Doctor. They're on the Targets and Information pages."
         },
         {
-            "key": "subtitle.thought_clear_board_0.0",
+            "key": "subtitle.megaphone_build_0.0",
             "source": "",
-            "text": "We could use some room now. I think that handle above the panel folds the documents away."
-        },
-        {
-            "key": "subtitle.thought_clear_board_1.0",
-            "source": "",
-            "text": "That BELGELERİ TOPLA handle... We can clear the working area without losing the notes."
-        },
-        {
-            "key": "subtitle.thought_clear_board_2.0",
-            "source": "",
-            "text": "Closing the panel with its handle makes room for the parts. We can open it again later."
-        },
-        {
-            "key": "subtitle.thought_build_0.0",
-            "source": "",
-            "text": "The sample comes first. It's under REQUIRED on the notebook's Targets page; we can drag it onto the board from there."
+            "text": "The sample first. It's on the Targets page, under what's required. Put it on the board."
         },
         {
             "key": "subtitle.thought_build_1.0",
             "source": "",
-            "text": "Arrows are outputs, rings are inputs... We can drag between them to connect them. I'm curious what we'll get."
+            "text": "Arrows are outputs, rings are inputs... I should connect them left to right. Then I measure."
         },
         {
-            "key": "subtitle.thought_build_2.0",
+            "key": "subtitle.megaphone_build_2.0",
             "source": "",
-            "text": "We could check the connection note again. DENEYİ ÖLÇ measures it; right-click removes a wrong connection."
+            "text": "Read the connection note, Doctor! Tear out the wrong link and build it again."
         },
         {
-            "key": "subtitle.thought_store_0.0",
+            "key": "subtitle.megaphone_store_0.0",
             "source": "",
-            "text": "That trace... We'll need it. We can keep the measurement paper in your notebook."
+            "text": "There's the trace. Put the measurement paper in your notebook; don't leave it here."
         },
         {
             "key": "subtitle.thought_store_1.0",
             "source": "",
-            "text": "If we leave that paper here, we'll have to come back. Dragging it into your notebook might be better."
+            "text": "If I leave this paper here, I'll have to come back for it. Better keep it in my notebook."
         },
         {
-            "key": "subtitle.thought_store_2.0",
+            "key": "subtitle.megaphone_store_2.0",
             "source": "",
-            "text": "The measurement paper is still on the board. Drag it into your notebook and we can take it along."
+            "text": "The measurement paper is still on the board, Doctor! Put it in your notebook."
         },
         {
-            "key": "subtitle.thought_leave_board_0.0",
+            "key": "subtitle.megaphone_leave_board_0.0",
             "source": "",
-            "text": "The measurement's in your notebook. We've been here a while... We should probably check the door."
+            "text": "The measurement is in your notebook. Get away from the board, Doctor."
         },
         {
             "key": "subtitle.thought_leave_board_1.0",
             "source": "",
-            "text": "I think we're done with the board for now. F lets us leave."
+            "text": "I'm done at the board for now. I think I've stayed here too long..."
         },
         {
-            "key": "subtitle.thought_leave_board_2.0",
+            "key": "subtitle.megaphone_leave_board_2.0",
             "source": "",
-            "text": "Your notes are safe. Once we leave the board with F, we can check the door."
+            "text": "I said you're done with the board! Get up."
         },
         {
-            "key": "subtitle.thought_lock_0.0",
+            "key": "subtitle.mother_lock_0.0",
             "source": "",
-            "text": "That door... I don't like how easily someone could walk in here."
+            "text": "Johan... Lock the door, my dear. No one should come in tonight."
         },
         {
             "key": "subtitle.thought_lock_1.0",
             "source": "",
-            "text": "Did you notice the lock? I'd feel a little safer if that door were locked."
+            "text": "That door shouldn't stay open... I don't like how easily someone could walk in here."
         },
         {
-            "key": "subtitle.thought_lock_2.0",
+            "key": "subtitle.mother_lock_2.0",
             "source": "",
-            "text": "The lock on the office door... A click on it should do it."
+            "text": "Lock the door, Johan. Your mother is here."
         },
         {
-            "key": "subtitle.thought_hide_0.0",
+            "key": "subtitle.mother_hide_0.0",
             "source": "",
-            "text": "Footsteps... You heard them too, right? They might not see us in that wardrobe."
+            "text": "Johan... Footsteps. Hide in the wardrobe, quickly."
         },
         {
             "key": "subtitle.thought_hide_1.0",
             "source": "",
-            "text": "It's getting closer. The wardrobe's still right there..."
+            "text": "It's getting closer... The wardrobe is right there. It mustn't see me."
         },
         {
-            "key": "subtitle.thought_hide_2.0",
+            "key": "subtitle.mother_hide_2.0",
             "source": "",
-            "text": "We can click the marked wardrobe. I really don't want to be seen right now."
+            "text": "Hide, my dear. Don't make a sound."
         },
         {
-            "key": "subtitle.thought_wait_hidden_0.0",
+            "key": "subtitle.mother_wait_hidden_0.0",
             "source": "",
-            "text": "I'm here. Let's stay quiet a little longer... Someone's still out there."
+            "text": "Shh... It will pass. I'm here."
         },
         {
             "key": "subtitle.thought_wait_hidden_1.0",
             "source": "",
-            "text": "They haven't gone yet. Staying here feels safer."
+            "text": "It hasn't gone yet. I have to hold my breath."
         },
         {
-            "key": "subtitle.thought_wait_hidden_2.0",
+            "key": "subtitle.mother_wait_hidden_2.0",
             "source": "",
-            "text": "I'm listening. I'll tell you when it feels safe."
+            "text": "Don't move, Johan. It hasn't gone yet."
         },
         {
-            "key": "subtitle.thought_leave_hiding_0.0",
+            "key": "subtitle.mother_leave_hiding_0.0",
             "source": "",
-            "text": "The footsteps have faded. I think we can look outside now."
+            "text": "It's gone, my dear. You can come out now."
         },
         {
             "key": "subtitle.thought_leave_hiding_1.0",
             "source": "",
-            "text": "I can't hear anyone by the door now. F was the way out, remember?"
+            "text": "The footsteps have faded. I can't hear anyone by the door."
         },
         {
-            "key": "subtitle.thought_leave_hiding_2.0",
+            "key": "subtitle.mother_leave_hiding_2.0",
             "source": "",
-            "text": "We don't have to stay in here. F lets you leave the wardrobe."
+            "text": "Don't be afraid, Johan. It's quiet outside."
         },
         {
-            "key": "subtitle.thought_notice_lees_0.0",
+            "key": "subtitle.mother_notice_lees_0.0",
             "source": "",
-            "text": "Wait a second... Something in the room has changed. I'm not sure we're alone."
+            "text": "Johan... Someone is in the room."
         },
         {
             "key": "subtitle.thought_notice_lees_1.0",
             "source": "",
-            "text": "There's something in the room. Did you see it too?"
+            "text": "Something has changed... I'm not sure I'm alone."
         },
         {
-            "key": "subtitle.thought_notice_lees_2.0",
+            "key": "subtitle.mother_notice_lees_2.0",
             "source": "",
-            "text": "Be careful looking around... I can feel someone here."
+            "text": "Look carefully, my dear. You are not alone."
         },
         {
-            "key": "subtitle.thought_avoid_lees_0.0",
+            "key": "subtitle.mother_avoid_lees_0.0",
             "source": "",
-            "text": "Lees... Looking at him feels wrong. Maybe look away... and stay still for a moment."
+            "text": "Don't look at him, Johan. Turn your eyes away... and don't move."
         },
         {
             "key": "subtitle.thought_avoid_lees_1.0",
             "source": "",
-            "text": "Are your eyes still on him? I'd look somewhere else and wait quietly."
+            "text": "Looking at him feels wrong. I should turn my head and wait."
         },
         {
-            "key": "subtitle.thought_avoid_lees_2.0",
+            "key": "subtitle.mother_avoid_lees_2.0",
             "source": "",
-            "text": "He might leave if you look away and stop moving... I'm here."
+            "text": "Don't move... I'm here. It will pass."
         },
         {
-            "key": "subtitle.thought_turing_0.0",
+            "key": "subtitle.megaphone_turing_0.0",
             "source": "",
-            "text": "All right... We still have the measurement. I wonder what Turing will make of that paper."
+            "text": "Your measurement is ready. To the Turing machine, Doctor."
         },
         {
             "key": "subtitle.thought_turing_1.0",
             "source": "",
-            "text": "The paper from the board is in your notebook. We could try it in that Turing machine."
+            "text": "The paper from the board is in my notebook. I wonder what Turing will make of it."
         },
         {
-            "key": "subtitle.thought_turing_2.0",
+            "key": "subtitle.megaphone_turing_2.0",
             "source": "",
-            "text": "Click Turing and we can reach its reader. The paper is under Measurements in your notebook."
+            "text": "The machine is waiting, Doctor!"
         },
         {
-            "key": "subtitle.thought_insert_0.0",
+            "key": "subtitle.megaphone_insert_0.0",
             "source": "",
-            "text": "The reader on the left keyboard... That measurement paper looks like it would fit."
+            "text": "Feed the measurement paper to the reader. The slot on the left keyboard."
         },
         {
             "key": "subtitle.thought_insert_1.0",
             "source": "",
-            "text": "We can move the First Trace paper from Measurements in your notebook into the reader."
+            "text": "In the Measurements section of my notebook... The First Trace paper will fit that slot."
         },
         {
-            "key": "subtitle.thought_insert_2.0",
+            "key": "subtitle.megaphone_insert_2.0",
             "source": "",
-            "text": "Dragging the paper to that slot on the left keyboard lets the machine read it."
+            "text": "I said put the paper in the reader, Doctor!"
         },
         {
-            "key": "subtitle.thought_reader_0.0",
+            "key": "subtitle.megaphone_reader_0.0",
             "source": "",
-            "text": "It's working... Let's give it time to read the paper. I'm curious about the result too."
+            "text": "Wait. The machine is reading."
         },
         {
             "key": "subtitle.thought_reader_1.0",
             "source": "",
-            "text": "It's still reading. We can give the machine a little more time."
+            "text": "Still reading... I want to see the result myself."
         },
         {
-            "key": "subtitle.thought_reader_2.0",
+            "key": "subtitle.megaphone_reader_2.0",
             "source": "",
-            "text": "Once the code settles, it'll be ready. It seems to be finishing up."
+            "text": "Patience, Doctor. The machine does not hurry."
         },
         {
-            "key": "subtitle.thought_confirm_0.0",
+            "key": "subtitle.megaphone_confirm_0.0",
             "source": "",
-            "text": "The code's in place. Enter should tell us whether our measurement holds up."
+            "text": "The code is in place. Confirm it, Doctor. Let the machine decide."
         },
         {
             "key": "subtitle.thought_confirm_1.0",
             "source": "",
-            "text": "It looks ready. I think Enter is all that's left before we see the result."
+            "text": "It's done reading, but I haven't tested it yet. If I confirm, Turing will give its verdict."
         },
         {
-            "key": "subtitle.thought_confirm_2.0",
+            "key": "subtitle.megaphone_confirm_2.0",
             "source": "",
-            "text": "It's finished reading, but we haven't tested it yet. Enter lets Turing give its verdict."
+            "text": "What are you waiting for? Confirm it!"
         },
         {
-            "key": "subtitle.thought_valve_room_0.0",
+            "key": "subtitle.megaphone_valve_room_0.0",
             "source": "",
-            "text": "That pressure noise... It might be coming from the valve room. We should have a look."
+            "text": "The pressure is rising. To the valve room. Now."
         },
         {
             "key": "subtitle.thought_valve_room_1.0",
             "source": "",
-            "text": "The door to the valve room was marked. The sound seems to be coming from there."
+            "text": "That pressure noise... It's coming from the valve room."
         },
         {
-            "key": "subtitle.thought_valve_room_2.0",
+            "key": "subtitle.megaphone_valve_room_2.0",
             "source": "",
-            "text": "The marked door leads to the valves. I don't feel right ignoring that sound."
+            "text": "Do you want to blow this place up? To the valve room, Doctor!"
         },
         {
-            "key": "subtitle.thought_valve_0.0",
+            "key": "subtitle.megaphone_valve_0.0",
             "source": "",
-            "text": "That gauge doesn't look good. Do you think turning the valve would lower the pressure?"
+            "text": "Turn the valve. Get the needle below twenty."
         },
         {
             "key": "subtitle.thought_valve_1.0",
             "source": "",
-            "text": "The needle's still high. Clicking the valve and turning with the mouse should move it."
+            "text": "That gauge doesn't look good at all... If I turn the valve, the pressure will drop."
         },
         {
-            "key": "subtitle.thought_valve_2.0",
+            "key": "subtitle.megaphone_valve_2.0",
             "source": "",
-            "text": "Twenty or below... We can breathe easier once the needle gets there."
+            "text": "Turn that valve, Doctor!"
         },
         {
-            "key": "subtitle.thought_leave_valve_0.0",
+            "key": "subtitle.megaphone_leave_valve_0.0",
             "source": "",
-            "text": "The needle's down. That's better... F lets us leave the valve."
+            "text": "Enough. The pressure is down. Let go of the valve."
         },
         {
             "key": "subtitle.thought_leave_valve_1.0",
             "source": "",
-            "text": "The pressure's low enough now. I don't think we need to stay here."
+            "text": "The needle's down... I don't need to stay here any longer."
         },
         {
-            "key": "subtitle.thought_leave_valve_2.0",
+            "key": "subtitle.megaphone_leave_valve_2.0",
             "source": "",
-            "text": "We're done with the valve. F lets us step back."
+            "text": "You're done with the valve, Doctor. Let it go."
         },
         {
-            "key": "subtitle.thought_wait_power_0.0",
+            "key": "subtitle.megaphone_wait_power_0.0",
             "source": "",
-            "text": "That silence... Let's listen for a moment."
+            "text": "Don't move. Listen..."
         },
         {
-            "key": "subtitle.thought_wait_power_1.0",
+            "key": "subtitle.megaphone_breaker_0.0",
             "source": "",
-            "text": "It feels like something's about to happen. Do you feel it too?"
-        },
-        {
-            "key": "subtitle.thought_wait_power_2.0",
-            "source": "",
-            "text": "I'm still here. We can take a look around."
-        },
-        {
-            "key": "subtitle.thought_breaker_0.0",
-            "source": "",
-            "text": "The lights... I think the breaker tripped. The main switch should be in the breaker room."
+            "text": "The breaker tripped. The main switch is in the breaker room. Throw it back up."
         },
         {
             "key": "subtitle.thought_breaker_1.0",
             "source": "",
-            "text": "I don't like staying in the dark. We could check the breaker room."
+            "text": "I don't like being left in the dark. I should go to the breaker room."
         },
         {
-            "key": "subtitle.thought_breaker_2.0",
+            "key": "subtitle.megaphone_breaker_2.0",
             "source": "",
-            "text": "Clicking the main switch in the breaker room should bring the power back."
+            "text": "Do you plan to work in the dark, Doctor? Throw the switch!"
         },
         {
-            "key": "subtitle.thought_retry_measurement_0.0",
+            "key": "subtitle.megaphone_retry_measurement_0.0",
             "source": "",
-            "text": "That record didn't match. We need the First Trace measurement that meets the target in your notebook."
+            "text": "Rejected. Wrong paper, Doctor. You're careless."
         },
         {
             "key": "subtitle.thought_retry_measurement_1.0",
             "source": "",
-            "text": "We made more than one attempt. We can feed the paper with one short trace into the reader again."
+            "text": "There was more than one attempt... I need the paper with a single short trace."
         },
         {
-            "key": "subtitle.thought_retry_measurement_2.0",
+            "key": "subtitle.megaphone_retry_measurement_2.0",
             "source": "",
-            "text": "Confirming the same record won't change the result. We could try the matching paper under Measurements."
+            "text": "Don't feed it the same paper again! Find the right measurement."
         },
         {
-            "key": "subtitle.thought_close_door_0.0",
+            "key": "subtitle.megaphone_close_door_0.0",
             "source": "",
-            "text": "Wait, let's not leave the door open. If it's shut, at least we'll hear someone coming."
+            "text": "Close the door behind you, Doctor. An open door is an invitation."
         },
         {
             "key": "subtitle.guderian_gute_nacht.0",
@@ -5911,24 +5906,19 @@
             "text": "Gute Nacht. (Good night.)"
         },
         {
-            "key": "subtitle.thought_sample_0.0",
+            "key": "subtitle.megaphone_sample_0.0",
             "source": "",
-            "text": "The sample isn't on the desk. It should be in the library, in 'Short and Long Responses'."
-        },
-        {
-            "key": "subtitle.thought_sample_0.1",
-            "source": "",
-            "text": "The notebook says which shelf it's on."
+            "text": "Sample N-12. In the library, in 'Short and Long Responses'. Go and get it."
         },
         {
             "key": "subtitle.thought_sample_1.0",
             "source": "",
-            "text": "Let's look in the library. The blinking book; N-12 should be in there."
+            "text": "The blinking book... N-12 should be in there. My notebook had the shelf written down."
         },
         {
-            "key": "subtitle.thought_sample_2.0",
+            "key": "subtitle.megaphone_sample_2.0",
             "source": "",
-            "text": "If you forgot the shelf, check the notebook's target page; the sample's place is written there."
+            "text": "The sample won't come to you by itself, Doctor. Fourth shelf!"
         },
         {
             "key": "subtitle.thought_pressure_warning.0",
@@ -5936,54 +5926,64 @@
             "text": "Pressure's climbing... I need to get to the valve room."
         },
         {
-            "key": "subtitle.thought_notebook_look_0.0",
+            "key": "subtitle.megaphone_notebook_look_0.0",
             "source": "",
-            "text": "It's all in the notebook. So where's the sample? The notebook's Targets page should say where to go next."
+            "text": "Don't forget your notes, Doctor. Record everything in that notebook. Your next task is written there too."
         },
         {
             "key": "subtitle.thought_notebook_look_1.0",
             "source": "",
-            "text": "Let's check the Targets tab. The 'Next' line names the book and the shelf."
+            "text": "The Targets page in my notebook... The next line should point to the book and the shelf."
         },
         {
-            "key": "subtitle.thought_notebook_look_2.0",
+            "key": "subtitle.megaphone_notebook_look_2.0",
             "source": "",
-            "text": "If the notebook is closed, [{input:ToggleNotebook}] opens it. The Targets page tells us where the missing pieces are."
+            "text": "Where to go next is on the Targets page. Read it and close that notebook, Doctor."
         },
         {
-            "key": "subtitle.thought_flashlight_0.0",
+            "key": "subtitle.megaphone_flashlight_0.0",
             "source": "",
-            "text": "That's Shelf 4. The sample should be on that shelf."
+            "text": "Shelf four, Doctor. The sample is there."
         },
         {
-            "key": "subtitle.thought_flashlight_0.1",
+            "key": "subtitle.megaphone_flashlight_0.1",
             "source": "",
-            "text": "The shelves are dim, though... Let's wind the flashlight with [{input:ChargeFlashlight}]; when it fades, we wind it again."
+            "text": "The shelves are dark. Wind your flashlight; when it fades, wind it again."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.0",
+            "source": "",
+            "text": "The lights are back."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.1",
+            "source": "",
+            "text": "What you build down here, Doctor... will decide the fate of mankind... for the next five hundred years."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.2",
+            "source": "",
+            "text": "Keep working."
         },
         {
             "key": "subtitle.thought_tutorial_end.0",
             "source": "",
-            "text": "The power is back. From now on, nobody is going to show us the way."
+            "text": "Five hundred years... From now on, no one will show me the way. I have the books and the notebook."
         },
         {
-            "key": "subtitle.thought_tutorial_end.1",
+            "key": "subtitle.megaphone_device_families_0.0",
             "source": "",
-            "text": "We'll have to solve the puzzles around the lab ourselves now. We have the books and the notebook."
+            "text": "There are two initiators and two terminators: one for pulses, one for mixtures."
         },
         {
-            "key": "subtitle.thought_device_families_0.0",
+            "key": "subtitle.megaphone_device_families_0.1",
             "source": "",
-            "text": "There are two initiators and two terminators: one pair for pulses, one for mixtures."
+            "text": "This sample needs pulses. Take the pulse ones."
         },
         {
-            "key": "subtitle.thought_device_families_0.1",
+            "key": "subtitle.megaphone_wrong_family_0.0",
             "source": "",
-            "text": "This sample needs pulses. Let's take the pulse initiator and the pulse terminator from Parts."
-        },
-        {
-            "key": "subtitle.thought_wrong_family_0.0",
-            "source": "",
-            "text": "That device doesn't fit this line. The initiator and the terminator both have to be pulse ones; let's right-click to remove it."
+            "text": "That device doesn't belong on this line, Doctor. The initiator and the terminator must both be pulse. Remove it."
         }
     ]
 }

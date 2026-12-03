@@ -88,6 +88,8 @@ public class InGameMenuController : MonoBehaviour
         }
     }
 
+    public const string IntroMegaphoneID = "megaphone_intro_0", IntroThoughtID = "thought_intro_0";
+
     public void PlayStartSequence()
     {
         StartCoroutine(GameStartRoutine());
@@ -131,6 +133,9 @@ public class InGameMenuController : MonoBehaviour
                 introTimeline.Play();
             }
             introTimeline.playableGraph.GetRootPlayable(0).SetSpeed(1); // menüde donuk duran kare akmaya başlar
+            // Megafon uyandırır, iç ses arkasında sıraya girer (toplam 9,5 sn; ilk tutorial adımı Start'tan ~10 sn sonra açılır).
+            SpeechDirector.Instance?.Speak(IntroMegaphoneID);
+            SpeechDirector.Instance?.Speak(IntroThoughtID);
 
             // 🚨 SİHİRLİ DOKUNUŞ: Timeline oynadığı süre boyunca her kare (frame) çalışır
 
@@ -212,6 +217,9 @@ public class InGameMenuController : MonoBehaviour
         // =================================================================
         // 4. KONTROLLERİ VER VE OYUN İÇİ UI AÇ
         // =================================================================
+        // Atlanan intronun replikleri ilk tutorial repliğini geciktirmesin.
+        SpeechDirector.Instance?.Stop(IntroMegaphoneID);
+        SpeechDirector.Instance?.Stop(IntroThoughtID);
         GameManager.Instance.StartGameMode();
 
         if (playerController != null)

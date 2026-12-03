@@ -5526,384 +5526,379 @@
             "text": "Sentez tamamlandı. Tahtanın verdiği kodu Turing makinesine girersem kilit açılacak."
         },
         {
-            "key": "subtitle.thought_book_0.0",
+            "key": "subtitle.megaphone_intro_0.0",
             "source": "",
-            "text": "Deneycinin el kitabı şunda çıkartman gereken notlar var."
+            "text": "Doktor... Uyan!"
+        },
+        {
+            "key": "subtitle.megaphone_intro_0.1",
+            "source": "",
+            "text": "Uyan, Doktor Senekas. İş başına."
+        },
+        {
+            "key": "subtitle.thought_intro_0.0",
+            "source": "",
+            "text": "Almanya'dan kaçtım... ailemden, karanlığın kendisinden."
+        },
+        {
+            "key": "subtitle.thought_intro_0.1",
+            "source": "",
+            "text": "Ama uyku peşimden buraya hiç gelmedi."
+        },
+        {
+            "key": "subtitle.megaphone_book_0.0",
+            "source": "",
+            "text": "Orada boş boş oturacağına önündeki kitabı aç, Doktor. Ne yapacağın içinde yazıyor."
         },
         {
             "key": "subtitle.thought_book_1.0",
             "source": "",
-            "text": "Hala notlarını almadın. hiç mi merak etmiyorsun."
+            "text": "Masadaki el kitabı... Ne yapmam gerektiği orada yazıyor olmalı."
         },
         {
-            "key": "subtitle.thought_book_2.0",
+            "key": "subtitle.megaphone_book_2.0",
             "source": "",
-            "text": "Çalışma masanın üstündeki kitap. Notlarını o kitaptan çıkartacaksın."
+            "text": "Hâlâ oturuyor musun? Kitap masanda, Doktor. Aç onu!"
         },
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "Hedef, bağlantı notu, kaynaklar ve ölçerler... Bunlar defterinde dursa iyi olur."
+            "text": "Hedef, bağlantı notu, kaynaklar ve ölçerler... Hepsini defterime almalıyım."
         },
         {
-            "key": "subtitle.thought_collect_1.0",
+            "key": "subtitle.megaphone_collect_1.0",
             "source": "",
-            "text": "Sayfada duran notları görüyorsun değil mi onları defterine kaydetmen lazım."
+            "text": "Kitaba boş boş bakıp duracak mısın? Notları defterine al!"
         },
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Anlamadığın nedir. Hedef, Bağlantı Sırası, yan sayfadaki kaynaklar ve ölçerler... Bunların hepsi lazım olabilir."
+            "text": "Bir şeyler eksik hâlâ. Hedef, bağlantı sırası, yan sayfadaki kaynaklar ve ölçerler... Hepsi lazım olacak."
         },
         {
-            "key": "subtitle.thought_leave_book_0.0",
+            "key": "subtitle.megaphone_leave_book_0.0",
             "source": "",
-            "text": "Tamam, bunlar yanımızda. Numune burada yok ama; kütüphaneye bakalım."
+            "text": "Notların defterinde. Bırak artık o kitabı. Numune burada değil."
         },
         {
             "key": "subtitle.thought_leave_book_1.0",
             "source": "",
-            "text": "Kitaptaki işimiz bitti gibi. F ile bıraktığında kütüphaneye geçebiliriz."
+            "text": "Notlar defterimde, kaybolmaz. Kitabı bırakıp kütüphaneye bakmalıyım."
         },
         {
-            "key": "subtitle.thought_leave_book_2.0",
+            "key": "subtitle.megaphone_leave_book_2.0",
             "source": "",
-            "text": "Notlar kaybolmayacak; defterindeler. F ile kitabı bırakıp etrafa bakabiliriz."
+            "text": "Hadi kapat artık şu kitabı! Bütün gece masada mı oturacaksın?"
         },
         {
-            "key": "subtitle.thought_board_0.0",
+            "key": "subtitle.megaphone_board_0.0",
             "source": "",
-            "text": "Kara tahta... Belki bu parçaların nasıl bir araya geldiğini orada anlayabiliriz."
+            "text": "Kara tahtaya geç. Parçaları orada birleştireceksin."
         },
         {
             "key": "subtitle.thought_board_1.0",
             "source": "",
-            "text": "Tahtayı merak ediyorum. Kitaptan aldıklarımızı orada deneyebiliriz."
+            "text": "Kara tahta... Kitaptan aldıklarımı orada deneyebilirim."
         },
         {
-            "key": "subtitle.thought_board_2.0",
+            "key": "subtitle.megaphone_board_2.0",
             "source": "",
-            "text": "Şu kara tahtaya tıklayınca çalışabiliriz. Notların da defterinde; Tab ile elinin altında."
+            "text": "Tahtaya, Doktor! Zamanımız sınırsız değil."
         },
         {
-            "key": "subtitle.thought_pin_0.0",
+            "key": "subtitle.megaphone_pin_0.0",
             "source": "",
-            "text": "Hedefle bağlantı notunu şu panoda yan yana görebilsek, düşünmek daha kolay olurdu."
+            "text": "Hedefi ve bağlantı notunu panoya as. Gözünün önünde dursun."
         },
         {
             "key": "subtitle.thought_pin_1.0",
             "source": "",
-            "text": "Defterde Hedefler ve Bilgiler vardı. İkisindeki notları panoya taşıyabiliriz."
+            "text": "Hedefle bağlantı sırasını yan yana görebilsem, düşünmek kolaylaşır."
         },
         {
-            "key": "subtitle.thought_pin_2.0",
+            "key": "subtitle.megaphone_pin_2.0",
             "source": "",
-            "text": "Hedef ve Bağlantı Sırası... İkisi de panoya sürüklendiğinde gözümüzün önünde olacak."
+            "text": "Notları panoya as dedim, Doktor. Hedefler ve Bilgiler sayfalarında duruyorlar."
         },
         {
-            "key": "subtitle.thought_clear_board_0.0",
+            "key": "subtitle.megaphone_build_0.0",
             "source": "",
-            "text": "Şimdi önümüzde yer olsa iyi olur. Panonun üstündeki tutamak belgeleri topluyor galiba."
-        },
-        {
-            "key": "subtitle.thought_clear_board_1.0",
-            "source": "",
-            "text": "Şu BELGELERİ TOPLA tutamağı... Notlar dururken çalışma alanını açabiliriz."
-        },
-        {
-            "key": "subtitle.thought_clear_board_2.0",
-            "source": "",
-            "text": "Panoyu tutamaktan kapatınca parçalara yer açılıyor. Sonra tekrar bakabiliriz."
-        },
-        {
-            "key": "subtitle.thought_build_0.0",
-            "source": "",
-            "text": "Önce numune. Defterin Hedefler sayfasında, GEREKENLER'in altında duruyor; oradan tahtaya sürükleyebiliriz."
+            "text": "Önce numune. Hedefler sayfasında, gerekenlerin altında. Tahtaya koy."
         },
         {
             "key": "subtitle.thought_build_1.0",
             "source": "",
-            "text": "Oklar çıkış, halkalar giriş... Aralarını sürükleyerek bağlayabiliriz. Sonucu merak ediyorum."
+            "text": "Oklar çıkış, halkalar giriş... Soldan sağa bağlamalıyım. Sonra ölçerim."
         },
         {
-            "key": "subtitle.thought_build_2.0",
+            "key": "subtitle.megaphone_build_2.0",
             "source": "",
-            "text": "Bağlantı notuna bir daha bakabiliriz. DENEYİ ÖLÇ sonucu gösteriyor; yanlış bağı sağ tıkla silebiliyorsun."
+            "text": "Bağlantı notunu oku, Doktor! Yanlış bağı sök, baştan kur."
         },
         {
-            "key": "subtitle.thought_store_0.0",
+            "key": "subtitle.megaphone_store_0.0",
             "source": "",
-            "text": "İşte bu iz... İşimize yarayacak. Ölçüm kağıdını defterinde saklayabiliriz."
+            "text": "İşte iz. Ölçüm kağıdını defterine al, burada bırakma."
         },
         {
             "key": "subtitle.thought_store_1.0",
             "source": "",
-            "text": "O kağıdı burada bırakırsak geri dönmemiz gerekir. Defterine sürüklemek daha iyi olabilir."
+            "text": "Bu kağıdı burada bırakırsam geri dönmem gerekir. Defterimde dursun."
         },
         {
-            "key": "subtitle.thought_store_2.0",
+            "key": "subtitle.megaphone_store_2.0",
             "source": "",
-            "text": "Tahtadaki ölçüm kağıdı hâlâ orada. Defterine sürükleyince yanımızda olacak."
+            "text": "Ölçüm kağıdı hâlâ tahtada, Doktor! Defterine al onu."
         },
         {
-            "key": "subtitle.thought_leave_board_0.0",
+            "key": "subtitle.megaphone_leave_board_0.0",
             "source": "",
-            "text": "Ölçüm defterde. Burada biraz fazla kaldık sanki... Kapıya da bir baksak iyi olur."
+            "text": "Ölçüm defterinde. Kalk tahtadan, Doktor."
         },
         {
             "key": "subtitle.thought_leave_board_1.0",
             "source": "",
-            "text": "Tahtadaki işimiz şimdilik bitti. F ile buradan ayrılabiliriz."
+            "text": "Tahtadaki işim şimdilik bitti. Burada fazla kaldım sanki..."
         },
         {
-            "key": "subtitle.thought_leave_board_2.0",
+            "key": "subtitle.megaphone_leave_board_2.0",
             "source": "",
-            "text": "Notların güvende. F ile tahtadan çıkınca kapıya bakabiliriz."
+            "text": "Tahtayla işin bitti dedim! Kalk oradan."
         },
         {
-            "key": "subtitle.thought_lock_0.0",
+            "key": "subtitle.mother_lock_0.0",
             "source": "",
-            "text": "Kapı açık kalmasın... Buraya birinin rahatça girebilmesi hoşuma gitmiyor."
+            "text": "Johan... Kapıyı kilitle, yavrum. Gece kimse girmesin."
         },
         {
             "key": "subtitle.thought_lock_1.0",
             "source": "",
-            "text": "Kapının kilidini fark ettin mi? Kendimi biraz daha güvende hissetmek isterdim."
+            "text": "Kapı açık kalmasın... Birinin buraya rahatça girebilmesi hoşuma gitmiyor."
         },
         {
-            "key": "subtitle.thought_lock_2.0",
+            "key": "subtitle.mother_lock_2.0",
             "source": "",
-            "text": "Ofis kapısının üzerindeki kilit... Üzerine tıklamak yeterli olmalı."
+            "text": "Kilitle kapıyı, Johan. Annen burada."
         },
         {
-            "key": "subtitle.thought_hide_0.0",
+            "key": "subtitle.mother_hide_0.0",
             "source": "",
-            "text": "Ayak sesleri... Sen de duydun, değil mi? Şu dolapta bizi göremeyebilir."
+            "text": "Johan... Ayak sesleri. Dolaba saklan, çabuk."
         },
         {
             "key": "subtitle.thought_hide_1.0",
             "source": "",
-            "text": "Yaklaşıyor. Dolap hâlâ hemen orada..."
+            "text": "Yaklaşıyor... Dolap hemen orada. Beni görmemeli."
         },
         {
-            "key": "subtitle.thought_hide_2.0",
+            "key": "subtitle.mother_hide_2.0",
             "source": "",
-            "text": "İşaretli dolaba tıklayabiliriz. Şu an görünür olmak istemiyorum."
+            "text": "Saklan, yavrum. Ses çıkarma."
         },
         {
-            "key": "subtitle.thought_wait_hidden_0.0",
+            "key": "subtitle.mother_wait_hidden_0.0",
             "source": "",
-            "text": "Ben buradayım. Biraz daha sessiz kalalım... Dışarıda hâlâ biri var."
+            "text": "Şşş... Geçecek. Buradayım."
         },
         {
             "key": "subtitle.thought_wait_hidden_1.0",
             "source": "",
-            "text": "Henüz uzaklaşmadı. Burada beklemek daha iyi geliyor."
+            "text": "Henüz uzaklaşmadı. Nefesimi tutmalıyım."
         },
         {
-            "key": "subtitle.thought_wait_hidden_2.0",
+            "key": "subtitle.mother_wait_hidden_2.0",
             "source": "",
-            "text": "Sesleri dinliyorum. Güvenli olduğunda sana söyleyeceğim."
+            "text": "Kıpırdama, Johan. Daha gitmedi."
         },
         {
-            "key": "subtitle.thought_leave_hiding_0.0",
+            "key": "subtitle.mother_leave_hiding_0.0",
             "source": "",
-            "text": "Sesler uzaklaştı. Sanırım artık dışarı bakabiliriz."
+            "text": "Gitti, yavrum. Çıkabilirsin artık."
         },
         {
             "key": "subtitle.thought_leave_hiding_1.0",
             "source": "",
-            "text": "Artık kapının önünde kimseyi duymuyorum. Çıkış için F vardı, hatırlıyor musun?"
+            "text": "Sesler uzaklaştı. Kapının önünde kimseyi duymuyorum."
         },
         {
-            "key": "subtitle.thought_leave_hiding_2.0",
+            "key": "subtitle.mother_leave_hiding_2.0",
             "source": "",
-            "text": "Burada kalmak zorunda değiliz. F ile dolaptan çıkabiliyorsun."
+            "text": "Korkma, Johan. Dışarısı sessiz."
         },
         {
-            "key": "subtitle.thought_notice_lees_0.0",
+            "key": "subtitle.mother_notice_lees_0.0",
             "source": "",
-            "text": "Bir saniye... Odada bir şey değişti. Yalnız olduğumuzdan emin değilim."
+            "text": "Johan... Odada biri var."
         },
         {
             "key": "subtitle.thought_notice_lees_1.0",
             "source": "",
-            "text": "Odada bir şey var. Sen de gördün mü?"
+            "text": "Bir şey değişti... Yalnız olduğumdan emin değilim."
         },
         {
-            "key": "subtitle.thought_notice_lees_2.0",
+            "key": "subtitle.mother_notice_lees_2.0",
             "source": "",
-            "text": "Etrafına bakarken dikkatli ol... Birinin varlığını hissediyorum."
+            "text": "Dikkatli bak, yavrum. Yalnız değilsin."
         },
         {
-            "key": "subtitle.thought_avoid_lees_0.0",
+            "key": "subtitle.mother_avoid_lees_0.0",
             "source": "",
-            "text": "Lees... Ona bakmak iyi gelmiyor. Bakışını çevirsek... ve bir süre kıpırdamasak."
+            "text": "Bakma ona, Johan. Gözlerini çevir... ve kıpırdama."
         },
         {
             "key": "subtitle.thought_avoid_lees_1.0",
             "source": "",
-            "text": "Gözlerin hâlâ onda mı? Ben olsam başka yere bakıp sessizce beklerdim."
+            "text": "Ona bakmak iyi gelmiyor. Başımı çevirip beklemeliyim."
         },
         {
-            "key": "subtitle.thought_avoid_lees_2.0",
+            "key": "subtitle.mother_avoid_lees_2.0",
             "source": "",
-            "text": "Başını ondan çevirince ve hareket etmeyince uzaklaşabilir... Buradayım."
+            "text": "Kıpırdama... Buradayım. Geçecek."
         },
         {
-            "key": "subtitle.thought_turing_0.0",
+            "key": "subtitle.megaphone_turing_0.0",
             "source": "",
-            "text": "Tamam... Ölçümü hâlâ taşıyoruz. Turing'in o kağıttan ne çıkaracağını merak ediyorum."
+            "text": "Ölçümün hazır. Turing makinesine, Doktor."
         },
         {
             "key": "subtitle.thought_turing_1.0",
             "source": "",
-            "text": "Tahtadan aldığımız kağıt defterde. Şu Turing makinesinde deneyebiliriz."
+            "text": "Tahtadan aldığım kağıt defterimde. Turing ondan ne çıkaracak, merak ediyorum."
         },
         {
-            "key": "subtitle.thought_turing_2.0",
+            "key": "subtitle.megaphone_turing_2.0",
             "source": "",
-            "text": "Turing'e tıklayınca okuyucuya ulaşabiliriz. Ölçüm de defterindeki Ölçümler bölümünde."
+            "text": "Makine bekliyor, Doktor!"
         },
         {
-            "key": "subtitle.thought_insert_0.0",
+            "key": "subtitle.megaphone_insert_0.0",
             "source": "",
-            "text": "Sol klavyedeki okuyucu... Ölçüm kağıdı oraya uyacak gibi görünüyor."
+            "text": "Ölçüm kağıdını okuyucuya ver. Sol klavyedeki yuva."
         },
         {
             "key": "subtitle.thought_insert_1.0",
             "source": "",
-            "text": "Defterinin Ölçümler bölümündeki İlk İz kağıdını okuyucuya taşıyabiliriz."
+            "text": "Defterimin Ölçümler bölümünde... İlk İz kağıdı o yuvaya uyacak."
         },
         {
-            "key": "subtitle.thought_insert_2.0",
+            "key": "subtitle.megaphone_insert_2.0",
             "source": "",
-            "text": "Kağıdı sol klavyedeki yuvaya sürükleyince makine kendisi okumaya başlıyor."
+            "text": "Kağıdı okuyucuya koy dedim, Doktor!"
         },
         {
-            "key": "subtitle.thought_reader_0.0",
+            "key": "subtitle.megaphone_reader_0.0",
             "source": "",
-            "text": "Çalışıyor... Kağıdı okumayı bitirmesini bekleyelim. Ben de sonucu merak ediyorum."
+            "text": "Bekle. Makine okuyor."
         },
         {
             "key": "subtitle.thought_reader_1.0",
             "source": "",
-            "text": "Hâlâ okuyor. Şimdilik makineye biraz zaman verebiliriz."
+            "text": "Hâlâ okuyor... Sonucu ben de merak ediyorum."
         },
         {
-            "key": "subtitle.thought_reader_2.0",
+            "key": "subtitle.megaphone_reader_2.0",
             "source": "",
-            "text": "Kod yerleşince hazır olacak. Şu an işlemi bitiriyor gibi."
+            "text": "Sabret, Doktor. Makine acele etmez."
         },
         {
-            "key": "subtitle.thought_confirm_0.0",
+            "key": "subtitle.megaphone_confirm_0.0",
             "source": "",
-            "text": "Kod yerleşti. Enter ile sınayınca elimizdekinin doğru olup olmadığını öğrenebiliriz."
+            "text": "Kod yerleşti. Onayla, Doktor. Makine kararını versin."
         },
         {
             "key": "subtitle.thought_confirm_1.0",
             "source": "",
-            "text": "Hazır görünüyor. Sonucu görmek için Enter kalmış olmalı."
+            "text": "Okuma bitti ama henüz sınamadım. Onaylarsam Turing kararını verecek."
         },
         {
-            "key": "subtitle.thought_confirm_2.0",
+            "key": "subtitle.megaphone_confirm_2.0",
             "source": "",
-            "text": "Okuma bitti, ama henüz sınamadık. Enter'a basınca Turing kararını verecek."
+            "text": "Ne bekliyorsun? Onayla!"
         },
         {
-            "key": "subtitle.thought_valve_room_0.0",
+            "key": "subtitle.megaphone_valve_room_0.0",
             "source": "",
-            "text": "Şu basınç sesi... Vana odasından geliyor olabilir. Oraya baksak iyi olur."
+            "text": "Basınç yükseliyor. Vana odasına. Hemen."
         },
         {
             "key": "subtitle.thought_valve_room_1.0",
             "source": "",
-            "text": "Vana odasına giden kapı işaretliydi. Ses oradan geliyor gibi."
+            "text": "Şu basınç sesi... Vana odasından geliyor."
         },
         {
-            "key": "subtitle.thought_valve_room_2.0",
+            "key": "subtitle.megaphone_valve_room_2.0",
             "source": "",
-            "text": "İşaretli kapıdan geçince vanalara ulaşabiliriz. Bu sesi burada bırakmak içime sinmiyor."
+            "text": "Burayı havaya mı uçuracaksın? Vana odasına, Doktor!"
         },
         {
-            "key": "subtitle.thought_valve_0.0",
+            "key": "subtitle.megaphone_valve_0.0",
             "source": "",
-            "text": "Gösterge hiç iyi görünmüyor. Vanayı çevirsek basınç düşer mi dersin?"
+            "text": "Vanayı çevir. İbre yirminin altına insin."
         },
         {
             "key": "subtitle.thought_valve_1.0",
             "source": "",
-            "text": "İbre hâlâ yüksek. Vanaya tıklayıp fareyle çevirince hareket etmesi gerekiyor."
+            "text": "Gösterge hiç iyi görünmüyor... Vanayı çevirirsem basınç düşer."
         },
         {
-            "key": "subtitle.thought_valve_2.0",
+            "key": "subtitle.megaphone_valve_2.0",
             "source": "",
-            "text": "Yirmi ya da altı... İbre oraya inince biraz rahatlayabiliriz."
+            "text": "Çevir şu vanayı, Doktor!"
         },
         {
-            "key": "subtitle.thought_leave_valve_0.0",
+            "key": "subtitle.megaphone_leave_valve_0.0",
             "source": "",
-            "text": "İbre indi. Tamam, bu daha iyi... F ile vanayı bırakabiliriz."
+            "text": "Yeter. Basınç düştü. Bırak vanayı."
         },
         {
             "key": "subtitle.thought_leave_valve_1.0",
             "source": "",
-            "text": "Basınç artık yeterince düşük. Burada daha fazla kalmamız gerekmiyor gibi."
+            "text": "İbre indi... Burada daha fazla kalmama gerek yok."
         },
         {
-            "key": "subtitle.thought_leave_valve_2.0",
+            "key": "subtitle.megaphone_leave_valve_2.0",
             "source": "",
-            "text": "Vanadaki işimiz bitti. F ile geri çekilebiliriz."
+            "text": "Vanayla işin bitti, Doktor. Bırak onu."
         },
         {
-            "key": "subtitle.thought_wait_power_0.0",
+            "key": "subtitle.megaphone_wait_power_0.0",
             "source": "",
-            "text": "Bu sessizlik... Bir an dinleyelim."
+            "text": "Kıpırdama. Dinle..."
         },
         {
-            "key": "subtitle.thought_wait_power_1.0",
+            "key": "subtitle.megaphone_breaker_0.0",
             "source": "",
-            "text": "Bir şey olacakmış gibi geliyor. Sen de hissediyor musun?"
-        },
-        {
-            "key": "subtitle.thought_wait_power_2.0",
-            "source": "",
-            "text": "Hâlâ buradayım. Biraz etrafa bakabiliriz."
-        },
-        {
-            "key": "subtitle.thought_breaker_0.0",
-            "source": "",
-            "text": "Işıklar... Sanırım sigorta attı. Ana şalter sigorta odasında olmalı."
+            "text": "Sigorta attı. Ana şalter sigorta odasında. Kaldır onu."
         },
         {
             "key": "subtitle.thought_breaker_1.0",
             "source": "",
-            "text": "Karanlıkta kalmak içime sinmiyor. Sigorta odasına bakabiliriz."
+            "text": "Karanlıkta kalmak içime sinmiyor. Sigorta odasına gitmeliyim."
         },
         {
-            "key": "subtitle.thought_breaker_2.0",
+            "key": "subtitle.megaphone_breaker_2.0",
             "source": "",
-            "text": "Sigorta odasındaki ana şaltere tıklayınca elektriği geri getirebiliriz."
+            "text": "Karanlıkta mı çalışacaksın, Doktor? Şalteri kaldır!"
         },
         {
-            "key": "subtitle.thought_retry_measurement_0.0",
+            "key": "subtitle.megaphone_retry_measurement_0.0",
             "source": "",
-            "text": "Bu kayıt uymadı. Defterdeki İlk İz ölçümlerinden hedefe uyanı seçmemiz gerekiyor."
+            "text": "Ret. Yanlış kağıt, Doktor. Dikkatsizsin."
         },
         {
             "key": "subtitle.thought_retry_measurement_1.0",
             "source": "",
-            "text": "Birden fazla deneme vardı. Tek kısa iz çıkan ölçüm kağıdını yeniden okuyucuya bırakabiliriz."
+            "text": "Birden fazla deneme vardı... Tek kısa iz çıkan kağıdı seçmeliyim."
         },
         {
-            "key": "subtitle.thought_retry_measurement_2.0",
+            "key": "subtitle.megaphone_retry_measurement_2.0",
             "source": "",
-            "text": "Aynı kaydı tekrar onaylayınca sonuç değişmiyor. Ölçümler bölümündeki doğru kağıdı deneyebiliriz."
+            "text": "Aynı kağıdı tekrar verme! Doğru ölçümü bul."
         },
         {
-            "key": "subtitle.thought_close_door_0.0",
+            "key": "subtitle.megaphone_close_door_0.0",
             "source": "",
-            "text": "Dur, kapıyı açık bırakmayalım. Kapalıyken biri gelirse en azından ayak seslerini duyarız."
+            "text": "Kapıyı arkandan kapat, Doktor. Açık kapı davetiyedir."
         },
         {
             "key": "subtitle.guderian_gute_nacht.0",
@@ -5911,24 +5906,19 @@
             "text": "Gute Nacht. (İyi geceler.)"
         },
         {
-            "key": "subtitle.thought_sample_0.0",
+            "key": "subtitle.megaphone_sample_0.0",
             "source": "",
-            "text": "Numune masada değil. Kütüphanede, 'Kısa ve Uzun Tepkiler' kitabında olmalı."
-        },
-        {
-            "key": "subtitle.thought_sample_0.1",
-            "source": "",
-            "text": "Defterde hangi rafta olduğu yazıyor."
+            "text": "Numune N-12. Kütüphanede, 'Kısa ve Uzun Tepkiler' kitabında. Git al."
         },
         {
             "key": "subtitle.thought_sample_1.0",
             "source": "",
-            "text": "Kütüphaneye bakalım. Yanıp sönen kitap, N-12 orada olmalı."
+            "text": "Yanıp sönen kitap... N-12 orada olmalı. Rafın yeri defterimde yazıyordu."
         },
         {
-            "key": "subtitle.thought_sample_2.0",
+            "key": "subtitle.megaphone_sample_2.0",
             "source": "",
-            "text": "Rafı unuttuysan defterin hedef sayfasına bak; numunenin yeri orada yazıyor."
+            "text": "Numune kendi kendine gelmeyecek, Doktor. Dördüncü raf!"
         },
         {
             "key": "subtitle.thought_pressure_warning.0",
@@ -5936,54 +5926,64 @@
             "text": "Basınç yükseliyor... vana odasına gitmeliyim."
         },
         {
-            "key": "subtitle.thought_notebook_look_0.0",
+            "key": "subtitle.megaphone_notebook_look_0.0",
             "source": "",
-            "text": "Hepsi defterde. Peki numune nerede? Defterin Hedefler sayfası sıradaki yeri söylüyor olmalı."
+            "text": "Not almayı unutma, Doktor. Her şeyi o deftere kaydet. Sıradaki işin de orada yazıyor."
         },
         {
             "key": "subtitle.thought_notebook_look_1.0",
             "source": "",
-            "text": "Hedefler sekmesine bakalım. 'Sıradaki' satırı kitabı ve rafı gösteriyor."
+            "text": "Defterimin Hedefler sayfası... Sıradaki satır kitabı ve rafı gösteriyor olmalı."
         },
         {
-            "key": "subtitle.thought_notebook_look_2.0",
+            "key": "subtitle.megaphone_notebook_look_2.0",
             "source": "",
-            "text": "Defter kapalıysa [{input:ToggleNotebook}] ile açabiliriz. Hedefler sayfası eksiklerin nerede olduğunu yazıyor."
+            "text": "Sıradaki yer Hedefler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor."
         },
         {
-            "key": "subtitle.thought_flashlight_0.0",
+            "key": "subtitle.megaphone_flashlight_0.0",
             "source": "",
-            "text": "Şurası Raf 4. Numune o rafta olmalı."
+            "text": "Raf dört, Doktor. Numune orada."
         },
         {
-            "key": "subtitle.thought_flashlight_0.1",
+            "key": "subtitle.megaphone_flashlight_0.1",
             "source": "",
-            "text": "Raflar loş ama... Feneri [{input:ChargeFlashlight}] ile kuralım; söndükçe yeniden kurarız."
+            "text": "Raflar karanlık. Fenerini kur; söndükçe yeniden kur."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.0",
+            "source": "",
+            "text": "Işıklar geldi."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.1",
+            "source": "",
+            "text": "Burada inşa ettiğin şey, Doktor... insanlığın kaderini önümüzdeki beş yüz yıl boyunca belirleyecek."
+        },
+        {
+            "key": "subtitle.megaphone_tutorial_end.2",
+            "source": "",
+            "text": "Çalışmaya devam et."
         },
         {
             "key": "subtitle.thought_tutorial_end.0",
             "source": "",
-            "text": "Elektrik geri geldi. Bundan sonra bize kimse yol göstermeyecek."
+            "text": "Beş yüz yıl... Artık kimse bana yol göstermeyecek. Kitaplar ve defter yanımda."
         },
         {
-            "key": "subtitle.thought_tutorial_end.1",
-            "source": "",
-            "text": "Laboratuvardaki bulmacaları artık kendimiz çözmeliyiz. Kitaplar ve defter yanımızda."
-        },
-        {
-            "key": "subtitle.thought_device_families_0.0",
+            "key": "subtitle.megaphone_device_families_0.0",
             "source": "",
             "text": "Başlatıcı da sonlandırıcı da ikişer tane: biri atım, biri karışım için."
         },
         {
-            "key": "subtitle.thought_device_families_0.1",
+            "key": "subtitle.megaphone_device_families_0.1",
             "source": "",
-            "text": "Bu numune atım istiyor. Parçalar'dan atım başlatıcısını ve atım sonlandırıcısını alalım."
+            "text": "Bu numune atım istiyor. Atım olanları al."
         },
         {
-            "key": "subtitle.thought_wrong_family_0.0",
+            "key": "subtitle.megaphone_wrong_family_0.0",
             "source": "",
-            "text": "Bu aygıt bu hatta uymuyor. Başlatıcı da sonlandırıcı da atım olmalı; sağ tıklayıp kaldıralım."
+            "text": "O aygıt bu hatta uymaz, Doktor. Başlatıcı da sonlandırıcı da atım olacak. Kaldır onu."
         }
     ]
 }

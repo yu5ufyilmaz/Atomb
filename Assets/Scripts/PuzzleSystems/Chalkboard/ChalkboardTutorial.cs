@@ -288,10 +288,12 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     // Kapanış düşüncesi yöneticinin kendi coroutine'inde akar; CompleteTutorial ders kökünü kapatınca yarıda kalmaz.
     private void Complete()
     {
+        // İç ses megafonun arkasında sıraya girer (SpeechRules.Decide: iç ses Wait).
         GlobalSubtitleManager.Instance?.Show(EndSubtitleID, required: true);
+        GlobalSubtitleManager.Instance?.Show(EndThoughtID, required: true);
         TutorialManager.Instance?.CompleteTutorial();
     }
-    public const string EndSubtitleID = "thought_tutorial_end";
+    public const string EndSubtitleID = "megaphone_tutorial_end", EndThoughtID = "thought_tutorial_end";
     internal bool SawBreakerTrip => sawBreakerTrip;
 
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -97,14 +98,14 @@ public static class TutorialRegressionChecks
         // The intro timeline switches the first step on at ~15 s; this check skips the intro (InstantSetupForLoad).
         lesson.firstStep.gameObject.SetActive(true);
         manager.tutorialEventsParent.SetActive(true);
-        yield return Until(() => subtitles.CurrentID == "thought_book_0", "Scene event's initial book instruction", 12);
+        yield return Until(() => subtitles.CurrentID == "megaphone_book_0", "Scene event's initial book instruction", 12);
         yield return Until(() => PlayerInteraction.Instance.CanInteractWithWorld, "Actual opening camera release", 12);
         book.Interact();
         yield return Until(() => subtitles.CurrentID == "thought_collect_0", "Actual book's collection instruction", 12);
         book.ForceExit();
         yield return Until(() => game.activeInteraction == null && !book.isAnimating, "Actual book close", 8);
         yield return new WaitForSeconds(.5f);
-        Require(subtitles.CurrentID != "thought_book_0", "Closing the actual tutorial book replayed its first instruction.");
+        Require(subtitles.CurrentID != "megaphone_book_0", "Closing the actual tutorial book replayed its first instruction.");
         book.Interact();
         yield return Until(() => book.isOpen && !book.isAnimating, "Actual book reopen", 8);
         yield return new WaitForSeconds(.5f);
@@ -114,7 +115,7 @@ public static class TutorialRegressionChecks
         manager.tutorialEventsParent.SetActive(false);
         manager.tutorialEventsParent.SetActive(true);
         yield return new WaitForSeconds(.5f);
-        Require(subtitles.CurrentID != "thought_book_0", "Re-enabling the same tutorial session reset dialogue history.");
+        Require(subtitles.CurrentID != "megaphone_book_0", "Re-enabling the same tutorial session reset dialogue history.");
         manager.tutorialEventsParent.SetActive(false);
     }
 
@@ -140,9 +141,10 @@ public static class TutorialRegressionChecks
             {
                 var action = host.GetComponent<DialogAction>();
                 string context = host == bookCue ? "book" : "collect";
-                action.subtitleID = "thought_" + context + "_0";
+                var lines = TutorialSceneSetup.LineIDs(context);
+                action.subtitleID = lines[0];
                 typeof(DialogAction).GetField("followConditions").SetValue(action, true);
-                typeof(DialogAction).GetField("reminderSubtitleIDs").SetValue(action, new[] { "thought_" + context + "_1", "thought_" + context + "_2" });
+                typeof(DialogAction).GetField("reminderSubtitleIDs").SetValue(action, lines.Skip(1).ToArray());
                 typeof(DialogAction).GetField("reminderDelay").SetValue(action, .7f);
                 host.GetComponent<BoxCollider>().isTrigger = true;
                 host.transform.position = Vector3.one * 10000;
@@ -152,12 +154,12 @@ public static class TutorialRegressionChecks
             void Set(GameObject host, bool inside) => typeof(TriggerCondition).GetMethod(inside ? "OnTriggerEnter" : "OnTriggerExit", Private)
                 .Invoke(host.GetComponent<TriggerCondition>(), new object[] { player });
             Set(bookCue, true);
-            yield return Until(() => subtitles.CurrentID == "thought_book_0", "First book instruction");
+            yield return Until(() => subtitles.CurrentID == "megaphone_book_0", "First book instruction");
             Set(bookCue, false); Set(collectCue, true);
             yield return Until(() => subtitles.CurrentID == "thought_collect_0", "First collection instruction");
             Set(collectCue, false); Set(bookCue, true);
             yield return new WaitForSeconds(.4f);
-            Require(subtitles.CurrentID != "thought_book_0", "Closing the book replayed its opening instruction.");
+            Require(subtitles.CurrentID != "megaphone_book_0", "Closing the book replayed its opening instruction.");
             yield return Until(() => subtitles.CurrentID == "thought_book_1", "Book reminder instead of replayed introduction");
             Set(bookCue, false); Set(collectCue, true);
             yield return new WaitForSeconds(.4f);

@@ -121,7 +121,7 @@ public static class SettingsMenuPlayChecks
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
             if(view.HasModal)Click(view,"Modal/Action_0");
             Require(GameInput.BindingPath(policy.id).ToLowerInvariant().EndsWith("/g"),"Real interactive G rebinding failed.");
-            Require(GameLocalization.Get("subtitle.thought_book_0.0", "{input:Cancel}").Contains(GameInput.BindingName("Cancel"))||GameInput.ResolveHints("{input:Cancel}")=="G","Live binding hint not refreshed.");
+            Require(GameLocalization.Get("prompt.book.close").Contains(GameInput.BindingName("Cancel"))||GameInput.ResolveHints("{input:Cancel}")=="G","Live binding hint not refreshed.");
             string binding=GameInput.BindingPath(policy.id);view.BeginCapture(policy.id);yield return new WaitForSecondsRealtime(.3f);
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Escape));yield return null;yield return null;InputSystem.QueueStateEvent(keyboard,new KeyboardState());yield return null;
             Require(GameInput.BindingPath(policy.id)==binding&&!view.HasModal&&SettingsMenuView.Open==view,"Escape changed binding or closed the settings menu during capture.");

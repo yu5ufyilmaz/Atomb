@@ -13,6 +13,20 @@ public static class TutorialSceneSetup
     public const string NotebookStepName = "Tutorial_NotebookLook";
     public const string FlashlightStepName = "Tutorial_Flashlight";
 
+    // Konuşan sırası (giriş, hatırlatma 1, hatırlatma 2): M megafon, I iç ses, A anne. Yazılmayan adım MIM.
+    static readonly Dictionary<string, string> Speakers = new Dictionary<string, string> {
+        ["collect"] = "IMI", ["lock"] = "AIA", ["hide"] = "AIA", ["wait_hidden"] = "AIA", ["leave_hiding"] = "AIA",
+        ["notice_lees"] = "AIA", ["avoid_lees"] = "AIA", ["wait_power"] = "M" };
+    public static readonly string[] DialogueSteps = { "book", "collect", "notebook_look", "leave_book", "sample", "board", "pin", "build", "store",
+        "leave_board", "lock", "hide", "wait_hidden", "leave_hiding", "notice_lees", "avoid_lees", "turing", "insert", "reader", "confirm",
+        "retry_measurement", "valve_room", "valve", "leave_valve", "wait_power", "breaker" };
+    // Kod konuşanı gösterir: megaphone_book_0, thought_book_1, mother_lock_0...
+    public static string[] LineIDs(string step)
+    {
+        string speakers = Speakers.TryGetValue(step, out var s) ? s : "MIM";
+        return speakers.Select((c, i) => (c == 'M' ? "megaphone_" : c == 'A' ? "mother_" : "thought_") + step + "_" + i).ToArray();
+    }
+
     [MenuItem("Senzora/Tutorial/Yeni Tahta Dersini Bağla")]
     public static void Apply()
     {
@@ -116,6 +130,8 @@ public static class TutorialSceneSetup
         var manager = Object.FindFirstObjectByType<TutorialManager>();
         var root = manager.tutorialEventsParent;
         var lesson = root.GetComponent<ChalkboardTutorial>();
+        // clear_board hiç konuşmuyordu (bağlam hep false); düğümü kaldır.
+        var deadCue = root.transform.Find("Konuşma Eventleri/clear_board"); if (deadCue != null) Object.DestroyImmediate(deadCue.gameObject);
         var events = root.GetComponentsInChildren<EventLogicController>(true);
         EventLogicController Step(int number) => events.Single(e => e.name.EndsWith("_" + number.ToString("D3")));
         var sample = lesson.sampleStep;
@@ -144,8 +160,9 @@ public static class TutorialSceneSetup
             }
             var dialogue = node.GetComponent<DialogAction>() ?? node.gameObject.AddComponent<DialogAction>();
             dialogue.enabled = true; dialogue.followConditions = true; dialogue.contextOwner = manager;
-            dialogue.subtitleID = "thought_" + id + "_0";
-            dialogue.reminderSubtitleIDs = new[] { "thought_" + id + "_1", "thought_" + id + "_2" };
+            var lines = LineIDs(id);
+            dialogue.subtitleID = lines[0];
+            dialogue.reminderSubtitleIDs = lines.Skip(1).ToArray();
             dialogue.reminderDelay = delay; dialogue.requiredWithoutVoice = true;
             EditorUtility.SetDirty(controller); EditorUtility.SetDirty(dialogue);
             foreach (var gate in gates) EditorUtility.SetDirty(gate);
@@ -158,7 +175,6 @@ public static class TutorialSceneSetup
         Cue("sample", 2, 3, ChalkboardTutorialCondition.Context.Sample, from: lesson.flashlightStep, until: sample);
         Cue("board", 2, 3, ChalkboardTutorialCondition.Context.Board, from: sample);
         Cue("pin", 2, 3, ChalkboardTutorialCondition.Context.Pin, 30, from: sample);
-        Cue("clear_board", 2, 3, ChalkboardTutorialCondition.Context.ClearBoard, from: sample);
         Cue("build", 2, 3, ChalkboardTutorialCondition.Context.Build, 30, from: sample);
         Cue("store", 2, 3, ChalkboardTutorialCondition.Context.Store, from: sample);
         Cue("leave_board", 2, 3, ChalkboardTutorialCondition.Context.LeaveBoard, from: sample);
@@ -180,7 +196,7 @@ public static class TutorialSceneSetup
         Cue("breaker", 12, 13, ChalkboardTutorialCondition.Context.Breaker);
         EditorSceneManager.MarkSceneDirty(root.scene);
         if (!EditorSceneManager.SaveScene(root.scene)) throw new InvalidOperationException("Konuşma eventleri kaydedilemedi.");
-        Debug.Log("TUTORIAL DIALOGUE CONFIGURED: 27 scene events with editable conditions, subtitle IDs and reminders.");
+        Debug.Log("TUTORIAL DIALOGUE CONFIGURED: 26 scene events with editable conditions, subtitle IDs and reminders.");
     }
 
     private static SignalCondition Signal(Component step) => step.GetComponent<SignalCondition>() ?? step.gameObject.AddComponent<SignalCondition>();
