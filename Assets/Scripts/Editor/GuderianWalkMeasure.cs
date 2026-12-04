@@ -179,6 +179,66 @@ public static class GuderianWalkMeasure
         Debug.Log("GUDERIAN FEET HEIGHT DONE " + FeetOut + $" sceneDirty={SceneManager.GetActiveScene().isDirty}");
     }
 
+    // Yürüyüşte gövde/kafa dönüşü: her kemiğin ileri ekseninin köke göre sapması (yaw), yana yatması (roll) ve öne eğimi (pitch), derece.
+    const string HeadOut = "outputs/guderian-walk-head.txt";
+
+    [MenuItem("Senzora/Doğrulama/Guderian Kafa Dönüşü")]
+    public static void HeadTurn()
+    {
+        var ai = SceneManager.GetActiveScene().GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<GuderianAI>(true)).FirstOrDefault();
+        if (ai == null || ai.animator == null) { Fail("sahnede GuderianAI/animator yok"); return; }
+        var animator = ai.animator;
+        var lines = new List<string> { $"model={animator.name} controller={animator.runtimeAnimatorController?.name}" };
+        var reenabled = new List<GameObject>();
+        for (var t = animator.transform; t != null; t = t.parent)
+            if (!t.gameObject.activeSelf) { t.gameObject.SetActive(true); reenabled.Add(t.gameObject); }
+        AnimationMode.StartAnimationMode();
+        try
+        {
+            var ids = new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head };
+            var bones = ids.Select(animator.GetBoneTransform).ToArray();
+            var root = animator.transform;
+            foreach (var path in new[] { FeetClips[0], FeetClips[2] })
+            {
+                var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+                if (clip == null) { lines.Add($"{path}: klip yok"); continue; }
+                const int n = 20;
+                lines.Add($"{clip.name} length={F(clip.length)}  (yaw/roll/pitch derece, ilk kareye göre)");
+                var first = new Quaternion[bones.Length];
+                var rows = new string[n]; var yawMin = new float[bones.Length]; var yawMax = new float[bones.Length]; var rollMin = new float[bones.Length]; var rollMax = new float[bones.Length];
+                for (int i = 0; i < n; i++)
+                {
+                    AnimationMode.BeginSampling();
+                    AnimationMode.SampleAnimationClip(animator.gameObject, clip, clip.length * i / n);
+                    AnimationMode.EndSampling();
+                    rows[i] = $"  t={F((float)i / n)}";
+                    for (int b = 0; b < bones.Length; b++)
+                    {
+                        if (bones[b] == null) continue;
+                        var q = Quaternion.Inverse(root.rotation) * bones[b].rotation;
+                        if (i == 0) first[b] = q;
+                        var d = q * Quaternion.Inverse(first[b]);   // kök uzayında ilk kareden sapma
+                        Vector3 f = d * Vector3.forward, r = d * Vector3.right;
+                        float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, pitch = -Mathf.Asin(f.y) * Mathf.Rad2Deg, roll = Mathf.Asin(r.y) * Mathf.Rad2Deg;
+                        if (i == 0) { yawMin[b] = yawMax[b] = yaw; rollMin[b] = rollMax[b] = roll; }
+                        yawMin[b] = Mathf.Min(yawMin[b], yaw); yawMax[b] = Mathf.Max(yawMax[b], yaw); rollMin[b] = Mathf.Min(rollMin[b], roll); rollMax[b] = Mathf.Max(rollMax[b], roll);
+                        rows[i] += $" {ids[b]}={F(yaw)}/{F(roll)}/{F(pitch)}";
+                    }
+                }
+                for (int b = 0; b < bones.Length; b++)
+                    lines.Add(bones[b] == null ? $"  {ids[b]}: kemik yok" : $"  {ids[b]} ({bones[b].name}) yawRange={F(yawMax[b] - yawMin[b])} rollRange={F(rollMax[b] - rollMin[b])}");
+                lines.AddRange(rows);
+            }
+        }
+        finally
+        {
+            AnimationMode.StopAnimationMode();
+            foreach (var go in reenabled) go.SetActive(false);
+        }
+        File.WriteAllLines(HeadOut, lines);
+        Debug.Log("GUDERIAN HEAD TURN DONE " + HeadOut);
+    }
+
     static IEnumerable<AnimatorState> AllStates(AnimatorStateMachine sm) =>
         sm.states.Select(s => s.state).Concat(sm.stateMachines.SelectMany(c => AllStates(c.stateMachine)));
 

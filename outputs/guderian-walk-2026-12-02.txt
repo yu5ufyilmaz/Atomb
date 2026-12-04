@@ -1,5 +1,5 @@
-clip=Assets/Animations/Adam/Walking.fbx
-length=1.0333
-naturalSpeed=1.3255
-leftContact=0.25
-rightContact=0.725
+clip=Assets/Animations/Guderian/Guderian_HeavyWalk.fbx
+length=1.25
+naturalSpeed=1.2297
+leftContact=0.2583
+rightContact=0.7583

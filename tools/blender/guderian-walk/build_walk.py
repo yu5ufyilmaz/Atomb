@@ -26,7 +26,8 @@ DIP, DIP_T = 0.02, 0.05      # Unity m dip after each heel strike: short drop to
 SWAY = 0.035                 # Unity m hip sway amplitude toward the standing leg
 LEAN = 7.0                   # degrees trunk lean (hip -> neck) forward of the upright rest pose
 CLEAR = 0.012                # Unity m: least sole clearance mid swing (the old toe scrapes the floor)
-TWIST_GAIN = 0.6             # extra shoulder counter-turn, fraction of the old relative turn
+TWIST_GAIN = -0.3            # extra shoulder counter-turn, fraction of the old relative turn (v3: 0.6 gave a 44 deg shoulder swing under a fixed head)
+HEAD_FOLLOW = 0.25           # fraction of the trunk's turn the head keeps (0 = locked to the world, reads as the head swivelling on the shoulders)
 CHIN = 4.0                   # degrees head pitched down from the old mean head
 ARM_KEEP = 0.6               # fraction of the old arm swing kept
 ARM_OUT, ELBOW = 6.0, 10.0   # degrees: upper arms out from the body, extra elbow bend
@@ -259,9 +260,10 @@ for i in range(N):
             if gap <= 0: break
             r_ = hd_ - sh_; ax_ = r_.cross(Vector((sg, 0, 0)))   # turns the hand straight outward, whatever the swing
             R.turn(f"CC_Base_{s}_Upperarm", Quaternion(ax_.normalized(), gap / r_.length))
-    # head: steady, half of the correction in the neck
-    corr = head_t @ R.rot("CC_Base_Head").inverted()
-    R.turn("CC_Base_NeckTwist01", Quaternion().slerp(corr, 0.5)); R.set_rot("CC_Base_Head", head_t)
+    # head: mostly steady, half of the correction in the neck
+    hq = head_t.slerp(R.rot("CC_Base_Head"), HEAD_FOLLOW)
+    corr = hq @ R.rot("CC_Base_Head").inverted()
+    R.turn("CC_Base_NeckTwist01", Quaternion().slerp(corr, 0.5)); R.set_rot("CC_Base_Head", hq)
     for s in "LR":
         an, fq, tq, pole = foot(s, i); leg_ik(R, s, an, fq, tq, pole)
         err = max(err, (R.pos(f"CC_Base_{s}_Foot") - an).length)
