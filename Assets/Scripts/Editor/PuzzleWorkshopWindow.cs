@@ -64,6 +64,12 @@ public sealed partial class PuzzleWorkshopWindow : EditorWindow
         if (!reading.Measurable || !string.IsNullOrEmpty(reading.targetFeedback)) return reading.problem ?? reading.targetFeedback;
         if (Puzzle.kind == PuzzleKind.ColorMixture) Puzzle.mixtureTarget = reading.mixture.Copy();
         else { Puzzle.target = reading.pulses; Puzzle.rules.traceCount = reading.pulses.Count; }
+        // İkinci bitirici şemadaysa onun hedefi de şemadan alınır (çift koşullu hedef).
+        var trace = CircuitEvaluator.Evaluate(Puzzle.solution, Puzzle.kind);
+        Puzzle.extraMeters = new System.Collections.Generic.List<MeterTarget>();
+        for (int i = 1; i < trace.Meters.Count; i++)
+            Puzzle.extraMeters.Add(Puzzle.kind == PuzzleKind.ColorMixture ? new MeterTarget { mixtureTarget = trace.mixtures[trace.Meters[i]].Copy() }
+                : new MeterTarget { target = PuzzleSimulation.Normalize(trace.pulses[trace.Meters[i]]) });
         return null;
     }
 

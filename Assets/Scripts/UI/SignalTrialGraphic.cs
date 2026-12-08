@@ -116,6 +116,8 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         }
         else if (id == SignalTrial.Splitter)
         { Line(vh, .18f, .5f, .48f, .5f); Arrow(vh, new Vector2(.48f, .5f), new Vector2(.76f, .3f)); Arrow(vh, new Vector2(.48f, .5f), new Vector2(.76f, .7f)); }
+        else if (id == SignalTrial.Merger)
+        { Line(vh, .18f, .3f, .48f, .5f); Line(vh, .18f, .7f, .48f, .5f); Arrow(vh, new Vector2(.48f, .5f), new Vector2(.76f, .5f)); }
         else if (id == SignalTrial.Delay)
         { Circle(vh, new Vector2(.5f, .5f), .34f); Line(vh, .5f, .77f, .5f, .5f); Line(vh, .5f, .5f, .68f, .5f); }
         else if (id == SignalTrial.Attenuator)

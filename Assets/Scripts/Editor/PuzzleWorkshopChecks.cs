@@ -135,7 +135,55 @@ public static class PuzzleWorkshopChecks
         Check(empty.Valid && empty.pulses[empty.Meter].Count == 1 && empty.pulses[empty.Meter][0].width == .045f, "Empty slot does not pass the raw trace.");
         var ambiguous = ChalkboardTutorial.CreateSampleExperiment(); ambiguous.choices.Add("pulse-n21"); ambiguous.choices.Add(SignalTrial.Narrow);
         Check(ambiguous.Validate() != null, "Two matching choices accepted.");
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, mini experiment.");
+        Topology();
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, mini experiment, merger and two ends.");
+    }
+
+    // Faz 4: birleştirici, iki kaynak, iki bitirici (hedefler sırasız eşleşir).
+    private static void Topology()
+    {
+        SynthesisGraphData Graph(string[] ids, params (int a, int b)[] edges)
+        {
+            var graph = new SynthesisGraphData();
+            foreach (string id in ids) graph.parts.Add(new SynthesisPartData { itemID = id });
+            foreach (var e in edges) Edge(graph, e.a, e.b);
+            return graph;
+        }
+        PuzzleDefinition Puzzle()
+        {
+            var p = new PuzzleDefinition(); p.rules.minSamples = 0;
+            p.rules.Find(SignalTrial.Source).maximum = 2; p.rules.Find(SignalTrial.Meter).maximum = 2;
+            return p;
+        }
+        var pulse = new SignalTrial.Pulse { time = .18f, height = 1, width = .045f };
+        SignalTrial.Pulse With(float height, float time = .18f) { var p = pulse; p.height = height; p.time = time; return p; }
+
+        var merged = Graph(new[] { SignalTrial.Source, SignalTrial.Splitter, SignalTrial.Attenuator, SignalTrial.Delay, SignalTrial.Merger, SignalTrial.Meter },
+            (0, 1), (1, 2), (1, 3), (2, 4), (3, 4), (4, 5));
+        var mergedTrace = CircuitEvaluator.Evaluate(merged, PuzzleKind.Signal);
+        Check(mergedTrace.Valid && mergedTrace.pulses[4].Count == 2, "Merger did not join both branches: " + mergedTrace.problem);
+        var mergedPuzzle = Puzzle(); mergedPuzzle.target = new List<SignalTrial.Pulse> { With(.5f), With(1, .5f) };
+        Check(PuzzleSimulation.Measure(merged, mergedPuzzle).MeetsTarget, "Merged trace rejected.");
+
+        var twoEnds = Graph(new[] { SignalTrial.Source, SignalTrial.Splitter, SignalTrial.Meter, SignalTrial.Attenuator, SignalTrial.Meter },
+            (0, 1), (1, 2), (1, 3), (3, 4));
+        var twoPuzzle = Puzzle(); twoPuzzle.target = new List<SignalTrial.Pulse> { With(1) };
+        twoPuzzle.extraMeters.Add(new MeterTarget { target = new List<SignalTrial.Pulse> { With(.5f) } });
+        Check(PuzzleSimulation.Measure(twoEnds, twoPuzzle).MeetsTarget, "Two meters rejected.");
+        (twoPuzzle.target, twoPuzzle.extraMeters[0].target) = (twoPuzzle.extraMeters[0].target, twoPuzzle.target);
+        Check(PuzzleSimulation.Measure(twoEnds, twoPuzzle).MeetsTarget, "Meter order mattered.");
+        twoPuzzle.extraMeters[0].target = new List<SignalTrial.Pulse> { With(.25f) };
+        Check(!PuzzleSimulation.Measure(twoEnds, twoPuzzle).MeetsTarget, "Wrong second meter accepted.");
+        var single = Puzzle(); single.target = new List<SignalTrial.Pulse> { With(1) };
+        Check(!PuzzleSimulation.Measure(twoEnds, single).MeetsTarget, "Extra meter accepted for a one-meter target.");
+
+        var twoSources = Graph(new[] { SignalTrial.Source, SignalTrial.Source, SignalTrial.Meter }, (0, 2), (1, 2));
+        var both = CircuitEvaluator.Evaluate(twoSources, PuzzleKind.Signal);
+        var summed = PuzzleSimulation.Normalize(both.pulses[both.Meter]);
+        Check(both.Valid && summed.Count == 1 && summed[0].height == 2, "Two sources did not add up.");
+        var three = Graph(new[] { SignalTrial.Source, SignalTrial.Source, SignalTrial.Source, SignalTrial.Meter }, (0, 3), (1, 3));
+        Check(!CircuitEvaluator.Evaluate(three, PuzzleKind.Signal).Valid, "Third source accepted.");
+        Check(!PuzzleSimulation.Measure(twoSources, new PuzzleDefinition { target = new List<SignalTrial.Pulse> { With(2) } }).MeetsTarget, "Second source allowed by default rules.");
     }
 
     public static void EdgeCases()

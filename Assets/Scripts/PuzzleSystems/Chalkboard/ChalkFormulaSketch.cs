@@ -122,6 +122,8 @@ public sealed class ChalkFormulaSketch : MonoBehaviour
         }
         else if (id == SignalTrial.Splitter)
             Path(new Vector3(1, 0), Vector3.zero, new Vector3(-1, .65f));
+        else if (id == SignalTrial.Merger) // dağıtıcının aynası: iki giriş (+x) tek çıkışa (-x)
+        { Path(new Vector3(1, .65f), Vector3.zero, new Vector3(-1, 0)); Path(new Vector3(1, -.65f), Vector3.zero); }
         else if (id == SignalTrial.Delay)
         {
             Ring(drawing, Vector3.zero, .70f, 0);

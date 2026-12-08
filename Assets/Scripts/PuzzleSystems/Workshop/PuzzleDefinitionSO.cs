@@ -41,6 +41,14 @@ public sealed class PuzzleRules
     }
 }
 
+// İkinci (ve sonraki) bitiricinin hedefi; ilk bitiricininki PuzzleDefinition.target / mixtureTarget'tedir.
+[Serializable]
+public sealed class MeterTarget
+{
+    public List<SignalTrial.Pulse> target = new List<SignalTrial.Pulse>();
+    public MixtureResult mixtureTarget;
+}
+
 [Serializable]
 public sealed class PuzzleDefinition
 {
@@ -55,6 +63,8 @@ public sealed class PuzzleDefinition
     public List<Vector2> positions = new List<Vector2>();
     public List<SignalTrial.Pulse> target = new List<SignalTrial.Pulse>();
     public MixtureResult mixtureTarget;
+    [Tooltip("Çift koşullu hedef: ikinci bitiricinin hedefi. Boşsa tek bitirici.")]
+    public List<MeterTarget> extraMeters = new List<MeterTarget>();
     public float tolerance = .005f;
     public List<BookWorkspacePage> notes = new List<BookWorkspacePage>();
     public bool targetInFirstBook = true;
@@ -62,6 +72,14 @@ public sealed class PuzzleDefinition
 
     public string TargetVisual => kind == PuzzleKind.ColorMixture ? mixtureTarget?.Encode(true)
         : SignalTrial.Encode(target).Replace("signal-result", "signal-target");
+
+    // Bitirici sırasıyla bütün hedefler (ilki ana hedef).
+    public List<MeterTarget> MeterTargets()
+    {
+        var all = new List<MeterTarget> { new MeterTarget { target = target, mixtureTarget = mixtureTarget } };
+        if (extraMeters != null) all.AddRange(extraMeters);
+        return all;
+    }
 
     public PuzzleDefinition Clone() => JsonUtility.FromJson<PuzzleDefinition>(JsonUtility.ToJson(this));
     public string Fingerprint()

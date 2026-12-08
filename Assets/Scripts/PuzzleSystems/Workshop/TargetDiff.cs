@@ -12,11 +12,22 @@ public sealed class TargetDiff
     public object[] hintArgs = new object[0];
 
     public static TargetDiff Signal(List<SignalTrial.Pulse> live, PuzzleDefinition puzzle)
+        => Signal(live, puzzle?.target, puzzle != null ? puzzle.tolerance : .005f);
+
+    public static TargetDiff Mixture(MixtureResult live, PuzzleDefinition puzzle)
+        => Mixture(live, puzzle?.mixtureTarget, puzzle != null ? puzzle.tolerance : .005f);
+
+    // Bir parçanın çıkışını bitirici hedeflerinden biriyle kıyaslar (çift bitiricide hangisi olduğu seçilir).
+    public static TargetDiff For(GraphTrace trace, int part, MeterTarget target, float tolerance) => trace.kind == PuzzleKind.ColorMixture
+        ? Mixture(trace.mixtures[part], target.mixtureTarget, tolerance) : Signal(trace.pulses[part], target.target, tolerance);
+
+    public int Passed => System.Array.FindAll(ok, v => v).Length;
+
+    public static TargetDiff Signal(List<SignalTrial.Pulse> live, List<SignalTrial.Pulse> goal, float tolerance)
     {
         var diff = new TargetDiff { labels = SignalLabels, ok = new[] { true, true, true } };
-        var target = PuzzleSimulation.Normalize(puzzle?.target);
+        var target = PuzzleSimulation.Normalize(goal);
         live = PuzzleSimulation.Normalize(live);
-        float tolerance = puzzle != null ? puzzle.tolerance : .005f;
         if (live.Count != target.Count)
         {
             diff.ok = new[] { false, false, false };
@@ -38,12 +49,10 @@ public sealed class TargetDiff
         return diff;
     }
 
-    public static TargetDiff Mixture(MixtureResult live, PuzzleDefinition puzzle)
+    public static TargetDiff Mixture(MixtureResult live, MixtureResult target, float tolerance)
     {
         var diff = new TargetDiff { labels = MixtureLabels, ok = new bool[2] };
-        var target = puzzle?.mixtureTarget;
         if (live == null || target == null) { diff.hint = "Analizöre sıvı ulaşmıyor."; return diff; }
-        float tolerance = puzzle.tolerance;
         Vector3 ratio = live.Ratios - target.Ratios;
         diff.ok[0] = live.Pigment > 0 && ratio.sqrMagnitude <= tolerance * tolerance;
         diff.ok[1] = Mathf.Abs(live.Concentration - target.Concentration) <= tolerance;

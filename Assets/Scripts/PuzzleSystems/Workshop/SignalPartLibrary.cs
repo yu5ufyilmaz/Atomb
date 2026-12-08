@@ -24,6 +24,8 @@ public static class SignalPartLibrary
             description = "Bir veya iki girişten gelen izleri aynı kayda çizer." },
         new Part { id = "pulse-splitter", title = "Dağıtıcı", symbol = "DAĞ", outputs = 2,
             description = "Gelen izi iki çıkışa da iletir. Her çıkışa ayrı hat bağla." },
+        new Part { id = "pulse-merger", title = "Birleştirici", symbol = "BİR", inputs = 2,
+            description = "İki girişten gelen izleri tek hatta toplar. Aynı anda gelen izlerin yükseklikleri toplanır." },
         new Part { id = "pulse-delay", title = "Geciktirici", symbol = "GEC", delay = .32f,
             description = "İzi 0,32 birim geciktirir. Yükseklik ve genişlik değişmez." },
         new Part { id = "pulse-attenuator", title = "Sönümleyici", symbol = "SÖN", heightFactor = .5f,

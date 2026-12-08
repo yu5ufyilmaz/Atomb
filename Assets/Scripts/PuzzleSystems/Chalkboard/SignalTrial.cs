@@ -7,6 +7,7 @@ public static class SignalTrial
 {
     public const string QuestID = "pulse-double-record";
     public const string Source = "pulse-source", Narrow = "pulse-n12", Wide = "pulse-n34";
+    public const string Merger = "pulse-merger";
     public const string Splitter = "pulse-splitter", Delay = "pulse-delay", Attenuator = "pulse-attenuator", Meter = "pulse-meter";
     public static bool IsPart(string id) => PuzzleParts.Find(id) != null;
     public static int Inputs(string id) => PuzzleParts.Find(id)?.inputs ?? 0;

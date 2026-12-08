@@ -74,34 +74,45 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints, int part = -1, string title = null)
     {
         if (puzzle == null || trace == null || !trace.Valid) { ShowProblem(trace?.problem); return; }
-        int index = part >= 0 ? part : trace.Meter;
+        var targets = puzzle.MeterTargets();
+        int index = part >= 0 ? part : trace.Meter, goalIndex = 0;
+        if (part >= 0) { int meter = trace.Meters.IndexOf(part); if (meter > 0 && meter < targets.Count) goalIndex = meter; }
+        else if (trace.Meters.Count > 1 && targets.Count > 1) title = WorstMeter(trace, targets, puzzle.tolerance, ref index, ref goalIndex);
+        var goal = targets[goalIndex];
         status.gameObject.SetActive(false);
         GameLocalization.Set(header, title ?? "");
         bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
         wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
-        TargetDiff diff;
+        var diff = TargetDiff.For(trace, index, goal, puzzle.tolerance);
         if (mixture)
         {
             var live = trace.mixtures[index];
-            diff = TargetDiff.Mixture(live, puzzle);
-            targetSwatch.color = puzzle.mixtureTarget != null ? puzzle.mixtureTarget.Swatch : Color.white;
+            targetSwatch.color = goal.mixtureTarget != null ? goal.mixtureTarget.Swatch : Color.white;
             liveSwatch.color = live.Swatch;
             densityFill.anchorMax = new Vector2(1, Mathf.Clamp01(live.Concentration));
             densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
-            float goal = puzzle.mixtureTarget != null ? Mathf.Clamp01(puzzle.mixtureTarget.Concentration) : 0;
-            densityTarget.anchorMin = new Vector2(-.3f, goal); densityTarget.anchorMax = new Vector2(1.3f, goal);
+            float line = goal.mixtureTarget != null ? Mathf.Clamp01(goal.mixtureTarget.Concentration) : 0;
+            densityTarget.anchorMin = new Vector2(-.3f, line); densityTarget.anchorMax = new Vector2(1.3f, line);
         }
         else
         {
-            var live = trace.pulses[index];
-            diff = TargetDiff.Signal(live, puzzle);
-            wave.ShowComparison(PuzzleSimulation.Normalize(puzzle.target), PuzzleSimulation.Normalize(live));
+            wave.ShowComparison(PuzzleSimulation.Normalize(goal.target), PuzzleSimulation.Normalize(trace.pulses[index]));
         }
         SetLeds(diff.labels, diff.ok);
         bool matched = System.Array.TrueForAll(diff.ok, v => v);
         if (matched && rules != null) GameLocalization.Set(hint, rules);
         else if (hints && diff.hint != null) GameLocalization.SetFormat(hint, diff.hint, diff.hintArgs);
         else GameLocalization.Set(hint, "");
+    }
+
+    // Çift bitirici: bitiriciler hedeflere en çok LED'i yakan dizilimle eşlenir; ekranda en geride kalan bitirici gösterilir.
+    private static string WorstMeter(GraphTrace trace, List<MeterTarget> targets, float tolerance, ref int index, ref int goalIndex)
+    {
+        int Score(int meter, int goal) => TargetDiff.For(trace, trace.Meters[meter], targets[goal], tolerance).Passed;
+        bool swap = Score(0, 1) + Score(1, 0) > Score(0, 0) + Score(1, 1);
+        int worst = Score(0, swap ? 1 : 0) <= Score(1, swap ? 0 : 1) ? 0 : 1;
+        index = trace.Meters[worst]; goalIndex = swap ? 1 - worst : worst;
+        return string.Format(GameLocalization.Translate("Bitirici {0}"), goalIndex + 1);
     }
 
     private void SetLeds(string[] labels, bool[] ok)

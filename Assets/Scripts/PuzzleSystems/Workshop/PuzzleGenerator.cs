@@ -39,7 +39,8 @@ public static class PuzzleGenerator
                 foreach (var part in PuzzleParts.ForKind(settings.kind))
                 {
                     var rule = puzzle.rules.Find(part.id);
-                    if (part.inputs == 0 || part.outputs == 0 || part.id == splitID || part.id == ColorMixtureLibrary.Mixer || rule == null || !rule.allowed
+                    // Çok girişli parçalar (karıştırıcı, birleştirici) zincire tek başına girmez.
+                    if (part.inputs == 0 || part.outputs == 0 || part.inputs > 1 || part.id == splitID || rule == null || !rule.allowed
                         || bag.FindAll(id => id == part.id).Count >= rule.maximum) continue;
                     if (part.sample && samples >= desiredSamples) continue;
                     if (!part.sample && middleCount - bag.Count <= desiredSamples - samples) continue;

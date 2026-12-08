@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class PuzzleSimulation
 {
-    public const int MaxParts = 64, MaxPulses = 128;
+    public const int MaxParts = 64, MaxPulses = 128, MaxEnds = 2;
     public const float MaxTime = .98f, MaxHeight = 2.1f;
 
     public static string ValidateRules(PuzzleRules rules, PuzzleKind kind = PuzzleKind.Signal)
@@ -30,7 +30,7 @@ public static class PuzzleSimulation
         }
         if (!rules.Allows(PuzzleParts.Source(kind)) || !rules.Allows(PuzzleParts.Meter(kind))) return "Kaynak ve ölçer izinli olmalı.";
         foreach (string id in new[] { PuzzleParts.Source(kind), PuzzleParts.Meter(kind) })
-            if (rules.Find(id).minimum > 1) return "Tek kaynak ve tek ölçer kullanılabilir.";
+            if (rules.Find(id).minimum > MaxEnds) return "En fazla iki kaynak ve iki ölçer kullanılabilir.";
         if (required > rules.maxParts || sampleMax < rules.minSamples) return "Zorunlu parçalar veya numuneler bütçeye sığmıyor.";
         return null;
     }
@@ -45,6 +45,13 @@ public static class PuzzleSimulation
         if (!Finite(puzzle.tolerance) || puzzle.tolerance <= 0 || puzzle.tolerance > .01f) return "Karşılaştırma toleransı 0–0,01 arasında olmalı.";
         issue = puzzle.kind == PuzzleKind.ColorMixture ? ColorMixtureSimulation.ValidateTarget(puzzle.mixtureTarget) : ValidateTarget(puzzle.target, puzzle.rules.traceCount);
         if (issue != null) return issue;
+        if (puzzle.extraMeters != null && puzzle.extraMeters.Count > MaxEnds - 1) return "En fazla iki bitirici hedefi tanımlanabilir.";
+        if (puzzle.extraMeters != null) foreach (var extra in puzzle.extraMeters)
+        {
+            issue = extra == null ? "Bitirici hedefi boş." : puzzle.kind == PuzzleKind.ColorMixture
+                ? ColorMixtureSimulation.ValidateTarget(extra.mixtureTarget) : ValidateTarget(extra.target, extra.target?.Count ?? 0);
+            if (issue != null) return issue;
+        }
         var reading = Measure(puzzle.solution, puzzle);
         if (!reading.Measurable) return reading.problem;
         return reading.MeetsTarget ? null : reading.targetFeedback ?? "Örnek çözüm hedef kaydı üretmiyor. Hedefi güncelle veya şemayı düzelt.";
@@ -80,7 +87,8 @@ public static class PuzzleSimulation
         public List<int>[] outgoing;
         public List<int> order;
         public bool[] reached, reachesMeter;
-        public int source = -1, meter = -1, samples;
+        public int source = -1, meter = -1, samples; // ilk kaynak/ölçer; hepsi sources/meters içinde
+        public readonly List<int> sources = new List<int>(), meters = new List<int>();
         public readonly Dictionary<string, int> quantities = new Dictionary<string, int>();
     }
 
@@ -100,11 +108,13 @@ public static class PuzzleSimulation
             var part = PuzzleParts.Find(graph.parts[i]?.itemID);
             if (part == null || !library.Contains(part)) return mixture ? "Bu parça renk ve karışım deneyinde kullanılamaz." : "Ölçümde tanınmayan bir bileşen var.";
             d.parts[i] = part; d.outgoing[i] = new List<int>();
-            if (part.id == sourceID) { if (d.source >= 0) return mixture ? "Tek taşıyıcı kaynağı kullan." : "Tek atım kaynağı kullan."; d.source = i; }
-            if (part.id == meterID) { if (d.meter >= 0) return mixture ? "Tek analizör kullan." : "Tek ölçer kullan."; d.meter = i; }
+            // En fazla iki kaynak ve iki ölçer (çift koşullu hedefler); kaç tanesine izin verildiğini görev kuralı belirler.
+            if (part.id == sourceID) { if (d.sources.Count >= MaxEnds) return mixture ? "En fazla iki taşıyıcı kaynağı kullan." : "En fazla iki atım kaynağı kullan."; d.sources.Add(i); }
+            if (part.id == meterID) { if (d.meters.Count >= MaxEnds) return mixture ? "En fazla iki analizör kullan." : "En fazla iki ölçer kullan."; d.meters.Add(i); }
             d.quantities.TryGetValue(part.id, out int quantity); d.quantities[part.id] = quantity + 1;
             if (part.sample) d.samples++;
         }
+        d.source = d.sources.Count > 0 ? d.sources[0] : -1; d.meter = d.meters.Count > 0 ? d.meters[0] : -1;
         if (!partial && (d.source < 0 || d.meter < 0)) return mixture ? "Taşıyıcı kaynağı veya analizör eksik." : "Atım kaynağı veya ölçer eksik.";
         foreach (var edge in graph.bonds)
         {
@@ -122,13 +132,13 @@ public static class PuzzleSimulation
         while (queue.Count > 0)
         { int i = queue.Dequeue(); d.order.Add(i); foreach (int next in d.outgoing[i]) if (--pending[next] == 0) queue.Enqueue(next); }
         if (d.order.Count != count) return mixture ? "Sıvı hattında döngü var." : "Hat kendi üzerine dönüyor; döngüyü kaldır.";
-        if (d.source >= 0) d.reached[d.source] = true;
+        foreach (int s in d.sources) d.reached[s] = true;
         foreach (int i in d.order)
         {
             if (!d.reached[i]) continue;
             foreach (int next in d.outgoing[i]) { d.reached[next] = true; d.depth[next] = Mathf.Max(d.depth[next], d.depth[i] + 1); }
         }
-        if (d.meter >= 0) d.reachesMeter[d.meter] = true;
+        foreach (int m in d.meters) d.reachesMeter[m] = true;
         for (int j = d.order.Count - 1; j >= 0; j--) foreach (int next in d.outgoing[d.order[j]]) d.reachesMeter[d.order[j]] |= d.reachesMeter[next];
         dag = d; return null;
     }
@@ -146,7 +156,7 @@ public static class PuzzleSimulation
             return mixture ? $"Parça adedi {rules.minParts}–{rules.maxParts} olmalı." : $"Toplam parça koşulu: {rules.minParts}–{rules.maxParts}.";
         if (dag.samples < rules.minSamples || dag.samples > rules.maxSamples)
             return mixture ? $"Pigment adedi {rules.minSamples}–{rules.maxSamples} olmalı." : $"Numune adedi koşulu: {rules.minSamples}–{rules.maxSamples}.";
-        if (dag.depth[dag.meter] > rules.maxDepth) return mixture ? "En fazla hat derinliği aşıldı." : "En fazla bağlantı derinliği aşıldı.";
+        if (dag.meters.Exists(m => dag.depth[m] > rules.maxDepth)) return mixture ? "En fazla hat derinliği aşıldı." : "En fazla bağlantı derinliği aşıldı.";
         foreach (var part in dag.parts) if (!rules.Allows(part.id)) return (mixture ? "Yasak parça: " : "Bu görevde kullanılamaz: ") + part.title;
         if (rules.parts != null) foreach (var rule in rules.parts)
         {
@@ -170,14 +180,28 @@ public static class PuzzleSimulation
         // Sinyalde "beslenen parça" iz taşıyan parçadır; tekrar sayısı sıfır olan bir parça iz üretmez.
         for (int i = 0; i < count; i++) dag.reached[i] = signals[i].Count > 0;
         string condition = CheckRules(dag, puzzle?.rules, PuzzleKind.Signal) ?? CircuitEvaluator.BypassIssue(graph);
-        bool matches = condition == null && puzzle?.target != null;
-        var target = Normalize(puzzle?.target);
-        matches &= pulses.Count == target.Count;
-        if (matches) for (int i = 0; i < pulses.Count; i++)
-            if (Mathf.Abs(pulses[i].time - target[i].time) > puzzle.tolerance || Mathf.Abs(pulses[i].height - target[i].height) > puzzle.tolerance
-                || Mathf.Abs(pulses[i].width - target[i].width) > puzzle.tolerance) { matches = false; break; }
+        bool matches = condition == null && puzzle?.target != null
+            && MetersMatch(dag.meters, puzzle.MeterTargets().Count, (m, t) => SameTrace(Normalize(signals[dag.meters[m]]), puzzle.MeterTargets()[t].target, puzzle.tolerance));
         return new SignalExperiment.Reading { directedTrial = true, pulses = pulses, targetMatch = matches,
             targetFeedback = condition, main = pulses[0].height, echo = pulses.Count > 1 ? pulses[1].height : 0 };
+    }
+
+    public static bool SameTrace(List<SignalTrial.Pulse> live, List<SignalTrial.Pulse> target, float tolerance)
+    {
+        live = Normalize(live); target = Normalize(target);
+        if (live.Count != target.Count) return false;
+        for (int i = 0; i < live.Count; i++)
+            if (Mathf.Abs(live[i].time - target[i].time) > tolerance || Mathf.Abs(live[i].height - target[i].height) > tolerance
+                || Mathf.Abs(live[i].width - target[i].width) > tolerance) return false;
+        return true;
+    }
+
+    // Bitiriciler hedeflerle sırasız eşleşir (oyuncu hangisini önce koyduysa); en fazla iki bitirici olduğundan iki dizilim denenir.
+    internal static bool MetersMatch(List<int> meters, int targets, Func<int, int, bool> same)
+    {
+        if (meters.Count != targets) return false;
+        if (targets == 1) return same(0, 0);
+        return (same(0, 0) && same(1, 1)) || (same(0, 1) && same(1, 0));
     }
 
     internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

@@ -12,6 +12,7 @@ public sealed class GraphTrace
     internal PuzzleSimulation.Dag dag;
     public bool Valid => problem == null;
     public int Meter => dag != null ? dag.meter : -1;
+    public List<int> Meters => dag != null ? dag.meters : new List<int>();
 
     // Kablo görünümü: nötr akış (numune/pigment henüz yok) tebeşir rengiyle kalır.
     public bool Carries(int part) => kind == PuzzleKind.ColorMixture
@@ -42,8 +43,7 @@ public static class CircuitEvaluator
         var dag = trace.dag; int count = dag.parts.Length;
         var signals = trace.pulses = new List<SignalTrial.Pulse>[count];
         for (int i = 0; i < count; i++) signals[i] = new List<SignalTrial.Pulse>();
-        if (dag.source < 0) return null;
-        signals[dag.source].Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .045f });
+        foreach (int source in dag.sources) signals[source].Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .045f });
         foreach (int i in dag.order)
         {
             var part = dag.parts[i]; var changed = new List<SignalTrial.Pulse>();
@@ -73,8 +73,7 @@ public static class CircuitEvaluator
         var dag = trace.dag; int count = dag.parts.Length;
         var values = trace.mixtures = new MixtureResult[count];
         for (int i = 0; i < count; i++) values[i] = new MixtureResult();
-        if (dag.source < 0) return null;
-        values[dag.source].solvent = 1;
+        foreach (int source in dag.sources) values[source].solvent = 1;
         foreach (int i in dag.order)
         {
             if (!dag.reached[i]) continue;

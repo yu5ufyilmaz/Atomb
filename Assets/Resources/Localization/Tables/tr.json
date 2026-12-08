@@ -5301,6 +5301,46 @@
             "text": "YUVAYA KOY"
         },
         {
+            "key": "part.pulse_merger.title",
+            "source": "Birleştirici",
+            "text": "Birleştirici"
+        },
+        {
+            "key": "part.pulse_merger.symbol",
+            "source": "BİR",
+            "text": "BİR"
+        },
+        {
+            "key": "part.pulse_merger.description",
+            "source": "İki girişten gelen izleri tek hatta toplar. Aynı anda gelen izlerin yükseklikleri toplanır.",
+            "text": "İki girişten gelen izleri tek hatta toplar. Aynı anda gelen izlerin yükseklikleri toplanır."
+        },
+        {
+            "key": "exp.ends.two_carrier_sources",
+            "source": "En fazla iki taşıyıcı kaynağı kullan.",
+            "text": "En fazla iki taşıyıcı kaynağı kullan."
+        },
+        {
+            "key": "exp.ends.two_pulse_sources",
+            "source": "En fazla iki atım kaynağı kullan.",
+            "text": "En fazla iki atım kaynağı kullan."
+        },
+        {
+            "key": "exp.ends.two_analyzers",
+            "source": "En fazla iki analizör kullan.",
+            "text": "En fazla iki analizör kullan."
+        },
+        {
+            "key": "exp.ends.two_meters",
+            "source": "En fazla iki ölçer kullan.",
+            "text": "En fazla iki ölçer kullan."
+        },
+        {
+            "key": "exp.monitor.meter_n",
+            "source": "Bitirici {0}",
+            "text": "Bitirici {0}"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
