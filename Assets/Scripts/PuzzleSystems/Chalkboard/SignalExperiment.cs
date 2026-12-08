@@ -79,26 +79,30 @@ public sealed class SignalExperiment : MonoBehaviour
         var root = new GameObject("İz Ölçüm Çıktısı", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup));
         var rect = (RectTransform)root.transform;
         rect.SetParent(trial.Board.boardTransform, false);
-        // Çerçevesiyle tahtanın sağ alt köşesine yaslanır (yerel -X oyuncunun sağı); defter üstüne sığsın diye küçüktür.
-        // Tahtadan öndedir: perspektifte kenara kayar, küçük pay vermezsek tahta çerçevesinin altında kalır.
-        float scale = .7f / 300;
-        rect.sizeDelta = new Vector2(218, 330);
-        // Alt kenar eski cihazla aynı yerde kalır; monitör yukarı doğru uzar.
-        rect.localPosition = new Vector3(trial.Board.minBounds.x + .05f + 117 * scale, trial.Board.minBounds.y + .02f + (rect.sizeDelta.y * .5f + 8) * scale, .045f);
-        rect.localRotation = Quaternion.Euler(0, 180, 0);
+        // Analiz cihazı: tahtada yapılan hesabın girildiği, çıktıyı basan masa makinesi. Tahtanın altındaki rafta,
+        // sağ alt köşeye yakın durur ve oyuncuya hafifçe döner (yerel -X oyuncunun sağı; +yaw ön yüzü tahtanın ortasına çevirir).
+        // Laboratuvar rafı tahtanın ~0,08 altında, rafla eşyalar tahtadan ~0,40 öne çıkar (2026-12-08 ölçümü).
+        float scale = .7f / 300 * .8f;
+        const float Front = .40f, Depth = .30f, Yaw = 20;
+        rect.sizeDelta = new Vector2(232, 260);
+        rect.localPosition = new Vector3(trial.Board.minBounds.x + .65f, trial.Board.minBounds.y - .08f + rect.sizeDelta.y * .5f * scale, Front);
+        rect.localRotation = Quaternion.Euler(0, 180 + Yaw, 0);
         rect.localScale = Vector3.one * scale;
         var canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace; canvas.worldCamera = Camera.main; canvas.sortingOrder = 7;
         outputInput = root.GetComponent<CanvasGroup>();
         device = rect;
-        PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f));
-        monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 84), new Vector2(206, 154));
-        // Yazıcı yuvası: kart monitörün altındaki ağızdan fiş gibi aşağı kayarak çıkar.
-        outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
-        outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.anchoredPosition = new Vector2(0, -87);
+        PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
+        monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 52), new Vector2(206, 140));
+        // Alt panel: solda yazıcı ağzı, kart fiş gibi ağızdan ön yüzün üstüne sarkar; sağda değer girilen tuş takımı.
         var mouth = new GameObject("Yazıcı Ağzı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
-        mouth.rectTransform.sizeDelta = new Vector2(212, 5); mouth.rectTransform.anchoredPosition = new Vector2(0, -7);
+        mouth.rectTransform.sizeDelta = new Vector2(136, 6); mouth.rectTransform.anchoredPosition = new Vector2(-46, -30);
+        PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(40, -44), 3, 3, new Vector2(26, 24), new Vector3(19, 16, 7), new Color(.62f, .57f, .46f));
+        outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+        // Kart eski boyunda dizilir (yazılar sığsın), yuva ölçeğiyle küçük görünür: 218x156 → ~131x94.
+        outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.localScale = Vector3.one * .6f;
+        outputSlot.anchoredPosition = new Vector2(-46, -33 - 156 * .6f / 2);
         var paper = new GameObject("Ölçüm Kağıdı", typeof(RectTransform), typeof(CanvasGroup), typeof(NotebookDraggableBlock));
         paper.transform.SetParent(outputSlot, false);
         output = paper.GetComponent<NotebookDraggableBlock>();
