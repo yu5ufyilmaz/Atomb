@@ -65,9 +65,32 @@ public static class PuzzleWorkshopChecks
     [MenuItem("Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)")]
     public static void All()
     {
-        Model(); Generation(); SessionModel(); VisualModel(); EditorModel(); EdgeCases(); ColorFamily(); Assets(); DraftSafety();
+        Model(); Generation(); SessionModel(); VisualModel(); EditorModel(); EdgeCases(); ColorFamily(); CircuitTrace(); Assets(); DraftSafety();
         SignalTrialSetup.Validate();
         Debug.Log("PUZZLE WORKSHOP ALL EDIT CHECKS PASS.");
+    }
+
+    // Monitör ve inceleme parça başına ara çıktıyı okur; ölçerdeki değer ölçümle aynı olmalı.
+    public static void CircuitTrace()
+    {
+        var legacy = PuzzleDefinition.Legacy(); // kaynak, N-12, dağıtıcı, sönümleyici, geciktirici, ölçer
+        var trace = CircuitEvaluator.Evaluate(legacy.solution, PuzzleKind.Signal);
+        Check(trace.Valid, "Legacy trace invalid: " + trace.problem);
+        Check(trace.pulses[1].Count == 1 && trace.pulses[1][0].width == .025f && trace.pulses[1][0].sample == SignalTrial.Narrow, "N-12 output wrong.");
+        Check(trace.pulses[3].Count == 1 && trace.pulses[3][0].height == .5f, "Attenuator output wrong.");
+        Check(trace.pulses[4].Count == 1 && Mathf.Abs(trace.pulses[4][0].time - .5f) < .0001f, "Delay output wrong.");
+        var reading = PuzzleSimulation.Measure(legacy.solution, legacy);
+        Check(reading.MeetsTarget && JsonUtility.ToJson(new SynthesisQuestData { targetPulses = PuzzleSimulation.Normalize(trace.pulses[trace.Meter]) })
+            == JsonUtility.ToJson(new SynthesisQuestData { targetPulses = reading.pulses }), "Meter trace differs from measurement.");
+        var chain = new SynthesisGraphData();
+        foreach (string id in new[] { ColorMixtureLibrary.Source, ColorMixtureLibrary.Red, ColorMixtureLibrary.Blue, ColorMixtureLibrary.Meter })
+            chain.parts.Add(new SynthesisPartData { itemID = id });
+        Edge(chain, 0, 1); Edge(chain, 1, 2); Edge(chain, 2, 3);
+        var mix = CircuitEvaluator.Evaluate(chain, PuzzleKind.ColorMixture);
+        Check(mix.Valid && mix.mixtures[1].red == 1 && mix.mixtures[1].blue == 0 && mix.mixtures[1].Volume == 2 && mix.mixtures[3].Volume == 3, "Mixture trace wrong.");
+        var cycle = Clone(chain); Edge(cycle, 2, 1);
+        Check(!CircuitEvaluator.Evaluate(cycle, PuzzleKind.ColorMixture).Valid, "Cycle evaluated.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part signal/mixture outputs, meter equals measurement, cycle rejected.");
     }
 
     public static void EdgeCases()

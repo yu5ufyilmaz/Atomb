@@ -161,32 +161,9 @@ public static class PuzzleSimulation
     {
         if (puzzle?.kind == PuzzleKind.ColorMixture) return ColorMixtureSimulation.Measure(graph, puzzle);
         SignalExperiment.Reading Invalid(string text) => new SignalExperiment.Reading { directedTrial = true, problem = text };
-        string problem = BuildDag(graph, PuzzleKind.Signal, out var dag);
-        if (problem != null) return Invalid(problem);
-        int count = dag.parts.Length;
-        var signals = new List<SignalTrial.Pulse>[count];
-        for (int i = 0; i < count; i++) signals[i] = new List<SignalTrial.Pulse>();
-        signals[dag.source].Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .045f });
-        foreach (int i in dag.order)
-        {
-            var part = dag.parts[i]; var changed = new List<SignalTrial.Pulse>();
-            foreach (var incomingPulse in signals[i])
-                for (int r = 0; r < part.repeats; r++)
-                {
-                    var pulse = incomingPulse;
-                    if (part.sample) pulse.sample = part.id;
-                    if (part.width > 0) pulse.width = part.width;
-                    pulse.time += part.delay + r * part.repeatInterval; pulse.height *= part.heightFactor;
-                    changed.Add(pulse);
-                    if (changed.Count > MaxPulses) return Invalid("Çok fazla iz oluştu. Çift tepki sayısını azalt.");
-                }
-            signals[i] = changed;
-            foreach (int next in dag.outgoing[i])
-            {
-                signals[next].AddRange(changed);
-                if (signals[next].Count > MaxPulses) return Invalid("Ölçüm iz bütçesi aşıldı.");
-            }
-        }
+        var trace = CircuitEvaluator.Evaluate(graph, PuzzleKind.Signal);
+        if (!trace.Valid) return Invalid(trace.problem);
+        var dag = trace.dag; var signals = trace.pulses; int count = dag.parts.Length;
         var pulses = Normalize(signals[dag.meter]);
         if (pulses.Count == 0) return Invalid("Ölçere ulaşan iz yok. Açık kalan hatları gözlemle.");
         // Sinyalde "beslenen parça" iz taşıyan parçadır; tekrar sayısı sıfır olan bir parça iz üretmez.
