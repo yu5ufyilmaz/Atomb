@@ -5451,6 +5451,16 @@
             "text": "The cabinet is open. The sample was logged in the notebook."
         },
         {
+            "key": "machine.key.print",
+            "source": "BAS",
+            "text": "PRINT"
+        },
+        {
+            "key": "machine.hint.print",
+            "source": "Hedef tuttu: kartı BAS ile bas.",
+            "text": "Target matched: press PRINT for the card."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

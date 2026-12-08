@@ -5451,6 +5451,16 @@
             "text": "Dolap açıldı. Numune deftere alındı."
         },
         {
+            "key": "machine.key.print",
+            "source": "BAS",
+            "text": "BAS"
+        },
+        {
+            "key": "machine.hint.print",
+            "source": "Hedef tuttu: kartı BAS ile bas.",
+            "text": "Hedef tuttu: kartı BAS ile bas."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

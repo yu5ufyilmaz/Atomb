@@ -17,6 +17,8 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     private readonly List<(Image dot, TextMeshProUGUI label)> leds = new List<(Image, TextMeshProUGUI)>();
     public RectTransform ScreenRect { get; private set; }
     public bool[] Leds { get; private set; } = new bool[0];
+    // HEDEF tuşu: hedefin silüeti (osiloskopta silik iz, analizörde hedef renk ve yoğunluk çizgisi) açılıp kapanır.
+    public bool ShowGhost { get; set; } = true;
 
     public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size, bool paper = false)
     {
@@ -69,6 +71,32 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
     }
 
+    // Düzen henüz ölçülemiyor: yazı yok, yalnız hedefin silüeti (HEDEF açıksa).
+    public void ShowIdle(PuzzleDefinition puzzle)
+    {
+        if (puzzle == null) { ShowProblem(""); return; }
+        var goal = puzzle.MeterTargets()[0];
+        status.gameObject.SetActive(false);
+        SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
+        bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
+        wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
+        if (mixture)
+        {
+            ShowMixtureGoal(goal);
+            liveSwatch.color = Screen;
+            densityFill.anchorMax = new Vector2(1, 0); densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
+        }
+        else wave.ShowComparison(ShowGhost ? PuzzleSimulation.Normalize(goal.target) : null, null);
+    }
+
+    private void ShowMixtureGoal(MeterTarget goal)
+    {
+        targetSwatch.gameObject.SetActive(ShowGhost); densityTarget.gameObject.SetActive(ShowGhost);
+        targetSwatch.color = goal.mixtureTarget != null ? goal.mixtureTarget.Swatch : Color.white;
+        float line = goal.mixtureTarget != null ? Mathf.Clamp01(goal.mixtureTarget.Concentration) : 0;
+        densityTarget.anchorMin = new Vector2(-.3f, line); densityTarget.anchorMax = new Vector2(1.3f, line);
+    }
+
     // rules: hedef boyutları tutsa bile görevin koşulu (adet, yasak parça) bozuksa gösterilen mesaj.
     // part >= 0: inceleme modu, o parçanın çıkışı (ölçerde gelen değer) gösterilir; title ekranın üstüne yazılır.
     public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints, int part = -1, string title = null)
@@ -87,20 +115,19 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         if (mixture)
         {
             var live = trace.mixtures[index];
-            targetSwatch.color = goal.mixtureTarget != null ? goal.mixtureTarget.Swatch : Color.white;
+            ShowMixtureGoal(goal);
             liveSwatch.color = live.Swatch;
             densityFill.anchorMax = new Vector2(1, Mathf.Clamp01(live.Concentration));
             densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
-            float line = goal.mixtureTarget != null ? Mathf.Clamp01(goal.mixtureTarget.Concentration) : 0;
-            densityTarget.anchorMin = new Vector2(-.3f, line); densityTarget.anchorMax = new Vector2(1.3f, line);
         }
         else
         {
-            wave.ShowComparison(PuzzleSimulation.Normalize(goal.target), PuzzleSimulation.Normalize(trace.pulses[index]));
+            wave.ShowComparison(ShowGhost ? PuzzleSimulation.Normalize(goal.target) : null, PuzzleSimulation.Normalize(trace.pulses[index]));
         }
         SetLeds(diff.labels, diff.ok);
         bool matched = System.Array.TrueForAll(diff.ok, v => v);
         if (matched && rules != null) GameLocalization.Set(hint, rules);
+        else if (matched && hints && part < 0) GameLocalization.Set(hint, "Hedef tuttu: kartı BAS ile bas.");
         else if (hints && diff.hint != null) GameLocalization.SetFormat(hint, diff.hint, diff.hintArgs);
         else GameLocalization.Set(hint, "");
     }

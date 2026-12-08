@@ -196,7 +196,14 @@ public static class TutorialPlayChecks
         yield return Place(SignalTrial.Meter, 1, 2);
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghostLine") != null, "Kademe 1 bağ rehberi");
         Connect(placed[SignalTrial.Source], placed[SignalTrial.Meter]);
-        yield return WaitFor(() => experiment.LastReading.MeetsTarget && experiment.OutputCard.gameObject.activeSelf, "Kademe 1 kartının basılması", 5);
+        yield return new WaitForSeconds(.6f);
+        Require(!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.questID != ChalkboardTutorial.RawQuestID || string.IsNullOrEmpty(experiment.OutputCard.Data.measurementCode),
+            "Kart BAS'a basılmadan çıktı.");
+        experiment.PressPrint();
+        yield return WaitFor(() => experiment.LastReading.MeetsTarget && experiment.OutputCard.gameObject.activeSelf, "Kademe 1 kartının BAS ile basılması", 5);
+        string firstCode = experiment.OutputCard.Data.measurementCode;
+        experiment.PressPrint(); yield return null; // aynı düzende ikinci basış yuvadaki kartı değiştirmez
+        Require(experiment.OutputCard.Data.measurementCode == firstCode && experiment.OutputCard.gameObject.activeSelf, "İkinci BAS yuvadaki kartı değiştirdi.");
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Kademe 1 ölçüm kartı rehberi");
         SignalTrialPlayChecks.CollectOutput();
         yield return WaitFor(() => experiment.OutputCard.gameObject.activeSelf && experiment.OutputCard.Data.questID == ChalkboardTutorial.QuestID

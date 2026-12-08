@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Measurement output and Turing submission for the current directed signal experiment.
@@ -30,8 +31,10 @@ public sealed class SignalExperiment : MonoBehaviour
     public DraggableFormula Inspected => inspected;
     // Play kontrolleri fare olmadan incelemeyi sınar; oyunda boş kalır.
     public DraggableFormula InspectOverride { get; set; }
-    private float nextPoll, printStarted = -1;
-    private const float PollInterval = .25f, PrintDuration = .8f;
+    private float nextPoll, printStarted = -1, hintUntil;
+    private string targetSignature; // canlı düzen hedefi tutuyorsa ölçüm imzası; BAS ışığı buna bakar
+    private Image printLight;
+    private const float PollInterval = .25f, PrintDuration = .8f, HintSeconds = 5;
     public bool ShowHints => hintsOutsideTutorial || (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning);
     private readonly Dictionary<string, Reading> readings = new Dictionary<string, Reading>();
     public int CompletedCount => trial != null ? trial.Completed.Count : 0;
@@ -103,7 +106,14 @@ public sealed class SignalExperiment : MonoBehaviour
         mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
         mouth.rectTransform.sizeDelta = new Vector2(136, 6); mouth.rectTransform.anchoredPosition = new Vector2(-46, -30);
         stub = TornStub(rect, new Vector2(-46, -36), 128);
-        PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(40, -44), 3, 3, new Vector2(26, 24), new Vector3(19, 16, 7), new Color(.62f, .57f, .46f));
+        // 2026-12-08 oyun testi: dokuz tuş süstü. Üç tuş: HEDEF silüeti açar/kapar, İPUCU ipucu satırını kısa süre gösterir, BAS kartı basar.
+        PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(30, -58), 3, 1, new Vector2(34, 24), new Vector3(30, 16, 7), new Color(.62f, .57f, .46f));
+        MachineKey.Create(rect, "HEDEF", new Vector2(30, -58), () => { monitor.ShowGhost = !monitor.ShowGhost; liveSignature = null; });
+        MachineKey.Create(rect, "İPUCU", new Vector2(64, -58), () => { hintUntil = Time.unscaledTime + HintSeconds; liveSignature = null; });
+        MachineKey.Create(rect, "BAS", new Vector2(98, -58), PressPrint);
+        printLight = new GameObject("BAS Işığı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        printLight.transform.SetParent(rect, false); printLight.raycastTarget = false;
+        printLight.rectTransform.sizeDelta = new Vector2(7, 7); printLight.rectTransform.anchoredPosition = new Vector2(98, -44);
         outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
         // Kart eski boyunda dizilir (yazılar sığsın), yuva ölçeğiyle küçük görünür: 218x156 → ~131x94.
         outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.localScale = Vector3.one * .6f;
@@ -114,7 +124,18 @@ public sealed class SignalExperiment : MonoBehaviour
         ShowOutput(new Reading { problem = "Önce bir düzen kur." });
     }
 
-    // Tahta değiştikçe monitörü günceller; hedef tutunca kartı bir kez basar.
+    // BAS: tahtadaki düzeni ölçer; hedef tutarsa kart basılır (2026-12-08: kart artık kendiliğinden çıkmaz).
+    public void PressPrint()
+    {
+        if (trial == null || !trial.Board.isMachineActive) return;
+        UISoundPlayer.Play(UISoundKind.Pin);
+        trial.Board.AttemptSynthesis();
+    }
+
+    // Yuvada henüz koparılıp deftere alınmamış kart var mı.
+    private bool CardPending => output != null && output.gameObject.activeSelf && output.Data != null && !string.IsNullOrEmpty(output.Data.measurementCode) && !Archived(output.Data);
+
+    // Tahta değiştikçe monitörü günceller; kart yalnız BAS ile basılır.
     private void PollBoard()
     {
         var pointed = InspectOverride != null ? InspectOverride : PointedPart();
@@ -124,12 +145,13 @@ public sealed class SignalExperiment : MonoBehaviour
         string problem = trial.Board.BuildMeasuredGraph(out var graph);
         var puzzle = trial.CurrentPuzzle;
         string measured = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
-        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0);
+        bool hints = ShowHints || Time.unscaledTime < hintUntil;
+        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0) + "|" + hints;
         if (signature == liveSignature) return;
         liveSignature = signature;
         PaintCables(puzzle);
         var reading = problem == null ? PuzzleSimulation.Measure(graph, puzzle) : default;
-        if (problem == null && reading.MeetsTarget && measured != printedSignature) { printedSignature = measured; Measure(graph); }
+        targetSignature = problem == null && reading.MeetsTarget ? measured : null;
         if (inspected != null && puzzle != null)
         {
             // İnceleme: yalnız fareyle gösterilen parçaya kadar işlenmiş çıktı; yön ipucu yalnız son çıktı için anlamlı.
@@ -138,8 +160,9 @@ public sealed class SignalExperiment : MonoBehaviour
             monitor.Show(puzzle, trace, null, false, structure.IndexOf(inspected), inspected.formulaData != null ? inspected.formulaData.itemName : null);
             return;
         }
-        if (problem != null) monitor.ShowProblem(problem);
-        else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, ShowHints);
+        // 2026-12-08 oyun testi: yarım düzende ekrana yazı düşmez, yalnız hedefin silüeti kalır.
+        if (problem != null) monitor.ShowIdle(puzzle);
+        else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, hints);
     }
 
     // Fare altındaki parça; parçada değilse en yakın kablonun (10 px) çıkış tarafındaki parça.
@@ -215,6 +238,9 @@ public sealed class SignalExperiment : MonoBehaviour
     public void Measure(SynthesisGraphData graph)
     {
         var activePuzzle = trial.CurrentPuzzle;
+        string signature = activePuzzle?.id + JsonUtility.ToJson(graph);
+        // Aynı düzenin kartı hâlâ yuvada: ikinci kez basılmaz (eskiden yırtılmayı bekleyen kartın yerine yenisi geliyordu).
+        if (CardPending && signature == printedSignature) return;
         var reading = PuzzleSimulation.Measure(graph, activePuzzle);
         if (!reading.MeetsTarget && trial != null && trial.Puzzles != null)
         {
@@ -240,8 +266,8 @@ public sealed class SignalExperiment : MonoBehaviour
         }
         LastReading = reading;
         if (LastReading.Measurable) readings[LastReading.Code] = LastReading;
-        ShowOutput(LastReading);
-        if (LastReading.MeetsTarget) { printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap); }
+        // Hedefi tutmayan ölçüm yuvadaki kartı silmez (oyun testi: yırtılmayı bekleyen kart kayboluyordu).
+        if (LastReading.MeetsTarget) { printedSignature = signature; ShowOutput(LastReading); printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap); }
         Debug.Log($"SIGNAL TRIAL MEASUREMENT: main={LastReading.main:F2}, echo={LastReading.echo:F2}, code={(LastReading.Measurable ? LastReading.Code : LastReading.problem)}");
     }
 
@@ -350,6 +376,12 @@ public sealed class SignalExperiment : MonoBehaviour
         bool active = trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         outputInput.blocksRaycasts = outputInput.interactable = active;
         if (active) { PollBoard(); PrintUnlockedTarget(); }
+        // BAS ışığı: düzen hedefi tutuyor ve bu düzenin kartı yuvada değilse yanıp söner.
+        if (printLight != null)
+        {
+            bool ready = active && targetSignature != null && !(CardPending && targetSignature == printedSignature);
+            printLight.color = ready ? Color.Lerp(new Color(.35f, .3f, .1f), new Color(1, .82f, .3f), Mathf.PingPong(Time.unscaledTime * 2, 1)) : new Color(.2f, .18f, .12f);
+        }
         // Koparılıp deftere alınan kâğıt yuvada durmaz.
         if (output != null && !output.needsTear && output.gameObject.activeSelf && output.Data != null && Archived(output.Data)) output.gameObject.SetActive(false);
         if (printStarted < 0 || output == null || output.transform.parent != outputSlot) return;
@@ -395,10 +427,35 @@ public sealed class SignalExperiment : MonoBehaviour
             && p.blocks.Exists(n => n != null && n.measurementCode == data.measurementCode));
     }
 
-    // Tahtanın ölçüm hataları (hedef asılmadı, alan boş) monitörün ekranına düşer.
+    // Tahtanın ölçüm hataları (hedef asılmadı, alan boş) ekrana yazılmaz (2026-12-08 oyun testi); canlı ekran silüette kalır.
     private void ShowFeedback(string message, bool success)
     {
-        if (!success && monitor != null) monitor.ShowProblem(message);
+        if (!success) liveSignature = null;
+    }
+
+    // Makinenin tuşu: yüzündeki etiket tıklanır; Selectable değildir ki menü tıkı çalmasın (oyun içi sesler diegetik).
+    private sealed class MachineKey : MonoBehaviour, IPointerClickHandler
+    {
+        private Action press;
+
+        public static void Create(RectTransform parent, string label, Vector2 position, Action press)
+        {
+            var face = new GameObject("Tuş / " + label, typeof(RectTransform), typeof(Image), typeof(MachineKey)).GetComponent<Image>();
+            face.transform.SetParent(parent, false); face.color = Color.clear;
+            face.rectTransform.sizeDelta = new Vector2(30, 18); face.rectTransform.anchoredPosition3D = new Vector3(position.x, position.y, -7.5f);
+            face.GetComponent<MachineKey>().press = press;
+            var text = new GameObject("Etiket", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            text.transform.SetParent(face.transform, false); text.raycastTarget = false;
+            text.rectTransform.sizeDelta = new Vector2(30, 18);
+            text.fontSize = 6.5f; text.enableWordWrapping = false;
+            text.alignment = TextAlignmentOptions.Center; text.color = new Color(.16f, .13f, .08f);
+            GameLocalization.Set(text, label);
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left) press?.Invoke();
+        }
     }
 
     private void OnDestroy()
