@@ -34,8 +34,6 @@ public sealed class SignalExperiment : MonoBehaviour
     private float nextPoll, printStarted = -1, hintUntil;
     private string targetSignature; // canlı düzen hedefi tutuyorsa ölçüm imzası; BAS ışığı buna bakar
     private Image printLight;
-    private NotebookBlockData queued; // makinenin basmaya hazır tuttuğu hedef kâğıdı; BAS ile çıkar
-    public bool PrintQueued => queued != null;
     public Transform PrintKey { get; private set; }
     private const float PollInterval = .25f, PrintDuration = .8f, HintSeconds = 5;
     public bool ShowHints => hintsOutsideTutorial || (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning);
@@ -75,7 +73,7 @@ public sealed class SignalExperiment : MonoBehaviour
             terminal.PrepareMeasurementReader();
         }
         readings.Clear();
-        liveSignature = printedSignature = null; queued = null;
+        liveSignature = printedSignature = null;
         if (output != null)
         {
             LastReading = new Reading { problem = "Önce bir düzen kur." };
@@ -133,13 +131,6 @@ public sealed class SignalExperiment : MonoBehaviour
     {
         if (trial == null || !trial.Board.isMachineActive) return;
         UISoundPlayer.Play(UISoundKind.Pin);
-        // Sırada hedef kâğıdı varsa önce o çıkar (yuvadaki alınmamış ölçüm kartının üstüne basılmaz).
-        if (queued != null && !CardPending)
-        {
-            NewCard(queued); queued = null; liveSignature = null;
-            printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap);
-            return;
-        }
         trial.Board.AttemptSynthesis();
     }
 
@@ -157,8 +148,7 @@ public sealed class SignalExperiment : MonoBehaviour
         var puzzle = trial.CurrentPuzzle;
         string measured = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
         bool hints = ShowHints || Time.unscaledTime < hintUntil;
-        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0) + "|" + hints + "|" + (queued != null);
-        monitor.Notice = queued != null ? "Yeni hedef hazır: BAS ile bas." : null;
+        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0) + "|" + hints;
         if (signature == liveSignature) return;
         liveSignature = signature;
         PaintCables(puzzle);
@@ -258,7 +248,7 @@ public sealed class SignalExperiment : MonoBehaviour
         {
             foreach (var candidatePuzzle in trial.Puzzles)
             {
-                if (candidatePuzzle == null || candidatePuzzle == activePuzzle) continue;
+                if (candidatePuzzle == null || candidatePuzzle == activePuzzle || trial.IsLocked(candidatePuzzle.id)) continue;
                 var candidate = PuzzleSimulation.Measure(graph, candidatePuzzle);
                 if (candidate.MeetsTarget)
                 {
@@ -281,13 +271,6 @@ public sealed class SignalExperiment : MonoBehaviour
         // Hedefi tutmayan ölçüm yuvadaki kartı silmez (oyun testi: yırtılmayı bekleyen kart kayboluyordu).
         if (LastReading.MeetsTarget) { printedSignature = signature; ShowOutput(LastReading); printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap); }
         Debug.Log($"SIGNAL TRIAL MEASUREMENT: main={LastReading.main:F2}, echo={LastReading.echo:F2}, code={(LastReading.Measurable ? LastReading.Code : LastReading.problem)}");
-    }
-
-    // Makine ölçüm dışında da kâğıt basar (eğitimde Kademe 1'den sonra Hedef 2): kâğıt sıraya girer, BAS ışığı yanar, BAS ile çıkar.
-    public void Print(NotebookBlockData note)
-    {
-        if (queued != null && queued.questID == note.questID) return;
-        queued = note.Clone(); liveSignature = null;
     }
 
     private void NewCard(NotebookBlockData data)
@@ -361,7 +344,7 @@ public sealed class SignalExperiment : MonoBehaviour
         // Ölçüm kendi hedefini seçer; raptiyeli başka bir hedef tamamlanmış görünmesin.
         if (trial.Board.PinnedQuest != null && trial.Board.PinnedQuest.questID == CurrentQuestID) trial.Board.PinnedQuest.completed = true;
         TerminalMessage = trial.Puzzles.Count > 1 ? $"DENEY ONAYLANDI / {trial.Completed.Count}/{trial.Puzzles.Count} hedef tamamlandı." : "DENEY ONAYLANDI / Kayıt hedefle örtüşüyor.";
-        if (trial.NextUnlockedTarget() != null) TerminalMessage += "\nSıradaki hedef tahtadaki analiz makinesinde.";
+        if (trial.HasSuccessor(CurrentQuestID)) TerminalMessage += "\nSıradaki hedefin sırası geldi; defterinden tahtaya as.";
         Debug.Log("SIGNAL TRIAL COMPLETE: " + code);
         MeasurementAccepted?.Invoke(CurrentQuestID);
         return true;
@@ -388,11 +371,11 @@ public sealed class SignalExperiment : MonoBehaviour
         outputInput.alpha = 1;
         bool active = trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         outputInput.blocksRaycasts = outputInput.interactable = active;
-        if (active) { PollBoard(); PrintUnlockedTarget(); }
+        if (active) PollBoard();
         // BAS ışığı: düzen hedefi tutuyor ve bu düzenin kartı yuvada değilse yanıp söner.
         if (printLight != null)
         {
-            bool ready = active && (queued != null && !CardPending || targetSignature != null && !(CardPending && targetSignature == printedSignature));
+            bool ready = active && targetSignature != null && !(CardPending && targetSignature == printedSignature);
             printLight.color = ready ? Color.Lerp(new Color(.35f, .3f, .1f), new Color(1, .82f, .3f), Mathf.PingPong(Time.unscaledTime * 2, 1)) : new Color(.2f, .18f, .12f);
         }
         // Deftere alınan kâğıt yuvada durmaz; tahtadan çıkınca kendiliğinden kaydedilen (koparılmamış) kart da.
@@ -402,16 +385,6 @@ public sealed class SignalExperiment : MonoBehaviour
         // Kart basılırken de tutulabilir; tutulunca yuvadan çıktığı için animasyon kendiliğinden durur.
         ((RectTransform)output.transform).anchoredPosition = new Vector2(0, outputSlot.sizeDelta.y * (1 - Mathf.SmoothStep(0, 1, t)));
         if (t >= 1) printStarted = -1;
-    }
-
-    // Sıralı seri: önceki deney onaylandıysa makine sıradaki hedefi basar; yuvadaki alınmamış kâğıdın üstüne basmaz.
-    private void PrintUnlockedTarget()
-    {
-        var next = trial.NextUnlockedTarget();
-        if (next == null || output == null) return;
-        var data = output.Data;
-        if (output.gameObject.activeSelf && data != null && !Archived(data)) return;
-        Print(next);
     }
 
     // Kâğıt rengi şerit ve alt kenarında tırtıklar: yırtılan kısım.

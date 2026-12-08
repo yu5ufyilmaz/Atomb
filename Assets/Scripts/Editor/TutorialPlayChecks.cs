@@ -194,6 +194,10 @@ public static class TutorialPlayChecks
         yield return EnterBoard();
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Tahtada Hedef 1 rehberi");
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
+        // İki hedef defterde: Hedefler sekmesi son alınan hedefte açık olabilir; oyuncu gibi Hedef 1'in sayfasına çevrilir.
+        int rawIndex = NotebookUI.Instance.EnsureCollectedQuests().FindIndex(q => q.questID == ChalkboardTutorial.RawQuestID);
+        typeof(NotebookWorkspaceController).GetMethod("ChangeArchivePage", Private).Invoke(workspace, new object[] { rawIndex - Field<int>(workspace, "targetArchivePage") });
+        yield return null; Canvas.ForceUpdateCanvases();
         DropAwayFromNotebook(workspace, ArchiveNote(n => n.questID == ChalkboardTutorial.RawQuestID && n.blockType == NotebookBlockType.Quest), handlePoint);
         workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
         DropAwayFromNotebook(workspace, ArchiveNote(n => n.itemID == "tutorial/ports"), handlePoint);
@@ -240,7 +244,7 @@ public static class TutorialPlayChecks
         // Makine Hedef 2 basmaz; Kademe 1 kaydedilince konuşma ve rehber defterin Hedefler sayfasındaki Hedef 2'yi gösterir.
         yield return WaitFor(() => lesson.StageTwo, "Kademe 1'in deftere kaydı", 5);
         yield return WaitFor(() => subtitles.CurrentID == "megaphone_target2_0", "Hedef 2 konuşması", 10);
-        Require(!experiment.PrintQueued && (!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.blockType != NotebookBlockType.Quest), "Makine yine hedef kâğıdı bastı.");
+        Require((!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.blockType != NotebookBlockType.Quest), "Makine yine hedef kâğıdı bastı.");
         Require(!lesson.notebookStep.HasTriggered, "Hedef 2'ye bakılmadan Hedefler adımı geçti.");
         yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ" || workspace.ShowsTarget(ChalkboardTutorial.QuestID), "Hedef 2 için Hedefler rehberi", 5);
         Debug.Log("TUTORIAL PLAY STAGE PASS: stage 1 raw trace on the board, then target 2 from the notebook");

@@ -19,8 +19,6 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     public bool[] Leds { get; private set; } = new bool[0];
     // HEDEF tuşu: hedefin silüeti (osiloskopta silik iz, analizörde hedef renk ve yoğunluk çizgisi) açılıp kapanır.
     public bool ShowGhost { get; set; } = true;
-    // Makinenin bildirimi (ör. sırada basılacak hedef): ipucu satırında her şeyden önce gösterilir.
-    public string Notice { get; set; }
 
     public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size, bool paper = false)
     {
@@ -79,7 +77,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         if (puzzle == null) { ShowProblem(""); return; }
         var goal = puzzle.MeterTargets()[0];
         status.gameObject.SetActive(false);
-        SetLeds(null, null); GameLocalization.Set(hint, Notice ?? ""); GameLocalization.Set(header, "");
+        SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
         bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
         wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
         if (mixture)
@@ -128,8 +126,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         }
         SetLeds(diff.labels, diff.ok);
         bool matched = System.Array.TrueForAll(diff.ok, v => v);
-        if (Notice != null && part < 0) GameLocalization.Set(hint, Notice);
-        else if (matched && rules != null) GameLocalization.Set(hint, rules);
+        if (matched && rules != null) GameLocalization.Set(hint, rules);
         else if (matched && hints && part < 0) GameLocalization.Set(hint, "Hedef tuttu: kartı BAS ile bas.");
         else if (hints && diff.hint != null) GameLocalization.SetFormat(hint, diff.hint, diff.hintArgs);
         else GameLocalization.Set(hint, "");

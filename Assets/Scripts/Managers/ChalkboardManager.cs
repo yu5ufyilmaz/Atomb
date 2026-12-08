@@ -132,6 +132,11 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     public bool TryPinQuest(SynthesisQuestData quest)
     {
         if (!isMachineActive || quest == null) return false;
+        if (ResearchPuzzleTrial.Active != null && ResearchPuzzleTrial.Active.IsLocked(quest.questID))
+        {
+            NotebookWorkspaceController.Instance?.ShowFeedback("Bu hedefin sırası gelmedi: önce önceki deneyi Turing'de onaylat.", false);
+            return false;
+        }
         var practice = FindPracticeQuest(quest.questID);
         if (practiceQuest != null && practice == null) return false;
         if (practice != null) practiceQuest = practice;

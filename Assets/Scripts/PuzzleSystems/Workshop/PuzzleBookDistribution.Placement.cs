@@ -19,13 +19,10 @@ public static partial class PuzzleBookDistribution
     public static readonly string[] DeskParts = { SignalTrial.Source, SignalTrial.Meter, ColorMixtureLibrary.Source, ColorMixtureLibrary.Meter };
 
     // Plan the entire assignment before the live session is touched. References are derived last.
+    // Sıralı (unlockAfter kümede olan) deneyin hedef kâğıdı öncülünün kitabında, bir sonraki sayfadadır (2026-12-09: makine
+    // basınca çözüm kartıyla karışıyordu). Oyuncu hepsini baştan alır; sırası gelmeyen hedef tahtaya asılamaz (ResearchPuzzleTrial.IsLocked).
     public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed)
-        => Build(puzzles, books, seed, out _);
-
-    // held: sırası gelmemiş (unlockAfter kümede olan) deneylerin hedef kâğıtları; kitaba konmaz, kaynakçası yine hesaplanır.
-    public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed, out Dictionary<string, NotebookBlockData> held)
     {
-        held = new Dictionary<string, NotebookBlockData>();
         bool Held(PuzzleDefinition p) => !string.IsNullOrEmpty(p?.unlockAfter) && puzzles.Exists(q => q != null && q.id == p.unlockAfter);
         if (puzzles == null || puzzles.Count == 0 || books == null || books.Count < puzzles.Count(p => !Held(p)))
             throw new ArgumentException("Her hedef için ayrı bir erişilebilir kitap gerekli.");
@@ -39,6 +36,7 @@ public static partial class PuzzleBookDistribution
         var targets = new Dictionary<string, NotebookBlockData>();
         var entries = new List<Entry>(); var shared = new Dictionary<string, Entry>();
         var targetBooks = Enumerable.Range(0, books.Count).ToList(); Shuffle(targetBooks, random);
+        var targetBookOf = new Dictionary<string, int>(); var nextTargetPage = new int[books.Count];
         for (int index = 0; index < puzzles.Count; index++)
         {
             var puzzle = puzzles[index];
@@ -46,13 +44,27 @@ public static partial class PuzzleBookDistribution
             var notes = Notes(puzzle);
             var target = notes[0]; targets.Add(puzzle.id, target);
             target.bookRegion = new Rect(.09f, .11f, .82f, .74f);
-            if (Held(puzzle)) held.Add(puzzle.id, target);
+            int targetBook;
+            if (Held(puzzle))
+            {
+                if (!targetBookOf.TryGetValue(puzzle.unlockAfter, out targetBook)) throw new ArgumentException("Sıralı deneyin öncülü kümede ondan önce gelmeli.");
+            }
             else
             {
-                int targetBook = index == 0 && puzzle.targetInFirstBook ? 0 : targetBooks[0];
+                targetBook = index == 0 && puzzle.targetInFirstBook ? 0 : targetBooks[0];
                 targetBooks.Remove(targetBook);
-                pages[targetBook][0].blocks.Add(target); occupied[targetBook][0] = occupied[targetBook][1] = true;
             }
+            int targetPage = nextTargetPage[targetBook]++;
+            // Sıralı hedefler kitabın notlar için ayrılmış sayfalarını yemesin: her ek hedef kitaba bir sayfa ekler (fiziksel kitap içerikten büyür).
+            if (targetPage > 0)
+            {
+                if (pages[targetBook].Count >= 64) throw new ArgumentException("Sıralı hedefler için kitapta sayfa yetersiz: " + books[targetBook].title);
+                var book = books[targetBook];
+                pages[targetBook].Add(new BookWorkspacePage { pageIndex = pages[targetBook].Count, title = book.title, bookID = book.bookID, sourceLocation = book.location });
+                Array.Resize(ref occupied[targetBook], pages[targetBook].Count * 2);
+            }
+            targetBookOf[puzzle.id] = targetBook;
+            pages[targetBook][targetPage].blocks.Add(target); occupied[targetBook][targetPage * 2] = occupied[targetBook][targetPage * 2 + 1] = true;
             foreach (var note in notes.Skip(1))
             {
                 if (note.instanceID == "rule/target" || note.instanceID.StartsWith("rule/ban/")) continue;

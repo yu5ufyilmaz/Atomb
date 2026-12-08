@@ -140,7 +140,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         if (restoreCursor && GameManager.Instance != null) GameManager.Instance.UpdateCursorState();
     }
 
-    private void ShowFeedback(string message, bool success)
+    internal void ShowFeedback(string message, bool success)
     {
         if (statusLabel == null) return;
         GameLocalization.Set(statusLabel, message);

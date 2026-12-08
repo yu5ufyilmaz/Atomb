@@ -40,7 +40,7 @@ public static class LaboratoryBlindPackChecks
     [MenuItem("Senzora/Puzzle Atölyesi/Doğrulama/Üçlü Araştırma Canlı")]
     public static void Live()
     {
-        Require(Application.isPlaying && ResearchPuzzleTrial.Active != null && ResearchPuzzleTrial.Active.Puzzles.Count >= 3, "Üçlü laboratuvarda Play gerekli.");
+        Require(Application.isPlaying && ResearchPuzzleTrial.Active != null, "Laboratuvarda Play gerekli."); // hedef sayısı normal oyuna geçince sınanır (Play başında tutorial oturumu açık)
         SaveManager.Instance.sessionOnly = true; // gerçek Yeni Oyun yolu kayıt dosyasını silmesin
         ResearchPuzzleTrial.Active.StartCoroutine(LiveFlow());
     }
@@ -140,6 +140,7 @@ public static class LaboratoryBlindPackChecks
         string normalBefore = File.Exists(path) ? Convert.ToBase64String(File.ReadAllBytes(path)) : null;
         // Tutorial whitelist blocks the library books.
         yield return ResearchGuidanceChecks.EnterNormalGame(false);
+        Require(trial.Puzzles.Count >= 3, "Normal oyunda üçlü araştırma kümesi yok.");
         if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = true; // a 47-book walk outlasts the first attack timer
         var player = UnityEngine.Object.FindFirstObjectByType<SynthesisBlockoutPlayer>();
         var begin = typeof(SynthesisBlockoutPlayer).GetMethod("Begin", Private);
@@ -162,13 +163,17 @@ public static class LaboratoryBlindPackChecks
         Require(notebook.EnsureCollectedQuests().Count == trial.Puzzles.Count, "Not all three goals can be collected from the physical books.");
         var boardInteraction = UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>();
         var puzzles = trial.Puzzles.ToList(); var readings = new Dictionary<string, SignalExperiment.Reading>();
-        // Out of order: 2,0,1 for three targets, 2,3,0,1 for four.
-        foreach (int index in Enumerable.Range(0, puzzles.Count).Select(i => (i + 2) % puzzles.Count))
+        // Sıralı küme (LabSequence, 2026-12-09): hedefler baştan kitaplarda, sırayla çözülür; sırası gelmeyen tahtaya asılamaz.
+        // Sırasız kümede: 2,0,1 (üç hedef), 2,3,0,1 (dört hedef).
+        bool ordered = puzzles.Any(p => !string.IsNullOrEmpty(p.unlockAfter));
+        foreach (int index in Enumerable.Range(0, puzzles.Count).Select(i => ordered ? i : (i + 2) % puzzles.Count))
         {
             var puzzle = puzzles[index];
             if (player != null) begin.Invoke(player, new object[] { boardInteraction, player.boardView }); else boardInteraction.Interact();
             yield return WaitFor(() => board.isMachineActive, "Board opening"); yield return null;
             board.ResetBoard(); yield return null;
+            var locked = trial.Content.Quests.FirstOrDefault(q => trial.IsLocked(q.questID));
+            if (ordered && index + 1 < puzzles.Count) Require(locked != null && !board.TryPinQuest(locked.CreateQuest()), "A locked ordered target could be pinned.");
             typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == puzzle.id));
             workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
             var goal = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
@@ -224,7 +229,7 @@ public static class LaboratoryBlindPackChecks
             board.AttemptSynthesis(); Require(experiment.LastReading.MeetsTarget, "Authored puzzle cannot be solved on the physical board.");
             readings.Add(puzzle.id, experiment.LastReading); SignalTrialPlayChecks.CollectOutput();
             // 2026-10-29'dan beri ölçüm oturumdaki eşleşen hedefi seçer; başka hedef raptiyeliyken de kendi hedefine yazılmalı.
-            var wrong = trial.Content.Quests.FirstOrDefault(q => q.questID != puzzle.id && !trial.Completed.Contains(q.questID));
+            var wrong = trial.Content.Quests.FirstOrDefault(q => q.questID != puzzle.id && !trial.Completed.Contains(q.questID) && !trial.IsLocked(q.questID));
             if (wrong != null) Require(board.TryPinQuest(wrong.CreateQuest()), "Cannot pin another target before submitting.");
             boardInteraction.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Board closing"); yield return null;
             SignalTrialPlayChecks.OpenTerminal();
@@ -252,7 +257,7 @@ public static class LaboratoryBlindPackChecks
         }
         boardInteraction.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Restored board closing");
         Require((File.Exists(path) ? Convert.ToBase64String(File.ReadAllBytes(path)) : null) == normalBefore, "Playtest changed the normal save.");
-        Debug.Log("LAB BLIND PACK LIVE PASS: all physical books readable/collectable, " + puzzles.Count + " goals solved out of order via notebook/board/real terminal, measurements credited to their own target under another pin, complete snapshot restore, normal save untouched.");
+        Debug.Log("LAB BLIND PACK LIVE PASS: all physical books readable/collectable, " + puzzles.Count + " goals solved (in order when the set is ordered) via notebook/board/real terminal, measurements credited to their own target under another pin, complete snapshot restore, normal save untouched.");
     }
 
     private static IEnumerator WaitFor(Func<bool> ready, string context)

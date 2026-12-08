@@ -203,11 +203,13 @@ public static class PuzzleWorkshopChecks
             pool.ordered = true;
             var set = pool.SessionSet(new[] { series, splitMerge, twoMeters }.Select(d => { var a = ScriptableObject.CreateInstance<PuzzleDefinitionSO>(); a.definition = d; return a; }).ToList());
             Check(set[0].unlockAfter == null && set[1].unlockAfter == series.id && set[2].unlockAfter == splitMerge.id, "Ordered pool did not chain the puzzles.");
-            var pages = PuzzleBookDistribution.Build(set, Enumerable.Range(0, 8).Select(i => PuzzleBookProfile.Default(i, "book/" + i, true)).ToList(), 7, out var held);
-            Check(held.Count == 2 && held.ContainsKey(splitMerge.id) && held.ContainsKey(twoMeters.id) && held.Values.All(n => n.sourceReferences.Count > 0),
-                "Later targets are not held with their references.");
-            var placedTargets = pages.SelectMany(b => b).SelectMany(p => p.blocks).Where(n => n.blockType == NotebookBlockType.Quest).Select(n => n.questID).ToList();
-            Check(placedTargets.SequenceEqual(new[] { series.id }) && pages[0][0].blocks.Exists(n => n.questID == series.id), "Only the first target belongs in the first book.");
+            // 2026-12-09: sıralı hedefler makineden basılmaz; hepsi ilk hedefin kitabında, sırayla sonraki sayfalarda ve kaynakçalarıyla.
+            var pages = PuzzleBookDistribution.Build(set, Enumerable.Range(0, 8).Select(i => PuzzleBookProfile.Default(i, "book/" + i, true)).ToList(), 7);
+            var goals = new[] { series.id, splitMerge.id, twoMeters.id };
+            for (int g = 0; g < goals.Length; g++)
+                Check(pages[0][g].blocks.Exists(n => n.blockType == NotebookBlockType.Quest && n.questID == goals[g] && n.sourceReferences.Count > 0),
+                    "Ordered target is not on page " + g + " of the first book with its references: " + goals[g]);
+            Check(pages.SelectMany(b => b).SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.Quest) == 3, "An ordered target is missing or duplicated.");
         }
         finally { UnityEngine.Object.DestroyImmediate(pool); }
 

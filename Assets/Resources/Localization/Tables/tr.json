@@ -5486,6 +5486,16 @@
             "text": "BAĞLANTI SIRASI notunu ve iki aygıtı da deftere sürükle."
         },
         {
+            "key": "board.target.locked",
+            "source": "Bu hedefin sırası gelmedi: önce önceki deneyi Turing'de onaylat.",
+            "text": "Bu hedefin sırası gelmedi: önce önceki deneyi Turing'de onaylat."
+        },
+        {
+            "key": "turing.next_target",
+            "source": "\nSıradaki hedefin sırası geldi; defterinden tahtaya as.",
+            "text": "\nSıradaki hedefin sırası geldi; defterinden tahtaya as."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

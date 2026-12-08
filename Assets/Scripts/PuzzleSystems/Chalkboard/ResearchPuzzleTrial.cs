@@ -25,7 +25,6 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
     public event Action SessionStarted;
     private int distributionSeed;
     // Sıralı serinin henüz açılmamış hedef kâğıtları (kitaplarda yok); önceki deney onaylanınca analiz makinesi basar.
-    private Dictionary<string, NotebookBlockData> heldTargets = new Dictionary<string, NotebookBlockData>();
 
     public static bool IsResearch(ChalkboardManager board) => Active != null && Active.Board == board && Active.Content != null;
 
@@ -81,11 +80,10 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
             if (issue != null) throw new InvalidOperationException(issue);
             var set = simultaneousPuzzles.SessionSet(assets);
             distributionSeed = unchecked(seed * 31 + 17);
-            var combined = PuzzleBookDistribution.Build(set, BookProfiles(), distributionSeed, out heldTargets);
+            var combined = PuzzleBookDistribution.Build(set, BookProfiles(), distributionSeed);
             Install(set, set[0].id, Guid.NewGuid().ToString("N"), combined);
             Completed.Clear(); NotebookUI.Instance?.ResetWorkspace(); SessionStarted?.Invoke(); return;
         }
-        heldTargets.Clear();
         var puzzle = previewPuzzle != null ? previewPuzzle.definition.Clone()
             : puzzlePool != null ? puzzlePool.Choose(seed) : PuzzleDefinition.Legacy();
         string error = PuzzleSimulation.Validate(puzzle);
@@ -189,7 +187,6 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
         if (saved == null)
         {
             var legacy = PuzzleDefinition.Legacy();
-            heldTargets.Clear();
             Install(legacy, Guid.NewGuid().ToString("N"), books.Length == 4 ? null : PuzzleBookDistribution.Build(new List<PuzzleDefinition> { legacy }, BookProfiles(), 0));
             Completed.Clear(); return;
         }
@@ -211,8 +208,6 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
         }
         distributionSeed = saved.distributionSeed;
         Install(set, saved.definition.id, saved.sessionID, pages);
-        // Tutulan hedefler kayda yazılmaz; aynı tohumla dağıtım yeniden hesaplanınca aynı kâğıtlar (ve kaynakçaları) çıkar.
-        if (set.Exists(p => !string.IsNullOrEmpty(p.unlockAfter))) PuzzleBookDistribution.Build(set, BookProfiles(), distributionSeed, out heldTargets);
         Completed.Clear(); if (saved.completed != null) foreach (string id in saved.completed) Completed.Add(id);
         GetComponent<SignalExperiment>().RestoreReadings(saved.measurements);
     }
@@ -228,16 +223,12 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
 
     public void MarkCompleted(string id) => Completed.Add(id);
 
-    // Sıradaki açılmış ama henüz deftere alınmamış hedef kâğıdı (yoksa null).
-    public NotebookBlockData NextUnlockedTarget()
-    {
-        var notebook = NotebookUI.Instance;
-        if (notebook == null || heldTargets.Count == 0) return null;
-        foreach (var puzzle in puzzles)
-            if (!string.IsNullOrEmpty(puzzle.unlockAfter) && Completed.Contains(puzzle.unlockAfter) && heldTargets.TryGetValue(puzzle.id, out var note)
-                && !notebook.EnsureCollectedQuests().Exists(q => q.questID == puzzle.id)) return note;
-        return null;
-    }
+    // Sıralı seri: öncülü onaylanmamış deney kilitlidir; hedefi defterde durur ama tahtaya asılamaz, ölçüm ona geçmez.
+    public bool IsLocked(string id) => puzzles.Find(p => p.id == id) is PuzzleDefinition puzzle && !string.IsNullOrEmpty(puzzle.unlockAfter)
+        && puzzles.Exists(p => p.id == puzzle.unlockAfter) && !Completed.Contains(puzzle.unlockAfter);
+
+    // Onaylanan deneyden sonra sırası açılan deney var mı.
+    public bool HasSuccessor(string id) => puzzles.Exists(p => p.unlockAfter == id);
     private void OnQuestPinned(SynthesisQuestData quest)
     {
         if (quest == null) return;
