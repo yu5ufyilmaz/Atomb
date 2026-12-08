@@ -12,7 +12,7 @@ public static class SpecimenLockBook
     public const string LockedMessage = "Şişe dolabın kilidine bağlı; önce dolabı aç.";
     public const string NotPlacedMessage = "Dört şişeyi de çekmecelere yerleştir.";
     public const string WrongMessage = "Kilit dönmedi. Şişeler rafa geri düştü.";
-    public const string OpenedMessage = "Dolap açıldı. Numune deftere alındı.";
+    public const string OpenedMessage = "Dolap açıldı. Numuneyi deftere sürükle.";
     // Yanlış deneme (kilit kimliği, toplam hata): ileride rastgele olaylar (ses, düşman) buna bağlanabilir.
     public static event Action<string, int> Mistake;
 
@@ -20,11 +20,14 @@ public static class SpecimenLockBook
     public static readonly Rect Notes = new Rect(.09f, .11f, .82f, .74f), Cabinet = new Rect(.09f, .52f, .82f, .33f), Turn = new Rect(.3f, .42f, .4f, .07f);
     public static Rect Drawer(int i) => new Rect(.1f + i * .205f, .56f, .185f, .25f);
     public static Rect Rack(int i) => new Rect(.1f + i * .205f, .12f, .185f, .24f);
+    // Dolap açılınca kilit düğmesinin yerine numune kartı çıkar; şişeler çekmecede olduğu için boş rafın üstüne oturur.
+    public static readonly Rect RewardCard = new Rect(.14f, .07f, .72f, .33f);
 
     private sealed class State
     {
         public DrawerLock puzzle; public NotebookBlockData reward;
         public NotebookBlockData[] vials = new NotebookBlockData[DrawerLock.Count];
+        public List<NotebookBlockData> right; public NotebookBlockData turn;
         public int[] slotOf = Enumerable.Repeat(-1, DrawerLock.Count).ToArray();
         public int mistakes; public bool opened;
         public BookPageBlockSurface surface; public Transform turnMarker, notesMarker; public RectTransform cabinet;
@@ -37,8 +40,8 @@ public static class SpecimenLockBook
     {
         var state = new State { puzzle = puzzle, reward = reward };
         locks[id] = state;
-        var right = new List<NotebookBlockData> {
-            Block(id, "cabinet", Cabinet), Block(id, "turn", Turn) };
+        state.turn = Block(id, "turn", Turn);
+        var right = state.right = new List<NotebookBlockData> { Block(id, "cabinet", Cabinet), state.turn };
         for (int i = 0; i < DrawerLock.Count; i++) right.Add(state.vials[i] = Block(id, "vial/" + i, Rack(i)));
         return new List<BookWorkspacePage> {
             new BookWorkspacePage { pageIndex = 0, title = title, blocks = new List<NotebookBlockData> { Block(id, "notes", Notes) } },
@@ -94,8 +97,8 @@ public static class SpecimenLockBook
         return true;
     }
 
-    // Kilidi çevir: doğru dizilimde dolap açılır ve ödül deftere geçer; yanlışta şişeler rafa döner.
-    public static string TurnKey(string id, Action<NotebookBlockData> store, out bool success)
+    // Kilidi çevir: doğru dizilimde dolap açılır, düğmenin yerinde numune kartı belirir (oyuncu deftere kendisi taşır); yanlışta şişeler rafa döner.
+    public static string TurnKey(string id, out bool success)
     {
         success = false;
         if (!locks.TryGetValue(id, out var s) || Opened(id)) return null;
@@ -109,7 +112,9 @@ public static class SpecimenLockBook
             return WrongMessage;
         }
         s.opened = success = true;
-        store(s.reward.Clone());
+        var card = s.reward.Clone(); card.bookRegion = RewardCard;
+        int turn = s.right.IndexOf(s.turn);
+        if (turn >= 0) s.right[turn] = card; else s.right.Add(card);
         Refresh(id);
         return OpenedMessage;
     }

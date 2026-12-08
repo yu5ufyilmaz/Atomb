@@ -557,7 +557,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     public void TurnSpecimenLock(string id)
     {
         if (!CanMoveBlocks) return;
-        string message = SpecimenLockBook.TurnKey(id, note => { StoreArchiveNote(note); RefreshPage(); }, out bool opened);
+        string message = SpecimenLockBook.TurnKey(id, out bool opened);
         if (message != null) ShowFeedback(message, opened);
     }
 

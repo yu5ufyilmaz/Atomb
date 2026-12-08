@@ -344,6 +344,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
     [System.NonSerialized] public bool needsTear;
     [System.NonSerialized] public bool clickOnly; // kitap düğmesi (ör. numune kilidi): tıklanır, sürüklenmez
     [System.NonSerialized] public System.Action onTorn;
+    [System.NonSerialized] public System.Action onTearStart; // makine baskı animasyonunu bitirir: kâğıt çekilirken kaymasın
     private const float TearDistance = 70, TearStretch = 16;
     private bool tearing;
     private Vector2 tearStart;
@@ -358,6 +359,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         if (clickOnly) return;
         if (needsTear)
         {
+            onTearStart?.Invoke();
             tearing = dragging = true; tearStart = eventData.position; tearRest = transform.localPosition;
             return;
         }
@@ -406,6 +408,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
             transform.localPosition = tearRest; transform.localRotation = Quaternion.identity;
             onTorn?.Invoke();
             BeginFloating(eventData);
+            if (canvasGroup != null) canvasGroup.alpha = 0; // koparılan kâğıt elde; yuvada ikinci bir kopya görünmez (bırakılamazsa geri döner)
         }
         if (!dragging || floatingRect == null)
             return;
@@ -462,8 +465,10 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         if (!dragging)
             return;
         dragging = false;
-        if (floatingRect != null)
-            Destroy(floatingRect.gameObject);
+        // Yalnız BeginFloating gerçekten çalıştıysa geri yükle: yırtılmadan bırakılan kâğıtta originalAlpha hiç yakalanmamıştı (0),
+        // kart görünmez ve tıklanamaz kalıyordu (2026-12-08 oyun testi: "kart kayboldu").
+        if (floatingRect == null) return;
+        Destroy(floatingRect.gameObject);
         floatingRect = null;
         if (canvasGroup != null)
         {

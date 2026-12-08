@@ -41,6 +41,7 @@ public sealed partial class ChalkboardTutorial
             workspace.GuideNote(n => n.itemID == "tutorial/ports", "Bilgiler", BoardPoint(.5f, .6f), ToBoard);
         else if (!HasCorrectReading)
             GuideCircuit(workspace);
+        else if (TargetTwoPending && experiment.PrintQueued) Mark(workspace, experiment.PrintKey.position, "BAS'A BAS"); // Hedef 2 makinede sırada
         else if (!HasStoredReading || TargetTwoPending)
             workspace.GuideCardToNotebook(experiment.OutputCard); // ölçüm kartı, Kademe 1 sonunda makinenin bastığı Hedef 2
         else workspace.ClearGuide();
@@ -96,8 +97,10 @@ public sealed partial class ChalkboardTutorial
                 NotebookWorkspaceController.ScreenPoint(input.transform.position), "ÇIKIŞI GİRİŞE BAĞLA", true);
             return;
         }
-        // Zincir tamam: monitör hedefi tutunca kart kendiliğinden basılır, işaretlenecek düğme yok.
-        workspace.ClearGuide();
+        // Zincir tamam: önce açık kalan pano kapatılır (oyuncu kendi kapatır), sonra kart BAS ile basılır.
+        var documents = research.Board.EnsureDocuments();
+        if (documents.IsDocumentPanelOpen) Mark(workspace, documents.PanelButton, "PANOYU KAPAT");
+        else Mark(workspace, experiment.PrintKey.position, "BAS'A BAS");
     }
 
     private void GuideTerminal(NotebookWorkspaceController workspace)

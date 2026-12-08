@@ -15,7 +15,7 @@ public static class TutorialPlayChecks
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private enum Variant { Hide, Peek, Unlock, ExitDeath }
+    private enum Variant { Hide, Peek, Unlock, ExitDeath, QuickExit }
     private const string Shots = "outputs/tutorial-2026-11-28/";
     private static void Capture(string name) => ScreenCapture.CaptureScreenshot(Shots + name + ".png");
     private static Variant variant;
@@ -34,6 +34,10 @@ public static class TutorialPlayChecks
     // Same flow up to the wardrobe: leaving it while Guderian searches dies and rewinds into it. Stops there.
     [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Dolaptan Çıkıp Yakalan")]
     public static void RunExitDeath() => Start(Variant.ExitDeath);
+
+    // Oyun testi 2026-12-08: Hedef 2 alınır alınmaz tahtadan çıkan oyuncu rafa yönlenmiyordu. Akış o noktada durur.
+    [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Hedef 2 Sonrası Hızlı Çıkış")]
+    public static void RunQuickExit() => Start(Variant.QuickExit);
 
     private static void Start(Variant chosen)
     {
@@ -162,9 +166,11 @@ public static class TutorialPlayChecks
             else Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id);
             Canvas.ForceUpdateCanvases();
             string label = sample ? "TAHTAYA SÜRÜKLE" : id == SignalTrial.Source ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE";
-            yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == label && Field<NotebookDraggableBlock>(workspace, "ghostCard")?.Data.itemID == id,
-                "Parça rehberi: " + label, 5);
-            var note = Field<NotebookDraggableBlock>(workspace, "ghostCard");
+            // Kart bulunduğu karede kullanılır: iç içe WaitFor bir kare kaybettirir, sayfa o arada yeniden çizilirse kart yok edilmiş olur.
+            NotebookDraggableBlock Shown() => Field<string>(workspace, "ghostLabel") == label && Field<NotebookDraggableBlock>(workspace, "ghostCard") is var shown && shown != null && shown.Data.itemID == id ? shown : null;
+            float guideEnd = Time.realtimeSinceStartup + 5; NotebookDraggableBlock note;
+            while ((note = Shown()) == null && Time.realtimeSinceStartup < guideEnd) yield return null;
+            Require(note != null, "Parça rehberi: " + label + " tamamlanmadı.");
             Require(!sample || note.transform.IsChildOf(Field<RectTransform>(workspace, "targetContent")), "Numune rehberi Hedefler sayfasındaki çipi göstermiyor.");
             Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.62f - slot * .34f / (count - 1), .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
             Vector2 pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
@@ -199,13 +205,41 @@ public static class TutorialPlayChecks
         yield return new WaitForSeconds(.6f);
         Require(!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.questID != ChalkboardTutorial.RawQuestID || string.IsNullOrEmpty(experiment.OutputCard.Data.measurementCode),
             "Kart BAS'a basılmadan çıktı.");
+        // Bilgi kaydı panoyu açtı; zincir bitince rehber önce panoyu kapattırır (kendiliğinden kapanmaz), sonra BAS'ı gösterir.
+        yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "PANOYU KAPAT", "Pano kapatma rehberi", 5);
+        Require(docs.IsDocumentPanelOpen, "Pano rehberden önce kapandı.");
+        handle.GetComponent<Button>().onClick.Invoke(); yield return new WaitForSeconds(.35f);
+        Require(!docs.IsDocumentPanelOpen, "Pano kapanmadı.");
+        yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "BAS'A BAS", "BAS rehberi", 5);
         experiment.PressPrint();
         yield return WaitFor(() => experiment.LastReading.MeetsTarget && experiment.OutputCard.gameObject.activeSelf, "Kademe 1 kartının BAS ile basılması", 5);
         string firstCode = experiment.OutputCard.Data.measurementCode;
         experiment.PressPrint(); yield return null; // aynı düzende ikinci basış yuvadaki kartı değiştirmez
         Require(experiment.OutputCard.Data.measurementCode == firstCode && experiment.OutputCard.gameObject.activeSelf, "İkinci BAS yuvadaki kartı değiştirdi.");
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Kademe 1 ölçüm kartı rehberi");
-        SignalTrialPlayChecks.CollectOutput();
+        // Yırtma, gerçek sürükleme olaylarıyla: basılırken tutup az çekince kâğıt yuvaya döner; sonra koparılıp deftere bırakılır.
+        var torn = experiment.OutputCard; var cardRect = (RectTransform)torn.transform;
+        Vector2 cardPoint = NotebookWorkspaceController.ScreenPoint(cardRect.position);
+        PointerEventData TearPointer(Vector2 at) => new PointerEventData(EventSystem.current) { position = at, button = PointerEventData.InputButton.Left, pointerDrag = torn.gameObject };
+        experiment.PressPrint(); // aynı düzen: yeniden basmaz, kâğıt yuvada
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint), ExecuteEvents.beginDragHandler);
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 30), ExecuteEvents.dragHandler); yield return null;
+        Require(torn.needsTear && cardRect.anchoredPosition.magnitude > 1, "Kâğıt çekilince esnemedi.");
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 30), ExecuteEvents.endDragHandler); yield return null;
+        Require(torn.needsTear && torn.gameObject.activeSelf && cardRect.anchoredPosition.magnitude < .5f && torn.GetComponent<CanvasGroup>().alpha > .99f,
+            "Yırtılmadan bırakılan kâğıt yuvasına dönmedi (görünmez/tıklanamaz kaldı).");
+        workspace.GoToPage(NotebookUI.Instance.workspacePages.Count); Canvas.ForceUpdateCanvases();
+        Vector2 pagePoint = RectTransformUtility.WorldToScreenPoint(null, Field<RectTransform>(workspace, "page").position);
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint), ExecuteEvents.beginDragHandler);
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 120), ExecuteEvents.dragHandler); yield return null;
+        Require(!torn.needsTear && torn.GetComponent<CanvasGroup>().alpha < .01f, "Koparılan kâğıt yuvada da görünüyor.");
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(pagePoint), ExecuteEvents.dragHandler);
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(pagePoint), ExecuteEvents.endDragHandler); yield return null;
+        Require(!torn.gameObject.activeSelf || experiment.OutputCard != torn, "Deftere bırakılan kâğıt yuvada kaldı.");
+        Debug.Log("SIGNAL TRIAL OUTPUT COLLECT PASS: torn with pointer events");
+        // Hedef 2 makinede sıraya girer: BAS ışığı ve rehber; BAS ile basılır.
+        yield return WaitFor(() => experiment.PrintQueued && Field<string>(workspace, "ghostLabel") == "BAS'A BAS", "Hedef 2 için BAS rehberi", 5);
+        experiment.PressPrint();
         yield return WaitFor(() => experiment.OutputCard.gameObject.activeSelf && experiment.OutputCard.Data.questID == ChalkboardTutorial.QuestID
             && experiment.OutputCard.Data.blockType == NotebookBlockType.Quest, "Makinenin Hedef 2'yi basması", 5);
         yield return WaitFor(() => subtitles.CurrentID == "megaphone_target2_0", "Hedef 2 konuşması", 10);
@@ -217,6 +251,14 @@ public static class TutorialPlayChecks
         Require(NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 defterin Hedefler bölümüne geçmedi.");
         Debug.Log("TUTORIAL PLAY STAGE PASS: stage 1 raw trace on the board and the machine-printed target 2");
 
+        if (variant == Variant.QuickExit)
+        {
+            if (workspace.IsStandaloneOpen) workspace.ToggleNotebook();
+            chalkboard.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Tahtadan hızlı çıkış");
+            yield return WaitFor(() => lesson.notebookStep.HasTriggered && Field<bool>(lesson, "flashlightStarted"), "Hızlı çıkışta raf dersi", 8);
+            Debug.Log("TUTORIAL QUICK EXIT PASS: leaving the board right after target 2 still turns the player to the shelf");
+            yield break;
+        }
         // Hedef 2 bırakılınca defter Hedefler sayfasında onu açar (numunenin yeri orada); ~2 sn görülünce adım geçer, sonra tahtadan çıkılır.
         var sampleBook = lesson.sampleBook;
         float targetsShownAt = Time.realtimeSinceStartup;
@@ -296,7 +338,12 @@ public static class TutorialPlayChecks
         Require(SpecimenLockBook.Mistakes(lockID) == 1 && SpecimenLockBook.SlotOf(lockID, 0) == -1 && !lesson.sampleStep.HasTriggered, "Yanlış dizilim dolabı açtı ya da şişeler rafa dönmedi.");
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-wrong.png"); yield return null; yield return null;
         yield return Arrange(solution);
-        workspace.TurnSpecimenLock(lockID);
+        workspace.TurnSpecimenLock(lockID); yield return null; yield return null;
+        Require(!ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Numune kendiliğinden deftere geçti; oyuncu taşımalı.");
+        var sampleCard = sampleBook.GetComponentsInChildren<NotebookDraggableBlock>().FirstOrDefault(c => c.IsSource && c.enabled && c.Data.itemID == SignalTrial.Narrow);
+        Require(sampleCard != null, "Kilit düğmesinin yerinde numune kartı yok.");
+        yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == sampleCard, "Numune kartı rehberi", 5);
+        CollectToNotebook(sampleCard, "Numune");
         yield return WaitFor(() => lesson.sampleStep.HasTriggered, "Numune N-12'nin toplanması");
         yield return null; yield return null;
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-done.png"); yield return null;
@@ -355,6 +402,7 @@ public static class TutorialPlayChecks
         EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = handlePoint }, hits);
         Require(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(handle), "Pano kapatma kontrolü tıklanamıyor.");
         var builtAt = parts.Select(p => p.transform.position).ToList();
+        if (!docs.IsDocumentPanelOpen) { docs.SetDocumentPanelOpen(true, true); yield return null; } // Kademe 1'de kapatıldı; kapatma düğmesi yine sınanır
         handle.GetComponent<Button>().onClick.Invoke(); window.anchoredPosition = oldWindow;
         yield return new WaitForSeconds(.35f);
         Require(!docs.IsDocumentPanelOpen && !Field<RectTransform>(docs, "shadeViewport").gameObject.activeInHierarchy, "Pano kapatılınca gövde/girdi kaldı.");
@@ -688,6 +736,7 @@ public static class TutorialPlayChecks
         originalInput = InputSystem.settings;
         var isolated = Object.Instantiate(originalInput);
         isolated.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        isolated.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; // Unity arka plandayken de sanal tık oyuna gitsin
         InputSystem.settings = isolated; mouse.MakeCurrent();
         return mouse;
     }

@@ -23,6 +23,7 @@ public sealed partial class ChalkboardDocuments
     private float shadeReveal;
     public bool IsDocumentPanelOpen => freeLayout && shadeExpanded;
     public Vector3 TargetSlot => targetArea.position;
+    public Vector3 PanelButton => targetArea.Find("Pano Düğmesi").position;
     public Vector3 PanelHandle => shadeToggleLabel.transform.position;
 
     private readonly Dictionary<string, Vector2> documentPositions = new Dictionary<string, Vector2>();

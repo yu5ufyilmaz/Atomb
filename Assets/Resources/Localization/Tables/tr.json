@@ -5461,6 +5461,21 @@
             "text": "Hedef tuttu: kartı BAS ile bas."
         },
         {
+            "key": "machine.guide.print",
+            "source": "BAS'A BAS",
+            "text": "BAS'A BAS"
+        },
+        {
+            "key": "machine.notice.target",
+            "source": "Yeni hedef hazır: BAS ile bas.",
+            "text": "Yeni hedef hazır: BAS ile bas."
+        },
+        {
+            "key": "book.lock.msg.opened_drag",
+            "source": "Dolap açıldı. Numuneyi deftere sürükle.",
+            "text": "Dolap açıldı. Numuneyi deftere sürükle."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

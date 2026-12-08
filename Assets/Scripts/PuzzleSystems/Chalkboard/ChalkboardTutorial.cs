@@ -274,7 +274,8 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             // Hedef 2 defterdeyse Hedefler sayfası onu kesintisiz ~2 sn göstermeli; kitabın yanındaki defter de Tab defteri de sayılır.
             var workspace = NotebookWorkspaceController.Instance;
             targetSeenFor = TargetTwoCollected && workspace != null && workspace.ShowsTarget(QuestID) ? targetSeenFor + Time.unscaledDeltaTime : 0;
-            if (targetSeenFor >= TargetLookSeconds) notebookLooked.ReceiveSignal();
+            // Oyun testi 2026-12-08: Hedef 2'yi alıp 2 sn dolmadan tahtadan çıkan oyuncu rafa yönlenmiyordu; tahtadan çıkış da bakış sayılır.
+            if (targetSeenFor >= TargetLookSeconds || TargetTwoCollected && GameManager.Instance.activeInteraction == null) notebookLooked.ReceiveSignal();
         }
         // Kartlar toplanınca masa kitabı serbest: Kademe 1 tahtada sürer.
         if (collectedStep.HasTriggered) lessonBook.ExitLocked = false;

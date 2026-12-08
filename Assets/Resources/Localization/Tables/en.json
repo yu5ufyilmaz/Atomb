@@ -5461,6 +5461,21 @@
             "text": "Target matched: press PRINT for the card."
         },
         {
+            "key": "machine.guide.print",
+            "source": "BAS'A BAS",
+            "text": "PRESS PRINT"
+        },
+        {
+            "key": "machine.notice.target",
+            "source": "Yeni hedef hazır: BAS ile bas.",
+            "text": "New target ready: press PRINT."
+        },
+        {
+            "key": "book.lock.msg.opened_drag",
+            "source": "Dolap açıldı. Numuneyi deftere sürükle.",
+            "text": "The cabinet is open. Drag the sample into the notebook."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
