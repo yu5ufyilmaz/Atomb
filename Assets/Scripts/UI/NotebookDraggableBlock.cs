@@ -340,12 +340,31 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         return copyRect;
     }
 
+    // Makineden çıkan kâğıt: sürükleme önce yırtma; kart çekilen yöne esner, TearDistance aşılınca kopar (onTorn) ve taşınır.
+    [System.NonSerialized] public bool needsTear;
+    [System.NonSerialized] public System.Action onTorn;
+    private const float TearDistance = 70, TearStretch = 16;
+    private bool tearing;
+    private Vector2 tearStart;
+    private Vector3 tearRest;
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         var workspace = NotebookWorkspaceController.Instance;
         if (Data == null || workspace == null || workspace.IsPaused || !workspace.CanMoveBlocks
             || eventData.button != PointerEventData.InputButton.Left)
             return;
+        if (needsTear)
+        {
+            tearing = dragging = true; tearStart = eventData.position; tearRest = transform.localPosition;
+            return;
+        }
+        BeginFloating(eventData);
+    }
+
+    private void BeginFloating(PointerEventData eventData)
+    {
+        var workspace = NotebookWorkspaceController.Instance;
         Canvas canvas = GetComponentInParent<Canvas>();
         if (canvas == null)
             return;
@@ -373,6 +392,19 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (tearing)
+        {
+            Vector2 pull = eventData.position - tearStart;
+            float distance = pull.magnitude;
+            // Esneme: çekişin küçük bir kısmı kadar kayar ve hafifçe döner; yırtılana kadar makineye bağlı kalır.
+            transform.localPosition = tearRest + (Vector3)(pull.normalized * Mathf.Min(distance * .25f, TearStretch));
+            transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(-pull.x * .04f, -5, 5));
+            if (distance < TearDistance) return;
+            tearing = needsTear = false;
+            transform.localPosition = tearRest; transform.localRotation = Quaternion.identity;
+            onTorn?.Invoke();
+            BeginFloating(eventData);
+        }
         if (!dragging || floatingRect == null)
             return;
         var workspace = NotebookWorkspaceController.Instance;
@@ -392,6 +424,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
     {
         if (!dragging)
             return;
+        if (tearing) { CancelDrag(); return; } // yırtılmadan bırakıldı: kâğıt makinede kalır
         var workspace = NotebookWorkspaceController.Instance;
         bool canDrop = workspace != null && !workspace.IsPaused && workspace.CanMoveBlocks;
         // Önce geçici görseli temizle; hedef sayfa yenilenirken OnDisable çağrılabilir.
@@ -423,6 +456,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
 
     private void CancelDrag()
     {
+        if (tearing) { tearing = false; transform.localPosition = tearRest; transform.localRotation = Quaternion.identity; } // yırtılmadan bırakıldı
         if (!dragging)
             return;
         dragging = false;

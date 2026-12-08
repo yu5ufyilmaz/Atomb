@@ -17,7 +17,7 @@ public sealed class SignalExperiment : MonoBehaviour
     public bool hintsOutsideTutorial;
     private ResearchPuzzleTrial trial;
     private NotebookDraggableBlock output;
-    private RectTransform device, outputSlot;
+    private RectTransform device, outputSlot, stub;
     private ExperimentMonitorView monitor;
     public ExperimentMonitorView Monitor => monitor;
     public NotebookDraggableBlock OutputCard => output;
@@ -82,10 +82,12 @@ public sealed class SignalExperiment : MonoBehaviour
         // Analiz cihazı: tahtada yapılan hesabın girildiği, çıktıyı basan masa makinesi. Tahtanın altındaki rafta,
         // sağ alt köşeye yakın durur ve oyuncuya hafifçe döner (yerel -X oyuncunun sağı; +yaw ön yüzü tahtanın ortasına çevirir).
         // Laboratuvar rafı tahtanın ~0,08 altında, rafla eşyalar tahtadan ~0,40 öne çıkar (2026-12-08 ölçümü).
-        float scale = .7f / 300 * .8f;
-        const float Front = .40f, Depth = .30f, Yaw = 20;
+        // 2026-12-08 oyun testi: ekranın kenarında perspektif bozuyordu, alt kontrol çubuğu altını örtüyordu, gövde çok kalındı.
+        // Ekranın ortasına yakın, az dönük, ince ve rafın üstündeki kısa bir kaidede durur.
+        float scale = .7f / 300 * .65f;
+        const float Front = .40f, Depth = .10f, Yaw = 10, Plinth = .12f;
         rect.sizeDelta = new Vector2(232, 260);
-        rect.localPosition = new Vector3(trial.Board.minBounds.x + .65f, trial.Board.minBounds.y - .08f + rect.sizeDelta.y * .5f * scale, Front);
+        rect.localPosition = new Vector3(trial.Board.minBounds.x + .96f, trial.Board.minBounds.y - .08f + Plinth + rect.sizeDelta.y * .5f * scale, Front);
         rect.localRotation = Quaternion.Euler(0, 180 + Yaw, 0);
         rect.localScale = Vector3.one * scale;
         var canvas = root.GetComponent<Canvas>();
@@ -93,11 +95,14 @@ public sealed class SignalExperiment : MonoBehaviour
         outputInput = root.GetComponent<CanvasGroup>();
         device = rect;
         PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
+        PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, Depth / scale * .5f + 2),
+            new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, Depth / scale), new Color(.1f, .11f, .1f));
         monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 52), new Vector2(206, 140));
         // Alt panel: solda yazıcı ağzı, kart fiş gibi ağızdan ön yüzün üstüne sarkar; sağda değer girilen tuş takımı.
         var mouth = new GameObject("Yazıcı Ağzı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
         mouth.rectTransform.sizeDelta = new Vector2(136, 6); mouth.rectTransform.anchoredPosition = new Vector2(-46, -30);
+        stub = TornStub(rect, new Vector2(-46, -36), 128);
         PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(40, -44), 3, 3, new Vector2(26, 24), new Vector3(19, 16, 7), new Color(.62f, .57f, .46f));
         outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
         // Kart eski boyunda dizilir (yazılar sığsın), yuva ölçeğiyle küçük görünür: 218x156 → ~131x94.
@@ -259,6 +264,10 @@ public sealed class SignalExperiment : MonoBehaviour
         output.Initialize(data, true);
         ((RectTransform)output.transform).sizeDelta = ((RectTransform)parent).sizeDelta;
         printStarted = -1;
+        // Kâğıt makineye bağlıdır: çekince direnir, yırtılınca kopar; ağızda yırtık şerit kalır.
+        if (stub != null) stub.gameObject.SetActive(false);
+        output.needsTear = true;
+        output.onTorn = () => { if (stub != null) stub.gameObject.SetActive(true); UISoundPlayer.Play(UISoundKind.PaperTap); };
     }
 
     private void ShowOutput(Reading result)
@@ -341,6 +350,8 @@ public sealed class SignalExperiment : MonoBehaviour
         bool active = trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         outputInput.blocksRaycasts = outputInput.interactable = active;
         if (active) { PollBoard(); PrintUnlockedTarget(); }
+        // Koparılıp deftere alınan kâğıt yuvada durmaz.
+        if (output != null && !output.needsTear && output.gameObject.activeSelf && output.Data != null && Archived(output.Data)) output.gameObject.SetActive(false);
         if (printStarted < 0 || output == null || output.transform.parent != outputSlot) return;
         float t = Mathf.Clamp01((Time.unscaledTime - printStarted) / PrintDuration);
         // Kart basılırken de tutulabilir; tutulunca yuvadan çıktığı için animasyon kendiliğinden durur.
@@ -356,6 +367,23 @@ public sealed class SignalExperiment : MonoBehaviour
         var data = output.Data;
         if (output.gameObject.activeSelf && data != null && !Archived(data)) return;
         Print(next);
+    }
+
+    // Kâğıt rengi şerit ve alt kenarında tırtıklar: yırtılan kısım.
+    private static RectTransform TornStub(RectTransform parent, Vector2 position, float width)
+    {
+        var strip = new GameObject("Yırtık Şerit", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        strip.transform.SetParent(parent, false); strip.color = new Color(.93f, .9f, .8f); strip.raycastTarget = false;
+        strip.rectTransform.sizeDelta = new Vector2(width, 5); strip.rectTransform.anchoredPosition = position;
+        for (int i = 0; i < 9; i++)
+        {
+            var tooth = new GameObject("Tırtık", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            tooth.transform.SetParent(strip.transform, false); tooth.color = strip.color; tooth.raycastTarget = false;
+            tooth.rectTransform.sizeDelta = Vector2.one * 5; tooth.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            tooth.rectTransform.anchoredPosition = new Vector2(-width * .5f + 7 + i * (width - 14) / 8, -3 - (i % 2) * 1.5f);
+        }
+        strip.gameObject.SetActive(false);
+        return strip.rectTransform;
     }
 
     private static bool Archived(NotebookBlockData data)

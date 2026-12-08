@@ -25,6 +25,19 @@ public sealed class PhysicalBoardFixture : MonoBehaviour
         fixture.Box("Sağ Çerçeve", new Vector3(size.x / 2 + 4, 0, 2), new Vector3(8, size.y, 14));
     }
 
+    // Tek kutu (ör. makine kaidesi); konum ve boy canvas biriminde, +z tahtaya doğru.
+    public static void Block(Transform parent, string label, Vector3 center, Vector3 size, Color color)
+    {
+        var root = new GameObject(label);
+        root.transform.SetParent(parent, false);
+        var fixture = root.AddComponent<PhysicalBoardFixture>();
+        fixture.material = new Material(Shader.Find("HDRP/Lit")) { name = label + " / Malzeme" };
+        fixture.material.SetColor("_BaseColor", color);
+        fixture.material.SetFloat("_Smoothness", .2f);
+        HDMaterial.ValidateMaterial(fixture.material);
+        fixture.Box(label, center, size);
+    }
+
     // Ön yüze çıkıntılı tuş dizisi (süs); konumlar canvas biriminde, -z oyuncuya doğru.
     public static void Keys(Transform parent, string label, Vector2 origin, int columns, int rows, Vector2 pitch, Vector3 keySize, Color color)
     {
