@@ -290,8 +290,7 @@ public sealed partial class ChalkboardDocuments
     // Gereklilikler aynı formun yalnız ölçü satırlarıdır; tasarım genişliği aynı, boyu satırların bittiği yer.
     private RectTransform BuildTargetForm(SynthesisQuestData quest, bool requirements)
     {
-        var design = !requirements ? TargetFormDesign : new Vector2(TargetFormDesign.x, quest.puzzleKind == PuzzleKind.ColorMixture
-            ? BookPageBlockSurface.MixtureRowsHeight : BookPageBlockSurface.SignalRowsHeight);
+        var design = !requirements ? TargetFormDesign : new Vector2(TargetFormDesign.x, BookPageBlockSurface.RowsHeight(quest));
         var form = (RectTransform)new GameObject(requirements ? "Tahtadaki Gereklilikler" : "Tahtadaki Hedef Formu", typeof(RectTransform)).transform;
         form.SetParent(targetArea, false); form.sizeDelta = new Vector2(262, 262 * design.y / design.x);
         var notebook = NotebookWorkspaceController.Instance;

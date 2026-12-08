@@ -30,7 +30,7 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 | 1 | Canlı monitör + hayalet hedef + LED + yazıcıdan Çözüm Kartı; Miktar koşulu kalkar | Bitti (2026-12-08): monitör, yazıcı, metinler Excel'de, hedef formunda Miktar satırı kalktı. Açık: iki satırlık karışım formunun görsel kontrolü |
 | 2 | Hover ile ara çıktı, kablo görünümü, bypass | Kod bitti (2026-12-08): veri ve regresyon doğrulandı; tahta yakın çekimi kontrol edildi (outputs/faz2-close-*.png). Şalter durumu kayda yazılmaz |
 | 3 | C2 mini sayfa (N-12 sayfası ilk örnek) | Bitti (2026-12-08): yarım deney, N-34 şaşırtmaca, yuvaya bırakma, rehber; tutorial akışı geçti (outputs/faz3-*.png). Kitapta kablo yok, durum kayda yazılmaz |
-| 4 | Birleştirici, çoklu kaynak/bitirici, bitirici başına hedef, Atölye desteği | 4a bitti (2026-12-08): birleştirici, en fazla 2 kaynak/2 bitirici, sırasız hedef eşleşmesi, monitör "Bitirici N", Atölye otomatik hedef. 4b açık: ikinci bitiricinin hedefi kitap/defter/tahta formlarında |
+| 4 | Birleştirici, çoklu kaynak/bitirici, bitirici başına hedef, Atölye desteği | 4a bitti (2026-12-08): birleştirici, en fazla 2 kaynak/2 bitirici, sırasız hedef eşleşmesi, monitör "Bitirici N", Atölye otomatik hedef. 4b bitti: ikinci hedef kitap/defter/tahta formlarında "Bitirici 1/2" blokları; örnek IkiBitirici.asset (havuz dışı) |
 | 5 | Tutorial 3 kademe, masa kitabı kuralı, event zinciri, Excel + seslendirme listesi | |
 
 ## Bilinen çakışmalar

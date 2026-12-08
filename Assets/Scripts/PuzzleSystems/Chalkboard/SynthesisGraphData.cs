@@ -52,5 +52,6 @@ public class SynthesisQuestData
     public bool completed;
     public List<SignalTrial.Pulse> targetPulses = new List<SignalTrial.Pulse>();
     public MixtureResult mixtureTarget;
+    public List<MeterTarget> extraMeters = new List<MeterTarget>(); // ikinci bitiricinin hedefi (çift koşullu hedef)
 }
 

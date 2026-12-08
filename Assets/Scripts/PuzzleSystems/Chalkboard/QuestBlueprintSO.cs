@@ -15,6 +15,7 @@ public class QuestBlueprintSO : ScriptableObject
     public List<SynthesisBondData> bonds = new List<SynthesisBondData>();
     public List<SignalTrial.Pulse> targetPulses = new List<SignalTrial.Pulse>();
     public MixtureResult mixtureTarget;
+    public List<MeterTarget> extraMeters = new List<MeterTarget>();
 
     [Header("Toplanabilir Başlangıç Notları")]
     public List<FormulaItemSO> clueParts = new List<FormulaItemSO>();
@@ -31,7 +32,8 @@ public class QuestBlueprintSO : ScriptableObject
             nodes = nodes,
             bonds = bonds,
             targetPulses = targetPulses,
-            mixtureTarget = mixtureTarget
+            mixtureTarget = mixtureTarget,
+            extraMeters = extraMeters
         };
         return JsonUtility.FromJson<SynthesisQuestData>(JsonUtility.ToJson(data));
     }

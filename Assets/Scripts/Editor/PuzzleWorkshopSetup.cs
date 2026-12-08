@@ -118,6 +118,39 @@ public static class PuzzleWorkshopSetup
         }
     }
 
+    public const string TwoMetersPath = Folder + "/IkiBitirici.asset";
+
+    // Havuz dışı örnek: tek numune, dağıtıcıyla iki kol, iki bitirici; ikinci kol sönümlenir. Hedef formlarını ve çift koşulu denemek için.
+    public static PuzzleDefinition TwoMetersSample()
+    {
+        var puzzle = new PuzzleDefinition { id = "signal-two-meters", title = "İki Bitirici",
+            description = "Aynı kısa tepkiyi iki ölçere gönder: biri tam, biri yarım yükseklikte kaydetmeli." };
+        puzzle.rules.minSamples = puzzle.rules.maxSamples = 1; puzzle.rules.traceCount = 1;
+        var meter = puzzle.rules.Find(SignalTrial.Meter); meter.minimum = meter.maximum = 2;
+        string[] ids = { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Splitter, SignalTrial.Meter, SignalTrial.Attenuator, SignalTrial.Meter };
+        Vector2[] at = { new Vector2(35, 120), new Vector2(220, 120), new Vector2(405, 120), new Vector2(620, 35), new Vector2(590, 235), new Vector2(790, 235) };
+        for (int i = 0; i < ids.Length; i++) { puzzle.solution.parts.Add(new SynthesisPartData { itemID = ids[i] }); puzzle.positions.Add(at[i]); }
+        foreach (var (a, b) in new[] { (0, 1), (1, 2), (2, 3), (2, 4), (4, 5) })
+            puzzle.solution.bonds.Add(new SynthesisBondData { fromIndex = a, toIndex = b, directed = true });
+        var trace = CircuitEvaluator.Evaluate(puzzle.solution, PuzzleKind.Signal);
+        puzzle.target = PuzzleSimulation.Normalize(trace.pulses[trace.Meters[0]]);
+        puzzle.extraMeters.Add(new MeterTarget { target = PuzzleSimulation.Normalize(trace.pulses[trace.Meters[1]]) });
+        return puzzle;
+    }
+
+    [MenuItem("Senzora/Puzzle Atölyesi/Örnek: İki Bitirici Kur")]
+    public static void CreateTwoMetersSample()
+    {
+        var puzzle = TwoMetersSample();
+        string issue = PuzzleSimulation.Validate(puzzle);
+        if (issue != null) throw new InvalidOperationException(issue);
+        var asset = AssetDatabase.LoadAssetAtPath<PuzzleDefinitionSO>(TwoMetersPath);
+        if (asset == null) { asset = ScriptableObject.CreateInstance<PuzzleDefinitionSO>(); AssetDatabase.CreateAsset(asset, TwoMetersPath); }
+        asset.definition = puzzle; asset.includeInPool = false;
+        EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets();
+        Debug.Log("PUZZLE WORKSHOP TWO METERS SAMPLE READY: " + TwoMetersPath);
+    }
+
     [MenuItem("Senzora/Puzzle Atölyesi/Havuzu Laboratuvara Bağla")]
     public static void BindLaboratory()
     {

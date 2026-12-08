@@ -31,11 +31,13 @@ public partial class BookPageBlockSurface
     }
 
     // Form design ölçüsünde kurulur, rect'e ölçeklenir; çizilemeyen hedefte false döner ve çağıran eski kartı bırakır.
-    internal static bool BuildTargetForm(RectTransform rect, SynthesisQuestData quest, string title, string description, Vector2 design, bool compact, bool facts, TMP_FontAsset heading, TMP_FontAsset body, bool rowsOnly = false)
+    public static bool BuildTargetForm(RectTransform rect, SynthesisQuestData quest, string title, string description, Vector2 design, bool compact, bool facts, TMP_FontAsset heading, TMP_FontAsset body, bool rowsOnly = false)
     {
         var mixture = quest != null && quest.puzzleKind == PuzzleKind.ColorMixture && quest.mixtureTarget != null && quest.mixtureTarget.Pigment > 0 ? quest.mixtureTarget : null;
         var pulses = quest != null && quest.puzzleKind == PuzzleKind.Signal && quest.targetPulses != null ? PuzzleSimulation.Normalize(quest.targetPulses) : null;
         if (mixture == null && (pulses == null || pulses.Count == 0 || pulses.Count > 2) || compact && (mixture != null || pulses.Count > 1)) return false;
+        var extra = SecondMeter(quest);
+        if (extra != null && compact) return false;
         formHeading = heading; formBody = body;
         var form = FormNode("Hedef Formu", rect, 0, 0, design.x, design.y);
         // PlaceClueRegion kenar payıyla büyütür; form tasarım ölçüsünde kurulur, sayfadaki bölgeye ölçeklenir.
@@ -43,7 +45,12 @@ public partial class BookPageBlockSurface
         form.localScale = new Vector3(rect.rect.width / design.x, rect.rect.height / design.y, 1);
         float w = design.x;
         // Tahtanın Gereklilikler kutusu: başlıksız, en üstten; karışımda iki ölçü satırı (renk, yoğunluk; miktar 2026-12-08'de koşul olmaktan çıktı), sinyalde yalnız kayıt şeridi (izin şekli).
-        if (rowsOnly) { if (mixture != null) MixtureForm(form, mixture, w, true); else SignalForm(form, pulses, w, false, true); return true; }
+        if (rowsOnly)
+        {
+            if (extra != null) TwoMeters(form, mixture, pulses, extra, w, 0, design.y);
+            else if (mixture != null) MixtureForm(form, mixture, w, true); else SignalForm(form, pulses, w, false, true);
+            return true;
+        }
         FormText(form, "HEDEF KAYDI", 14, compact ? 5 : 6, 200, 15, 12, true).characterSpacing = 4;
         FormText(form, title, 14, compact ? 19 : 22, w - 130, compact ? 24 : 32, compact ? 20 : 28, true).textWrappingMode = TextWrappingModes.NoWrap;
         FormBoxFill(form, 14, compact ? 46 : 90, w - 28, compact ? 2 : 3, FormInk);
@@ -58,14 +65,52 @@ public partial class BookPageBlockSurface
             int sources = description.IndexOf("\n\nARAŞTIRMA KAYNAKLARI");
             FormText(form, sources >= 0 ? description.Substring(0, sources) : description, 14, 55, w - 28, 33, 13).fontStyle = FontStyles.Italic;
         }
+        if (extra != null) { TwoMeters(form, mixture, pulses, extra, w, 96, design.y); return true; } // iki bitiricide bilgi notlarına yer kalmaz
         if (mixture != null) MixtureForm(form, mixture, w);
         else SignalForm(form, pulses, w, compact);
         if (facts) Facts(form, mixture != null ? MixtureFacts : SignalFacts, w, 420);
         return true;
     }
 
+    // Çift koşullu hedef: ikinci bitiricinin hedefi çizilebiliyorsa döner.
+    private static MeterTarget SecondMeter(SynthesisQuestData quest)
+    {
+        var extra = quest?.extraMeters != null && quest.extraMeters.Count > 0 ? quest.extraMeters[0] : null;
+        if (extra == null) return null;
+        bool drawable = quest.puzzleKind == PuzzleKind.ColorMixture ? extra.mixtureTarget != null && extra.mixtureTarget.Pigment > 0
+            : extra.target != null && extra.target.Count > 0 && extra.target.Count <= 2;
+        return drawable ? extra : null;
+    }
+
+    private const float MeterLabel = 18, MeterGap = 16;
+
+    // Her bitiricinin ölçü satırları alt alta, "Bitirici N" etiketiyle (tahtadaki Gereklilikler ile aynı satırlar).
+    private static void TwoMeters(RectTransform form, MixtureResult mixture, List<SignalTrial.Pulse> pulses, MeterTarget extra, float w, float top, float height)
+    {
+        float rows = mixture != null ? MixtureRowsHeight : SignalRowsHeight, total = 2 * (MeterLabel + rows) + MeterGap;
+        // Formun kalan boyuna sığmazsa iki blok birlikte, oranı bozulmadan küçülür (tahtadaki hedef formu kitaptakinden kısadır).
+        float scale = Mathf.Min(1, (height - top) / total);
+        var block = FormNode("Bitiriciler", form, w * (1 - scale) / 2, top, w, total);
+        block.localScale = Vector3.one * scale;
+        for (int i = 0; i < 2; i++)
+        {
+            float y = i * (MeterLabel + rows + MeterGap);
+            FormText(block, "Bitirici {0}", 14, y, 200, MeterLabel, 13, true, i + 1).characterSpacing = 3;
+            var meter = FormNode("Bitirici " + (i + 1), block, 0, y + MeterLabel, w, rows);
+            if (mixture != null) MixtureForm(meter, i == 0 ? mixture : extra.mixtureTarget, w, true);
+            else SignalForm(meter, i == 0 ? pulses : PuzzleSimulation.Normalize(extra.target), w, false, true);
+        }
+    }
+
+    // Tahtadaki Gereklilikler kutusunun tasarım boyu; iki bitiricide iki blok alt alta.
+    public static float RowsHeight(SynthesisQuestData quest)
+    {
+        float rows = quest.puzzleKind == PuzzleKind.ColorMixture ? MixtureRowsHeight : SignalRowsHeight;
+        return SecondMeter(quest) == null ? rows : 2 * (MeterLabel + rows) + MeterGap;
+    }
+
     // Karışımda satır yüksekliği 76, üç satırın son yazısı 66'da biter (2 × 76 + 70); sinyalde 110'luk kayıt şeridi + paylar.
-    internal const float MixtureRowsHeight = 146, SignalRowsHeight = 124;
+    public const float MixtureRowsHeight = 146, SignalRowsHeight = 124;
 
     private static void MixtureForm(RectTransform form, MixtureResult m, float w, bool rowsOnly = false)
     {

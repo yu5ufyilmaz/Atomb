@@ -184,6 +184,24 @@ public static class PuzzleWorkshopChecks
         var three = Graph(new[] { SignalTrial.Source, SignalTrial.Source, SignalTrial.Source, SignalTrial.Meter }, (0, 3), (1, 3));
         Check(!CircuitEvaluator.Evaluate(three, PuzzleKind.Signal).Valid, "Third source accepted.");
         Check(!PuzzleSimulation.Measure(twoSources, new PuzzleDefinition { target = new List<SignalTrial.Pulse> { With(2) } }).MeetsTarget, "Second source allowed by default rules.");
+
+        // Faz 4b: ikinci bitiricinin hedefi formda kendi bloğuyla çizilir; tahtadaki Gereklilikler kutusu iki blok boyundadır.
+        var sample = PuzzleWorkshopSetup.TwoMetersSample();
+        Check(PuzzleSimulation.Validate(sample) == null, "Two meters sample invalid: " + PuzzleSimulation.Validate(sample));
+        var quest = new SynthesisQuestData { puzzleKind = PuzzleKind.Signal, title = sample.title, targetPulses = sample.target, extraMeters = sample.extraMeters };
+        Check(BookPageBlockSurface.RowsHeight(quest) > 2 * BookPageBlockSurface.SignalRowsHeight, "Requirements box not sized for two meters.");
+        foreach (bool rowsOnly in new[] { false, true })
+        {
+            var host = new GameObject("Form check", typeof(RectTransform)); var rect = (RectTransform)host.transform;
+            var design = new Vector2(410, rowsOnly ? BookPageBlockSurface.RowsHeight(quest) : 418); rect.sizeDelta = design;
+            try
+            {
+                Check(BookPageBlockSurface.BuildTargetForm(rect, quest, sample.title, sample.description, design, false, false,
+                    TMP_Settings.defaultFontAsset, TMP_Settings.defaultFontAsset, rowsOnly), "Two-meter target form not drawn.");
+                Check(host.GetComponentsInChildren<RectTransform>(true).Count(r => r.name == "Bitirici 1" || r.name == "Bitirici 2") == 2, "Second meter missing on the form.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
     }
 
     public static void EdgeCases()

@@ -39,6 +39,7 @@ public sealed class SignalTrialContent
         }
         quest.targetPulses = puzzle.kind == PuzzleKind.Signal && puzzle.target != null ? new List<SignalTrial.Pulse>(puzzle.target) : new List<SignalTrial.Pulse>();
         quest.mixtureTarget = puzzle.kind == PuzzleKind.ColorMixture ? puzzle.mixtureTarget?.Copy() : null;
+        quest.extraMeters = puzzle.Clone().extraMeters ?? new List<MeterTarget>();
         quest.clueNotes = new List<string>();
         }
         return content;

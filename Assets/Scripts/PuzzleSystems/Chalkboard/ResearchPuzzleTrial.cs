@@ -108,6 +108,7 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
                 Content.AddPart(partTemplate, part.id, part.title, part.inputs + part.outputs, part.description);
         var quest = Content.AddQuest(puzzle.id, puzzle.title, 0, puzzle.description);
         quest.puzzleKind = puzzle.kind; quest.targetPulses = new List<SignalTrial.Pulse>(puzzle.target);
+        quest.mixtureTarget = puzzle.mixtureTarget?.Copy(); quest.extraMeters = puzzle.Clone().extraMeters ?? new List<MeterTarget>();
         quest.clueParts = Content.Parts.FindAll(p => puzzle.rules.Allows(p.itemID));
         Board.practicePuzzles.Add(quest);
         SelectPuzzle(puzzle.id);
