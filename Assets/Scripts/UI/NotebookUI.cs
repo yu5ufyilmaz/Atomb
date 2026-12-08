@@ -257,6 +257,7 @@ public class NotebookUI : MonoBehaviour, ISaveable
 
     public void ResetWorkspace()
     {
+        MiniExperimentBook.ResetSession();
         collectedQuests = new List<NotebookBlockData>();
         workspacePages = new List<NotebookPageSaveData> { new NotebookPageSaveData() };
         currentWorkspacePage = 0;

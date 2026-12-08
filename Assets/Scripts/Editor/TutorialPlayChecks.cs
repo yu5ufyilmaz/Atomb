@@ -188,8 +188,22 @@ public static class TutorialPlayChecks
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases(); yield return null;
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-book.png"); yield return null; yield return null;
         Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases(); yield return null;
-        ResearchTrialBookChecks.CollectVisible();
+        // Yarım kalmış deney: kart deftere doğrudan alınamaz; önce şaşırtmaca (N-34) yuvaya, sonra N-12.
+        var sampleCards = sampleBook.GetComponentsInChildren<NotebookDraggableBlock>();
+        var n12 = sampleCards.First(c => c.IsSource && c.Data.itemID == SignalTrial.Narrow);
+        Require(MiniExperimentBook.IsLockedChoice(n12), "Numune deney yapılmadan deftere alınabiliyor.");
+        Require(MiniExperimentBook.TryGuide(sampleBook, sampleCards, out var decoy, out var slot) && decoy.Data.itemID == SignalTrial.Wide, "Rehber önce şaşırtmacayı göstermiyor.");
+        Require(workspace.TryDropBlock(decoy, NotebookWorkspaceController.ScreenPoint(slot)), "Şaşırtmaca yuvaya bırakılamadı.");
+        yield return null; yield return null;
+        Require(!lesson.sampleStep.HasTriggered && !ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Yanlış numune deneyi tamamladı.");
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-wrong.png"); yield return null; yield return null;
+        sampleCards = sampleBook.GetComponentsInChildren<NotebookDraggableBlock>();
+        Require(MiniExperimentBook.TryGuide(sampleBook, sampleCards, out var right, out slot) && right.Data.itemID == SignalTrial.Narrow, "Rehber doğru numuneye geçmedi.");
+        Require(workspace.TryDropBlock(right, NotebookWorkspaceController.ScreenPoint(slot)), "N-12 yuvaya bırakılamadı.");
         yield return WaitFor(() => lesson.sampleStep.HasTriggered, "Numune N-12'nin toplanması");
+        yield return null; yield return null;
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-done.png"); yield return null;
+        Debug.Log("TUTORIAL PLAY STAGE PASS: half-finished experiment in the sample book");
         Require(sampleBook.emissionIntensity == 0, "Numune alındıktan sonra kitap ışığı söndürülmedi.");
         sampleBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Numune kitabından çıkış");
         Debug.Log("TUTORIAL PLAY STAGE PASS: library sample book (" + sampleWhere + ", devices: " + deviceWhere + ")");

@@ -17,7 +17,7 @@ public partial class NotebookWorkspaceController
     public void ShowBookExitLocked() => ShowFeedback(ChalkboardTutorial.HasCollectedCards(notebook)
         ? "Önce defterin Hedefler sayfasına bak." : "Önce tüm notları deftere sürükle.", false);
 
-    internal static Vector3 ScreenPoint(Vector3 world)
+    public static Vector3 ScreenPoint(Vector3 world)
     {
         Vector3 point = Camera.main.WorldToScreenPoint(world);
         point.z = 0;
@@ -38,9 +38,12 @@ public partial class NotebookWorkspaceController
     internal void GuideBook(InteractableBook book)
     {
         if (!IsActive) return;
-        if (ghostCard != null && !IsArchived(ghostCard.Data)) { GuideCardToNotebook(ghostCard); return; }
-        foreach (var note in book.GetComponentsInChildren<NotebookDraggableBlock>())
-            if (note.IsSource && !IsArchived(note.Data)) { GuideCardToNotebook(note); return; }
+        var cards = book.GetComponentsInChildren<NotebookDraggableBlock>();
+        // Yarım deneyli sayfa: aday kart deftere değil yuvaya gider.
+        if (MiniExperimentBook.TryGuide(book, cards, out var choice, out var slot)) { GuideCard(choice, ScreenPoint(slot), "YUVAYA KOY"); return; }
+        if (ghostCard != null && !IsArchived(ghostCard.Data) && !MiniExperimentBook.IsLockedChoice(ghostCard)) { GuideCardToNotebook(ghostCard); return; }
+        foreach (var note in cards)
+            if (note.IsSource && !IsArchived(note.Data) && !MiniExperimentBook.IsLockedChoice(note)) { GuideCardToNotebook(note); return; }
         ClearGuide();
     }
 

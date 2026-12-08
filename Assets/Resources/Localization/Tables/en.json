@@ -5266,6 +5266,41 @@
             "text": "A part is switched off. Turn its switch back on to print the card."
         },
         {
+            "key": "book.mini.title",
+            "source": "book.mini.title",
+            "text": "HALF-FINISHED EXPERIMENT"
+        },
+        {
+            "key": "book.mini.explain",
+            "source": "book.mini.explain",
+            "text": "Put one of the samples on the facing page into the slot; when the record matches the target, the sample goes into the notebook."
+        },
+        {
+            "key": "book.mini.empty",
+            "source": "book.mini.empty",
+            "text": "Drag a sample card into the slot."
+        },
+        {
+            "key": "book.mini.done",
+            "source": "book.mini.done",
+            "text": "EXPERIMENT COMPLETE"
+        },
+        {
+            "key": "book.mini.locked",
+            "source": "book.mini.locked",
+            "text": "First try the sample in the half-finished experiment on the page."
+        },
+        {
+            "key": "book.mini.collected",
+            "source": "book.mini.collected",
+            "text": "Experiment complete. The sample went into the notebook."
+        },
+        {
+            "key": "guide.put_in_slot",
+            "source": "guide.put_in_slot",
+            "text": "PUT IN SLOT"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

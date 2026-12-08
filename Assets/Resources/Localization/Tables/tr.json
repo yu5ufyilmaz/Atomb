@@ -5266,6 +5266,41 @@
             "text": "Devre dışı bir parça var. Şalteri açınca kart basılır."
         },
         {
+            "key": "book.mini.title",
+            "source": "book.mini.title",
+            "text": "YARIM KALMIŞ DENEY"
+        },
+        {
+            "key": "book.mini.explain",
+            "source": "book.mini.explain",
+            "text": "Karşı sayfadaki numunelerden birini yuvaya koy; kayıt hedefi tutunca numune deftere geçer."
+        },
+        {
+            "key": "book.mini.empty",
+            "source": "book.mini.empty",
+            "text": "Bir numune kartını yuvaya sürükle."
+        },
+        {
+            "key": "book.mini.done",
+            "source": "book.mini.done",
+            "text": "DENEY TAMAM"
+        },
+        {
+            "key": "book.mini.locked",
+            "source": "book.mini.locked",
+            "text": "Önce numuneyi sayfadaki yarım deneyde dene."
+        },
+        {
+            "key": "book.mini.collected",
+            "source": "book.mini.collected",
+            "text": "Deney tamam. Numune deftere alındı."
+        },
+        {
+            "key": "guide.put_in_slot",
+            "source": "guide.put_in_slot",
+            "text": "YUVAYA KOY"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

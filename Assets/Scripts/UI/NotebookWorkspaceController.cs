@@ -556,6 +556,10 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     public bool TryDropBlock(NotebookDraggableBlock block, Vector2 screenPosition)
     {
         if (!CanMoveBlocks || block == null || block.Data == null) return false;
+        // Kitaptaki yarım deneyin yuvası: aday kart oraya konur; hedef tutunca numune deftere kendiliğinden geçer.
+        if (MiniExperimentBook.TryDrop(block, screenPosition, note => { StoreArchiveNote(note); RefreshPage(); }, out string done))
+        { if (done != null) ShowFeedback(done, true); return true; }
+        if (MiniExperimentBook.IsLockedChoice(block)) { ShowFeedback(MiniExperimentBook.LockedMessage, false); return false; }
         if (IsArchiveNotebook && IsNotebookDropArea(screenPosition))
         {
             if (block.IsSource) StoreArchiveNote(block.Data);

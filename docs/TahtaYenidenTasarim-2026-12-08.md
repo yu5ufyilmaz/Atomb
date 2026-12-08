@@ -29,7 +29,7 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 | 0 | `CircuitEvaluator` çıkar; Measure davranışı değişmez | Bitti (2026-12-08) |
 | 1 | Canlı monitör + hayalet hedef + LED + yazıcıdan Çözüm Kartı; Miktar koşulu kalkar | Bitti (2026-12-08): monitör, yazıcı, metinler Excel'de, hedef formunda Miktar satırı kalktı. Açık: iki satırlık karışım formunun görsel kontrolü |
 | 2 | Hover ile ara çıktı, kablo görünümü, bypass | Kod bitti (2026-12-08): veri ve regresyon doğrulandı; tahta yakın çekimi kontrol edildi (outputs/faz2-close-*.png). Şalter durumu kayda yazılmaz |
-| 3 | C2 mini sayfa (N-12 sayfası ilk örnek) | |
+| 3 | C2 mini sayfa (N-12 sayfası ilk örnek) | Bitti (2026-12-08): yarım deney, N-34 şaşırtmaca, yuvaya bırakma, rehber; tutorial akışı geçti (outputs/faz3-*.png). Kitapta kablo yok, durum kayda yazılmaz |
 | 4 | Birleştirici, çoklu kaynak/bitirici, bitirici başına hedef, Atölye desteği | |
 | 5 | Tutorial 3 kademe, masa kitabı kuralı, event zinciri, Excel + seslendirme listesi | |
 
@@ -39,3 +39,21 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 - `BuildDag`/`ValidateRules` tek kaynak ve tek ölçer zorunlu tutuyor (Faz 4).
 - Masa kitabı bugün iki ailenin kaynak/ölçer kartlarını veriyor; Kademe 1 ile çelişiyor (Faz 5).
 - Tutorial değişikliği sahne event'lerini, `TutorialSceneSetup.LineIDs`, seslendirmeyi ve `GameContent.xlsx`'i etkiler.
+
+## Faz 3 tasarımı: kitap içi yarım kalmış deney (C2)
+
+Kitap sayfaları dünya içi uGUI bloklarıdır (`BookPageBlockSurface`; bloklar sayfa eğrisine "basılı mürekkep" olarak yansıtılır). Kartlar `NotebookDraggableBlock` ile sürüklenir, bırakma `NotebookWorkspaceController.TryDropBlock` üzerinden yönlenir.
+
+**Oyuncu ne yapar:** Sayfada eski araştırmacının yarım şeması var: `Atım Kaynağı → [ boş yuva ] → Ölçer`, yanında hedef iz ve küçük bir kayıt (monitör) çizimi. Karşı sayfada aday numune kartları (doğru numune + istenirse bir şaşırtmaca). Oyuncu bir kartı yuvaya sürükler; kayıt hayalet hedefin üstüne canlı izi çizer, LED'ler ve yön ipucu (kitapta hep açık) yanar. Tutunca sayfaya "DENEY TAMAM" damgası basılır ve numune kartı deftere kendiliğinden geçer. Tutmazsa kart sayfaya döner, ipucu hangi parametrenin farklı olduğunu söyler ("1. iz çok geniş").
+
+**Veri (yalnız veriyle yeni bulmaca):** `MiniExperimentSO`: `PuzzleDefinition definition` (tür, örnek zincir, hedef — `PuzzleSimulation.Validate` ve Atölye aynen çalışır), `int slot` (boş bırakılan parça), `List<string> choices` (sayfadaki kartlar), ödül = yuvaya doğru giren numune. Kitaba `NotebookBlockType.MiniExperiment` bloğu olarak (itemID `mini/<id>`) girer.
+
+**Yeniden kullanılan:** `CircuitEvaluator` (yuva dolu zinciri değerlendirir), `TargetDiff` (LED + ipucu), `ExperimentMonitorView` (kâğıt renk temasıyla), `SignalTrialGraphic.ShowComparison`, mevcut kitaptan-deftere toplama yolu (tutorial'ın `sampleCollected` koşulu bozulmaz).
+
+**Yeni kod (küçük):** `MiniExperimentSO`, sayfada şema+yuva+kayıt çizen `BookMiniExperimentBlock`, `TryDropBlock`'un başında yuvaya bırakma kancası, `ExperimentMonitorView` için kâğıt teması.
+
+**İlk örnek:** "Kısa ve Uzun Tepkiler" kitabındaki KISA TEPKİ NUMUNESİ sayfası. Hedef: kısa (dar) iz. Kartlar: N-12 (doğru) ve N-34 (geniş, şaşırtmaca) — oyuncu genişlik parametresini tek başına görür.
+
+**Kapsam dışı (v1):** Kitapta kablo çekme (yuvaya bırakmak bağlantı sayılır); tamamlanma durumu kayda yazılmaz (numune defterdeyse sayfa çözülmüş görünür).
+
+**Kararlar:** N-34 şaşırtmaca kartı sayfada olacak (2026-12-08). Açık: tutorial metni/seslendirme değişikliği ("kartı deftere sürükle" → "yuvaya koy") Faz 3'e mi Faz 5'e mi (öneri: Faz 5).

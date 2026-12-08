@@ -126,7 +126,16 @@ public static class PuzzleWorkshopChecks
         var mixSkip = Clone(chain); mixSkip.parts[2].bypassed = true; // mavi pigment
         var noBlue = CircuitEvaluator.Evaluate(mixSkip, PuzzleKind.ColorMixture);
         Check(noBlue.Valid && noBlue.mixtures[3].blue == 0 && noBlue.mixtures[3].red == 1, "Bypassed pigment still added.");
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass.");
+        // Kitap içi yarım deney: tam bir aday hedefi tutar; şaşırtmaca yalnız genişliği bozar; boş yuva ham izi geçirir.
+        var mini = ChalkboardTutorial.CreateSampleExperiment();
+        Check(mini.Validate() == null && mini.Reward == SignalTrial.Narrow, "Sample mini experiment invalid: " + mini.Validate());
+        var wrong = mini.Diff(mini.Evaluate(SignalTrial.Wide));
+        Check(wrong.ok[0] && !wrong.ok[1] && wrong.ok[2] && wrong.hint == "{0}. iz çok geniş", "Decoy does not isolate width.");
+        var empty = mini.EvaluateEmpty();
+        Check(empty.Valid && empty.pulses[empty.Meter].Count == 1 && empty.pulses[empty.Meter][0].width == .045f, "Empty slot does not pass the raw trace.");
+        var ambiguous = ChalkboardTutorial.CreateSampleExperiment(); ambiguous.choices.Add("pulse-n21"); ambiguous.choices.Add(SignalTrial.Narrow);
+        Check(ambiguous.Validate() != null, "Two matching choices accepted.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, mini experiment.");
     }
 
     public static void EdgeCases()

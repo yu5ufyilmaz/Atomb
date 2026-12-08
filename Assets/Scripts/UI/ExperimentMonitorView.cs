@@ -7,7 +7,8 @@ using UnityEngine.UI;
 // Tahtayı bilmez; ana tahta ve kitap içi mini deney aynı görünümü kullanır.
 public sealed class ExperimentMonitorView : MonoBehaviour
 {
-    static readonly Color Screen = new Color(.05f, .09f, .07f), Phosphor = new Color(.45f, 1, .55f);
+    // Kitapta (paper) ekran yoktur: kâğıda mürekkeple çizilmiş kayıt gibi görünür.
+    private Color Screen = new Color(.05f, .09f, .07f), Phosphor = new Color(.45f, 1, .55f), Caption = new Color(.94f, .9f, .75f);
     static readonly Color LedOn = new Color(.3f, .95f, .35f), LedOff = new Color(.9f, .22f, .18f), LedIdle = new Color(.25f, .27f, .25f);
     private SignalTrialGraphic wave;
     private RectTransform mixturePanel, densityFill, densityTarget;
@@ -17,12 +18,14 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     public RectTransform ScreenRect { get; private set; }
     public bool[] Leds { get; private set; } = new bool[0];
 
-    public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size)
+    public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size, bool paper = false)
     {
         var root = new GameObject("Analiz Monitörü", typeof(RectTransform)).GetComponent<RectTransform>();
         root.SetParent(parent, false); root.sizeDelta = size; root.anchoredPosition = position;
         var view = root.gameObject.AddComponent<ExperimentMonitorView>();
+        if (paper) { view.Screen = Color.clear; view.Phosphor = view.Caption = new Color(.16f, .12f, .07f); }
         view.Build(root, size);
+        if (paper) view.wave.ghostInk = new Color(.55f, .2f, .1f, .5f); // kitaptaki hedef izi gibi kırmızı-kahve
         return view;
     }
 
@@ -51,11 +54,11 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         {
             float x = (i - 1) * size.x / 3;
             var dot = Box(root, "LED", new Vector2(x - size.x / 6 + 9, -size.y * .5f + 32), new Vector2(9, 9), LedIdle);
-            var text = Label(root, "", new Vector2(x + 5, -size.y * .5f + 32), new Vector2(size.x / 3 - 18, 16), 11, new Color(.94f, .9f, .75f));
+            var text = Label(root, "", new Vector2(x + 5, -size.y * .5f + 32), new Vector2(size.x / 3 - 18, 16), 11, Caption);
             text.alignment = TextAlignmentOptions.Left;
             leds.Add((dot, text));
         }
-        hint = Label(root, "", new Vector2(0, -size.y * .5f + 11), new Vector2(size.x, 18), 12, new Color(.94f, .9f, .75f));
+        hint = Label(root, "", new Vector2(0, -size.y * .5f + 11), new Vector2(size.x, 18), 12, Caption);
         ShowProblem("");
     }
 
