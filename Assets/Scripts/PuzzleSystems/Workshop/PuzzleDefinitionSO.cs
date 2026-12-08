@@ -68,6 +68,8 @@ public sealed class PuzzleDefinition
     public float tolerance = .005f;
     public List<BookWorkspacePage> notes = new List<BookWorkspacePage>();
     public bool targetInFirstBook = true;
+    [Tooltip("Sıralı seri: bu kimlikteki deney Turing'de onaylanınca hedef kâğıdını analiz makinesi basar; hedef kitaplara konmaz.")]
+    public string unlockAfter;
     public int seed;
 
     public string TargetVisual => kind == PuzzleKind.ColorMixture ? mixtureTarget?.Encode(true)

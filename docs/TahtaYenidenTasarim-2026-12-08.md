@@ -72,4 +72,4 @@ Kararlar: Hedef 2'yi analiz makinesi basar; Kademe 3 tutorial sonrası sıralı 
 
 Kod: `ChalkboardTutorial` aşama bilgisi (`ActiveQuestID`: Hedef 2 defterde değilse Hedef 1), `SignalExperiment.Print` (makineden hedef kâğıdı), koşul bağlamları `TargetTwo` ve `NotebookLook` (enum sonuna), `TutorialSceneSetup` (adım 2'de tahta izinli, board/pin/build/store konuşmaları adım 2'den), `ValidateRules` (2 parça / 0 numune serbest).
 
-**5b — tutorial sonrası sıralı bulmacalar:** havuz yerine ilk üç bulmaca sırayla: seri iki numune → dağıtıcı + birleştirici → iki bitirici; sonra rastgele havuz.
+**5b — tutorial sonrası sıralı bulmacalar (bitti 2026-12-08: LabSequence, ordered havuz, unlockAfter, makine basar):** havuz yerine ilk üç bulmaca sırayla: seri iki numune → dağıtıcı + birleştirici → iki bitirici; sonra rastgele havuz.

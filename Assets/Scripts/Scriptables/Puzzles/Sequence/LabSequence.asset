@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0a811f8c57720a47bcf9adb30b9ef34, type: 3}
+  m_Name: LabSequence
+  m_EditorClassIdentifier: Assembly-CSharp::PuzzlePoolSO
+  puzzles:
+  - {fileID: 11400000, guid: 823597c50fe31004cbd5d4b2f79a3c6e, type: 2}
+  - {fileID: 11400000, guid: 56f804d8a7fe9be4a96a0202c36bfa73, type: 2}
+  - {fileID: 11400000, guid: c2a455f0a8a1d364daa34dcea65169c9, type: 2}
+  - {fileID: 11400000, guid: 73391003ec63e2a41a6e80413f1ff4d2, type: 2}
+  - {fileID: 11400000, guid: 14a441151175a05498f287182a24fd19, type: 2}
+  - {fileID: 11400000, guid: 75568f2549216564588d708d15883eb7, type: 2}
+  - {fileID: 11400000, guid: 8dcde19fe941e154b8f81cbf6da1413f, type: 2}
+  ordered: 1

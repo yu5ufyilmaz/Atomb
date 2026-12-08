@@ -49,7 +49,7 @@ public static partial class PuzzleBookDistribution
     public static string DescribeRules(PuzzleRules rules, PuzzleKind kind = PuzzleKind.Signal)
     {
         string result = $"Toplam parça: {rules.minParts}–{rules.maxParts}. Numune: {rules.minSamples}–{rules.maxSamples}. "
-            + $"En fazla hat derinliği: {rules.maxDepth}. " + (kind == PuzzleKind.Signal ? $"Hedef: {rules.traceCount} görünür iz. " : "Hedef: renk, yoğunluk ve miktar. ") + "Tek kaynak, tek ölçer; tüm uçlar işler durumda olmalı.";
+            + $"En fazla hat derinliği: {rules.maxDepth}. " + (kind == PuzzleKind.Signal ? $"Hedef: {rules.traceCount} görünür iz. " : "Hedef: renk, yoğunluk ve miktar. ") + (rules.Find(PuzzleParts.Meter(kind))?.minimum > 1 ? "Tek kaynak, iki ölçer; tüm uçlar işler durumda olmalı." : "Tek kaynak, tek ölçer; tüm uçlar işler durumda olmalı.");
         return result;
     }
 

@@ -20,8 +20,14 @@ public static partial class PuzzleBookDistribution
 
     // Plan the entire assignment before the live session is touched. References are derived last.
     public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed)
+        => Build(puzzles, books, seed, out _);
+
+    // held: sırası gelmemiş (unlockAfter kümede olan) deneylerin hedef kâğıtları; kitaba konmaz, kaynakçası yine hesaplanır.
+    public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed, out Dictionary<string, NotebookBlockData> held)
     {
-        if (puzzles == null || puzzles.Count == 0 || books == null || books.Count < puzzles.Count)
+        held = new Dictionary<string, NotebookBlockData>();
+        bool Held(PuzzleDefinition p) => !string.IsNullOrEmpty(p?.unlockAfter) && puzzles.Exists(q => q != null && q.id == p.unlockAfter);
+        if (puzzles == null || puzzles.Count == 0 || books == null || books.Count < puzzles.Count(p => !Held(p)))
             throw new ArgumentException("Her hedef için ayrı bir erişilebilir kitap gerekli.");
         if (books.Any(b => b == null || string.IsNullOrWhiteSpace(b.bookID) || string.IsNullOrWhiteSpace(b.title) || b.pageCount < 2 || b.pageCount > 64)
             || books.Select(b => b.bookID).Distinct().Count() != books.Count || books.Select(b => b.title).Distinct().Count() != books.Count)
@@ -39,10 +45,14 @@ public static partial class PuzzleBookDistribution
             if (puzzle == null || string.IsNullOrWhiteSpace(puzzle.id) || targets.ContainsKey(puzzle.id)) throw new ArgumentException("Deney kimliği eksik veya yineleniyor.");
             var notes = Notes(puzzle);
             var target = notes[0]; targets.Add(puzzle.id, target);
-            int targetBook = index == 0 && puzzle.targetInFirstBook ? 0 : targetBooks[0];
-            targetBooks.Remove(targetBook);
-            pages[targetBook][0].blocks.Add(target); occupied[targetBook][0] = occupied[targetBook][1] = true;
             target.bookRegion = new Rect(.09f, .11f, .82f, .74f);
+            if (Held(puzzle)) held.Add(puzzle.id, target);
+            else
+            {
+                int targetBook = index == 0 && puzzle.targetInFirstBook ? 0 : targetBooks[0];
+                targetBooks.Remove(targetBook);
+                pages[targetBook][0].blocks.Add(target); occupied[targetBook][0] = occupied[targetBook][1] = true;
+            }
             foreach (var note in notes.Skip(1))
             {
                 if (note.instanceID == "rule/target" || note.instanceID.StartsWith("rule/ban/")) continue;

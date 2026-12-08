@@ -6,6 +6,21 @@ using UnityEngine;
 public sealed class PuzzlePoolSO : ScriptableObject
 {
     public List<PuzzleDefinitionSO> puzzles = new List<PuzzleDefinitionSO>();
+    [Tooltip("Birlikte araştırılan kümede sıra: her hedef bir öncekinden sonra açılır (ilki kitapta, gerisini makine basar).")]
+    public bool ordered;
+
+    // Oturum kopyaları: sıralı kümede her deney bir öncekine bağlanır.
+    public List<PuzzleDefinition> SessionSet(List<PuzzleDefinitionSO> assets)
+    {
+        var set = new List<PuzzleDefinition>();
+        foreach (var asset in assets)
+        {
+            var copy = asset.definition.Clone();
+            if (ordered) copy.unlockAfter = set.Count > 0 ? set[set.Count - 1].id : null;
+            set.Add(copy);
+        }
+        return set;
+    }
 
     public List<PuzzleDefinitionSO> Playable(out string error)
     {

@@ -185,6 +185,29 @@ public static class PuzzleWorkshopChecks
         Check(!CircuitEvaluator.Evaluate(three, PuzzleKind.Signal).Valid, "Third source accepted.");
         Check(!PuzzleSimulation.Measure(twoSources, new PuzzleDefinition { target = new List<SignalTrial.Pulse> { With(2) } }).MeetsTarget, "Second source allowed by default rules.");
 
+        // Faz 5b: tutorial sonrası sıralı seri. İlk hedef kitapta, sonrakiler tutulur (kaynakçasıyla) ve makine basar.
+        var series = PuzzleWorkshopSetup.SeriesSample(); var splitMerge = PuzzleWorkshopSetup.SplitMergeSample(); var twoMeters = PuzzleWorkshopSetup.TwoMetersSample();
+        foreach (var p in new[] { series, splitMerge, twoMeters }) Check(PuzzleSimulation.Validate(p) == null, p.title + " invalid: " + PuzzleSimulation.Validate(p));
+        Check(PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, "pulse-n08", "pulse-n21", SignalTrial.Meter }, (0, 1), (1, 2), (2, 3)), series).MeetsTarget,
+            "Series samples in the other order rejected.");
+        Check(!PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, SignalTrial.Narrow, "pulse-n08", SignalTrial.Meter }, (0, 1), (1, 2), (2, 3)), series).MeetsTarget,
+            "Series target accepted without the delaying sample.");
+        Check(!PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Splitter, SignalTrial.Delay, SignalTrial.Meter },
+            (0, 1), (1, 2), (2, 3), (3, 4), (2, 4)), splitMerge).MeetsTarget, "Split-merge target accepted without the merger.");
+        var pool = ScriptableObject.CreateInstance<PuzzlePoolSO>();
+        try
+        {
+            pool.ordered = true;
+            var set = pool.SessionSet(new[] { series, splitMerge, twoMeters }.Select(d => { var a = ScriptableObject.CreateInstance<PuzzleDefinitionSO>(); a.definition = d; return a; }).ToList());
+            Check(set[0].unlockAfter == null && set[1].unlockAfter == series.id && set[2].unlockAfter == splitMerge.id, "Ordered pool did not chain the puzzles.");
+            var pages = PuzzleBookDistribution.Build(set, Enumerable.Range(0, 8).Select(i => PuzzleBookProfile.Default(i, "book/" + i, true)).ToList(), 7, out var held);
+            Check(held.Count == 2 && held.ContainsKey(splitMerge.id) && held.ContainsKey(twoMeters.id) && held.Values.All(n => n.sourceReferences.Count > 0),
+                "Later targets are not held with their references.");
+            var placedTargets = pages.SelectMany(b => b).SelectMany(p => p.blocks).Where(n => n.blockType == NotebookBlockType.Quest).Select(n => n.questID).ToList();
+            Check(placedTargets.SequenceEqual(new[] { series.id }) && pages[0][0].blocks.Exists(n => n.questID == series.id), "Only the first target belongs in the first book.");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(pool); }
+
         // Faz 4b: ikinci bitiricinin hedefi formda kendi bloğuyla çizilir; tahtadaki Gereklilikler kutusu iki blok boyundadır.
         var sample = PuzzleWorkshopSetup.TwoMetersSample();
         Check(PuzzleSimulation.Validate(sample) == null, "Two meters sample invalid: " + PuzzleSimulation.Validate(sample));

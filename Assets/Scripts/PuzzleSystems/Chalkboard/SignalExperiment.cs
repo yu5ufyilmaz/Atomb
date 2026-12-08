@@ -313,6 +313,7 @@ public sealed class SignalExperiment : MonoBehaviour
         // Ölçüm kendi hedefini seçer; raptiyeli başka bir hedef tamamlanmış görünmesin.
         if (trial.Board.PinnedQuest != null && trial.Board.PinnedQuest.questID == CurrentQuestID) trial.Board.PinnedQuest.completed = true;
         TerminalMessage = trial.Puzzles.Count > 1 ? $"DENEY ONAYLANDI / {trial.Completed.Count}/{trial.Puzzles.Count} hedef tamamlandı." : "DENEY ONAYLANDI / Kayıt hedefle örtüşüyor.";
+        if (trial.NextUnlockedTarget() != null) TerminalMessage += "\nSıradaki hedef tahtadaki analiz makinesinde.";
         Debug.Log("SIGNAL TRIAL COMPLETE: " + code);
         MeasurementAccepted?.Invoke(CurrentQuestID);
         return true;
@@ -339,12 +340,31 @@ public sealed class SignalExperiment : MonoBehaviour
         outputInput.alpha = 1;
         bool active = trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         outputInput.blocksRaycasts = outputInput.interactable = active;
-        if (active) PollBoard();
+        if (active) { PollBoard(); PrintUnlockedTarget(); }
         if (printStarted < 0 || output == null || output.transform.parent != outputSlot) return;
         float t = Mathf.Clamp01((Time.unscaledTime - printStarted) / PrintDuration);
         // Kart basılırken de tutulabilir; tutulunca yuvadan çıktığı için animasyon kendiliğinden durur.
         ((RectTransform)output.transform).anchoredPosition = new Vector2(0, outputSlot.sizeDelta.y * (1 - Mathf.SmoothStep(0, 1, t)));
         if (t >= 1) printStarted = -1;
+    }
+
+    // Sıralı seri: önceki deney onaylandıysa makine sıradaki hedefi basar; yuvadaki alınmamış kâğıdın üstüne basmaz.
+    private void PrintUnlockedTarget()
+    {
+        var next = trial.NextUnlockedTarget();
+        if (next == null || output == null) return;
+        var data = output.Data;
+        if (output.gameObject.activeSelf && data != null && !Archived(data)) return;
+        Print(next);
+    }
+
+    private static bool Archived(NotebookBlockData data)
+    {
+        var notebook = NotebookUI.Instance;
+        if (notebook == null) return false;
+        if (data.blockType == NotebookBlockType.Quest) return notebook.EnsureCollectedQuests().Exists(q => q.questID == data.questID);
+        return !string.IsNullOrEmpty(data.measurementCode) && notebook.workspacePages.Exists(p => p?.blocks != null
+            && p.blocks.Exists(n => n != null && n.measurementCode == data.measurementCode));
     }
 
     // Tahtanın ölçüm hataları (hedef asılmadı, alan boş) monitörün ekranına düşer.

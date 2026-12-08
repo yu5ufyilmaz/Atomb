@@ -138,6 +138,80 @@ public static class PuzzleWorkshopSetup
         return puzzle;
     }
 
+    // Tutorial sonrası sıralı seri (Kademe 3): seri iki numune → ayır ve birleştir → iki bitirici; ardından arşiv hedefleri.
+    public const string SequenceFolder = Folder + "/Sequence", SequencePath = SequenceFolder + "/LabSequence.asset";
+
+    private static PuzzleDefinition Sample(string id, string title, string description, string[] parts, (int a, int b)[] bonds, Vector2[] at,
+        Dictionary<string, (int min, int max)> allowed, int samples)
+    {
+        var puzzle = new PuzzleDefinition { id = id, title = title, description = description };
+        puzzle.rules.minParts = puzzle.rules.maxParts = parts.Length; puzzle.rules.minSamples = puzzle.rules.maxSamples = samples;
+        foreach (var rule in puzzle.rules.parts)
+        {
+            rule.allowed = allowed.TryGetValue(rule.itemID, out var range);
+            rule.minimum = rule.allowed ? range.min : 0; rule.maximum = rule.allowed ? range.max : 0;
+        }
+        for (int i = 0; i < parts.Length; i++) { puzzle.solution.parts.Add(new SynthesisPartData { itemID = parts[i] }); puzzle.positions.Add(at[i]); }
+        foreach (var (a, b) in bonds) puzzle.solution.bonds.Add(new SynthesisBondData { fromIndex = a, toIndex = b, directed = true });
+        var trace = CircuitEvaluator.Evaluate(puzzle.solution, PuzzleKind.Signal);
+        puzzle.target = PuzzleSimulation.Normalize(trace.pulses[trace.Meters[0]]);
+        puzzle.rules.traceCount = puzzle.target.Count;
+        for (int i = 1; i < trace.Meters.Count; i++) puzzle.extraMeters.Add(new MeterTarget { target = PuzzleSimulation.Normalize(trace.pulses[trace.Meters[i]]) });
+        return puzzle;
+    }
+
+    // İki numune art arda: biri geciktirir, biri zayıflatır. Hedef geç ve yarım boy; yalnız iki etkinin birlikte uygulanması tutar.
+    public static PuzzleDefinition SeriesSample() => Sample("signal-series-samples", "Geç ve Zayıf",
+        "Kısa tepkiyi hem geciktir hem zayıflat. İki numuneyi art arda bağla.",
+        new[] { SignalTrial.Source, "pulse-n21", "pulse-n08", SignalTrial.Meter }, new[] { (0, 1), (1, 2), (2, 3) },
+        new[] { new Vector2(35, 120), new Vector2(220, 120), new Vector2(405, 120), new Vector2(590, 120) },
+        new Dictionary<string, (int, int)> { [SignalTrial.Source] = (1, 1), [SignalTrial.Meter] = (1, 1), [SignalTrial.Narrow] = (0, 1),
+            [SignalTrial.Wide] = (0, 1), ["pulse-n08"] = (0, 1), ["pulse-n21"] = (0, 1) }, 2);
+
+    // Aynı iz iki kola ayrılır, biri geciktirilir, birleştirici tek hatta toplar: iki eşit tepe.
+    public static PuzzleDefinition SplitMergeSample() => Sample("signal-split-merge", "Ayır ve Birleştir",
+        "Kısa tepkiyi iki kez kaydet: ikincisi daha geç gelsin. İki kolu ölçerden önce tek hatta topla.",
+        new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Splitter, SignalTrial.Delay, SignalTrial.Merger, SignalTrial.Meter },
+        new[] { (0, 1), (1, 2), (2, 3), (3, 4), (2, 4), (4, 5) },
+        new[] { new Vector2(35, 120), new Vector2(220, 120), new Vector2(405, 120), new Vector2(590, 35), new Vector2(775, 120), new Vector2(960, 120) },
+        new Dictionary<string, (int, int)> { [SignalTrial.Source] = (1, 1), [SignalTrial.Meter] = (1, 1), [SignalTrial.Narrow] = (1, 1),
+            [SignalTrial.Splitter] = (1, 1), [SignalTrial.Merger] = (1, 1), [SignalTrial.Delay] = (0, 1), [SignalTrial.Attenuator] = (0, 1) }, 1);
+
+    [MenuItem("Senzora/Puzzle Atölyesi/Laboratuvara Sıralı Seriyi Bağla")]
+    public static void BindSequence()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Önce Play'i durdur.");
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (!AssetDatabase.IsValidFolder(SequenceFolder)) AssetDatabase.CreateFolder(Folder, "Sequence");
+        PuzzleDefinitionSO Save(PuzzleDefinition puzzle, string name)
+        {
+            string issue = PuzzleSimulation.Validate(puzzle);
+            if (issue != null) throw new InvalidOperationException(puzzle.title + ": " + issue);
+            string path = SequenceFolder + "/" + name + ".asset";
+            var asset = AssetDatabase.LoadAssetAtPath<PuzzleDefinitionSO>(path);
+            if (asset == null) { asset = ScriptableObject.CreateInstance<PuzzleDefinitionSO>(); AssetDatabase.CreateAsset(asset, path); }
+            asset.definition = puzzle; asset.includeInPool = true; EditorUtility.SetDirty(asset);
+            return asset;
+        }
+        var archive = AssetDatabase.LoadAssetAtPath<PuzzlePoolSO>(LaboratoryBlindPackSetup.SetPath);
+        if (archive == null) throw new InvalidOperationException("Arşiv kümesi yok: önce Laboratuvarda Üçlü Kör Denemeyi Kur.");
+        var sequence = AssetDatabase.LoadAssetAtPath<PuzzlePoolSO>(SequencePath);
+        if (sequence == null) { sequence = ScriptableObject.CreateInstance<PuzzlePoolSO>(); AssetDatabase.CreateAsset(sequence, SequencePath); }
+        sequence.ordered = true;
+        sequence.puzzles = new List<PuzzleDefinitionSO> { Save(SeriesSample(), "SeriIkiNumune"), Save(SplitMergeSample(), "AyirBirlestir"),
+            Save(TwoMetersSample(), "SeriIkiBitirici") };
+        sequence.puzzles.AddRange(archive.puzzles);
+        EditorUtility.SetDirty(sequence); AssetDatabase.SaveAssets();
+        var playable = sequence.Playable(out string error);
+        if (error != null || playable.Count != sequence.puzzles.Count) throw new InvalidOperationException(error ?? "Sıralı serinin bütün hedefleri oynanabilir olmalı.");
+        var scene = EditorSceneManager.OpenScene(LabPath);
+        var trial = FindTrial(scene);
+        if (trial == null) throw new InvalidOperationException("Laboratuvar araştırma sistemi eksik.");
+        trial.simultaneousPuzzles = sequence; trial.previewPuzzle = null;
+        EditorUtility.SetDirty(trial); EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+        Debug.Log("LAB SEQUENCE READY: " + string.Join(" → ", playable.Select(p => p.definition.title)));
+    }
+
     [MenuItem("Senzora/Puzzle Atölyesi/Örnek: İki Bitirici Kur")]
     public static void CreateTwoMetersSample()
     {

@@ -56285,7 +56285,7 @@ MonoBehaviour:
   - {fileID: 1566698689}
   puzzlePool: {fileID: 11400000, guid: eea3bb393aff381428ac8e644c6a1c3e, type: 2}
   previewPuzzle: {fileID: 0}
-  simultaneousPuzzles: {fileID: 11400000, guid: ac35a13d3d63c6345addb8ca841a05c5, type: 2}
+  simultaneousPuzzles: {fileID: 11400000, guid: 258b2a0bf77bf28419e4f1b5a3f436c7, type: 2}
 --- !u!4 &769475113
 Transform:
   m_ObjectHideFlags: 0
