@@ -553,13 +553,19 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         }
     }
 
+    // Kitaptaki numune dolabının kilidi: doğru dizilimde ödül numune deftere geçer.
+    public void TurnSpecimenLock(string id)
+    {
+        if (!CanMoveBlocks) return;
+        string message = SpecimenLockBook.TurnKey(id, note => { StoreArchiveNote(note); RefreshPage(); }, out bool opened);
+        if (message != null) ShowFeedback(message, opened);
+    }
+
     public bool TryDropBlock(NotebookDraggableBlock block, Vector2 screenPosition)
     {
         if (!CanMoveBlocks || block == null || block.Data == null) return false;
-        // Kitaptaki yarım deneyin yuvası: aday kart oraya konur; hedef tutunca numune deftere kendiliğinden geçer.
-        if (MiniExperimentBook.TryDrop(block, screenPosition, note => { StoreArchiveNote(note); RefreshPage(); }, out string done))
-        { if (done != null) ShowFeedback(done, true); return true; }
-        if (MiniExperimentBook.IsLockedChoice(block)) { ShowFeedback(MiniExperimentBook.LockedMessage, false); return false; }
+        // Numune kilidi: şişe çekmeceye/rafa bırakılır; kilit blokları deftere taşınmaz.
+        if (SpecimenLockBook.TryDrop(block, screenPosition)) return true;
         if (IsArchiveNotebook && IsNotebookDropArea(screenPosition))
         {
             if (block.IsSource) StoreArchiveNote(block.Data);

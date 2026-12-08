@@ -392,6 +392,7 @@ public static class ContentWorkbookProject
         }
         return changed;
     }
+    [MenuItem("Senzora/İçerik Tablosu/Geliştirici/Bağlantı Envanterini Yenile")]
     public static void RefreshConnections()
     {
         var old = ContentWorkbookFile.Read(WorkbookPath); var current = Export().Sheet("Baglantilar");

@@ -29,7 +29,7 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 | 0 | `CircuitEvaluator` çıkar; Measure davranışı değişmez | Bitti (2026-12-08) |
 | 1 | Canlı monitör + hayalet hedef + LED + yazıcıdan Çözüm Kartı; Miktar koşulu kalkar | Bitti (2026-12-08): monitör, yazıcı, metinler Excel'de, hedef formunda Miktar satırı kalktı. Açık: iki satırlık karışım formunun görsel kontrolü |
 | 2 | Hover ile ara çıktı, kablo görünümü, bypass | Kod bitti (2026-12-08): veri ve regresyon doğrulandı; tahta yakın çekimi kontrol edildi (outputs/faz2-close-*.png). Şalter durumu kayda yazılmaz |
-| 3 | C2 mini sayfa (N-12 sayfası ilk örnek) | Bitti (2026-12-08): yarım deney, N-34 şaşırtmaca, yuvaya bırakma, rehber; tutorial akışı geçti (outputs/faz3-*.png). Kitapta kablo yok, durum kayda yazılmaz |
+| 3 | Kitap içi numune bulmacası | Yarım deney kaldırıldı; yerine numune kilitleri (ilk tür Çekmece Düzeni) bitti (2026-12-08), tutorial akışı geçti. Durum kayda yazılmaz |
 | 4 | Birleştirici, çoklu kaynak/bitirici, bitirici başına hedef, Atölye desteği | 4a bitti (2026-12-08): birleştirici, en fazla 2 kaynak/2 bitirici, sırasız hedef eşleşmesi, monitör "Bitirici N", Atölye otomatik hedef. 4b bitti: ikinci hedef kitap/defter/tahta formlarında "Bitirici 1/2" blokları; örnek IkiBitirici.asset (havuz dışı) |
 | 5 | Tutorial 3 kademe, masa kitabı kuralı, event zinciri, Excel + seslendirme listesi | |
 
@@ -40,7 +40,21 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 - Masa kitabı bugün iki ailenin kaynak/ölçer kartlarını veriyor; Kademe 1 ile çelişiyor (Faz 5).
 - Tutorial değişikliği sahne event'lerini, `TutorialSceneSetup.LineIDs`, seslendirmeyi ve `GameContent.xlsx`'i etkiler.
 
-## Faz 3 tasarımı: kitap içi yarım kalmış deney (C2)
+## Numune kilitleri (Faz 3'ün yerine, 2026-12-08)
+
+Oyuncu geri bildirimi: kitaptaki yarım deney tahtanın işini tekrarlıyordu; kitapta neden bir şey yaptığı ve ne kazandığı belli değildi. Karar: kitap bulmacası tahtanın görevini değil, **numuneyi elde etmeyi** çözer ve tahtadan farklı bir biçimdedir. Her numune türü farklı bir KTANE benzeri kilit taşıyabilir; ipuçları ve kilit aynı kitabın iki sayfasındadır.
+
+**İlk tür — Çekmece Düzeni** (`DrawerLock`, `SpecimenLockBook`, `BookPageBlockSurface.SpecimenLock`):
+
+- Sol sayfa "SAKLAMA KURALLARI": araştırmacının notu, numunenin hangi kapaklı şişede olduğu ve 1–6 kural (hemen solunda, kenarda, kenarda değil, yan yana değil, daha solda, n. çekmece).
+- Sağ sayfa "NUMUNE DOLABI": dört çekmece, rafta dört renkli kapaklı şişe (renk + ASCII simge), "KİLİDİ ÇEVİR".
+- Şişeler çekmecelere sürüklenir (dolu çekmecede yer değiştirir). Kilit çevrilince doğruysa dolap açılır, numune deftere geçer (`sampleCollected` aynen tetiklenir); yanlışsa şişeler rafa döner ve `SpecimenLockBook.Mistake(id, count)` olayı ateşlenir (ileride rastgele olaya bağlanmak için; şimdilik yalnız sıfırlar).
+- Üreteç tohumdan belirlenimli: 24 dizilim içinde tek çözüm kalana kadar doğru kural ekler, sonra gereksizleri atar. Edit kontrolü 200 tohumda tekliği, reddi ve belirlenimliliği doğrular. Tutorial tohumu oturum kimliğinden gelir.
+- Görünüm: outputs/lock-drawer-book.png, outputs/lock-drawer-done.png.
+
+**Sıradaki türler (öneri):** Kasa Halkaları, Mühür İplikleri, Simge Sözlüğü, Terazi. **Açık:** kilit durumu kayda yazılmaz; yanlış deneme olayı henüz hiçbir şeye bağlı değil; "AÇIK" damgası çekmecelerin alt kenarına biniyor.
+
+## Faz 3 tasarımı (eski): kitap içi yarım kalmış deney (C2) — numune kilitleriyle değiştirildi
 
 Kitap sayfaları dünya içi uGUI bloklarıdır (`BookPageBlockSurface`; bloklar sayfa eğrisine "basılı mürekkep" olarak yansıtılır). Kartlar `NotebookDraggableBlock` ile sürüklenir, bırakma `NotebookWorkspaceController.TryDropBlock` üzerinden yönlenir.
 

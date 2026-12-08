@@ -342,6 +342,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
 
     // Makineden çıkan kâğıt: sürükleme önce yırtma; kart çekilen yöne esner, TearDistance aşılınca kopar (onTorn) ve taşınır.
     [System.NonSerialized] public bool needsTear;
+    [System.NonSerialized] public bool clickOnly; // kitap düğmesi (ör. numune kilidi): tıklanır, sürüklenmez
     [System.NonSerialized] public System.Action onTorn;
     private const float TearDistance = 70, TearStretch = 16;
     private bool tearing;
@@ -354,6 +355,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         if (Data == null || workspace == null || workspace.IsPaused || !workspace.CanMoveBlocks
             || eventData.button != PointerEventData.InputButton.Left)
             return;
+        if (clickOnly) return;
         if (needsTear)
         {
             tearing = dragging = true; tearStart = eventData.position; tearRest = transform.localPosition;

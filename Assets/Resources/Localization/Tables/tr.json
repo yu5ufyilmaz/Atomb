@@ -5341,6 +5341,116 @@
             "text": "Bitirici {0}"
         },
         {
+            "key": "book.lock.cap.red",
+            "source": "kırmızı",
+            "text": "kırmızı"
+        },
+        {
+            "key": "book.lock.cap.blue",
+            "source": "mavi",
+            "text": "mavi"
+        },
+        {
+            "key": "book.lock.cap.green",
+            "source": "yeşil",
+            "text": "yeşil"
+        },
+        {
+            "key": "book.lock.cap.yellow",
+            "source": "sarı",
+            "text": "sarı"
+        },
+        {
+            "key": "book.lock.clue.left_of",
+            "source": "{0} kapaklı şişe, {1} kapaklının hemen solunda durur.",
+            "text": "{0} kapaklı şişe, {1} kapaklının hemen solunda durur."
+        },
+        {
+            "key": "book.lock.clue.edge",
+            "source": "{0} kapaklıyı hep kenardaki çekmeceye koyarım.",
+            "text": "{0} kapaklıyı hep kenardaki çekmeceye koyarım."
+        },
+        {
+            "key": "book.lock.clue.not_edge",
+            "source": "{0} kapaklı kenarda durmaz; ısı değişimine dayanmıyor.",
+            "text": "{0} kapaklı kenarda durmaz; ısı değişimine dayanmıyor."
+        },
+        {
+            "key": "book.lock.clue.not_adjacent",
+            "source": "{0} ve {1} kapaklılar yan yana gelirse tepkimeye girer.",
+            "text": "{0} ve {1} kapaklılar yan yana gelirse tepkimeye girer."
+        },
+        {
+            "key": "book.lock.clue.before",
+            "source": "{0} kapaklı, {1} kapaklıdan daha solda olmalı.",
+            "text": "{0} kapaklı, {1} kapaklıdan daha solda olmalı."
+        },
+        {
+            "key": "book.lock.clue.at",
+            "source": "{0} kapaklının yeri {1}. çekmece.",
+            "text": "{0} kapaklının yeri {1}. çekmece."
+        },
+        {
+            "key": "book.lock.title",
+            "source": "SAKLAMA KURALLARI",
+            "text": "SAKLAMA KURALLARI"
+        },
+        {
+            "key": "book.lock.intro",
+            "source": "Numuneleri soğuk dolapta bu düzende tutarım; düzen bozulursa kilit açılmaz. {0} {1} kapaklı şişede.",
+            "text": "Numuneleri soğuk dolapta bu düzende tutarım; düzen bozulursa kilit açılmaz. {0} {1} kapaklı şişede."
+        },
+        {
+            "key": "book.lock.drawers_hint",
+            "source": "Çekmeceler soldan sağa 1–4.",
+            "text": "Çekmeceler soldan sağa 1–4."
+        },
+        {
+            "key": "book.lock.cabinet",
+            "source": "NUMUNE DOLABI",
+            "text": "NUMUNE DOLABI"
+        },
+        {
+            "key": "book.lock.turn",
+            "source": "KİLİDİ ÇEVİR",
+            "text": "KİLİDİ ÇEVİR"
+        },
+        {
+            "key": "book.lock.opened",
+            "source": "AÇILDI",
+            "text": "AÇILDI"
+        },
+        {
+            "key": "book.lock.open",
+            "source": "AÇIK",
+            "text": "AÇIK"
+        },
+        {
+            "key": "book.lock.arrange",
+            "source": "KURALLARA GÖRE DİZ",
+            "text": "KURALLARA GÖRE DİZ"
+        },
+        {
+            "key": "book.lock.msg.locked",
+            "source": "Şişe dolabın kilidine bağlı; önce dolabı aç.",
+            "text": "Şişe dolabın kilidine bağlı; önce dolabı aç."
+        },
+        {
+            "key": "book.lock.msg.place_all",
+            "source": "Dört şişeyi de çekmecelere yerleştir.",
+            "text": "Dört şişeyi de çekmecelere yerleştir."
+        },
+        {
+            "key": "book.lock.msg.wrong",
+            "source": "Kilit dönmedi. Şişeler rafa geri düştü.",
+            "text": "Kilit dönmedi. Şişeler rafa geri düştü."
+        },
+        {
+            "key": "book.lock.msg.opened",
+            "source": "Dolap açıldı. Numune deftere alındı.",
+            "text": "Dolap açıldı. Numune deftere alındı."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

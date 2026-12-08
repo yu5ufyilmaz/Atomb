@@ -126,17 +126,20 @@ public static class PuzzleWorkshopChecks
         var mixSkip = Clone(chain); mixSkip.parts[2].bypassed = true; // mavi pigment
         var noBlue = CircuitEvaluator.Evaluate(mixSkip, PuzzleKind.ColorMixture);
         Check(noBlue.Valid && noBlue.mixtures[3].blue == 0 && noBlue.mixtures[3].red == 1, "Bypassed pigment still added.");
-        // Kitap içi yarım deney: tam bir aday hedefi tutar; şaşırtmaca yalnız genişliği bozar; boş yuva ham izi geçirir.
-        var mini = ChalkboardTutorial.CreateSampleExperiment();
-        Check(mini.Validate() == null && mini.Reward == SignalTrial.Narrow, "Sample mini experiment invalid: " + mini.Validate());
-        var wrong = mini.Diff(mini.Evaluate(SignalTrial.Wide));
-        Check(wrong.ok[0] && !wrong.ok[1] && wrong.ok[2] && wrong.hint == "{0}. iz çok geniş", "Decoy does not isolate width.");
-        var empty = mini.EvaluateEmpty();
-        Check(empty.Valid && empty.pulses[empty.Meter].Count == 1 && empty.pulses[empty.Meter][0].width == .045f, "Empty slot does not pass the raw trace.");
-        var ambiguous = ChalkboardTutorial.CreateSampleExperiment(); ambiguous.choices.Add("pulse-n21"); ambiguous.choices.Add(SignalTrial.Narrow);
-        Check(ambiguous.Validate() != null, "Two matching choices accepted.");
+        // Numune kilidi (Çekmece Düzeni): her tohumda tek çözüm, az ipucu, belirlenimci; yanlış dizilim reddedilir.
+        var orders = new List<int[]>();
+        for (int x = 0; x < 4; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 4; z++) for (int w = 0; w < 4; w++)
+            if (new HashSet<int> { x, y, z, w }.Count == 4) orders.Add(new[] { x, y, z, w });
+        for (int seed = 0; seed < 200; seed++)
+        {
+            var drawers = DrawerLock.Generate(seed);
+            Check(orders.Count(o => drawers.clues.All(c => c.Holds(o))) == 1 && drawers.Check(drawers.solution), "Drawer lock not unique for seed " + seed);
+            Check(drawers.clues.Count >= 1 && drawers.clues.Count <= 6 && drawers.clues.Count(c => c.kind == DrawerLock.Kind.At) <= 1, "Drawer lock clue count off for seed " + seed);
+            Check(orders.Where(o => !o.SequenceEqual(drawers.solution)).All(o => !drawers.Check(o)), "Wrong drawer order accepted.");
+            Check(JsonUtility.ToJson(DrawerLock.Generate(seed)) == JsonUtility.ToJson(drawers), "Drawer lock not deterministic.");
+        }
         Topology();
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, mini experiment, merger and two ends.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, drawer locks, merger and two ends.");
     }
 
     // Faz 4: birleştirici, iki kaynak, iki bitirici (hedefler sırasız eşleşir).

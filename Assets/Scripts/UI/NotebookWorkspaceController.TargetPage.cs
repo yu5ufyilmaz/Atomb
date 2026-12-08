@@ -48,7 +48,7 @@ public partial class NotebookWorkspaceController
             var book = trial.books[i];
             if (book == null || book.synthesisPages == null) continue;
             foreach (var page in book.synthesisPages)
-                if (page?.blocks != null && page.blocks.Exists(b => b != null && match(b)))
+                if (page?.blocks != null && page.blocks.Exists(b => b != null && (match(b) || SpecimenLockBook.RewardOf(b) is NotebookBlockData r && match(r))))
                 {
                     var profile = book.TryGetComponent<PuzzleBookIdentity>(out var identity) ? identity.Profile(i) : PuzzleBookProfile.Default(i, "book/" + i);
                     return string.IsNullOrWhiteSpace(profile.location) ? profile.title : profile.title + " · " + profile.location;

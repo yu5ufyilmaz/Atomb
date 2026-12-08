@@ -425,7 +425,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 rect.pivot = new Vector2(.5f, .5f);
                 PlaceClueRegion(rect, new BookClueRegion { regionUV = region }, rightPage);
                 BuildTargetForm(block, rect, region);
-                BuildMiniExperiment(block, rect, region, rightPage);
+                BuildSpecimenLock(block, rect);
                 foreach (var localized in obj.GetComponentsInChildren<LocalizedText>(true)) localized.RefreshBaseline();
                 foreach (var graphic in obj.GetComponentsInChildren<Graphic>())
                 {

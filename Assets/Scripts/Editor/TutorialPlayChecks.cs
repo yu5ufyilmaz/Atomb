@@ -267,22 +267,33 @@ public static class TutorialPlayChecks
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases(); yield return null;
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-book.png"); yield return null; yield return null;
         Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases(); yield return null;
-        // Yarım kalmış deney: kart deftere doğrudan alınamaz; önce şaşırtmaca (N-34) yuvaya, sonra N-12.
-        var sampleCards = sampleBook.GetComponentsInChildren<NotebookDraggableBlock>();
-        var n12 = sampleCards.First(c => c.IsSource && c.Data.itemID == SignalTrial.Narrow);
-        Require(MiniExperimentBook.IsLockedChoice(n12), "Numune deney yapılmadan deftere alınabiliyor.");
-        Require(MiniExperimentBook.TryGuide(sampleBook, sampleCards, out var decoy, out var slot) && decoy.Data.itemID == SignalTrial.Wide, "Rehber önce şaşırtmacayı göstermiyor.");
-        Require(workspace.TryDropBlock(decoy, NotebookWorkspaceController.ScreenPoint(slot)), "Şaşırtmaca yuvaya bırakılamadı.");
-        yield return null; yield return null;
-        Require(!lesson.sampleStep.HasTriggered && !ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Yanlış numune deneyi tamamladı.");
+        // Numune dolabı: şişeler sol sayfadaki saklama kurallarına göre dizilir, kilit çevrilir. Önce bir yanlış deneme: şişeler rafa döner.
+        string lockID = ChalkboardTutorial.SampleLockID;
+        Require(SpecimenLockBook.Puzzle(lockID) != null && !ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Numune dolabı kurulmadı.");
+        Require(SpecimenLockBook.TryGuide(sampleBook, out _, out var lockGuide) && lockGuide == "KURALLARA GÖRE DİZ", "Rehber saklama kurallarını göstermiyor.");
+        NotebookDraggableBlock Vial(int i) => sampleBook.GetComponentsInChildren<NotebookDraggableBlock>().First(c => c.Data.itemID == SpecimenLockBook.Prefix + lockID + "/vial/" + i);
+        IEnumerator Arrange(int[] order)
+        {
+            for (int i = 0; i < order.Length; i++)
+            {
+                Require(workspace.TryDropBlock(Vial(i), NotebookWorkspaceController.ScreenPoint(SpecimenLockBook.DrawerWorld(lockID, order[i]))), "Şişe bırakılamadı: " + i);
+                yield return null; yield return null;
+                Require(SpecimenLockBook.SlotOf(lockID, i) == order[i], "Şişe çekmeceye girmedi: " + i);
+            }
+        }
+        var solution = SpecimenLockBook.Solution(lockID); var wrongOrder = (int[])solution.Clone();
+        (wrongOrder[0], wrongOrder[1]) = (wrongOrder[1], wrongOrder[0]);
+        yield return Arrange(wrongOrder);
+        Require(SpecimenLockBook.TryGuide(sampleBook, out _, out lockGuide) && lockGuide == "KİLİDİ ÇEVİR", "Şişeler dizilince rehber kilidi göstermiyor.");
+        workspace.TurnSpecimenLock(lockID); yield return null; yield return null;
+        Require(SpecimenLockBook.Mistakes(lockID) == 1 && SpecimenLockBook.SlotOf(lockID, 0) == -1 && !lesson.sampleStep.HasTriggered, "Yanlış dizilim dolabı açtı ya da şişeler rafa dönmedi.");
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-wrong.png"); yield return null; yield return null;
-        sampleCards = sampleBook.GetComponentsInChildren<NotebookDraggableBlock>();
-        Require(MiniExperimentBook.TryGuide(sampleBook, sampleCards, out var right, out slot) && right.Data.itemID == SignalTrial.Narrow, "Rehber doğru numuneye geçmedi.");
-        Require(workspace.TryDropBlock(right, NotebookWorkspaceController.ScreenPoint(slot)), "N-12 yuvaya bırakılamadı.");
+        yield return Arrange(solution);
+        workspace.TurnSpecimenLock(lockID);
         yield return WaitFor(() => lesson.sampleStep.HasTriggered, "Numune N-12'nin toplanması");
         yield return null; yield return null;
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-done.png"); yield return null;
-        Debug.Log("TUTORIAL PLAY STAGE PASS: half-finished experiment in the sample book");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: specimen cabinet lock in the sample book (one wrong try, then the rules)");
         Require(sampleBook.emissionIntensity == 0, "Numune alındıktan sonra kitap ışığı söndürülmedi.");
         sampleBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Numune kitabından çıkış");
         Debug.Log("TUTORIAL PLAY STAGE PASS: library sample book (" + sampleWhere + ", devices: " + deviceWhere + ")");

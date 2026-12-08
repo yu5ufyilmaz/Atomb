@@ -39,11 +39,11 @@ public partial class NotebookWorkspaceController
     {
         if (!IsActive) return;
         var cards = book.GetComponentsInChildren<NotebookDraggableBlock>();
-        // Yarım deneyli sayfa: aday kart deftere değil yuvaya gider.
-        if (MiniExperimentBook.TryGuide(book, cards, out var choice, out var slot)) { GuideCard(choice, ScreenPoint(slot), "YUVAYA KOY"); return; }
-        if (ghostCard != null && !IsArchived(ghostCard.Data) && !MiniExperimentBook.IsLockedChoice(ghostCard)) { GuideCardToNotebook(ghostCard); return; }
+        // Numune dolabı: rehber kuralları ya da kilidi gösterir; hangi şişenin nereye gideceğini söylemez.
+        if (SpecimenLockBook.TryGuide(book, out var spot, out var label)) { var point = ScreenPoint(spot); GuideMark(point, point, label); return; }
+        if (ghostCard != null && !IsArchived(ghostCard.Data) && !SpecimenLockBook.IsBlock(ghostCard.Data)) { GuideCardToNotebook(ghostCard); return; }
         foreach (var note in cards)
-            if (note.IsSource && !IsArchived(note.Data) && !MiniExperimentBook.IsLockedChoice(note)) { GuideCardToNotebook(note); return; }
+            if (note.IsSource && !IsArchived(note.Data) && !SpecimenLockBook.IsBlock(note.Data)) { GuideCardToNotebook(note); return; }
         ClearGuide();
     }
 

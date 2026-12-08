@@ -94,34 +94,16 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         return pages;
     }
 
-    public const string SampleExperimentID = "tutorial-short-response";
+    public const string SampleLockID = "tutorial-sample-cabinet";
 
-    // Eski araştırmacının yarım bıraktığı deney: kaynak → [yuva] → ölçer, hedef kısa (dar) iz.
-    // N-34 şaşırtmacadır (izi genişletir); oyuncu genişliği tek başına görür. N-12 yuvada hedefi tutunca deftere geçer.
-    public static MiniExperiment CreateSampleExperiment()
-    {
-        var definition = new PuzzleDefinition { id = SampleExperimentID, title = "Yarım Kalmış Deney" };
-        foreach (string id in new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter })
-            definition.solution.parts.Add(new SynthesisPartData { itemID = id });
-        definition.solution.bonds.Add(new SynthesisBondData { fromIndex = 0, toIndex = 1, directed = true });
-        definition.solution.bonds.Add(new SynthesisBondData { fromIndex = 1, toIndex = 2, directed = true });
-        definition.target.Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .025f });
-        return new MiniExperiment { id = SampleExperimentID, definition = definition, slot = 1,
-            choices = new List<string> { SignalTrial.Wide, SignalTrial.Narrow } };
-    }
+    // N-12 kütüphane kitabında kilitli bir numune dolabında: sol sayfadaki saklama kurallarına göre dört şişe dizilir,
+    // kilit çevrilince numune deftere geçer. Kurallar oturum kimliğinden üretilir (her oyunda farklı, kayıttan dönüşte aynı).
+    public static List<BookWorkspacePage> CreateSamplePages(NotebookBlockData sample, string sessionID)
+        => SpecimenLockBook.CreatePages(SampleLockID, DrawerLock.Generate(StableSeed(sessionID)), sample, "KISA TEPKİ NUMUNESİ");
 
-    public static List<BookWorkspacePage> CreateSamplePages(NotebookBlockData sample)
+    private static int StableSeed(string text)
     {
-        var wide = PuzzleParts.Find(SignalTrial.Wide);
-        var decoy = new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = wide.id, title = wide.title, description = wide.description,
-            instanceID = QuestID + "/decoy/" + wide.id, bookRegion = new Rect(.09f, .11f, .82f, .34f) };
-        sample.bookRegion = new Rect(.09f, .51f, .82f, .34f);
-        return new List<BookWorkspacePage> {
-            new BookWorkspacePage { pageIndex = 0, title = "YARIM KALMIŞ DENEY",
-                explanation = "Karşı sayfadaki numunelerden birini yuvaya koy; kayıt hedefi tutunca numune deftere geçer.",
-                blocks = new List<NotebookBlockData> { MiniExperimentBook.Block(CreateSampleExperiment(), new Rect(.09f, .11f, .82f, .74f)) } },
-            new BookWorkspacePage { pageIndex = 1, title = "KISA TEPKİ NUMUNESİ", blocks = new List<NotebookBlockData> { sample, decoy } }
-        };
+        unchecked { int hash = 17; foreach (char c in text ?? "") hash = hash * 31 + c; return hash; }
     }
 
     // Kart oturumun kitabındaysa oradan alınır (aynı kart iki kez görünmez), yoksa katalogdan yazılır.
@@ -233,7 +215,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             research.AddTutorial(raw, lessonBook, pages);
             research.AddTutorial(puzzle, lessonBook, new List<BookWorkspacePage>()); // Hedef 2: sayfası yok, makine basar
             research.SelectPuzzle(RawQuestID);
-            research.InsertPages(sampleBook, CreateSamplePages(sample));
+            research.InsertPages(sampleBook, CreateSamplePages(sample, research.SessionID));
         }
         // Kurulum bütün kitapların ışığını söndürür; ders adımı bu kitabı yanıp söndürebilsin.
         sampleBook.emissionIntensity = 10;
