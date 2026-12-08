@@ -23,7 +23,7 @@ public static class ColorMixtureSimulation
         string issue = PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture);
         var result = values[dag.meter]; var target = puzzle?.mixtureTarget;
         bool matches = issue == null && target != null && (result.Ratios - target.Ratios).sqrMagnitude <= puzzle.tolerance * puzzle.tolerance
-            && Mathf.Abs(result.Concentration - target.Concentration) <= puzzle.tolerance && Mathf.Abs(result.Volume - target.Volume) <= puzzle.tolerance;
+            && Mathf.Abs(result.Concentration - target.Concentration) <= puzzle.tolerance; // miktar koşul değil (2026-12-08): monitör renk + yoğunluk gösterir
         return new SignalExperiment.Reading { kind = PuzzleKind.ColorMixture, directedTrial = true, mixture = result, targetMatch = matches, targetFeedback = issue };
     }
 }

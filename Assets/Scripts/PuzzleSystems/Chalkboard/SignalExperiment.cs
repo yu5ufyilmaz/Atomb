@@ -13,14 +13,21 @@ public sealed class SignalExperiment : MonoBehaviour
     public string CurrentQuestID => trial?.CurrentPuzzle?.id ?? SignalTrial.QuestID;
     public static bool IsMeasurementNote(NotebookBlockData note) => note != null
         && ((note.itemID ?? "").StartsWith("signal-result/") || (note.itemID ?? "").StartsWith("mixture-result/"));
+    [Tooltip("Yön ipuçları (\"çok erken\" vb.) tutorial dışındaki ana tahta bulmacalarında da görünsün. LED'ler her zaman açık.")]
+    public bool hintsOutsideTutorial;
     private ResearchPuzzleTrial trial;
     private NotebookDraggableBlock output;
-    private RectTransform measureButton;
+    private RectTransform device, outputSlot;
+    private ExperimentMonitorView monitor;
+    public ExperimentMonitorView Monitor => monitor;
     public NotebookDraggableBlock OutputCard => output;
-    public Vector3 MeasureButton => measureButton.position;
-    public RectTransform Device => (RectTransform)measureButton.parent;
+    public Vector3 MonitorPoint => monitor.ScreenRect.position;
+    public RectTransform Device => device;
     private CanvasGroup outputInput;
-    private TextMeshProUGUI deviceFeedback;
+    private string liveSignature, printedSignature;
+    private float nextPoll, printStarted = -1;
+    private const float PollInterval = .25f, PrintDuration = .8f;
+    public bool ShowHints => hintsOutsideTutorial || (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning);
     private readonly Dictionary<string, Reading> readings = new Dictionary<string, Reading>();
     public int CompletedCount => trial != null ? trial.Completed.Count : 0;
     public string TerminalMessage { get; internal set; } = "Ölçümler'deki ölçüm kağıdını okuyucuya bırak veya kodu elle gir.";
@@ -57,9 +64,10 @@ public sealed class SignalExperiment : MonoBehaviour
             terminal.PrepareMeasurementReader();
         }
         readings.Clear();
+        liveSignature = printedSignature = null;
         if (output != null)
         {
-            LastReading = new Reading { problem = "Önce bir düzen kur; ÖLÇ düğmesine bas." };
+            LastReading = new Reading { problem = "Önce bir düzen kur." };
             ShowOutput(LastReading);
             return;
         }
@@ -69,32 +77,45 @@ public sealed class SignalExperiment : MonoBehaviour
         // Çerçevesiyle tahtanın sağ alt köşesine yaslanır (yerel -X oyuncunun sağı); defter üstüne sığsın diye küçüktür.
         // Tahtadan öndedir: perspektifte kenara kayar, küçük pay vermezsek tahta çerçevesinin altında kalır.
         float scale = .7f / 300;
-        rect.localPosition = new Vector3(trial.Board.minBounds.x + .05f + 117 * scale, trial.Board.minBounds.y + .02f + 131 * scale, .045f);
+        rect.sizeDelta = new Vector2(218, 330);
+        // Alt kenar eski cihazla aynı yerde kalır; monitör yukarı doğru uzar.
+        rect.localPosition = new Vector3(trial.Board.minBounds.x + .05f + 117 * scale, trial.Board.minBounds.y + .02f + (rect.sizeDelta.y * .5f + 8) * scale, .045f);
         rect.localRotation = Quaternion.Euler(0, 180, 0);
         rect.localScale = Vector3.one * scale;
-        rect.sizeDelta = new Vector2(218, 246);
         var canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace; canvas.worldCamera = Camera.main; canvas.sortingOrder = 7;
         outputInput = root.GetComponent<CanvasGroup>();
+        device = rect;
         PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f));
-        var measure = new GameObject("Deneyi Ölç", typeof(RectTransform), typeof(Image), typeof(Button));
-        var measureRect = measureButton = (RectTransform)measure.transform;
-        measureRect.SetParent(rect, false); measureRect.sizeDelta = new Vector2(206, 36); measureRect.anchoredPosition = new Vector2(0, 100);
-        measure.GetComponent<Image>().color = new Color(.65f, .51f, .27f);
-        measure.GetComponent<Button>().onClick.AddListener(() =>
-        {
-            if (trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused))
-                trial.Board.AttemptSynthesis();
-        });
-        DeviceLabel(measureRect, "DENEYİ ÖLÇ", Vector2.zero, new Vector2(200, 32), 20);
-        deviceFeedback = DeviceLabel(rect, "Ölçüm kağıdını deftere al.", new Vector2(0, 68), new Vector2(206, 24), 14);
-        deviceFeedback.color = new Color(.94f, .90f, .75f);
-        var outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform)).GetComponent<RectTransform>();
-        outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.anchoredPosition = new Vector2(0, -28);
+        monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 84), new Vector2(206, 154));
+        // Yazıcı yuvası: kart monitörün altındaki ağızdan fiş gibi aşağı kayarak çıkar.
+        outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+        outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.anchoredPosition = new Vector2(0, -87);
+        var mouth = new GameObject("Yazıcı Ağzı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
+        mouth.rectTransform.sizeDelta = new Vector2(212, 5); mouth.rectTransform.anchoredPosition = new Vector2(0, -7);
         var paper = new GameObject("Ölçüm Kağıdı", typeof(RectTransform), typeof(CanvasGroup), typeof(NotebookDraggableBlock));
         paper.transform.SetParent(outputSlot, false);
         output = paper.GetComponent<NotebookDraggableBlock>();
-        ShowOutput(new Reading { problem = "Önce bir düzen kur; ÖLÇ düğmesine bas." });
+        ShowOutput(new Reading { problem = "Önce bir düzen kur." });
+    }
+
+    // Tahta değiştikçe monitörü günceller; hedef tutunca kartı bir kez basar.
+    private void PollBoard()
+    {
+        if (Time.unscaledTime < nextPoll) return;
+        nextPoll = Time.unscaledTime + PollInterval;
+        string problem = trial.Board.BuildMeasuredGraph(out var graph);
+        var puzzle = trial.CurrentPuzzle;
+        string signature = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
+        if (signature == liveSignature) return;
+        liveSignature = signature;
+        if (problem != null) { monitor.ShowProblem(problem); return; }
+        var reading = PuzzleSimulation.Measure(graph, puzzle);
+        monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, ShowHints);
+        if (!reading.MeetsTarget || signature == printedSignature) return;
+        printedSignature = signature;
+        Measure(graph);
     }
 
     public void Measure(SynthesisGraphData graph)
@@ -126,7 +147,7 @@ public sealed class SignalExperiment : MonoBehaviour
         LastReading = reading;
         if (LastReading.Measurable) readings[LastReading.Code] = LastReading;
         ShowOutput(LastReading);
-        ShowFeedback(LastReading.Measurable ? "Ölçüm hazır. Kağıdı deftere al." : LastReading.problem, LastReading.Measurable);
+        if (LastReading.MeetsTarget) { printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap); }
         Debug.Log($"SIGNAL TRIAL MEASUREMENT: main={LastReading.main:F2}, echo={LastReading.echo:F2}, code={(LastReading.Measurable ? LastReading.Code : LastReading.problem)}");
     }
 
@@ -148,6 +169,9 @@ public sealed class SignalExperiment : MonoBehaviour
             description = result.Measurable ? "Ölçümler'e al; Turing okuyucusuna bırak. Turing: 6." : result.problem }, true);
         ((RectTransform)output.transform).sizeDelta = ((RectTransform)parent).sizeDelta;
         output.enabled = result.Measurable;
+        // Yazıcı yalnız hedefi tutan ölçümü basar; diğer ölçümler kodlarıyla Turing'de sınanabilir ama kart çıkmaz.
+        output.gameObject.SetActive(result.MeetsTarget);
+        printStarted = -1;
     }
 
     public bool TryGetMeasurementCode(NotebookBlockData note, out string code)
@@ -204,7 +228,7 @@ public sealed class SignalExperiment : MonoBehaviour
                 && trial.Puzzles.Any(p => p.Fingerprint() == reading.puzzleFingerprint)) readings[reading.Code] = reading;
         }
         LastReading = readings.Count > 0 ? new List<Reading>(readings.Values)[readings.Count - 1]
-            : new Reading { problem = "Önce bir düzen kur; ÖLÇ düğmesine bas." };
+            : new Reading { problem = "Önce bir düzen kur." };
         if (output != null) ShowOutput(LastReading);
     }
 
@@ -212,25 +236,20 @@ public sealed class SignalExperiment : MonoBehaviour
     {
         if (outputInput == null || trial == null) return;
         outputInput.alpha = 1;
-        outputInput.blocksRaycasts = outputInput.interactable = trial.Board.isMachineActive
-            && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
+        bool active = trial.Board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
+        outputInput.blocksRaycasts = outputInput.interactable = active;
+        if (active) PollBoard();
+        if (printStarted < 0 || output == null || output.transform.parent != outputSlot) return;
+        float t = Mathf.Clamp01((Time.unscaledTime - printStarted) / PrintDuration);
+        // Kart basılırken de tutulabilir; tutulunca yuvadan çıktığı için animasyon kendiliğinden durur.
+        ((RectTransform)output.transform).anchoredPosition = new Vector2(0, outputSlot.sizeDelta.y * (1 - Mathf.SmoothStep(0, 1, t)));
+        if (t >= 1) printStarted = -1;
     }
 
-    private static TextMeshProUGUI DeviceLabel(Transform parent, string value, Vector2 position, Vector2 size, float fontSize)
-    {
-        var obj = new GameObject("Metin", typeof(RectTransform), typeof(TextMeshProUGUI));
-        obj.transform.SetParent(parent, false);
-        var label = obj.GetComponent<TextMeshProUGUI>();
-        label.fontSize = fontSize; label.enableAutoSizing = true; label.fontSizeMin = 8; label.fontSizeMax = fontSize;
-        label.color = new Color(.12f, .15f, .13f); label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
-        label.rectTransform.sizeDelta = size; label.rectTransform.anchoredPosition = position;
-        GameLocalization.Set(label, value);
-        return label;
-    }
-
+    // Tahtanın ölçüm hataları (hedef asılmadı, alan boş) monitörün ekranına düşer.
     private void ShowFeedback(string message, bool success)
     {
-        GameLocalization.Set(deviceFeedback, message);
+        if (!success && monitor != null) monitor.ShowProblem(message);
     }
 
     private void OnDestroy()

@@ -90,7 +90,8 @@ public sealed partial class ChalkboardTutorial
                 NotebookWorkspaceController.ScreenPoint(input.transform.position), "ÇIKIŞI GİRİŞE BAĞLA", true);
             return;
         }
-        Mark(workspace, experiment.MeasureButton, "DENEYİ ÖLÇ");
+        // Zincir tamam: monitör hedefi tutunca kart kendiliğinden basılır, işaretlenecek düğme yok.
+        workspace.ClearGuide();
     }
 
     private void GuideTerminal(NotebookWorkspaceController workspace)

@@ -349,11 +349,19 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     [Button("Deneyi Ölç")]
     public void AttemptSynthesis()
     {
+        string problem = BuildMeasuredGraph(out var graph);
+        if (problem != null) { Report(problem, false); return; }
+        SignalExperiment.Active.Measure(graph);
+    }
+
+    // Ölçülecek yapıyı seçer; null dönerse graph doludur. Canlı monitör de aynı seçimi kullanır.
+    public string BuildMeasuredGraph(out SynthesisGraphData graph)
+    {
+        graph = null;
         var zone = synthesisZone;
-        if (!isMachineActive || zone == null || boardTransform == null)
-        { Report("Deney alanı hazır değil.", false); return; }
+        if (!isMachineActive || zone == null || boardTransform == null) return "Deney alanı hazır değil.";
         if (PinnedQuest == null || SignalExperiment.Active == null || PinnedQuest.questID != SignalExperiment.Active.CurrentQuestID)
-        { Report("Önce defterindeki HEDEF notunu tahtaya sürükle.", false); return; }
+            return "Önce defterindeki HEDEF notunu tahtaya sürükle.";
         zone.RefreshItems();
         var roots = new HashSet<DraggableFormula>();
         var visited = new HashSet<DraggableFormula>();
@@ -363,7 +371,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             roots.Add(part.GetRootFormula());
             foreach (var connected in part.GetConnectedParts()) visited.Add(connected);
         }
-        if (roots.Count == 0) { Report("Deney alanı boş.", false); return; }
+        if (roots.Count == 0) return "Deney alanı boş.";
         // Bağlanmamış parçalar deneye girmez; başlatıcıdan sonlandırıcıya uzanan en büyük yapı ölçülür.
         DraggableFormula measured = null;
         int bestScore = -1;
@@ -374,11 +382,10 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             if (score > bestScore) { bestScore = score; measured = root; }
         }
         foreach (var part in measured.GetConnectedParts())
-            if (!zone.ContainsFormula(part))
-            { Report("Yapının tamamını tahta alanına yerleştir.", false); return; }
-        if (SignalExperiment.Active == null || !ResearchPuzzleTrial.IsResearch(this))
-        { Report("Deney bağlantıları hazır değil.", false); return; }
-        SignalExperiment.Active.Measure(BuildGraph(measured));
+            if (!zone.ContainsFormula(part)) return "Yapının tamamını tahta alanına yerleştir.";
+        if (SignalExperiment.Active == null || !ResearchPuzzleTrial.IsResearch(this)) return "Deney bağlantıları hazır değil.";
+        graph = BuildGraph(measured);
+        return null;
     }
 
     private static bool IsCompleteStructure(List<DraggableFormula> structure)

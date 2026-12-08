@@ -10,6 +10,8 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     private List<SignalTrial.Pulse> pulses;
     private Rect drawingRect;
     internal Color ink = new Color(.12f, .19f, .20f); // kitaptaki hedef kaydı izi kırmızı-kahve çizer
+    private List<SignalTrial.Pulse> ghost; // monitörde canlı izin arkasındaki silik hedef
+    internal Color ghostInk = new Color(1, 1, 1, .28f);
     public static bool IsNote(NotebookBlockData note) => note != null && (MixtureGraphic.IsNote(note) || SignalTrial.IsPart(note.itemID)
         || (note.itemID ?? "").StartsWith("signal-result") || (note.itemID ?? "").StartsWith("signal-target")
         || ((note.itemID ?? "").StartsWith("signal-note/") && note.itemID != "signal-note/"));
@@ -20,6 +22,13 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         if (kind == "target") pulses = new List<SignalTrial.Pulse>(ResearchPuzzleTrial.Active?.CurrentPuzzle?.target ?? PuzzleDefinition.Legacy().target);
         else if (kind.StartsWith("signal-result") || kind.StartsWith("signal-target")) pulses = SignalTrial.Decode(kind);
         if (kind == "samples") { Label("N-12", new Vector2(.12f, .75f)); Label("N-34", new Vector2(.12f, .25f)); }
+        SetVerticesDirty();
+    }
+
+    public void ShowComparison(List<SignalTrial.Pulse> target, List<SignalTrial.Pulse> live)
+    {
+        kind = "monitor"; raycastTarget = false;
+        ghost = target; pulses = live ?? new List<SignalTrial.Pulse>();
         SetVerticesDirty();
     }
 
@@ -53,6 +62,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         if (pulses != null)
         {
             Rect plot = ComparisonPlot(rectTransform.rect.size);
+            if (ghost != null) Plot(vh, ghost, plot.xMin, plot.xMax, plot.yMin, plot.height, 2.1f, ghostInk);
             Plot(vh, pulses, plot.xMin, plot.xMax, plot.yMin, plot.height, 2.1f); return;
         }
         if (SignalTrial.IsPart(kind))
@@ -116,18 +126,21 @@ public sealed class SignalTrialGraphic : MaskableGraphic
 
     private static List<SignalTrial.Pulse> One(float time, float height, float width) => new List<SignalTrial.Pulse> {
         new SignalTrial.Pulse { time = time, height = height, width = width } };
-    private void Plot(VertexHelper vh, List<SignalTrial.Pulse> values, float left, float right, float bottom, float height, float max)
+    private void Plot(VertexHelper vh, List<SignalTrial.Pulse> values, float left, float right, float bottom, float height, float max, Color? trace = null)
     {
-        Line(vh, left, bottom, right, bottom, 1);
-        for (int i = 1; i <= 4; i++)
-        { float x = Mathf.Lerp(left, right, i / 5f); Line(vh, x, bottom, x, bottom + height, .5f, new Color(.12f, .19f, .2f, .14f)); }
+        if (trace == null)
+        {
+            Line(vh, left, bottom, right, bottom, 1);
+            for (int i = 1; i <= 4; i++)
+            { float x = Mathf.Lerp(left, right, i / 5f); Line(vh, x, bottom, x, bottom + height, .5f, kind == "monitor" ? new Color(ink.r, ink.g, ink.b, .14f) : new Color(.12f, .19f, .2f, .14f)); }
+        }
         var previous = new Vector2(left, bottom);
         for (int i = 1; i <= 160; i++)
         {
             float time = i / 160f, y = 0;
             foreach (var p in values) y += p.height * Mathf.Exp(-Mathf.Pow((time - p.time) / Mathf.Max(.01f, p.width), 2));
             var point = new Vector2(Mathf.Lerp(left, right, time), bottom + y / max * height);
-            Segment(vh, previous, point, 2, ink); previous = point;
+            Segment(vh, previous, point, 2, trace ?? ink); previous = point;
         }
     }
     private void Label(string text, Vector2 at)

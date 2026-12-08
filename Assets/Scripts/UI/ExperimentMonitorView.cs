@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Tahtadaki analiz monitörü: silik hedefin üstünde canlı çıktı, durum LED'leri ve isteğe bağlı yön ipucu.
+// Tahtayı bilmez; ana tahta ve kitap içi mini deney aynı görünümü kullanır.
+public sealed class ExperimentMonitorView : MonoBehaviour
+{
+    static readonly Color Screen = new Color(.05f, .09f, .07f), Phosphor = new Color(.45f, 1, .55f);
+    static readonly Color LedOn = new Color(.3f, .95f, .35f), LedOff = new Color(.9f, .22f, .18f), LedIdle = new Color(.25f, .27f, .25f);
+    private SignalTrialGraphic wave;
+    private RectTransform mixturePanel, densityFill, densityTarget;
+    private Image targetSwatch, liveSwatch;
+    private TextMeshProUGUI status, hint;
+    private readonly List<(Image dot, TextMeshProUGUI label)> leds = new List<(Image, TextMeshProUGUI)>();
+    public RectTransform ScreenRect { get; private set; }
+    public bool[] Leds { get; private set; } = new bool[0];
+
+    public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size)
+    {
+        var root = new GameObject("Analiz Monitörü", typeof(RectTransform)).GetComponent<RectTransform>();
+        root.SetParent(parent, false); root.sizeDelta = size; root.anchoredPosition = position;
+        var view = root.gameObject.AddComponent<ExperimentMonitorView>();
+        view.Build(root, size);
+        return view;
+    }
+
+    private void Build(RectTransform root, Vector2 size)
+    {
+        float screenHeight = size.y - 42;
+        ScreenRect = Box(root, "Ekran", new Vector2(0, (size.y - screenHeight) * .5f), new Vector2(size.x, screenHeight), Screen).rectTransform;
+        wave = new GameObject("Osiloskop", typeof(RectTransform), typeof(SignalTrialGraphic)).GetComponent<SignalTrialGraphic>();
+        wave.transform.SetParent(ScreenRect, false); Stretch(wave.rectTransform, 4);
+        wave.ink = Phosphor;
+        mixturePanel = new GameObject("Renk Analizörü", typeof(RectTransform)).GetComponent<RectTransform>();
+        mixturePanel.SetParent(ScreenRect, false); Stretch(mixturePanel, 6);
+        float w = size.x - 12, h = screenHeight - 12;
+        targetSwatch = Box(mixturePanel, "Hedef Renk", new Vector2(-w * .27f, 0), new Vector2(w * .38f, h * .8f), Color.white);
+        liveSwatch = Box(mixturePanel, "Canlı Renk", new Vector2(w * .13f, 0), new Vector2(w * .38f, h * .8f), Color.white);
+        var bar = Box(mixturePanel, "Yoğunluk", new Vector2(w * .42f, 0), new Vector2(w * .08f, h * .9f), new Color(.15f, .2f, .17f)).rectTransform;
+        densityFill = Box(bar, "Dolgu", Vector2.zero, Vector2.zero, Phosphor).rectTransform;
+        densityFill.anchorMin = Vector2.zero; densityFill.anchorMax = new Vector2(1, 0); densityFill.pivot = new Vector2(.5f, 0);
+        densityTarget = Box(bar, "Hedef Çizgisi", Vector2.zero, new Vector2(0, 2), new Color(1, 1, 1, .6f)).rectTransform;
+        densityTarget.anchorMin = new Vector2(-.3f, 0); densityTarget.anchorMax = new Vector2(1.3f, 0);
+        status = Label(ScreenRect, "", Vector2.zero, ScreenRect.sizeDelta - new Vector2(12, 12), 14, Phosphor);
+        for (int i = 0; i < 3; i++)
+        {
+            float x = (i - 1) * size.x / 3;
+            var dot = Box(root, "LED", new Vector2(x - size.x / 6 + 9, -size.y * .5f + 32), new Vector2(9, 9), LedIdle);
+            var text = Label(root, "", new Vector2(x + 5, -size.y * .5f + 32), new Vector2(size.x / 3 - 18, 16), 11, new Color(.94f, .9f, .75f));
+            text.alignment = TextAlignmentOptions.Left;
+            leds.Add((dot, text));
+        }
+        hint = Label(root, "", new Vector2(0, -size.y * .5f + 11), new Vector2(size.x, 18), 12, new Color(.94f, .9f, .75f));
+        ShowProblem("");
+    }
+
+    public void ShowProblem(string message)
+    {
+        wave.gameObject.SetActive(false); mixturePanel.gameObject.SetActive(false);
+        status.gameObject.SetActive(true); GameLocalization.Set(status, message ?? "");
+        SetLeds(null, null); GameLocalization.Set(hint, "");
+    }
+
+    // rules: hedef boyutları tutsa bile görevin koşulu (adet, yasak parça) bozuksa gösterilen mesaj.
+    public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints)
+    {
+        if (puzzle == null || trace == null || !trace.Valid) { ShowProblem(trace?.problem); return; }
+        status.gameObject.SetActive(false);
+        bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
+        wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
+        TargetDiff diff;
+        if (mixture)
+        {
+            var live = trace.mixtures[trace.Meter];
+            diff = TargetDiff.Mixture(live, puzzle);
+            targetSwatch.color = puzzle.mixtureTarget != null ? puzzle.mixtureTarget.Swatch : Color.white;
+            liveSwatch.color = live.Swatch;
+            densityFill.anchorMax = new Vector2(1, Mathf.Clamp01(live.Concentration));
+            densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
+            float goal = puzzle.mixtureTarget != null ? Mathf.Clamp01(puzzle.mixtureTarget.Concentration) : 0;
+            densityTarget.anchorMin = new Vector2(-.3f, goal); densityTarget.anchorMax = new Vector2(1.3f, goal);
+        }
+        else
+        {
+            var live = trace.pulses[trace.Meter];
+            diff = TargetDiff.Signal(live, puzzle);
+            wave.ShowComparison(PuzzleSimulation.Normalize(puzzle.target), PuzzleSimulation.Normalize(live));
+        }
+        SetLeds(diff.labels, diff.ok);
+        bool matched = System.Array.TrueForAll(diff.ok, v => v);
+        if (matched && rules != null) GameLocalization.Set(hint, rules);
+        else if (hints && diff.hint != null) GameLocalization.SetFormat(hint, diff.hint, diff.hintArgs);
+        else GameLocalization.Set(hint, "");
+    }
+
+    private void SetLeds(string[] labels, bool[] ok)
+    {
+        Leds = ok ?? new bool[0];
+        for (int i = 0; i < leds.Count; i++)
+        {
+            bool used = labels != null && i < labels.Length;
+            leds[i].dot.gameObject.SetActive(used); leds[i].label.gameObject.SetActive(used);
+            if (!used) continue;
+            leds[i].dot.color = ok[i] ? LedOn : LedOff;
+            GameLocalization.Set(leds[i].label, labels[i]);
+        }
+    }
+
+    private static void Stretch(RectTransform rect, float inset)
+    {
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.one * inset; rect.offsetMax = -Vector2.one * inset;
+    }
+
+    private static Image Box(Transform parent, string name, Vector2 position, Vector2 size, Color color)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(parent, false); image.color = color; image.raycastTarget = false;
+        image.rectTransform.sizeDelta = size; image.rectTransform.anchoredPosition = position;
+        return image;
+    }
+
+    private static TextMeshProUGUI Label(Transform parent, string value, Vector2 position, Vector2 size, float fontSize, Color color)
+    {
+        var label = new GameObject("Metin", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        label.transform.SetParent(parent, false);
+        label.fontSize = fontSize; label.enableAutoSizing = true; label.fontSizeMin = 8; label.fontSizeMax = fontSize;
+        label.color = color; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+        label.rectTransform.sizeDelta = size; label.rectTransform.anchoredPosition = position;
+        GameLocalization.Set(label, value);
+        return label;
+    }
+}

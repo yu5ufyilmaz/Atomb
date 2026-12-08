@@ -31,7 +31,8 @@ public static class PuzzleWorkshopChecks
         foreach (string id in new[] { ColorMixtureLibrary.Source, ColorMixtureLibrary.Splitter, ColorMixtureLibrary.Red, ColorMixtureLibrary.Blue, ColorMixtureLibrary.Mixer, ColorMixtureLibrary.Meter })
             branch.parts.Add(new SynthesisPartData { itemID = id });
         Edge(branch, 0, 1); Edge(branch, 1, 2); Edge(branch, 1, 3); Edge(branch, 2, 4); Edge(branch, 3, 4); Edge(branch, 4, 5);
-        Check(PuzzleSimulation.Measure(branch, puzzle).MeetsTarget, "Equivalent branched mixture rejected or volume duplicated.");
+        var branched = PuzzleSimulation.Measure(branch, puzzle);
+        Check(branched.MeetsTarget && branched.mixture.Volume == 3, "Equivalent branched mixture rejected or volume duplicated.");
         var diluted = Clone(chain); diluted.parts.Add(new SynthesisPartData { itemID = ColorMixtureLibrary.Solvent });
         diluted.bonds[2].toIndex = 4; Edge(diluted, 4, 3);
         var weaker = PuzzleSimulation.Measure(diluted, puzzle);
@@ -90,7 +91,20 @@ public static class PuzzleWorkshopChecks
         Check(mix.Valid && mix.mixtures[1].red == 1 && mix.mixtures[1].blue == 0 && mix.mixtures[1].Volume == 2 && mix.mixtures[3].Volume == 3, "Mixture trace wrong.");
         var cycle = Clone(chain); Edge(cycle, 2, 1);
         Check(!CircuitEvaluator.Evaluate(cycle, PuzzleKind.ColorMixture).Valid, "Cycle evaluated.");
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part signal/mixture outputs, meter equals measurement, cycle rejected.");
+        // Monitör LED'leri: canlı değer hedefle boyut boyut kıyaslanır.
+        var exact = TargetDiff.Signal(trace.pulses[trace.Meter], legacy);
+        Check(exact.hint == null && Array.TrueForAll(exact.ok, v => v), "Matching trace shows a red LED.");
+        var early = PuzzleSimulation.Normalize(trace.pulses[trace.Meter]); var shifted = early[1]; shifted.time -= .1f; early[1] = shifted;
+        var late = TargetDiff.Signal(early, legacy);
+        Check(late.ok[0] && late.ok[1] && !late.ok[2] && late.hint == "{0}. iz çok erken" && (int)late.hintArgs[0] == 2, "Early trace not diagnosed.");
+        Check(TargetDiff.Signal(trace.pulses[1], legacy).hint == "İz sayısı eksik: {0}/{1}", "Missing trace not diagnosed.");
+        var mixPuzzle = new PuzzleDefinition { kind = PuzzleKind.ColorMixture, rules = PuzzleRules.ForKind(PuzzleKind.ColorMixture),
+            mixtureTarget = new MixtureResult { red = 2, blue = 2, solvent = 2 } }; // aynı renk ve yoğunluk, iki kat miktar
+        Check(PuzzleSimulation.Measure(chain, mixPuzzle).MeetsTarget, "Quantity is still a mixture condition.");
+        var thin = TargetDiff.Mixture(new MixtureResult { red = 1, blue = 1, solvent = 3 }, mixPuzzle);
+        Check(thin.ok[0] && !thin.ok[1] && thin.hint == "Yoğunluk eksik: {0:P0}/{1:P0}", "Thin mixture not diagnosed.");
+        Check(TargetDiff.Mixture(new MixtureResult { red = 1, solvent = 1 }, mixPuzzle).hint == "Mavi eksik", "Missing pigment not diagnosed.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored.");
     }
 
     public static void EdgeCases()

@@ -27,7 +27,7 @@ Amaç: oyuncu ara sonuçları canlı görsün, her parametreyi tek başına öğ
 | Faz | İş | Durum |
 |---|---|---|
 | 0 | `CircuitEvaluator` çıkar; Measure davranışı değişmez | Bitti (2026-12-08) |
-| 1 | Canlı monitör + hayalet hedef + LED + yazıcıdan Çözüm Kartı; Miktar koşulu kalkar | Sırada |
+| 1 | Canlı monitör + hayalet hedef + LED + yazıcıdan Çözüm Kartı; Miktar koşulu kalkar | Kod bitti, doğrulandı (2026-12-08). Açık: "DENEYİ ÖLÇ" geçen eski metinler, yeni LED/ipucu metinlerinin tr/en + Excel'e girişi, hedef kartındaki "Miktar" satırı |
 | 2 | Hover ile ara çıktı, kablo görünümü, bypass | |
 | 3 | C2 mini sayfa (N-12 sayfası ilk örnek) | |
 | 4 | Birleştirici, çoklu kaynak/bitirici, bitirici başına hedef, Atölye desteği | |

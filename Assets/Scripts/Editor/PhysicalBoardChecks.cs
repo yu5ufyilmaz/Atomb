@@ -112,16 +112,12 @@ public static class PhysicalBoardChecks
         documents.SetDocumentPanelOpen(open, true);
         Require(board.boardTransform.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.name == "Belge Panosu Arkalığı"),
             "Belge panosunun fiziksel arkalığı yok.");
-        var meter = board.boardTransform.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Deneyi Ölç");
-        Require(meter != null && meter.GetComponentInParent<Canvas>().renderMode == RenderMode.WorldSpace,
-            "DENEYİ ÖLÇ gerçek tahtada bir cihaz düğmesi olmalı.");
-        Require(meter.transform.parent.GetComponentsInChildren<MeshRenderer>(true).Length > 0, "Ölçüm cihazının fiziksel gövdesi yok.");
+        var monitor = SignalExperiment.Active.Monitor;
+        Require(monitor != null && monitor.transform.IsChildOf(board.boardTransform) && monitor.GetComponentInParent<Canvas>().renderMode == RenderMode.WorldSpace,
+            "Analiz monitörü gerçek tahtada olmalı.");
+        Require(SignalExperiment.Active.Device.GetComponentsInChildren<MeshRenderer>(true).Length > 0, "Ölçüm cihazının fiziksel gövdesi yok.");
         var overlay = Field<GameObject>(NotebookWorkspaceController.Instance, "boardControls");
         Require(overlay == null || !overlay.activeInHierarchy, "Ekranda ikinci bir deney araç çubuğu var.");
-        var feedback = Field<TextMeshProUGUI>(SignalExperiment.Active, "deviceFeedback");
-        feedback.text = "";
-        meter.onClick.Invoke();
-        Require(!string.IsNullOrEmpty(feedback.text), "Fiziksel ölçüm düğmesi ölçüm veya deney doğrulama geri bildirimi üretmedi.");
     }
 
     private static void CompactGoals()
