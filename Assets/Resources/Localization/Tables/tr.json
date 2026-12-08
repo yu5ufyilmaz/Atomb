@@ -5476,6 +5476,16 @@
             "text": "Dolap açıldı. Numuneyi deftere sürükle."
         },
         {
+            "key": "book.tutorial.page0_two_targets",
+            "source": "İki HEDEF'i de deftere sürükle: önce ham izi, sonra numuneli izi çözeceksin. Tab defteri açar/kapatır.",
+            "text": "İki HEDEF'i de deftere sürükle: önce ham izi, sonra numuneli izi çözeceksin. Tab defteri açar/kapatır."
+        },
+        {
+            "key": "book.tutorial.page1_ports_devices",
+            "source": "BAĞLANTI SIRASI notunu ve iki aygıtı da deftere sürükle.",
+            "text": "BAĞLANTI SIRASI notunu ve iki aygıtı da deftere sürükle."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
@@ -5873,7 +5883,7 @@
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "Hedef, bağlantı notu, kaynak ve ölçer... Hepsini defterime almalıyım."
+            "text": "İki hedef, bağlantı notu, kaynak ve ölçer... Hepsini defterime almalıyım."
         },
         {
             "key": "subtitle.megaphone_collect_1.0",
@@ -5883,7 +5893,7 @@
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Bir şeyler eksik hâlâ. Hedef, bağlantı sırası, yan sayfadaki kaynak ve ölçer... Hepsi lazım olacak."
+            "text": "Bir şeyler eksik hâlâ. İki hedef, bağlantı sırası, yan sayfadaki kaynak ve ölçer... Hepsi lazım olacak."
         },
         {
             "key": "subtitle.megaphone_leave_book_0.0",
@@ -6298,17 +6308,17 @@
         {
             "key": "subtitle.megaphone_target2_0.0",
             "source": "",
-            "text": "Makine bir kâğıt daha bastı, Doktor. Yeni hedef bu; deftere alın."
+            "text": "İlk iz tamam, Doktor. Sıradaki hedef zaten defterinde; Hedefler sayfasını aç."
         },
         {
             "key": "subtitle.thought_target2_1.0",
             "source": "",
-            "text": "Makine bir kâğıt daha bastı. Yeni hedef bu olmalı; defterime alayım."
+            "text": "İlki tamam. İkinci hedef defterimde; Hedefler sayfasına bakayım."
         },
         {
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
-            "text": "Makinenin bastığı hedef kâğıdı hâlâ yuvada, Doktor."
+            "text": "Hedefler sayfasında ikinci hedef seni bekliyor, Doktor."
         }
     ]
 }

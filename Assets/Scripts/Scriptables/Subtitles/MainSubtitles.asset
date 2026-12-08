@@ -562,11 +562,11 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Hedef, ba\u011Flant\u0131 notu, kaynak ve \xF6l\xE7er... Hepsini defterime
-        almal\u0131y\u0131m."
-      textEN: The target, the connection note, the source and the meter... I should
+      textTR: "\u0130ki hedef, ba\u011Flant\u0131 notu, kaynak ve \xF6l\xE7er...
+        Hepsini defterime almal\u0131y\u0131m."
+      textEN: Two targets, the connection note, the source and the meter... I should
         copy them all into my notebook.
-      textDE: "Das Ziel, die Verbindungsnotiz, die Quelle und das Messger\xE4t...
+      textDE: "Zwei Ziele, die Verbindungsnotiz, die Quelle und das Messger\xE4t...
         Ich sollte alles in mein Notizbuch \xFCbernehmen."
   - id: megaphone_collect_1
     note: Tutorial megaphone / collect
@@ -588,12 +588,13 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 7
-      textTR: "Bir \u015Feyler eksik h\xE2l\xE2. Hedef, ba\u011Flant\u0131 s\u0131ras\u0131,
-        yan sayfadaki kaynak ve \xF6l\xE7er... Hepsi laz\u0131m olacak."
-      textEN: Something's still missing. The target, the connection order, the source
-        and meter on the other page... I'll need all of them.
-      textDE: "Es fehlt noch etwas. Ziel, Verbindungsfolge, die Quelle und das Messger\xE4t
-        auf der anderen Seite... Ich werde alles brauchen."
+      textTR: "Bir \u015Feyler eksik h\xE2l\xE2. \u0130ki hedef, ba\u011Flant\u0131
+        s\u0131ras\u0131, yan sayfadaki kaynak ve \xF6l\xE7er... Hepsi laz\u0131m
+        olacak."
+      textEN: Something's still missing. Both targets, the connection order, the
+        source and meter on the other page... I'll need all of them.
+      textDE: "Es fehlt noch etwas. Beide Ziele, die Verbindungsfolge, die Quelle
+        und das Messger\xE4t auf der anderen Seite... Ich werde alles brauchen."
   - id: megaphone_leave_book_0
     note: Tutorial megaphone / leave_book
     voiceClip: {fileID: 0}
@@ -1489,12 +1490,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Makine bir k\xE2\u011F\u0131t daha bast\u0131, Doktor. Yeni hedef
-        bu; deftere al\u0131n."
-      textEN: The machine printed another sheet, Doctor. That is the new target;
-        take it into the notebook.
-      textDE: Die Maschine hat ein weiteres Blatt gedruckt, Doktor. Das ist das neue
-        Ziel; nehmen Sie es ins Notizbuch.
+      textTR: "\u0130lk iz tamam, Doktor. S\u0131radaki hedef zaten defterinde; Hedefler
+        sayfas\u0131n\u0131 a\xE7."
+      textEN: The first trace is done, Doctor. The next target is already in your
+        notebook; open the Targets page.
+      textDE: "Die erste Spur ist fertig, Doktor. Das n\xE4chste Ziel steht schon
+        in Ihrem Notizbuch; \xF6ffnen Sie die Zielseite."
   - id: thought_target2_1
     note: Tutorial inner voice / target2
     voiceClip: {fileID: 0}
@@ -1502,12 +1503,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Makine bir k\xE2\u011F\u0131t daha bast\u0131. Yeni hedef bu olmal\u0131;
-        defterime alay\u0131m."
-      textEN: The machine printed another sheet. That must be the new target; I'll
-        take it into my notebook.
-      textDE: Die Maschine hat ein weiteres Blatt gedruckt. Das muss das neue Ziel
-        sein; ich nehme es in mein Notizbuch.
+      textTR: "\u0130lki tamam. \u0130kinci hedef defterimde; Hedefler sayfas\u0131na
+        bakay\u0131m."
+      textEN: The first one is done. The second target is in my notebook; let me
+        check the Targets page.
+      textDE: Das erste ist erledigt. Das zweite Ziel steht in meinem Notizbuch;
+        ich sehe auf der Zielseite nach.
   - id: megaphone_target2_2
     note: Tutorial megaphone / target2
     voiceClip: {fileID: 0}
@@ -1515,7 +1516,6 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Makinenin bast\u0131\u011F\u0131 hedef k\xE2\u011F\u0131d\u0131 h\xE2l\xE2
-        yuvada, Doktor."
-      textEN: The target sheet the machine printed is still in the slot, Doctor.
-      textDE: Das von der Maschine gedruckte Zielblatt steckt noch im Schacht, Doktor.
+      textTR: "Hedefler sayfas\u0131nda ikinci hedef seni bekliyor, Doktor."
+      textEN: The second target is waiting on the Targets page, Doctor.
+      textDE: Das zweite Ziel wartet auf der Zielseite, Doktor.

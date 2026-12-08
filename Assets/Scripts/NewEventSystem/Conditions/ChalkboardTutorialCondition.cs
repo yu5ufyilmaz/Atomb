@@ -36,9 +36,10 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
             case Context.ClearBoard: return false;
             case Context.Build: return board.isMachineActive && lesson.HasPinnedCards && !lesson.HasCorrectReading;
             case Context.Store: return board.isMachineActive && lesson.HasPinnedCards && lesson.HasCorrectReading && !lesson.HasStoredReading;
-            case Context.LeaveBoard: return board.isMachineActive && lesson.TargetTwoCollected && lesson.HasPinnedCards && lesson.HasCorrectReading && lesson.HasStoredReading;
-            case Context.TargetTwo: return board.isMachineActive && lesson.TargetTwoPending;
-            case Context.NotebookLook: return lesson.TargetTwoCollected;
+            case Context.LeaveBoard: return board.isMachineActive && lesson.StageTwo && lesson.HasPinnedCards && lesson.HasCorrectReading && lesson.HasStoredReading;
+            // Kademe 1 kaydedildi: önce "Hedefler'i aç" (target2), Hedef 2 sayfası açılınca defter repliği (notebook_look).
+            case Context.TargetTwo: return board.isMachineActive && lesson.StageTwo && NotebookWorkspaceController.Instance?.ShowsTarget(ChalkboardTutorial.QuestID) != true;
+            case Context.NotebookLook: return lesson.StageTwo && NotebookWorkspaceController.Instance?.ShowsTarget(ChalkboardTutorial.QuestID) == true;
             case Context.Turing: return interaction != terminal;
             case Context.Insert: return interaction == terminal && !terminal.IsReadingMeasurement && !terminal.MeasurementRejected && !terminal.HasReadMeasurement;
             case Context.Reader: return interaction == terminal && terminal.IsReadingMeasurement;

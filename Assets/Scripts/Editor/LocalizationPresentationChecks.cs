@@ -335,7 +335,7 @@ public static class LocalizationPresentationChecks
     {
         GameLocalization.SetLanguage("en");
         var puzzle = ChalkboardTutorial.CreatePuzzle();
-        foreach (var page in ChalkboardTutorial.CreatePages(puzzle))
+        foreach (var page in ChalkboardTutorial.CreatePages(ChalkboardTutorial.CreateRawPuzzle(), puzzle))
         {
             Require(GameLocalization.Translate(page.title) != page.title && GameLocalization.Translate(page.explanation) != page.explanation,
                 "Generated tutorial page remains Turkish: " + page.title);
@@ -344,7 +344,7 @@ public static class LocalizationPresentationChecks
                     "Generated tutorial card remains Turkish: " + note.title);
         }
         Require(GameLocalization.Translate(puzzle.title) == "First Trace / Board Practice", "The reported tutorial title is untranslated.");
-        var data = ChalkboardTutorial.CreatePages(puzzle)[0].blocks[0];
+        var data = ChalkboardTutorial.CreatePages(ChalkboardTutorial.CreateRawPuzzle(), puzzle)[0].blocks[0];
         var target = new GameObject("Tutorial target check", typeof(RectTransform)).AddComponent<NotebookDraggableBlock>();
         try
         {

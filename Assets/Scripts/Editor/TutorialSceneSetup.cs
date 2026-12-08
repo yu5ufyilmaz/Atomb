@@ -169,7 +169,7 @@ public static class TutorialSceneSetup
         }
         Cue("book", 1, 2, ChalkboardTutorialCondition.Context.Book);
         Cue("collect", 1, 2, ChalkboardTutorialCondition.Context.Collect, 30);
-        // Sıra: topla → tahtada Kademe 1 (ham iz) → makinenin bastığı Hedef 2 deftere → defterde Hedefler → tahtadan çık
+        // Sıra: iki hedefi topla → tahtada Kademe 1 (ham iz) → defterde Hedefler'de Hedef 2 → tahtadan çık
         // → fener (ders kendi altyazısını gösterir) → numune kitabındaki yarım deney → tahtada Kademe 2.
         Cue("target2", 2, 3, ChalkboardTutorialCondition.Context.TargetTwo, until: lesson.notebookStep);
         Cue("notebook_look", 2, 3, ChalkboardTutorialCondition.Context.NotebookLook, until: lesson.notebookStep);

@@ -17,8 +17,8 @@ public sealed partial class ChalkboardTutorial
         // Hedefler adımı önce: kitap bu adımda da kilitli, GuideBook ise kart kalmayınca rehberi siler.
         if (collectedStep.HasTriggered && !notebookStep.HasTriggered)
         {
-            // Kademe 1 tahtada; Hedef 2 defterdeyse Hedefler sayfası (numunenin yeri) gösterilir.
-            if (TargetTwoCollected) workspace.GuideTargets(QuestID);
+            // Kademe 1 tahtada; ölçümü kaydedilince Hedefler sayfasında Hedef 2 (numunenin yeri) gösterilir.
+            if (StageTwo) workspace.GuideTargets(QuestID);
             else if (research.Board.isMachineActive) GuideBoard(workspace);
             else workspace.ClearGuide();
         }
@@ -41,9 +41,7 @@ public sealed partial class ChalkboardTutorial
             workspace.GuideNote(n => n.itemID == "tutorial/ports", "Bilgiler", BoardPoint(.5f, .6f), ToBoard);
         else if (!HasCorrectReading)
             GuideCircuit(workspace);
-        else if (TargetTwoPending && experiment.PrintQueued) Mark(workspace, experiment.PrintKey.position, "BAS'A BAS"); // Hedef 2 makinede sırada
-        else if (!HasStoredReading || TargetTwoPending)
-            workspace.GuideCardToNotebook(experiment.OutputCard); // ölçüm kartı, Kademe 1 sonunda makinenin bastığı Hedef 2
+        else if (!HasStoredReading) workspace.GuideCardToNotebook(experiment.OutputCard);
         else workspace.ClearGuide();
     }
 
@@ -51,7 +49,7 @@ public sealed partial class ChalkboardTutorial
     // Parçalar'dan; zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
     private void GuideCircuit(NotebookWorkspaceController workspace)
     {
-        string[] chain = TargetTwoCollected ? new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter } : LessonDevices;
+        string[] chain = StageTwo ? new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter } : LessonDevices;
         var parts = research.Board.boardTransform.GetComponentsInChildren<DraggableFormula>();
         var wrong = parts.FirstOrDefault(p => p.formulaData != null && System.Array.IndexOf(chain, p.formulaData.itemID) < 0);
         if (wrong != null)

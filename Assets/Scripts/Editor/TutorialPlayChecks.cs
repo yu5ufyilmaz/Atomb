@@ -123,12 +123,12 @@ public static class TutorialPlayChecks
         Capture("1-lesson-book-two-devices"); yield return null; yield return null;
         ResearchTrialBookChecks.CollectVisible();
         yield return WaitFor(() => lesson.collectedStep.HasTriggered, "Gerçek kartların toplanması");
-        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "Hedef 1, bağlantı ve iki aygıt kartı arşivlenmedi.");
-        Require(!NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 makine basmadan defterde.");
+        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "İki hedef, bağlantı ve iki aygıt kartı arşivlenmedi.");
+        Require(NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 masa kitabından deftere alınmadı.");
         yield return null;
         Require(!lesson.lessonBook.ExitLocked, "Kartlar toplanınca masa kitabı serbest kalmadı.");
         lesson.lessonBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (raw target, ports and two pulse devices)");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (both targets, ports and two pulse devices)");
 
         // Kademe 1: tahtada ham iz (Başlatıcı → Bitirici). Tutunca makine Hedef 2'yi basar.
         var subtitles = GlobalSubtitleManager.Instance;
@@ -237,19 +237,13 @@ public static class TutorialPlayChecks
         ExecuteEvents.Execute(torn.gameObject, TearPointer(pagePoint), ExecuteEvents.endDragHandler); yield return null;
         Require(!torn.gameObject.activeSelf || experiment.OutputCard != torn, "Deftere bırakılan kâğıt yuvada kaldı.");
         Debug.Log("SIGNAL TRIAL OUTPUT COLLECT PASS: torn with pointer events");
-        // Hedef 2 makinede sıraya girer: BAS ışığı ve rehber; BAS ile basılır.
-        yield return WaitFor(() => experiment.PrintQueued && Field<string>(workspace, "ghostLabel") == "BAS'A BAS", "Hedef 2 için BAS rehberi", 5);
-        experiment.PressPrint();
-        yield return WaitFor(() => experiment.OutputCard.gameObject.activeSelf && experiment.OutputCard.Data.questID == ChalkboardTutorial.QuestID
-            && experiment.OutputCard.Data.blockType == NotebookBlockType.Quest, "Makinenin Hedef 2'yi basması", 5);
+        // Makine Hedef 2 basmaz; Kademe 1 kaydedilince konuşma ve rehber defterin Hedefler sayfasındaki Hedef 2'yi gösterir.
+        yield return WaitFor(() => lesson.StageTwo, "Kademe 1'in deftere kaydı", 5);
         yield return WaitFor(() => subtitles.CurrentID == "megaphone_target2_0", "Hedef 2 konuşması", 10);
-        yield return new WaitForSecondsRealtime(1f);
-        ScreenCapture.CaptureScreenshot("Temp/tutorial-target2-print.png"); yield return null;
-        Require(!lesson.notebookStep.HasTriggered, "Hedef 2 alınmadan Hedefler adımı geçti.");
-        yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Hedef 2 kâğıdı rehberi");
-        CollectToNotebook(experiment.OutputCard, "Hedef 2");
-        Require(NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 defterin Hedefler bölümüne geçmedi.");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: stage 1 raw trace on the board and the machine-printed target 2");
+        Require(!experiment.PrintQueued && (!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.blockType != NotebookBlockType.Quest), "Makine yine hedef kâğıdı bastı.");
+        Require(!lesson.notebookStep.HasTriggered, "Hedef 2'ye bakılmadan Hedefler adımı geçti.");
+        yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ" || workspace.ShowsTarget(ChalkboardTutorial.QuestID), "Hedef 2 için Hedefler rehberi", 5);
+        Debug.Log("TUTORIAL PLAY STAGE PASS: stage 1 raw trace on the board, then target 2 from the notebook");
 
         if (variant == Variant.QuickExit)
         {
@@ -259,8 +253,13 @@ public static class TutorialPlayChecks
             Debug.Log("TUTORIAL QUICK EXIT PASS: leaving the board right after target 2 still turns the player to the shelf");
             yield break;
         }
-        // Hedef 2 bırakılınca defter Hedefler sayfasında onu açar (numunenin yeri orada); ~2 sn görülünce adım geçer, sonra tahtadan çıkılır.
+        // Oyuncu Hedefler'de Hedef 2'yi açar (numunenin yeri orada); ~2 sn görülünce adım geçer, sonra tahtadan çıkılır.
         var sampleBook = lesson.sampleBook;
+        // Oyuncu gibi: Hedefler sekmesi, sonra rehberin gösterdiği yöne sayfa çevrilir.
+        workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
+        int targetTwoIndex = NotebookUI.Instance.EnsureCollectedQuests().FindIndex(q => q.questID == ChalkboardTutorial.QuestID);
+        typeof(NotebookWorkspaceController).GetMethod("ChangeArchivePage", Private).Invoke(workspace, new object[] { targetTwoIndex - Field<int>(workspace, "targetArchivePage") });
+        yield return WaitFor(() => workspace.ShowsTarget(ChalkboardTutorial.QuestID), "Hedefler sayfasında Hedef 2", 3);
         float targetsShownAt = Time.realtimeSinceStartup;
         Require(!lesson.notebookStep.HasTriggered && !lesson.flashlightStep.HasTriggered, "Hedef 2 bırakılır bırakılmaz Hedefler adımı geçti.");
         yield return new WaitForSeconds(.6f);

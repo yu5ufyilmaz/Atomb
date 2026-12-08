@@ -72,7 +72,7 @@ public partial class NotebookWorkspaceController
     }
 
     // Defter ekranda tam açık ve Hedefler sayfası bu hedefi gösteriyor (kitap yanındaki defter veya Tab defteri).
-    internal bool ShowsTarget(string questID)
+    public bool ShowsTarget(string questID)
     {
         if (!IsActive || IsPaused || !notebookExpanded || hidingStandalone || notebookReveal < 1 || notebookWindow == null
             || !notebookWindow.gameObject.activeInHierarchy || currentNotebookView != NotebookView.Targets) return false;

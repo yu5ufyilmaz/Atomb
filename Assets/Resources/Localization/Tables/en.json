@@ -5476,6 +5476,16 @@
             "text": "The cabinet is open. Drag the sample into the notebook."
         },
         {
+            "key": "book.tutorial.page0_two_targets",
+            "source": "İki HEDEF'i de deftere sürükle: önce ham izi, sonra numuneli izi çözeceksin. Tab defteri açar/kapatır.",
+            "text": "Drag both TARGETS into the notebook: you will solve the raw trace first, then the trace with the sample. Tab opens/closes the notebook."
+        },
+        {
+            "key": "book.tutorial.page1_ports_devices",
+            "source": "BAĞLANTI SIRASI notunu ve iki aygıtı da deftere sürükle.",
+            "text": "Drag the CONNECTION ORDER note and both devices into the notebook."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
@@ -5873,7 +5883,7 @@
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "The target, the connection note, the source and the meter... I should copy them all into my notebook."
+            "text": "Two targets, the connection note, the source and the meter... I should copy them all into my notebook."
         },
         {
             "key": "subtitle.megaphone_collect_1.0",
@@ -5883,7 +5893,7 @@
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Something's still missing. The target, the connection order, the source and meter on the other page... I'll need all of them."
+            "text": "Something's still missing. Both targets, the connection order, the source and meter on the other page... I'll need all of them."
         },
         {
             "key": "subtitle.megaphone_leave_book_0.0",
@@ -6298,17 +6308,17 @@
         {
             "key": "subtitle.megaphone_target2_0.0",
             "source": "",
-            "text": "The machine printed another sheet, Doctor. That is the new target; take it into the notebook."
+            "text": "The first trace is done, Doctor. The next target is already in your notebook; open the Targets page."
         },
         {
             "key": "subtitle.thought_target2_1.0",
             "source": "",
-            "text": "The machine printed another sheet. That must be the new target; I'll take it into my notebook."
+            "text": "The first one is done. The second target is in my notebook; let me check the Targets page."
         },
         {
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
-            "text": "The target sheet the machine printed is still in the slot, Doctor."
+            "text": "The second target is waiting on the Targets page, Doctor."
         }
     ]
 }
