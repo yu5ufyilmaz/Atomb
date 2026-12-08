@@ -12,29 +12,43 @@ public sealed class GraphTrace
     internal PuzzleSimulation.Dag dag;
     public bool Valid => problem == null;
     public int Meter => dag != null ? dag.meter : -1;
+
+    // Kablo görünümü: nötr akış (numune/pigment henüz yok) tebeşir rengiyle kalır.
+    public bool Carries(int part) => kind == PuzzleKind.ColorMixture
+        ? mixtures != null && mixtures[part].Pigment > 0
+        : pulses != null && pulses[part].Exists(p => !string.IsNullOrEmpty(p.sample));
 }
 
 public static class CircuitEvaluator
 {
-    public static GraphTrace Evaluate(SynthesisGraphData graph, PuzzleKind kind)
+    public const string BypassNote = "Devre dışı bir parça var. Şalteri açınca kart basılır.";
+    public static string BypassIssue(SynthesisGraphData graph) => graph.parts.Exists(p => p != null && p.bypassed) ? BypassNote : null;
+
+    // partial: kaynağı veya ölçeri olmayan yarım düzenek de değerlendirilir (monitörün incelemesi).
+    public static GraphTrace Evaluate(SynthesisGraphData graph, PuzzleKind kind, bool partial = false)
     {
-        var trace = new GraphTrace { kind = kind, problem = PuzzleSimulation.BuildDag(graph, kind, out var dag) };
+        var trace = new GraphTrace { kind = kind, problem = PuzzleSimulation.BuildDag(graph, kind, out var dag, partial) };
         if (trace.problem != null) return trace;
         trace.dag = dag;
-        trace.problem = kind == PuzzleKind.ColorMixture ? Mix(trace) : Signal(trace);
+        var bypass = new bool[dag.parts.Length];
+        for (int i = 0; i < bypass.Length; i++)
+            bypass[i] = graph.parts[i].bypassed && dag.parts[i].inputs == 1 && dag.parts[i].outputs == 1;
+        trace.problem = kind == PuzzleKind.ColorMixture ? Mix(trace, bypass) : Signal(trace, bypass);
         return trace;
     }
 
-    private static string Signal(GraphTrace trace)
+    private static string Signal(GraphTrace trace, bool[] bypass)
     {
         var dag = trace.dag; int count = dag.parts.Length;
         var signals = trace.pulses = new List<SignalTrial.Pulse>[count];
         for (int i = 0; i < count; i++) signals[i] = new List<SignalTrial.Pulse>();
+        if (dag.source < 0) return null;
         signals[dag.source].Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .045f });
         foreach (int i in dag.order)
         {
             var part = dag.parts[i]; var changed = new List<SignalTrial.Pulse>();
-            foreach (var incomingPulse in signals[i])
+            if (bypass[i]) changed.AddRange(signals[i]);
+            else foreach (var incomingPulse in signals[i])
                 for (int r = 0; r < part.repeats; r++)
                 {
                     var pulse = incomingPulse;
@@ -54,16 +68,17 @@ public static class CircuitEvaluator
         return null;
     }
 
-    private static string Mix(GraphTrace trace)
+    private static string Mix(GraphTrace trace, bool[] bypass)
     {
         var dag = trace.dag; int count = dag.parts.Length;
         var values = trace.mixtures = new MixtureResult[count];
         for (int i = 0; i < count; i++) values[i] = new MixtureResult();
+        if (dag.source < 0) return null;
         values[dag.source].solvent = 1;
         foreach (int i in dag.order)
         {
             if (!dag.reached[i]) continue;
-            var value = values[i]; string id = dag.parts[i].id;
+            var value = values[i]; string id = bypass[i] ? null : dag.parts[i].id;
             if (id == ColorMixtureLibrary.Red) value.red += 1;
             if (id == ColorMixtureLibrary.Green) value.green += 1;
             if (id == ColorMixtureLibrary.Blue) value.blue += 1;

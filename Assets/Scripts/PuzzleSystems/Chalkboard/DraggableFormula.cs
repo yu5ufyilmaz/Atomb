@@ -66,12 +66,40 @@ public class DraggableFormula : MonoBehaviour
         SignalPort.Configure(this);
         GetComponent<ChalkFormulaSketch>()?.Draw(data);
         UpdateLabel();
+        SetBypassed(false);
         FormulaNode[] nodes = GetOwnNodes();
         for (int i = 0; i < nodes.Length; i++)
         {
             nodes[i].nodeState = FormulaNodeState.Open;
             nodes[i].doubleBondSocket = data != null && data.doubleBondNodes != null && data.doubleBondNodes.Contains(i);
         }
+    }
+
+    // Devre dışı bırakma: kabloları sökmeden parçanın etkisini kapatır; monitörde farkı görmek için.
+    private const string BypassSwitchName = "Devre Şalteri";
+    private TextMeshPro bypassSwitch;
+    public bool Bypassed { get; private set; }
+    public bool CanBypass => PuzzleParts.Find(formulaData != null ? formulaData.itemID : null) is SignalPartLibrary.Part part
+        && part.inputs == 1 && part.outputs == 1 && GetComponent<ChalkFormulaSketch>() != null;
+
+    public void SetBypassed(bool value)
+    {
+        Bypassed = value && CanBypass;
+        if (formulaLabel != null) formulaLabel.alpha = Bypassed ? .35f : 1;
+        if (!CanBypass) return;
+        if (bypassSwitch == null)
+        {
+            var obj = new GameObject(BypassSwitchName, typeof(TextMeshPro), typeof(BoxCollider));
+            obj.transform.SetParent(transform, false);
+            obj.transform.localPosition = new Vector3(0, 1.2f, 0);
+            obj.transform.localRotation = Quaternion.Euler(0, 180, 0); // TMP ön yüzü oyuncuya
+            bypassSwitch = obj.GetComponent<TextMeshPro>();
+            bypassSwitch.fontSize = 5; bypassSwitch.alignment = TextAlignmentOptions.Center; bypassSwitch.raycastTarget = false;
+            bypassSwitch.rectTransform.sizeDelta = new Vector2(.5f, .5f);
+            obj.GetComponent<BoxCollider>().size = new Vector3(.5f, .5f, .1f);
+        }
+        bypassSwitch.text = Bypassed ? "O" : "I"; // güç şalteri simgeleri: I açık, O kapalı
+        bypassSwitch.color = Bypassed ? new Color(.9f, .35f, .3f) : new Color(.88f, .9f, .84f);
     }
 
     private void UpdateLabel()
@@ -198,6 +226,12 @@ public class DraggableFormula : MonoBehaviour
             DraggableFormula hitBody = null;
             foreach (RaycastHit hit in hits)
             {
+                if (hit.collider.name == BypassSwitchName)
+                {
+                    if (hit.collider.transform.parent == transform && GameInput.Pressed("Interact"))
+                    { SetBypassed(!Bypassed); UISoundPlayer.Play(UISoundKind.ChalkPlace); }
+                    return;
+                }
                 if (hit.collider.GetComponent<FormulaNode>() != null) break;
                 hitBody = hit.collider.GetComponentInParent<DraggableFormula>();
                 if (hitBody != null) break;

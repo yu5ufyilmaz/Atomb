@@ -36,6 +36,10 @@ public class FormulaNode : MonoBehaviour
     private LineRenderer secondLine;
     private LineRenderer previewLine;
     private ChalkBondStroke chalkConnection, chalkSecond, chalkPreview;
+    // Kablodan akan değer (SignalExperiment yazar): boya rengi/yoğunluğa göre kalınlık ya da sinyal nabzı; null nötr tebeşir.
+    [System.NonSerialized] public Color? flowTint;
+    [System.NonSerialized] public float flowWidth = 1;
+    [System.NonSerialized] public bool flowPulse;
     private TextMeshPro socketMark;
     private Camera mainCam;
     private bool isDraggingLine;
@@ -240,7 +244,10 @@ public class FormulaNode : MonoBehaviour
             if (chalkSecond != null) chalkSecond.gameObject.SetActive(false);
             if (!isOccupied || !isLineOwner) return;
             bool two = bondType == BondType.Double;
-            DrawChalk(ref chalkConnection, "Tebeşir Bağı", transform.position, connectedNode.transform.position, two ? -doubleBondSpacing * .5f : 0);
+            DrawChalk(ref chalkConnection, "Tebeşir Bağı", transform.position, connectedNode.transform.position, two ? -doubleBondSpacing * .5f : 0, flowWidth);
+            Color? tint = flowTint;
+            if (tint != null && flowPulse) tint = Color.Lerp(new Color(.86f, .89f, .82f), tint.Value, .7f + .3f * Mathf.Sin(Time.time * 6));
+            chalkConnection.Tint(tint);
             if (two) DrawChalk(ref chalkSecond, "Tebeşir Çift Bağ", transform.position, connectedNode.transform.position, doubleBondSpacing * .5f);
             return;
         }
@@ -258,7 +265,7 @@ public class FormulaNode : MonoBehaviour
     private bool UsesChalk => parentFormula != null && parentFormula.GetComponent<ChalkFormulaSketch>() != null
         && ChalkboardManager.Instance != null && ChalkboardManager.Instance.boardTransform != null;
 
-    private void DrawChalk(ref ChalkBondStroke stroke, string label, Vector3 start, Vector3 end, float offset)
+    private void DrawChalk(ref ChalkBondStroke stroke, string label, Vector3 start, Vector3 end, float offset, float widthScale = 1)
     {
         Transform board = ChalkboardManager.Instance.boardTransform;
         if (stroke == null)
@@ -268,7 +275,7 @@ public class FormulaNode : MonoBehaviour
             stroke = obj.AddComponent<ChalkBondStroke>();
         }
         Vector3 origin = board.InverseTransformPoint(start);
-        stroke.Draw(board, lineRenderer.sharedMaterial, start, end, offset, origin.x * 23.7f + origin.y * 11.3f);
+        stroke.Draw(board, lineRenderer.sharedMaterial, start, end, offset, origin.x * 23.7f + origin.y * 11.3f, widthScale);
     }
 
     private void HideChalk()

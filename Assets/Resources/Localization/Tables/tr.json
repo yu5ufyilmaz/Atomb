@@ -5261,6 +5261,11 @@
             "text": "Yoğunluk fazla: {0:P0}/{1:P0}"
         },
         {
+            "key": "exp.monitor.bypass_note",
+            "source": "Devre dışı bir parça var. Şalteri açınca kart basılır.",
+            "text": "Devre dışı bir parça var. Şalteri açınca kart basılır."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

@@ -274,6 +274,20 @@ public static class TutorialPlayChecks
         board.AttemptSynthesis(); Require(experiment.LastReading.MeetsTarget, "Boştaki parça ölçümü bozdu veya tahta başlangıç hedefini üretemedi.");
         board.RemoveFormula(loose);
         Require(!lesson.boardStep.HasTriggered, "Ölçüm deftere alınmadan tahta dersi geçildi.");
+        // Analiz monitörü: canlı çıktı, parça incelemesi ve şalter; kareler Temp/'te göz kontrolü için.
+        yield return new WaitForSecondsRealtime(.6f);
+        var monitor = experiment.Monitor;
+        Require(monitor.Leds.Length == 3 && monitor.Leds.All(v => v), "Monitör doğru zinciri yeşil göstermiyor.");
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-board-monitor.png"); yield return null;
+        experiment.InspectOverride = parts[1]; yield return new WaitForSecondsRealtime(.6f);
+        Require(experiment.Inspected == parts[1], "Monitör numuneyi incelemiyor.");
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-board-inspect.png"); yield return null;
+        experiment.InspectOverride = null;
+        parts[1].SetBypassed(true); yield return new WaitForSecondsRealtime(.6f);
+        Require(monitor.Leds[0] && !monitor.Leds[1] && monitor.Leds[2], "Devre dışı numune yalnız genişliği bozmalı.");
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-board-bypass.png"); yield return null;
+        parts[1].SetBypassed(false); yield return new WaitForSecondsRealtime(.4f);
+        Debug.Log("TUTORIAL PLAY STAGE PASS: monitor live output, inspection and bypass switch");
         yield return null;
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Ölçüm kartı rehberi");
         SignalTrialPlayChecks.CollectOutput();

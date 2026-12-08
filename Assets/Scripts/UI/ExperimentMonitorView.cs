@@ -12,7 +12,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     private SignalTrialGraphic wave;
     private RectTransform mixturePanel, densityFill, densityTarget;
     private Image targetSwatch, liveSwatch;
-    private TextMeshProUGUI status, hint;
+    private TextMeshProUGUI status, hint, header;
     private readonly List<(Image dot, TextMeshProUGUI label)> leds = new List<(Image, TextMeshProUGUI)>();
     public RectTransform ScreenRect { get; private set; }
     public bool[] Leds { get; private set; } = new bool[0];
@@ -44,6 +44,9 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         densityTarget = Box(bar, "Hedef Çizgisi", Vector2.zero, new Vector2(0, 2), new Color(1, 1, 1, .6f)).rectTransform;
         densityTarget.anchorMin = new Vector2(-.3f, 0); densityTarget.anchorMax = new Vector2(1.3f, 0);
         status = Label(ScreenRect, "", Vector2.zero, ScreenRect.sizeDelta - new Vector2(12, 12), 14, Phosphor);
+        // İnceleme modunda hangi parçanın çıkışının gösterildiği; normal modda boş.
+        header = Label(ScreenRect, "", new Vector2(0, screenHeight * .5f - 10), new Vector2(size.x - 12, 18), 13, Phosphor);
+        header.alignment = TextAlignmentOptions.Left;
         for (int i = 0; i < 3; i++)
         {
             float x = (i - 1) * size.x / 3;
@@ -60,20 +63,23 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     {
         wave.gameObject.SetActive(false); mixturePanel.gameObject.SetActive(false);
         status.gameObject.SetActive(true); GameLocalization.Set(status, message ?? "");
-        SetLeds(null, null); GameLocalization.Set(hint, "");
+        SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
     }
 
     // rules: hedef boyutları tutsa bile görevin koşulu (adet, yasak parça) bozuksa gösterilen mesaj.
-    public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints)
+    // part >= 0: inceleme modu, o parçanın çıkışı (ölçerde gelen değer) gösterilir; title ekranın üstüne yazılır.
+    public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints, int part = -1, string title = null)
     {
         if (puzzle == null || trace == null || !trace.Valid) { ShowProblem(trace?.problem); return; }
+        int index = part >= 0 ? part : trace.Meter;
         status.gameObject.SetActive(false);
+        GameLocalization.Set(header, title ?? "");
         bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
         wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
         TargetDiff diff;
         if (mixture)
         {
-            var live = trace.mixtures[trace.Meter];
+            var live = trace.mixtures[index];
             diff = TargetDiff.Mixture(live, puzzle);
             targetSwatch.color = puzzle.mixtureTarget != null ? puzzle.mixtureTarget.Swatch : Color.white;
             liveSwatch.color = live.Swatch;
@@ -84,7 +90,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         }
         else
         {
-            var live = trace.pulses[trace.Meter];
+            var live = trace.pulses[index];
             diff = TargetDiff.Signal(live, puzzle);
             wave.ShowComparison(PuzzleSimulation.Normalize(puzzle.target), PuzzleSimulation.Normalize(live));
         }

@@ -300,11 +300,13 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         }
     }
 
-    public SynthesisGraphData BuildGraph(DraggableFormula root)
+    // order verilirse grafiğin parça sırası (indeks → tahtadaki parça) içine yazılır; monitör incelemesi bunu kullanır.
+    public SynthesisGraphData BuildGraph(DraggableFormula root, List<DraggableFormula> order = null)
     {
         SynthesisGraphData graph = new SynthesisGraphData();
         if (root == null) return graph;
         List<DraggableFormula> parts = root.GetConnectedParts();
+        order?.Clear(); order?.AddRange(parts);
         Dictionary<DraggableFormula, int> indices = new Dictionary<DraggableFormula, int>();
         foreach (DraggableFormula part in parts)
         {
@@ -317,7 +319,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             graph.parts.Add(new SynthesisPartData
             {
                 itemID = part.formulaData != null ? part.formulaData.itemID : string.Empty,
-                capacity = part.ConnectionCapacity, openEnds = open, blockedEnds = 0,
+                capacity = part.ConnectionCapacity, openEnds = open, blockedEnds = 0, bypassed = part.Bypassed,
             });
         }
         HashSet<FormulaNode> visited = new HashSet<FormulaNode>();

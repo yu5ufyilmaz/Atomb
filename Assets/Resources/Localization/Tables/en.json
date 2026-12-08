@@ -5261,6 +5261,11 @@
             "text": "Density too high: {0:P0}/{1:P0}"
         },
         {
+            "key": "exp.monitor.bypass_note",
+            "source": "Devre dışı bir parça var. Şalteri açınca kart basılır.",
+            "text": "A part is switched off. Turn its switch back on to print the card."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

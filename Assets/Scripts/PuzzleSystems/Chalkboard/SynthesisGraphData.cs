@@ -12,6 +12,7 @@ public class SynthesisPartData
     public int capacity;
     public int openEnds;
     public int blockedEnds;
+    public bool bypassed; // tahtada şalteri kapalı: girdisini değiştirmeden geçirir
 }
 
 [Serializable]

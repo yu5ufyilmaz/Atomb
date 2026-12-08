@@ -85,10 +85,11 @@ public static class PuzzleSimulation
     }
 
     // Dönen metin ölçüm kartında gösterilen hata; null ise hat geçerli ve dag dolu.
-    internal static string BuildDag(SynthesisGraphData graph, PuzzleKind kind, out Dag dag)
+    // partial: monitörün incelemesi için kaynağı/ölçeri eksik yarım düzenek de çözülür (source/meter -1 kalabilir).
+    internal static string BuildDag(SynthesisGraphData graph, PuzzleKind kind, out Dag dag, bool partial = false)
     {
         bool mixture = kind == PuzzleKind.ColorMixture; dag = null;
-        if (graph?.parts == null || graph.bonds == null || graph.parts.Count < 2 || graph.parts.Count > MaxParts)
+        if (graph?.parts == null || graph.bonds == null || graph.parts.Count < (partial ? 1 : 2) || graph.parts.Count > MaxParts)
             return mixture ? "Kaynak ile analizör arasında bir karışım düzeneği kur." : "Kaynak ile ölçer arasında bir deney düzeni kur (en fazla 64 parça).";
         int count = graph.parts.Count;
         var d = new Dag { parts = new SignalPartLibrary.Part[count], incoming = new int[count], depth = new int[count], outgoing = new List<int>[count],
@@ -104,7 +105,7 @@ public static class PuzzleSimulation
             d.quantities.TryGetValue(part.id, out int quantity); d.quantities[part.id] = quantity + 1;
             if (part.sample) d.samples++;
         }
-        if (d.source < 0 || d.meter < 0) return mixture ? "Taşıyıcı kaynağı veya analizör eksik." : "Atım kaynağı veya ölçer eksik.";
+        if (!partial && (d.source < 0 || d.meter < 0)) return mixture ? "Taşıyıcı kaynağı veya analizör eksik." : "Atım kaynağı veya ölçer eksik.";
         foreach (var edge in graph.bonds)
         {
             if (edge == null || !edge.directed || edge.bondType != BondType.Single || edge.fromIndex < 0 || edge.toIndex < 0
@@ -121,13 +122,13 @@ public static class PuzzleSimulation
         while (queue.Count > 0)
         { int i = queue.Dequeue(); d.order.Add(i); foreach (int next in d.outgoing[i]) if (--pending[next] == 0) queue.Enqueue(next); }
         if (d.order.Count != count) return mixture ? "Sıvı hattında döngü var." : "Hat kendi üzerine dönüyor; döngüyü kaldır.";
-        d.reached[d.source] = true;
+        if (d.source >= 0) d.reached[d.source] = true;
         foreach (int i in d.order)
         {
             if (!d.reached[i]) continue;
             foreach (int next in d.outgoing[i]) { d.reached[next] = true; d.depth[next] = Mathf.Max(d.depth[next], d.depth[i] + 1); }
         }
-        d.reachesMeter[d.meter] = true;
+        if (d.meter >= 0) d.reachesMeter[d.meter] = true;
         for (int j = d.order.Count - 1; j >= 0; j--) foreach (int next in d.outgoing[d.order[j]]) d.reachesMeter[d.order[j]] |= d.reachesMeter[next];
         dag = d; return null;
     }
@@ -168,7 +169,7 @@ public static class PuzzleSimulation
         if (pulses.Count == 0) return Invalid("Ölçere ulaşan iz yok. Açık kalan hatları gözlemle.");
         // Sinyalde "beslenen parça" iz taşıyan parçadır; tekrar sayısı sıfır olan bir parça iz üretmez.
         for (int i = 0; i < count; i++) dag.reached[i] = signals[i].Count > 0;
-        string condition = CheckRules(dag, puzzle?.rules, PuzzleKind.Signal);
+        string condition = CheckRules(dag, puzzle?.rules, PuzzleKind.Signal) ?? CircuitEvaluator.BypassIssue(graph);
         bool matches = condition == null && puzzle?.target != null;
         var target = Normalize(puzzle?.target);
         matches &= pulses.Count == target.Count;

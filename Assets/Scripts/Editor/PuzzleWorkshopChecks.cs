@@ -104,7 +104,29 @@ public static class PuzzleWorkshopChecks
         var thin = TargetDiff.Mixture(new MixtureResult { red = 1, blue = 1, solvent = 3 }, mixPuzzle);
         Check(thin.ok[0] && !thin.ok[1] && thin.hint == "Yoğunluk eksik: {0:P0}/{1:P0}", "Thin mixture not diagnosed.");
         Check(TargetDiff.Mixture(new MixtureResult { red = 1, solvent = 1 }, mixPuzzle).hint == "Mavi eksik", "Missing pigment not diagnosed.");
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored.");
+        // İnceleme: ölçeri olmayan yarım zincir de çözülür; nötr akış (numune öncesi) boyanmaz.
+        var half = new SynthesisGraphData();
+        foreach (string id in new[] { SignalTrial.Source, SignalTrial.Narrow }) half.parts.Add(new SynthesisPartData { itemID = id });
+        Edge(half, 0, 1);
+        Check(!CircuitEvaluator.Evaluate(half, PuzzleKind.Signal).Valid, "Half chain measured without a meter.");
+        var partial = CircuitEvaluator.Evaluate(half, PuzzleKind.Signal, true);
+        Check(partial.Valid && partial.Meter < 0 && partial.pulses[1][0].width == .025f && !partial.Carries(0) && partial.Carries(1), "Partial evaluation wrong.");
+        var loose = new SynthesisGraphData(); loose.parts.Add(new SynthesisPartData { itemID = SignalTrial.Narrow });
+        var orphan = CircuitEvaluator.Evaluate(loose, PuzzleKind.Signal, true);
+        Check(orphan.Valid && orphan.pulses[0].Count == 0, "Sourceless part produced a trace.");
+        // Bypass: girdi aynen geçer, ölçüm koşulu bozulur (kart basılmaz).
+        var bypassed = JsonUtility.FromJson<SynthesisGraphData>(JsonUtility.ToJson(legacy.solution));
+        bypassed.parts[3].bypassed = true; // sönümleyici
+        var skip = CircuitEvaluator.Evaluate(bypassed, PuzzleKind.Signal);
+        Check(skip.Valid && skip.pulses[3][0].height == 1, "Bypassed attenuator still changed the trace.");
+        var skipped = PuzzleSimulation.Measure(bypassed, legacy);
+        Check(skipped.Measurable && !skipped.MeetsTarget && skipped.targetFeedback == CircuitEvaluator.BypassNote, "Bypassed board accepted.");
+        bypassed.parts[2].bypassed = true; // dağıtıcı 1/2: devre dışı bırakılamaz
+        Check(CircuitEvaluator.Evaluate(bypassed, PuzzleKind.Signal).pulses[2].Count == 1 && CircuitEvaluator.Evaluate(bypassed, PuzzleKind.Signal).pulses[4].Count == 1, "Splitter bypass changed routing.");
+        var mixSkip = Clone(chain); mixSkip.parts[2].bypassed = true; // mavi pigment
+        var noBlue = CircuitEvaluator.Evaluate(mixSkip, PuzzleKind.ColorMixture);
+        Check(noBlue.Valid && noBlue.mixtures[3].blue == 0 && noBlue.mixtures[3].red == 1, "Bypassed pigment still added.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass.");
     }
 
     public static void EdgeCases()

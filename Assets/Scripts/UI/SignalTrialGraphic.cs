@@ -131,8 +131,9 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         if (trace == null)
         {
             Line(vh, left, bottom, right, bottom, 1);
-            for (int i = 1; i <= 4; i++)
-            { float x = Mathf.Lerp(left, right, i / 5f); Line(vh, x, bottom, x, bottom + height, .5f, kind == "monitor" ? new Color(ink.r, ink.g, ink.b, .14f) : new Color(.12f, .19f, .2f, .14f)); }
+            // Monitörün parlak ekranında dikey ızgara iz gibi okunuyor; orada yalnız taban çizgisi kalır.
+            if (kind != "monitor") for (int i = 1; i <= 4; i++)
+            { float x = Mathf.Lerp(left, right, i / 5f); Line(vh, x, bottom, x, bottom + height, .5f, new Color(.12f, .19f, .2f, .14f)); }
         }
         var previous = new Vector2(left, bottom);
         for (int i = 1; i <= 160; i++)

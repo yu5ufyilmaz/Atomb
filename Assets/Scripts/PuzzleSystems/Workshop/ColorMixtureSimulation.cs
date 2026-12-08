@@ -20,7 +20,7 @@ public static class ColorMixtureSimulation
         if (!trace.Valid) return Invalid(trace.problem);
         var dag = trace.dag; var values = trace.mixtures;
         if (!dag.reached[dag.meter]) return Invalid("Analizöre sıvı ulaşmıyor.");
-        string issue = PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture);
+        string issue = PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture) ?? CircuitEvaluator.BypassIssue(graph);
         var result = values[dag.meter]; var target = puzzle?.mixtureTarget;
         bool matches = issue == null && target != null && (result.Ratios - target.Ratios).sqrMagnitude <= puzzle.tolerance * puzzle.tolerance
             && Mathf.Abs(result.Concentration - target.Concentration) <= puzzle.tolerance; // miktar koşul değil (2026-12-08): monitör renk + yoğunluk gösterir

@@ -25,6 +25,11 @@ public sealed class SignalExperiment : MonoBehaviour
     public RectTransform Device => device;
     private CanvasGroup outputInput;
     private string liveSignature, printedSignature;
+    private DraggableFormula inspected;
+    private readonly List<DraggableFormula> structure = new List<DraggableFormula>();
+    public DraggableFormula Inspected => inspected;
+    // Play kontrolleri fare olmadan incelemeyi sınar; oyunda boş kalır.
+    public DraggableFormula InspectOverride { get; set; }
     private float nextPoll, printStarted = -1;
     private const float PollInterval = .25f, PrintDuration = .8f;
     public bool ShowHints => hintsOutsideTutorial || (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning);
@@ -103,19 +108,99 @@ public sealed class SignalExperiment : MonoBehaviour
     // Tahta değiştikçe monitörü günceller; hedef tutunca kartı bir kez basar.
     private void PollBoard()
     {
+        var pointed = InspectOverride != null ? InspectOverride : PointedPart();
+        if (pointed != inspected) { inspected = pointed; nextPoll = 0; }
         if (Time.unscaledTime < nextPoll) return;
         nextPoll = Time.unscaledTime + PollInterval;
         string problem = trial.Board.BuildMeasuredGraph(out var graph);
         var puzzle = trial.CurrentPuzzle;
-        string signature = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
+        string measured = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
+        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0);
         if (signature == liveSignature) return;
         liveSignature = signature;
-        if (problem != null) { monitor.ShowProblem(problem); return; }
-        var reading = PuzzleSimulation.Measure(graph, puzzle);
-        monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, ShowHints);
-        if (!reading.MeetsTarget || signature == printedSignature) return;
-        printedSignature = signature;
-        Measure(graph);
+        PaintCables(puzzle);
+        var reading = problem == null ? PuzzleSimulation.Measure(graph, puzzle) : default;
+        if (problem == null && reading.MeetsTarget && measured != printedSignature) { printedSignature = measured; Measure(graph); }
+        if (inspected != null && puzzle != null)
+        {
+            // İnceleme: yalnız fareyle gösterilen parçaya kadar işlenmiş çıktı; yön ipucu yalnız son çıktı için anlamlı.
+            var inspectedGraph = trial.Board.BuildGraph(inspected.GetRootFormula(), structure);
+            var trace = CircuitEvaluator.Evaluate(inspectedGraph, puzzle.kind, true);
+            monitor.Show(puzzle, trace, null, false, structure.IndexOf(inspected), inspected.formulaData != null ? inspected.formulaData.itemName : null);
+            return;
+        }
+        if (problem != null) monitor.ShowProblem(problem);
+        else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, ShowHints);
+    }
+
+    // Fare altındaki parça; parçada değilse en yakın kablonun (10 px) çıkış tarafındaki parça.
+    private DraggableFormula PointedPart()
+    {
+        var camera = Camera.main;
+        if (camera == null || DraggableFormula.Dragged != null || FormulaNode.IsPointerOverUI()) return null;
+        var board = trial.Board.boardTransform;
+        var hits = Physics.RaycastAll(camera.ScreenPointToRay(Input.mousePosition), 100f);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var hit in hits)
+        {
+            var part = hit.collider.GetComponentInParent<DraggableFormula>();
+            if (part != null && part.transform.IsChildOf(board)) return part;
+        }
+        Vector2 mouse = Input.mousePosition; float best = 10; DraggableFormula cable = null;
+        foreach (var part in board.GetComponentsInChildren<DraggableFormula>())
+            foreach (var node in part.GetOwnNodes())
+            {
+                if (node.connectedNode == null || node.GetComponent<SignalPort>() is not SignalPort port || !port.output) continue;
+                Vector2 a = camera.WorldToScreenPoint(node.transform.position), b = camera.WorldToScreenPoint(node.connectedNode.transform.position);
+                Vector2 ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(mouse - a, ab) / Mathf.Max(1, ab.sqrMagnitude));
+                float distance = Vector2.Distance(mouse, a + ab * t);
+                if (distance < best) { best = distance; cable = part; }
+            }
+        return cable;
+    }
+
+    // Parçalar, bağlar ve şalterler değişmedikçe kablolar yeniden boyanmaz.
+    private int BoardShape()
+    {
+        unchecked
+        {
+            int hash = 17;
+            foreach (var part in trial.Board.boardTransform.GetComponentsInChildren<DraggableFormula>())
+            {
+                hash = hash * 31 + part.GetInstanceID() * 2 + (part.Bypassed ? 1 : 0);
+                foreach (var node in part.GetOwnNodes()) hash = hash * 31 + (node.connectedNode != null ? node.connectedNode.GetInstanceID() : 0);
+            }
+            return hash;
+        }
+    }
+
+    // Her kablo çıkış tarafındaki parçanın değerini taşır: boya rengi ve yoğunluğa göre kalınlık, sinyalde nabız; nötr akış tebeşir kalır.
+    private void PaintCables(PuzzleDefinition puzzle)
+    {
+        var visited = new HashSet<DraggableFormula>();
+        foreach (var part in trial.Board.boardTransform.GetComponentsInChildren<DraggableFormula>())
+        {
+            if (visited.Contains(part)) continue;
+            var graph = trial.Board.BuildGraph(part, structure);
+            visited.UnionWith(structure);
+            var trace = puzzle != null ? CircuitEvaluator.Evaluate(graph, puzzle.kind, true) : null;
+            for (int i = 0; i < structure.Count; i++)
+                foreach (var node in structure[i].GetOwnNodes())
+                {
+                    var port = node.GetComponent<SignalPort>();
+                    int from = node.connectedNode == null || port == null ? -1 : port.output ? i : structure.IndexOf(node.connectedNode.parentFormula);
+                    bool carries = from >= 0 && trace != null && trace.Valid && trace.Carries(from);
+                    node.flowTint = null; node.flowWidth = 1; node.flowPulse = false;
+                    if (!carries) continue;
+                    if (trace.kind == PuzzleKind.ColorMixture)
+                    {
+                        var mix = trace.mixtures[from];
+                        node.flowTint = Color.Lerp(new Color(.86f, .89f, .82f), mix.Swatch, .85f);
+                        node.flowWidth = Mathf.Lerp(.9f, 2.2f, mix.Concentration);
+                    }
+                    else { node.flowTint = new Color(.45f, 1, .55f); node.flowWidth = 1.8f; node.flowPulse = true; }
+                }
+        }
     }
 
     public void Measure(SynthesisGraphData graph)
