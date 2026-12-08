@@ -43813,6 +43813,7 @@ MonoBehaviour:
   enableTutorialMode: 1
   allowedInteractables:
   - {fileID: 2849696929093020335}
+  - {fileID: 1151116803}
 --- !u!114 &605129803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54147,6 +54148,121 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &750074085
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 750074086}
+  - component: {fileID: 750074091}
+  - component: {fileID: 750074090}
+  - component: {fileID: 750074089}
+  - component: {fileID: 750074088}
+  - component: {fileID: 750074087}
+  m_Layer: 0
+  m_Name: target2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &750074086
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2900000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &750074087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942e52852a30b8d4981b66bc52f37d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogAction
+  delay: 0
+  subtitleID: megaphone_target2_0
+  dialogClip: {fileID: 0}
+  audioSource: {fileID: 0}
+  followConditions: 1
+  contextOwner: {fileID: 248469711}
+  reminderSubtitleIDs:
+  - thought_target2_1
+  - megaphone_target2_2
+  reminderDelay: 10
+  requiredWithoutVoice: 1
+--- !u!114 &750074088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90da6f6e897e41afb104745c53b9730d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChalkboardTutorialCondition
+  lesson: {fileID: 1006456097}
+  context: 19
+--- !u!114 &750074089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 625513464}
+  requireTriggered: 0
+--- !u!114 &750074090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
+  requiredEvent: {fileID: 605129796}
+  requireTriggered: 1
+--- !u!114 &750074091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750074085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2350ebc7d48054446bec7126651cd467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
+  requireAllConditions: 1
+  triggerOnlyOnce: 1
 --- !u!1 &750193135
 GameObject:
   m_ObjectHideFlags: 0
@@ -56104,6 +56220,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SecondTraceExperiment
   terminal: {fileID: 2120274076800254778}
+  hintsOutsideTutorial: 0
 --- !u!114 &769475112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -88655,6 +88772,7 @@ MonoBehaviour:
   maxIntensity: 800
   minIntensity: 0
   readingIntensityScale: 0.03
+  machineIntensityScale: 0.4
 --- !u!82 &1236259380
 AudioSource:
   m_ObjectHideFlags: 0
@@ -138826,6 +138944,7 @@ GameObject:
   - component: {fileID: 1946589964}
   - component: {fileID: 1946589963}
   - component: {fileID: 1946589962}
+  - component: {fileID: 1946589966}
   m_Layer: 0
   m_Name: notebook_look
   m_TagString: Untagged
@@ -138913,6 +139032,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EventLogicController
   requireAllConditions: 1
   triggerOnlyOnce: 1
+--- !u!114 &1946589966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946589960}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90da6f6e897e41afb104745c53b9730d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChalkboardTutorialCondition
+  lesson: {fileID: 1006456097}
+  context: 20
 --- !u!1 &1947202376
 GameObject:
   m_ObjectHideFlags: 0
@@ -156154,6 +156287,7 @@ Transform:
   - {fileID: 2900000164}
   - {fileID: 1370255311}
   - {fileID: 1946589961}
+  - {fileID: 750074086}
   m_Father: {fileID: 1006456096}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2900000002
@@ -156563,7 +156697,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
+  requiredEvent: {fileID: 605129796}
   requireTriggered: 1
 --- !u!114 &2900000027
 MonoBehaviour:
@@ -156678,7 +156812,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
+  requiredEvent: {fileID: 605129796}
   requireTriggered: 1
 --- !u!114 &2900000034
 MonoBehaviour:
@@ -156793,7 +156927,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
+  requiredEvent: {fileID: 605129796}
   requireTriggered: 1
 --- !u!114 &2900000048
 MonoBehaviour:
@@ -156908,7 +157042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb33f8c8e606a9468246904fc40e08c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrerequisiteCondition
-  requiredEvent: {fileID: 1043982755}
+  requiredEvent: {fileID: 605129796}
   requireTriggered: 1
 --- !u!114 &2900000055
 MonoBehaviour:

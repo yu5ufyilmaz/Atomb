@@ -5738,7 +5738,7 @@
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "The target, the connection note, the sources and the meters... I should copy them all into my notebook."
+            "text": "The target, the connection note, the source and the meter... I should copy them all into my notebook."
         },
         {
             "key": "subtitle.megaphone_collect_1.0",
@@ -5748,22 +5748,22 @@
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Something's still missing. The target, the connection order, the sources and meters on the other page... I'll need all of them."
+            "text": "Something's still missing. The target, the connection order, the source and meter on the other page... I'll need all of them."
         },
         {
             "key": "subtitle.megaphone_leave_book_0.0",
             "source": "",
-            "text": "Your notes are in your notebook. Put that book down. The sample isn't here."
+            "text": "The sample isn't here, Doctor. Let's check the library."
         },
         {
             "key": "subtitle.thought_leave_book_1.0",
             "source": "",
-            "text": "The notes are in my notebook; they won't get lost. I should put the book down and check the library."
+            "text": "I seem to be done here. I can go to the library."
         },
         {
             "key": "subtitle.megaphone_leave_book_2.0",
             "source": "",
-            "text": "Close that book already! Are you going to sit at that desk all night?"
+            "text": "Your notes are in your notebook, Doctor. Go to the library."
         },
         {
             "key": "subtitle.megaphone_board_0.0",
@@ -5798,17 +5798,17 @@
         {
             "key": "subtitle.megaphone_build_0.0",
             "source": "",
-            "text": "The sample first. It's on the Targets page, under what's required. Put it on the board."
+            "text": "Put the parts the target asks for on the board, Doctor. Arrows are outputs, rings are inputs."
         },
         {
             "key": "subtitle.thought_build_1.0",
             "source": "",
-            "text": "Arrows are outputs, rings are inputs... I should connect them left to right. Then I measure."
+            "text": "Arrows out, rings in... Let me connect the parts in order; when the monitor matches the target, it prints a card."
         },
         {
             "key": "subtitle.megaphone_build_2.0",
             "source": "",
-            "text": "Read the connection note, Doctor! Tear out the wrong link and build it again."
+            "text": "Look at the connection note again, Doctor. If a link is wrong, remove it and connect again."
         },
         {
             "key": "subtitle.megaphone_store_0.0",
@@ -6159,6 +6159,21 @@
             "key": "subtitle.megaphone_wrong_family_0.0",
             "source": "",
             "text": "That device doesn't belong on this line, Doctor. The initiator and the terminator must both be pulse. Remove it."
+        },
+        {
+            "key": "subtitle.megaphone_target2_0.0",
+            "source": "",
+            "text": "The machine printed another sheet, Doctor. That is the new target; take it into the notebook."
+        },
+        {
+            "key": "subtitle.thought_target2_1.0",
+            "source": "",
+            "text": "The machine printed another sheet. That must be the new target; I'll take it into my notebook."
+        },
+        {
+            "key": "subtitle.megaphone_target2_2.0",
+            "source": "",
+            "text": "The target sheet the machine printed is still in the slot, Doctor."
         }
     ]
 }

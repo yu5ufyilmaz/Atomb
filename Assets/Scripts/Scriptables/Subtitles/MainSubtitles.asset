@@ -562,12 +562,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Hedef, ba\u011Flant\u0131 notu, kaynaklar ve \xF6l\xE7erler... Hepsini
-        defterime almal\u0131y\u0131m."
-      textEN: The target, the connection note, the sources and the meters... I should
+      textTR: "Hedef, ba\u011Flant\u0131 notu, kaynak ve \xF6l\xE7er... Hepsini defterime
+        almal\u0131y\u0131m."
+      textEN: The target, the connection note, the source and the meter... I should
         copy them all into my notebook.
-      textDE: "Das Ziel, die Verbindungsnotiz, die Quellen und Messger\xE4te... Ich
-        sollte alles in mein Notizbuch \xFCbernehmen."
+      textDE: "Das Ziel, die Verbindungsnotiz, die Quelle und das Messger\xE4t...
+        Ich sollte alles in mein Notizbuch \xFCbernehmen."
   - id: megaphone_collect_1
     note: Tutorial megaphone / collect
     voiceClip: {fileID: 0}
@@ -589,10 +589,10 @@ MonoBehaviour:
     segments:
     - duration: 7
       textTR: "Bir \u015Feyler eksik h\xE2l\xE2. Hedef, ba\u011Flant\u0131 s\u0131ras\u0131,
-        yan sayfadaki kaynaklar ve \xF6l\xE7erler... Hepsi laz\u0131m olacak."
-      textEN: Something's still missing. The target, the connection order, the sources
-        and meters on the other page... I'll need all of them.
-      textDE: "Es fehlt noch etwas. Ziel, Verbindungsfolge, die Quellen und Messger\xE4te
+        yan sayfadaki kaynak ve \xF6l\xE7er... Hepsi laz\u0131m olacak."
+      textEN: Something's still missing. The target, the connection order, the source
+        and meter on the other page... I'll need all of them.
+      textDE: "Es fehlt noch etwas. Ziel, Verbindungsfolge, die Quelle und das Messger\xE4t
         auf der anderen Seite... Ich werde alles brauchen."
   - id: megaphone_leave_book_0
     note: Tutorial megaphone / leave_book
@@ -601,12 +601,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Notlar\u0131n defterinde. B\u0131rak art\u0131k o kitab\u0131. Numune
-        burada de\u011Fil."
-      textEN: Your notes are in your notebook. Put that book down. The sample isn't
-        here.
-      textDE: Deine Notizen sind im Notizbuch. Leg das Buch endlich weg. Die Probe
-        ist nicht hier.
+      textTR: "Numune burada yok, Doktor. K\xFCt\xFCphaneye bakal\u0131m."
+      textEN: The sample isn't here, Doctor. Let's check the library.
+      textDE: Die Probe ist nicht hier, Doktor. Sehen wir in der Bibliothek nach.
   - id: thought_leave_book_1
     note: Tutorial inner voice / leave_book
     voiceClip: {fileID: 0}
@@ -614,12 +611,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Notlar defterimde, kaybolmaz. Kitab\u0131 b\u0131rak\u0131p k\xFCt\xFCphaneye
-        bakmal\u0131y\u0131m."
-      textEN: The notes are in my notebook; they won't get lost. I should put the
-        book down and check the library.
-      textDE: Die Notizen sind in meinem Notizbuch, sie gehen nicht verloren. Ich
-        sollte das Buch weglegen und in der Bibliothek nachsehen.
+      textTR: "Burada i\u015Fim bitti gibi. K\xFCt\xFCphaneye ge\xE7ebilirim."
+      textEN: I seem to be done here. I can go to the library.
+      textDE: Ich bin hier wohl fertig. Ich kann in die Bibliothek gehen.
   - id: megaphone_leave_book_2
     note: Tutorial megaphone / leave_book
     voiceClip: {fileID: 0}
@@ -627,10 +621,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Hadi kapat art\u0131k \u015Fu kitab\u0131! B\xFCt\xFCn gece masada
-        m\u0131 oturacaks\u0131n?"
-      textEN: Close that book already! Are you going to sit at that desk all night?
-      textDE: Klapp das Buch endlich zu! Willst du die ganze Nacht am Tisch sitzen?
+      textTR: "Notlar defterinizde, Doktor. K\xFCt\xFCphaneye ge\xE7in."
+      textEN: Your notes are in your notebook, Doctor. Go to the library.
+      textDE: Ihre Notizen sind in Ihrem Notizbuch, Doktor. Gehen Sie in die Bibliothek.
   - id: megaphone_board_0
     note: Tutorial megaphone / board
     voiceClip: {fileID: 0}
@@ -707,12 +700,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "\xD6nce numune. Hedefler sayfas\u0131nda, gerekenlerin alt\u0131nda.
-        Tahtaya koy."
-      textEN: The sample first. It's on the Targets page, under what's required.
-        Put it on the board.
-      textDE: "Zuerst die Probe. Sie steht auf der Zielseite unter dem Ben\xF6tigten.
-        Leg sie auf die Tafel."
+      textTR: "Hedefin istedi\u011Fi par\xE7alar\u0131 tahtaya koyun, Doktor. Oklar
+        \xE7\u0131k\u0131\u015F, halkalar giri\u015F."
+      textEN: Put the parts the target asks for on the board, Doctor. Arrows are
+        outputs, rings are inputs.
+      textDE: "Legen Sie die vom Ziel verlangten Teile auf die Tafel, Doktor. Pfeile
+        sind Ausg\xE4nge, Ringe Eing\xE4nge."
   - id: thought_build_1
     note: Tutorial inner voice / build
     voiceClip: {fileID: 0}
@@ -720,12 +713,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "Oklar \xE7\u0131k\u0131\u015F, halkalar giri\u015F... Soldan sa\u011Fa
-        ba\u011Flamal\u0131y\u0131m. Sonra \xF6l\xE7erim."
-      textEN: Arrows are outputs, rings are inputs... I should connect them left
-        to right. Then I measure.
-      textDE: "Pfeile sind Ausg\xE4nge, Ringe Eing\xE4nge... Ich sollte sie von links
-        nach rechts verbinden. Dann messe ich."
+      textTR: "Oklar \xE7\u0131k\u0131\u015F, halkalar giri\u015F... Par\xE7alar\u0131
+        s\u0131rayla ba\u011Flayay\u0131m; monit\xF6r hedefi tutunca kart bas\u0131l\u0131r."
+      textEN: Arrows out, rings in... Let me connect the parts in order; when the
+        monitor matches the target, it prints a card.
+      textDE: Pfeile raus, Ringe rein... Ich verbinde die Teile der Reihe nach; wenn
+        der Monitor das Ziel trifft, druckt er eine Karte.
   - id: megaphone_build_2
     note: Tutorial megaphone / build
     voiceClip: {fileID: 0}
@@ -733,12 +726,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Ba\u011Flant\u0131 notunu oku, Doktor! Yanl\u0131\u015F ba\u011F\u0131
-        s\xF6k, ba\u015Ftan kur."
-      textEN: Read the connection note, Doctor! Tear out the wrong link and build
-        it again.
-      textDE: "Lies die Verbindungsnotiz, Doktor! Rei\xDF die falsche Verbindung
-        heraus und bau neu."
+      textTR: "Ba\u011Flant\u0131 notuna bir daha bak\u0131n, Doktor. Yanl\u0131\u015F
+        bir ba\u011F varsa silip yeniden ba\u011Flay\u0131n."
+      textEN: Look at the connection note again, Doctor. If a link is wrong, remove
+        it and connect again.
+      textDE: Sehen Sie sich die Verbindungsnotiz noch einmal an, Doktor. Ist eine
+        Verbindung falsch, entfernen Sie sie und verbinden Sie neu.
   - id: megaphone_store_0
     note: Tutorial megaphone / store
     voiceClip: {fileID: 0}
@@ -1489,3 +1482,40 @@ MonoBehaviour:
         the terminator must both be pulse. Remove it.
       textDE: "Dieses Ger\xE4t geh\xF6rt nicht in diese Leitung, Doktor. Starter
         und Abschluss m\xFCssen beide f\xFCr Impulse sein. Entfern es."
+  - id: megaphone_target2_0
+    note: Tutorial megaphone / target2
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Makine bir k\xE2\u011F\u0131t daha bast\u0131, Doktor. Yeni hedef
+        bu; deftere al\u0131n."
+      textEN: The machine printed another sheet, Doctor. That is the new target;
+        take it into the notebook.
+      textDE: Die Maschine hat ein weiteres Blatt gedruckt, Doktor. Das ist das neue
+        Ziel; nehmen Sie es ins Notizbuch.
+  - id: thought_target2_1
+    note: Tutorial inner voice / target2
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Makine bir k\xE2\u011F\u0131t daha bast\u0131. Yeni hedef bu olmal\u0131;
+        defterime alay\u0131m."
+      textEN: The machine printed another sheet. That must be the new target; I'll
+        take it into my notebook.
+      textDE: Die Maschine hat ein weiteres Blatt gedruckt. Das muss das neue Ziel
+        sein; ich nehme es in mein Notizbuch.
+  - id: megaphone_target2_2
+    note: Tutorial megaphone / target2
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Makinenin bast\u0131\u011F\u0131 hedef k\xE2\u011F\u0131d\u0131 h\xE2l\xE2
+        yuvada, Doktor."
+      textEN: The target sheet the machine printed is still in the slot, Doctor.
+      textDE: Das von der Maschine gedruckte Zielblatt steckt noch im Schacht, Doktor.

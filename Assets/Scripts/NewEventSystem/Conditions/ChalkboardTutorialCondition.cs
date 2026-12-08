@@ -6,7 +6,8 @@ using UnityEngine;
 public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
 {
     public enum Context { Book, Collect, LeaveBook, Board, Pin, ClearBoard, Build, Store, LeaveBoard,
-        Turing, Insert, Reader, Confirm, RetryMeasurement, Valve, LeaveValve, WaitPower, Breaker, Sample }
+        Turing, Insert, Reader, Confirm, RetryMeasurement, Valve, LeaveValve, WaitPower, Breaker, Sample,
+        TargetTwo, NotebookLook } // sahnede int olarak serileşir: yeni bağlamlar yalnız sona eklenir
     public ChalkboardTutorial lesson;
     public Context context;
     public event Action OnConditionChanged;
@@ -26,14 +27,18 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
         {
             case Context.Book: return interaction != lesson.lessonBook;
             case Context.Collect: return interaction == lesson.lessonBook;
-            case Context.LeaveBook: return interaction == lesson.lessonBook;
-            case Context.Board: return interaction != lesson.lessonBook && !board.isMachineActive;
+            // Hedef 2'nin yerine bakıldıktan sonra masa kitabından da tahtadan da çıkılır (fener dersi etkileşim yokken başlar).
+            case Context.LeaveBook: return interaction == lesson.lessonBook || board.isMachineActive;
+            // Tahta Kademe 1'de (Hedef 2 basılana kadar) ve numune alındıktan sonra çağırır; aradaki kütüphane yolculuğunda susar.
+            case Context.Board: return interaction != lesson.lessonBook && !board.isMachineActive && lesson.BoardWanted;
             case Context.Pin: return board.isMachineActive && !lesson.HasPinnedCards;
             // Pano artık çalışma alanını örtmüyor; "belgeleri topla" adımı yok. Değer sahnede serileşik olduğu için enum'da kalır, cue hiç konuşmaz.
             case Context.ClearBoard: return false;
             case Context.Build: return board.isMachineActive && lesson.HasPinnedCards && !lesson.HasCorrectReading;
             case Context.Store: return board.isMachineActive && lesson.HasPinnedCards && lesson.HasCorrectReading && !lesson.HasStoredReading;
-            case Context.LeaveBoard: return board.isMachineActive && lesson.HasPinnedCards && lesson.HasCorrectReading && lesson.HasStoredReading;
+            case Context.LeaveBoard: return board.isMachineActive && lesson.TargetTwoCollected && lesson.HasPinnedCards && lesson.HasCorrectReading && lesson.HasStoredReading;
+            case Context.TargetTwo: return board.isMachineActive && lesson.TargetTwoPending;
+            case Context.NotebookLook: return lesson.TargetTwoCollected;
             case Context.Turing: return interaction != terminal;
             case Context.Insert: return interaction == terminal && !terminal.IsReadingMeasurement && !terminal.MeasurementRejected && !terminal.HasReadMeasurement;
             case Context.Reader: return interaction == terminal && terminal.IsReadingMeasurement;
@@ -66,7 +71,7 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
         var notebook = NotebookUI.Instance;
         if (context == Context.Collect && notebook != null)
         {
-            int count = notebook.EnsureCollectedQuests().Exists(n => n.questID == ChalkboardTutorial.QuestID) ? 1 : 0;
+            int count = notebook.EnsureCollectedQuests().Exists(n => n.questID == ChalkboardTutorial.RawQuestID) ? 1 : 0;
             bool ports = false; var devices = new System.Collections.Generic.HashSet<string>();
             foreach (var page in notebook.workspacePages)
             {
@@ -74,14 +79,14 @@ public class ChalkboardTutorialCondition : MonoBehaviour, ICondition
                 foreach (var n in page.blocks)
                 {
                     if (n == null) continue;
-                    if (n.questID == ChalkboardTutorial.QuestID && n.itemID == "tutorial/ports") ports = true;
-                    if (n.blockType == NotebookBlockType.PartClue && Array.IndexOf(PuzzleBookDistribution.DeskParts, n.itemID) >= 0) devices.Add(n.itemID);
+                    if (n.questID == ChalkboardTutorial.RawQuestID && n.itemID == "tutorial/ports") ports = true;
+                    if (n.blockType == NotebookBlockType.PartClue && Array.IndexOf(ChalkboardTutorial.LessonDevices, n.itemID) >= 0) devices.Add(n.itemID);
                 }
             }
             return count + (ports ? 1 : 0) + devices.Count;
         }
-        if (context == Context.Pin) return (lesson.research.Board.PinnedQuest?.questID == ChalkboardTutorial.QuestID ? 1 : 0)
-            + (lesson.research.Board.pinnedInformation.Exists(n => n.questID == ChalkboardTutorial.QuestID && n.itemID == "tutorial/ports") ? 1 : 0);
+        if (context == Context.Pin) return (lesson.research.Board.PinnedQuest?.questID == lesson.ActiveQuestID ? 1 : 0)
+            + (lesson.research.Board.pinnedInformation.Exists(n => n.questID == ChalkboardTutorial.RawQuestID && n.itemID == "tutorial/ports") ? 1 : 0);
         if (context == Context.Build)
         {
             unchecked

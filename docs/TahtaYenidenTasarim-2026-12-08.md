@@ -57,3 +57,19 @@ Kitap sayfaları dünya içi uGUI bloklarıdır (`BookPageBlockSurface`; bloklar
 **Kapsam dışı (v1):** Kitapta kablo çekme (yuvaya bırakmak bağlantı sayılır); tamamlanma durumu kayda yazılmaz (numune defterdeyse sayfa çözülmüş görünür).
 
 **Kararlar:** N-34 şaşırtmaca kartı sayfada olacak (2026-12-08). Açık: tutorial metni/seslendirme değişikliği ("kartı deftere sürükle" → "yuvaya koy") Faz 3'e mi Faz 5'e mi (öneri: Faz 5).
+
+## Faz 5 tasarımı: tutorial kademeleri (2026-12-08 kararları)
+
+Kararlar: Hedef 2'yi analiz makinesi basar; Kademe 3 tutorial sonrası sıralı bulmacalardır (5b); değişen/yeni replikler şimdilik yalnız altyazı (Excel), seslendirme listesi sonra.
+
+**5a — yönlendirmeli tutorial (bitti 2026-12-08, tam akış geçti) (sahne event zinciri korunur, Kademe 1 "kartlar toplandı → Hedefler'e bakıldı" aralığına girer):**
+
+1. Masa kitabı: Hedef 1 "Ham İz" (Atım Kaynağı → Ölçer, ham iz 0,18 / tam / geniş), BAĞLANTI SIRASI, yalnız iki atım aygıtı (karışım aygıtları kitabın normal sayfalarında kalır).
+2. Kartlar toplanınca kitap serbest; tahta açılır. Hedef 1 + bağlantı notu panoya, Kaynak→Ölçer, monitör tutunca kart basılır, kart deftere.
+3. Makine ikinci kâğıdı basar: Hedef 2 "İlk İz" (dar iz). Oyuncu onu deftere alır (yeni `target2` konuşması).
+4. Defterin Hedefler sayfası (mevcut `notebook_look`): numune kütüphanede. Tahtadan çıkınca fener dersi, kütüphane, yarım deney (Faz 3).
+5. Tahtaya dönüş (Kademe 2): Hedef 2 panoya, Kaynak→Ölçer bağı silinir, N-12 araya girer; monitörde parça incelemesi; kart deftere; sonrası (kapı, düşman, Turing, vana, şalter) aynı.
+
+Kod: `ChalkboardTutorial` aşama bilgisi (`ActiveQuestID`: Hedef 2 defterde değilse Hedef 1), `SignalExperiment.Print` (makineden hedef kâğıdı), koşul bağlamları `TargetTwo` ve `NotebookLook` (enum sonuna), `TutorialSceneSetup` (adım 2'de tahta izinli, board/pin/build/store konuşmaları adım 2'den), `ValidateRules` (2 parça / 0 numune serbest).
+
+**5b — tutorial sonrası sıralı bulmacalar:** havuz yerine ilk üç bulmaca sırayla: seri iki numune → dağıtıcı + birleştirici → iki bitirici; sonra rastgele havuz.

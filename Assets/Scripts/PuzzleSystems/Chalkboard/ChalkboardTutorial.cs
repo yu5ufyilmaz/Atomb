@@ -7,6 +7,9 @@ using UnityEngine;
 public sealed partial class ChalkboardTutorial : MonoBehaviour
 {
     public const string QuestID = "tutorial-first-trace";
+    // Kademe 1: numunesiz ham iz (Başlatıcı → Bitirici). Tutunca analiz makinesi Hedef 2'yi (QuestID) basar.
+    public const string RawQuestID = "tutorial-raw-trace";
+    public static readonly string[] LessonDevices = { SignalTrial.Source, SignalTrial.Meter };
     // Numune N-12 kütüphanedeki bu kitapta; sahne kurulumu ve kontroller kitabı bu adla bulur.
     public const string SampleBookTitle = "Kısa ve Uzun Tepkiler";
     public ResearchPuzzleTrial research;
@@ -25,7 +28,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     public SignalCondition doorLocked, valvePracticed, breakerRestored;
     private bool sawBreakerTrip;
     private bool valveUsed;
-    private string lessonFingerprint;
+    private string lessonFingerprint, rawFingerprint;
     private string preparedSessionID;
     private SignalExperiment experiment;
 
@@ -50,20 +53,42 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         return puzzle;
     }
 
-    public static List<BookWorkspacePage> CreatePages(PuzzleDefinition puzzle)
+    public static PuzzleDefinition CreateRawPuzzle()
+    {
+        var puzzle = new PuzzleDefinition { id = RawQuestID, title = "Ham İz / Tahta Alıştırması",
+            description = "Atım Kaynağı → Ölçer. İki parçayı bağla; kaynağın ham izi ölçere ulaşsın." };
+        puzzle.rules.minParts = puzzle.rules.maxParts = 2;
+        puzzle.rules.minSamples = puzzle.rules.maxSamples = 0;
+        puzzle.rules.traceCount = 1;
+        foreach (var rule in puzzle.rules.parts)
+        {
+            rule.allowed = Array.IndexOf(LessonDevices, rule.itemID) >= 0;
+            rule.minimum = rule.maximum = rule.allowed ? 1 : 0;
+        }
+        foreach (string id in LessonDevices) puzzle.solution.parts.Add(new SynthesisPartData { itemID = id });
+        puzzle.solution.bonds.Add(new SynthesisBondData { fromIndex = 0, toIndex = 1, directed = true });
+        puzzle.target.Add(new SignalTrial.Pulse { time = .18f, height = 1, width = .045f });
+        return puzzle;
+    }
+
+    // Hedef 2 kâğıdı kitapta değildir; Kademe 1 bitince analiz makinesi basar.
+    public static NotebookBlockData TargetTwoNote(PuzzleDefinition puzzle) => new NotebookBlockData { blockType = NotebookBlockType.Quest,
+        questID = QuestID, title = puzzle.title, description = puzzle.description, itemID = puzzle.TargetVisual };
+
+    // Masa kitabı Kademe 1'i taşır: ham iz hedefi, bağlantı notu ve iki atım aygıtı (PrepareLesson ekler).
+    public static List<BookWorkspacePage> CreatePages(PuzzleDefinition raw)
     {
         var pages = new List<BookWorkspacePage> {
             new BookWorkspacePage { pageIndex = 0, title = "TAHTA ALIŞTIRMASI",
-                explanation = "Önce HEDEF ve BAĞLANTI SIRASI notlarını deftere sürükle. Yan sayfadaki dört aygıt kartını da al. Tab defteri açar/kapatır.",
+                explanation = "Önce HEDEF ve BAĞLANTI SIRASI notlarını deftere sürükle. Yan sayfadaki iki aygıt kartını da al. Tab defteri açar/kapatır.",
                 blocks = new List<NotebookBlockData> {
-                    new NotebookBlockData { blockType = NotebookBlockType.Quest, questID = QuestID,
-                        title = puzzle.title, description = puzzle.description, itemID = puzzle.TargetVisual },
-                    new NotebookBlockData { blockType = NotebookBlockType.RuleClue, questID = QuestID, itemID = "tutorial/ports",
-                        title = "BAĞLANTI SIRASI", description = "Atım Kaynağı → Numune N-12 → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur." }
+                    new NotebookBlockData { blockType = NotebookBlockType.Quest, questID = RawQuestID,
+                        title = raw.title, description = raw.description, itemID = raw.TargetVisual },
+                    new NotebookBlockData { blockType = NotebookBlockType.RuleClue, questID = RawQuestID, itemID = "tutorial/ports",
+                        title = "BAĞLANTI SIRASI", description = "Atım Kaynağı → Ölçer. Ok çıkış, halka giriştir. Ölçerin bir girişini kullanman yeterli. Tahtada hedefi ve bu ipucunu panoya tak; parçaları tahtanın ortasına kur." }
                 } },
-            // Dört aygıt kartı (DeskParts) PrepareLesson'da masa kitabının kendi sayfalarından buraya taşınır.
             new BookWorkspacePage { pageIndex = 1, title = "AYGITLARI TOPLA",
-                explanation = "Dört aygıtı da deftere sürükle: atım ve karışım deneylerinin kaynak ve ölçerleri. Numune N-12 bu kitapta değil; yerini defterin Hedefler sayfası söyler.",
+                explanation = "İki aygıtı da deftere sürükle: atım deneyinin kaynağı ve ölçeri.",
                 blocks = new List<NotebookBlockData>() }
         };
         return pages;
@@ -119,11 +144,10 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
 
     public static bool HasCollectedCards(NotebookUI notebook)
     {
-        if (notebook == null || !notebook.EnsureCollectedQuests().Exists(n => n.questID == QuestID)) return false;
+        if (notebook == null || !notebook.EnsureCollectedQuests().Exists(n => n.questID == RawQuestID)) return false;
         var notes = NotebookNotes(notebook);
-        return notes.Exists(n => n.blockType == NotebookBlockType.RuleClue && n.questID == QuestID && n.itemID == "tutorial/ports")
-            && PuzzleBookDistribution.DeskParts
-                .All(id => notes.Exists(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id));
+        return notes.Exists(n => n.blockType == NotebookBlockType.RuleClue && n.questID == RawQuestID && n.itemID == "tutorial/ports")
+            && LessonDevices.All(id => notes.Exists(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id));
     }
 
     // Eğitimsiz oyunda dört aygıt kartı oturum başında deftere konur. Kart itemID ile aranır; devam edilen oturumda ikinci kopya eklenmez.
@@ -178,20 +202,19 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     {
         if (research?.Content == null || preparedSessionID == research.SessionID) return;
         preparedSessionID = research.SessionID;
-        targetSeenFor = 0; flashlightStarted = false; familiesTold = false;
+        targetSeenFor = 0; flashlightStarted = false;
         sawBreakerTrip = valveUsed = false;
-        var puzzle = CreatePuzzle();
-        lessonFingerprint = puzzle.Fingerprint();
+        var raw = CreateRawPuzzle(); var puzzle = CreatePuzzle();
+        rawFingerprint = raw.Fingerprint(); lessonFingerprint = puzzle.Fingerprint();
         // AddTutorial gibi: ders oturumda zaten varsa (kayıttan dönüş) sayfalar ikinci kez eklenmez.
-        if (!research.Puzzles.Any(p => p.id == QuestID))
+        if (!research.Puzzles.Any(p => p.id == RawQuestID))
         {
-            var pages = CreatePages(puzzle);
-            // Ders yalnız atım kaynağı ve ölçeri kullanır; karışım aygıtları da burada toplanır ki sonraki bulmacalarda aranmasın.
-            // Dört kart alt alta sığmıyor (karışım çizimi rol satırına biniyor); 2x2 ızgara: üstte atım, altta karışım.
-            for (int i = 0; i < PuzzleBookDistribution.DeskParts.Length; i++)
+            var pages = CreatePages(raw);
+            // Ders yalnız atım kaynağı ve ölçeri ister; karışım aygıtları masa kitabının kendi sayfalarında kalır.
+            for (int i = 0; i < LessonDevices.Length; i++)
             {
-                var card = TakeCard(lessonBook, PuzzleBookDistribution.DeskParts[i]);
-                card.bookRegion = new Rect(i % 2 == 0 ? .09f : .51f, i < 2 ? .49f : .11f, .4f, .36f);
+                var card = TakeCard(lessonBook, LessonDevices[i]);
+                card.bookRegion = new Rect(.09f, i == 0 ? .49f : .11f, .82f, .36f);
                 pages[1].blocks.Add(card);
             }
             // Arşivin kendi N-12 kartı yerinde kalır (kaynakçası onu gösterir); dersin kartı ayrı bir kopyadır.
@@ -207,7 +230,9 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
                 deskPages.Remove(last);
             }
             lessonBook.totalPages = Mathf.Max(2, (deskPages.Count + 1) / 2 * 2);
-            research.AddTutorial(puzzle, lessonBook, pages);
+            research.AddTutorial(raw, lessonBook, pages);
+            research.AddTutorial(puzzle, lessonBook, new List<BookWorkspacePage>()); // Hedef 2: sayfası yok, makine basar
+            research.SelectPuzzle(RawQuestID);
             research.InsertPages(sampleBook, CreateSamplePages(sample));
         }
         // Kurulum bütün kitapların ışığını söndürür; ders adımı bu kitabı yanıp söndürebilsin.
@@ -216,16 +241,27 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             if (dialogue.followConditions) dialogue.ResetDialogue();
     }
 
-    internal bool HasPinnedCards => research.Board.PinnedQuest?.questID == QuestID
-        && research.Board.pinnedInformation.Exists(n => n.questID == QuestID && n.itemID == "tutorial/ports");
+    // Kademe: Hedef 2 defterde değilse ders Kademe 1'dedir (ham iz); bütün tahta koşulları etkin hedefe bakar.
+    internal bool TargetTwoCollected => NotebookUI.Instance != null && NotebookUI.Instance.EnsureCollectedQuests().Exists(n => n.questID == QuestID);
+    internal string ActiveQuestID => TargetTwoCollected ? QuestID : RawQuestID;
+    private string ActiveFingerprint => TargetTwoCollected ? lessonFingerprint : rawFingerprint;
+    internal bool RawDone => StoredReading(RawQuestID, null);
+    // Kademe 1 bitti ve makine Hedef 2'yi bastı; kâğıt henüz deftere alınmadı.
+    internal bool TargetTwoPending => RawDone && !TargetTwoCollected;
+    internal bool BoardWanted => !TargetTwoCollected || sampleStep.HasTriggered;
+
+    internal bool HasPinnedCards => research.Board.PinnedQuest?.questID == ActiveQuestID
+        && (TargetTwoCollected || research.Board.pinnedInformation.Exists(n => n.questID == RawQuestID && n.itemID == "tutorial/ports"));
 
     internal bool HasCorrectReading => experiment.LastReading.MeetsTarget
         && experiment.LastReading.sessionID == research.SessionID
-        && experiment.LastReading.puzzleFingerprint == lessonFingerprint;
+        && experiment.LastReading.puzzleFingerprint == ActiveFingerprint;
 
-    internal bool HasStoredReading => NotebookUI.Instance != null && NotebookUI.Instance.workspacePages
+    internal bool HasStoredReading => StoredReading(ActiveQuestID, experiment.LastReading.Code);
+
+    private bool StoredReading(string questID, string code) => NotebookUI.Instance != null && NotebookUI.Instance.workspacePages
         .Where(p => p?.blocks != null).SelectMany(p => p.blocks).Any(n => n != null && SignalExperiment.IsMeasurementNote(n)
-            && n.questID == QuestID && n.measurementSessionID == research.SessionID && n.measurementCode == experiment.LastReading.Code);
+            && n.questID == questID && n.measurementSessionID == research.SessionID && (code == null || n.measurementCode == code));
 
     private void Update()
     {
@@ -248,13 +284,18 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         }
         if (collectedStep.HasTriggered && !notebookStep.HasTriggered)
         {
-            // Hedefler sayfası ders hedefini kesintisiz ~2 sn göstermeli; kitabın yanındaki defter de Tab defteri de sayılır.
+            // Kademe 1: tahtada ham iz. Kart deftere geçince makine Hedef 2'yi basar (kâğıt yuvada değilse yeniden).
+            if (!TargetTwoCollected && HasCorrectReading && GameManager.Instance.activeInteraction == null) EnsureStoredReading();
+            var card = experiment.OutputCard;
+            if (TargetTwoPending && research.Board.isMachineActive && (card == null || !card.gameObject.activeSelf || card.Data?.questID != QuestID))
+                experiment.Print(TargetTwoNote(CreatePuzzle()));
+            // Hedef 2 defterdeyse Hedefler sayfası onu kesintisiz ~2 sn göstermeli; kitabın yanındaki defter de Tab defteri de sayılır.
             var workspace = NotebookWorkspaceController.Instance;
-            targetSeenFor = workspace != null && workspace.ShowsTarget(QuestID) ? targetSeenFor + Time.unscaledDeltaTime : 0;
+            targetSeenFor = TargetTwoCollected && workspace != null && workspace.ShowsTarget(QuestID) ? targetSeenFor + Time.unscaledDeltaTime : 0;
             if (targetSeenFor >= TargetLookSeconds) notebookLooked.ReceiveSignal();
         }
-        // Kartlar toplansa da kitap Hedefler sayfasına bakılana kadar bırakılmaz: defter kitapta katlanıp kitap kapanırsa sayfa hiç görünmüyor, ders takılıyordu.
-        if (collectedStep.HasTriggered) lessonBook.ExitLocked = !notebookStep.HasTriggered;
+        // Kartlar toplanınca masa kitabı serbest: Kademe 1 tahtada sürer.
+        if (collectedStep.HasTriggered) lessonBook.ExitLocked = false;
         // Kitaptan çıkılıp Tab defteri de kapanınca kamera raf levhasına döner.
         if (notebookStep.HasTriggered && !flashlightStarted && GameManager.Instance.activeInteraction == null
             && !(NotebookWorkspaceController.Instance?.IsStandaloneOpen ?? false))
@@ -296,8 +337,8 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             title = "ÖLÇÜM / " + experiment.LastReading.Code.Replace("_", " "),
             measurementCode = experiment.LastReading.Code,
             measurementSessionID = research.SessionID,
-            puzzleFingerprint = lessonFingerprint,
-            questID = QuestID,
+            puzzleFingerprint = ActiveFingerprint,
+            questID = ActiveQuestID,
             description = "Ölçümler'e al; Turing okuyucusuna bırak. Turing: 6."
         });
     }

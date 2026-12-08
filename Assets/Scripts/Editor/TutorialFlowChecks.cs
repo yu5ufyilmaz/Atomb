@@ -101,9 +101,12 @@ public static class TutorialFlowChecks
     {
         var type = Type.GetType("ChalkboardTutorial, Assembly-CSharp");
         Require(type != null, "Gerçek tahta başlangıç dersi yok.");
-        var puzzle = (PuzzleDefinition)type.GetMethod("CreatePuzzle").Invoke(null, null);
-        Require(PuzzleSimulation.Validate(puzzle) == null && puzzle.solution.parts.Count == 3,
-            "Başlangıç deneyinin üç parçalı çözümü hedefi üretmiyor.");
+        // 8 Dec: Kademe 1 masa kitabında ham iz (2 parça, numunesiz); Hedef 2 (3 parça) makineden basılır.
+        var stageTwo = (PuzzleDefinition)type.GetMethod("CreatePuzzle").Invoke(null, null);
+        Require(PuzzleSimulation.Validate(stageTwo) == null && stageTwo.solution.parts.Count == 3, "Hedef 2'nin üç parçalı çözümü hedefi üretmiyor.");
+        var puzzle = (PuzzleDefinition)type.GetMethod("CreateRawPuzzle").Invoke(null, null);
+        Require(PuzzleSimulation.Validate(puzzle) == null && puzzle.solution.parts.Count == 2 && puzzle.rules.minSamples == 0,
+            "Kademe 1'in iki parçalı ham iz çözümü hedefi üretmiyor: " + PuzzleSimulation.Validate(puzzle));
         var host = new GameObject("Lesson collection regression");
         var previous = NotebookUI.Instance;
         try
@@ -118,11 +121,8 @@ public static class TutorialFlowChecks
             Require(!(bool)collected.Invoke(null, new object[] { notebook }), "İpucu toplanmadan ders geçildi.");
             notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.RuleClue,
                 questID = puzzle.id, itemID = "tutorial/ports" });
-            // 28 Nov: the lesson page also carries the mixture source and meter; all four device cards are required.
-            Require(!(bool)collected.Invoke(null, new object[] { notebook }), "Karışım aygıtları toplanmadan ders geçildi.");
-            foreach (string id in PuzzleBookDistribution.DeskParts.Except(puzzle.solution.parts.Select(p => p.itemID)))
-                notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = id });
-            Require((bool)collected.Invoke(null, new object[] { notebook }), "Gerçek hedef, ipucu ve dört aygıt toplandığında ders tamamlanmadı.");
+            // 8 Dec: ders yalnız iki atım aygıtını ister; karışım aygıtları masa kitabının kendi sayfalarında kalır.
+            Require((bool)collected.Invoke(null, new object[] { notebook }), "Hedef 1, ipucu ve iki atım aygıtı toplandığında ders tamamlanmadı.");
         }
         finally { Object.DestroyImmediate(host); NotebookUI.Instance = previous; }
     }

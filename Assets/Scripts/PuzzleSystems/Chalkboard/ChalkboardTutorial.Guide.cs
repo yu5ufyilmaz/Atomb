@@ -7,7 +7,6 @@ public sealed partial class ChalkboardTutorial
     private const string ToBoard = "TAHTAYA SÜRÜKLE";
     public const string FamiliesSubtitleID = "megaphone_device_families_0", WrongFamilySubtitleID = "megaphone_wrong_family_0";
     private float nextGuidePoll;
-    private bool familiesTold;
     private DraggableFormula warnedPart;
 
     private void UpdateGuide()
@@ -16,7 +15,13 @@ public sealed partial class ChalkboardTutorial
         if (workspace == null) return;
         var interaction = GameManager.Instance.activeInteraction;
         // Hedefler adımı önce: kitap bu adımda da kilitli, GuideBook ise kart kalmayınca rehberi siler.
-        if (collectedStep.HasTriggered && !notebookStep.HasTriggered) workspace.GuideTargets(QuestID);
+        if (collectedStep.HasTriggered && !notebookStep.HasTriggered)
+        {
+            // Kademe 1 tahtada; Hedef 2 defterdeyse Hedefler sayfası (numunenin yeri) gösterilir.
+            if (TargetTwoCollected) workspace.GuideTargets(QuestID);
+            else if (research.Board.isMachineActive) GuideBoard(workspace);
+            else workspace.ClearGuide();
+        }
         else if (lessonBook.ExitLocked && ReferenceEquals(interaction, lessonBook)) workspace.GuideBook(lessonBook);
         else if (flashlightStep.HasTriggered && !sampleStep.HasTriggered && ReferenceEquals(interaction, sampleBook)) workspace.GuideBook(sampleBook);
         else if (sampleStep.HasTriggered && !boardStep.HasTriggered && research.Board.isMachineActive) GuideBoard(workspace);
@@ -28,15 +33,16 @@ public sealed partial class ChalkboardTutorial
     {
         var board = research.Board;
         var documents = board.EnsureDocuments();
-        if (board.PinnedQuest?.questID != QuestID)
-            workspace.GuideNote(n => n.blockType == NotebookBlockType.Quest && n.questID == QuestID, "Hedefler",
+        string quest = ActiveQuestID;
+        if (board.PinnedQuest?.questID != quest)
+            workspace.GuideNote(n => n.blockType == NotebookBlockType.Quest && n.questID == quest, "Hedefler",
                 NotebookWorkspaceController.ScreenPoint(documents.TargetSlot), ToBoard);
         else if (!HasPinnedCards)
             workspace.GuideNote(n => n.itemID == "tutorial/ports", "Bilgiler", BoardPoint(.5f, .6f), ToBoard);
         else if (!HasCorrectReading)
             GuideCircuit(workspace);
-        else if (!HasStoredReading)
-            workspace.GuideCardToNotebook(experiment.OutputCard);
+        else if (!HasStoredReading || TargetTwoPending)
+            workspace.GuideCardToNotebook(experiment.OutputCard); // ölçüm kartı, Kademe 1 sonunda makinenin bastığı Hedef 2
         else workspace.ClearGuide();
     }
 
@@ -44,7 +50,7 @@ public sealed partial class ChalkboardTutorial
     // Parçalar'dan; zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
     private void GuideCircuit(NotebookWorkspaceController workspace)
     {
-        string[] chain = { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter };
+        string[] chain = TargetTwoCollected ? new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter } : LessonDevices;
         var parts = research.Board.boardTransform.GetComponentsInChildren<DraggableFormula>();
         var wrong = parts.FirstOrDefault(p => p.formulaData != null && System.Array.IndexOf(chain, p.formulaData.itemID) < 0);
         if (wrong != null)
@@ -59,19 +65,15 @@ public sealed partial class ChalkboardTutorial
             Mark(workspace, wrong.transform.position, "YANLIŞ TÜR: SAĞ TIKLA KALDIR");
             return;
         }
-        if (!familiesTold && parts.Any(p => p.formulaData?.itemID == SignalTrial.Narrow))
-        {
-            familiesTold = true;
-            GlobalSubtitleManager.Instance?.Show(FamiliesSubtitleID, required: true);
-        }
-        foreach (int i in new[] { 1, 0, 2 })
+        // Numune önce iner (bulmacanın istediği numune Hedefler sayfasında yazar), sonra başlatıcı ve sonlandırıcı.
+        foreach (int i in Enumerable.Range(0, chain.Length).OrderBy(i => chain[i] == SignalTrial.Narrow ? 0 : 1))
         {
             string id = chain[i];
             if (parts.Any(p => p.formulaData?.itemID == id)) continue;
             // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
-            Vector3 slot = BoardPoint(.62f - i * .17f, .62f);
+            Vector3 slot = BoardPoint(.62f - i * .34f / (chain.Length - 1), .62f);
             System.Predicate<NotebookBlockData> card = n => n.blockType == NotebookBlockType.PartClue && n.itemID == id;
-            if (i != 1) workspace.GuideNote(card, "Parçalar", slot, i == 0 ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE");
+            if (id != SignalTrial.Narrow) workspace.GuideNote(card, "Parçalar", slot, id == SignalTrial.Source ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE");
             else if (workspace.ShowsTarget(QuestID)) workspace.GuideNote(card, "Hedefler", slot, ToBoard); // GEREKENLER çipi
             else workspace.GuideTargets(QuestID);
             return;
@@ -85,6 +87,10 @@ public sealed partial class ChalkboardTutorial
             if (firsts.Any(a => a.GetOwnNodes().Any(n => n.connectedNode != null && seconds.Contains(n.connectedNode.parentFormula)))) continue;
             FormulaNode output = firsts.Select(p => FreePort(p, true)).FirstOrDefault(n => n != null);
             FormulaNode input = seconds.Select(p => FreePort(p, false)).FirstOrDefault(n => n != null);
+            // Kademe 2: Kademe 1'in Kaynak → Ölçer bağı numunenin yerini tutuyor; önce o bağ silinir.
+            var stale = output == null ? firsts.SelectMany(p => p.GetOwnNodes()).FirstOrDefault(n => n.connectedNode != null
+                && n.GetComponent<SignalPort>()?.output == true && !seconds.Contains(n.connectedNode.parentFormula)) : null;
+            if (stale != null) { Mark(workspace, stale.transform.position, "BAĞI SAĞ TIKLA SİL"); return; }
             if (output == null || input == null) { workspace.ClearGuide(); return; }
             workspace.GuideMark(NotebookWorkspaceController.ScreenPoint(output.transform.position),
                 NotebookWorkspaceController.ScreenPoint(input.transform.position), "ÇIKIŞI GİRİŞE BAĞLA", true);

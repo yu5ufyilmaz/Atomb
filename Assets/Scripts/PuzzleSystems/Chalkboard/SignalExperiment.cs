@@ -240,7 +240,14 @@ public sealed class SignalExperiment : MonoBehaviour
         Debug.Log($"SIGNAL TRIAL MEASUREMENT: main={LastReading.main:F2}, echo={LastReading.echo:F2}, code={(LastReading.Measurable ? LastReading.Code : LastReading.problem)}");
     }
 
-    private void ShowOutput(Reading result)
+    // Makine ölçüm dışında da kâğıt basabilir (eğitimde Kademe 1'den sonra Hedef 2).
+    public void Print(NotebookBlockData note)
+    {
+        NewCard(note.Clone());
+        printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap);
+    }
+
+    private void NewCard(NotebookBlockData data)
     {
         // Replace the source card so previously collected output notes remain immutable snapshots.
         var parent = output.transform.parent;
@@ -249,18 +256,23 @@ public sealed class SignalExperiment : MonoBehaviour
         var card = new GameObject("Ölçüm Kağıdı", typeof(RectTransform), typeof(CanvasGroup), typeof(NotebookDraggableBlock));
         card.transform.SetParent(parent, false);
         output = card.GetComponent<NotebookDraggableBlock>();
-        output.Initialize(new NotebookBlockData { blockType = NotebookBlockType.RuleClue,
+        output.Initialize(data, true);
+        ((RectTransform)output.transform).sizeDelta = ((RectTransform)parent).sizeDelta;
+        printStarted = -1;
+    }
+
+    private void ShowOutput(Reading result)
+    {
+        NewCard(new NotebookBlockData { blockType = NotebookBlockType.RuleClue,
             itemID = result.kind == PuzzleKind.ColorMixture && result.mixture != null ? result.mixture.Encode(false) : SignalTrial.Encode(result.pulses),
             title = result.Measurable ? "ÖLÇÜM / " + result.Code.Replace("_", " ") : "ÖLÇÜM KAĞIDI",
             measurementCode = result.Measurable ? result.Code : null,
             measurementSessionID = result.sessionID, puzzleFingerprint = result.puzzleFingerprint,
             questID = trial?.Puzzles.FirstOrDefault(p => p.Fingerprint() == result.puzzleFingerprint)?.id ?? CurrentQuestID,
-            description = result.Measurable ? "Ölçümler'e al; Turing okuyucusuna bırak. Turing: 6." : result.problem }, true);
-        ((RectTransform)output.transform).sizeDelta = ((RectTransform)parent).sizeDelta;
+            description = result.Measurable ? "Ölçümler'e al; Turing okuyucusuna bırak. Turing: 6." : result.problem });
         output.enabled = result.Measurable;
         // Yazıcı yalnız hedefi tutan ölçümü basar; diğer ölçümler kodlarıyla Turing'de sınanabilir ama kart çıkmaz.
         output.gameObject.SetActive(result.MeetsTarget);
-        printStarted = -1;
     }
 
     public bool TryGetMeasurementCode(NotebookBlockData note, out string code)

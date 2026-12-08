@@ -112,39 +112,119 @@ public static class TutorialPlayChecks
         workspace.ToggleNotebook();
         Require(Field<bool>(workspace, "notebookExpanded"), "Kilitli kitapta defter, kartların tek bırakma alanı kapatılabiliyor.");
         ResearchTrialBookChecks.CheckReadability();
-        // 28 Nov: the lesson page carries all four device cards (pulse and mixture source/meter).
-        foreach (string id in PuzzleBookDistribution.DeskParts)
+        // 8 Dec: Kademe 1 — ders sayfası yalnız iki atım aygıtını taşır; karışım aygıtları masa kitabının kendi sayfalarında kalır.
+        foreach (string id in ChalkboardTutorial.LessonDevices)
             Require(lesson.lessonBook.synthesisPages[1].blocks.Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Ders sayfasında aygıt kartı yok: " + id);
-        Capture("1-lesson-book-four-devices"); yield return null; yield return null;
+        Require(!lesson.lessonBook.synthesisPages[1].blocks.Any(n => n.itemID == ColorMixtureLibrary.Source || n.itemID == ColorMixtureLibrary.Meter), "Karışım aygıtları ders sayfasında.");
+        Capture("1-lesson-book-two-devices"); yield return null; yield return null;
         ResearchTrialBookChecks.CollectVisible();
         yield return WaitFor(() => lesson.collectedStep.HasTriggered, "Gerçek kartların toplanması");
-        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "Hedef, bağlantı ve dört aygıt kartı arşivlenmedi.");
-        // 2 Dec: kartlar toplansa da kitap Hedefler sayfasına bakılana kadar kilitli; defter katlanıp kitap bırakılınca ders takılıyordu.
+        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "Hedef 1, bağlantı ve iki aygıt kartı arşivlenmedi.");
+        Require(!NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 makine basmadan defterde.");
         yield return null;
-        Require(lesson.lessonBook.ExitLocked, "Hedefler sayfasına bakılmadan kitaptan çıkılabiliyor.");
-        workspace.ToggleNotebook();
-        Require(Field<bool>(workspace, "notebookExpanded"), "Hedefler adımında defter kitapta katlanabiliyor.");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (target, ports and four device cards)");
+        Require(!lesson.lessonBook.ExitLocked, "Kartlar toplanınca masa kitabı serbest kalmadı.");
+        lesson.lessonBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (raw target, ports and two pulse devices)");
 
-        // 28 Nov: before the library the notebook's Targets page must be looked at for ~2 s.
-        var sampleBook = lesson.sampleBook; var subtitles = GlobalSubtitleManager.Instance;
-        Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases();
-        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null && Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ", "Hedefler sekmesi rehberi");
-        yield return WaitFor(() => subtitles.CurrentID == "megaphone_notebook_look_0", "Defterin Hedefler sayfası altyazısı", 10);
-        yield return new WaitForSeconds(1.2f);
-        Capture("2-notebook-look-guide"); yield return null;
-        Require(!lesson.notebookStep.HasTriggered && !lesson.flashlightStep.HasTriggered, "Hedefler sayfasına bakılmadan defter adımı geçti.");
+        // Kademe 1: tahtada ham iz (Başlatıcı → Bitirici). Tutunca makine Hedef 2'yi basar.
+        var subtitles = GlobalSubtitleManager.Instance;
+        var chalkboard = Object.FindFirstObjectByType<InteractableChalkboard>();
+        RequireAllowed(chalkboard.gameObject);
+        var docs = board.EnsureDocuments(); var handle = Field<RectTransform>(docs, "targetArea"); Vector2 handlePoint = default;
+        IEnumerator EnterBoard()
+        {
+            chalkboard.Interact(); yield return WaitFor(() => board.isMachineActive && workspace.IsActive, "Tahtaya giriş"); yield return null;
+            // Machine mode opens before the Cinemachine blend has necessarily settled.
+            yield return WaitFor(() =>
+            {
+                var point = Camera.main.WorldToScreenPoint(handle.position);
+                return point.z > 0 && point.x > 0 && point.x < Screen.width && point.y > 0 && point.y < Screen.height
+                    && !Camera.main.GetComponent<Cinemachine.CinemachineBrain>().IsBlending;
+            }, "Tahta kamera geçişi");
+            handlePoint = Camera.main.WorldToScreenPoint(handle.position);
+            Require(handlePoint.x > 0 && handlePoint.x < Screen.width && handlePoint.y > 0 && handlePoint.y < Screen.height, "Pano tutamağı kamerada görünmüyor.");
+        }
+        NotebookDraggableBlock ArchiveNote(System.Func<NotebookBlockData, bool> match) => Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
+            .First(n => !n.IsSource && n.isActiveAndEnabled && match(n.Data));
+        var placed = new Dictionary<string, DraggableFormula>();
+        // Parça rehberin gösterdiği yuvaya iner: numune Hedefler sayfasındaki çipten, aygıtlar Parçalar'dan.
+        IEnumerator Place(string id, int slot, int count)
+        {
+            bool sample = id == SignalTrial.Narrow;
+            if (sample)
+            {
+                // Defter Hedef 2'de açık kaldıysa (Kademe 1 sonu) rehber sekme adımını atlayıp doğrudan çipi gösterir.
+                yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ"
+                    || Field<string>(workspace, "ghostLabel") == "TAHTAYA SÜRÜKLE" && Field<NotebookDraggableBlock>(workspace, "ghostCard")?.Data.itemID == id,
+                    "Numune için Hedefler rehberi", 5);
+                workspace.ShowCollectedTargets();
+            }
+            else Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id);
+            Canvas.ForceUpdateCanvases();
+            string label = sample ? "TAHTAYA SÜRÜKLE" : id == SignalTrial.Source ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE";
+            yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == label && Field<NotebookDraggableBlock>(workspace, "ghostCard")?.Data.itemID == id,
+                "Parça rehberi: " + label, 5);
+            var note = Field<NotebookDraggableBlock>(workspace, "ghostCard");
+            Require(!sample || note.transform.IsChildOf(Field<RectTransform>(workspace, "targetContent")), "Numune rehberi Hedefler sayfasındaki çipi göstermiyor.");
+            Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.62f - slot * .34f / (count - 1), .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
+            Vector2 pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
+            var before = new HashSet<DraggableFormula>(board.boardTransform.GetComponentsInChildren<DraggableFormula>());
+            DropAwayFromNotebook(workspace, note, pointer);
+            placed[id] = board.boardTransform.GetComponentsInChildren<DraggableFormula>().Single(p => !before.Contains(p));
+            Require(Vector2.Distance(board.boardTransform.InverseTransformPoint(placed[id].transform.position), local) < .05f, "Parça rehber yuvasına inmedi: " + id);
+        }
+        void Connect(DraggableFormula from, DraggableFormula to)
+        {
+            var output = from.GetOwnNodes().First(n => n.gameObject.activeSelf && !n.isOccupied && n.GetComponent<SignalPort>().output);
+            var input = to.GetOwnNodes().First(n => n.gameObject.activeSelf && !n.isOccupied && !n.GetComponent<SignalPort>().output);
+            output.ConnectTo(input); Require(output.connectedNode == input, "Gerçek yönlü portlar bağlanamadı.");
+        }
+        void CollectToNotebook(NotebookDraggableBlock card, string what)
+        {
+            workspace.GoToPage(NotebookUI.Instance.workspacePages.Count); Canvas.ForceUpdateCanvases();
+            var page = Field<RectTransform>(workspace, "page");
+            Require(workspace.TryDropBlock(card, RectTransformUtility.WorldToScreenPoint(null, page.position)), what + " deftere alınamadı.");
+        }
+        yield return EnterBoard();
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Tahtada Hedef 1 rehberi");
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
+        DropAwayFromNotebook(workspace, ArchiveNote(n => n.questID == ChalkboardTutorial.RawQuestID && n.blockType == NotebookBlockType.Quest), handlePoint);
+        workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
+        DropAwayFromNotebook(workspace, ArchiveNote(n => n.itemID == "tutorial/ports"), handlePoint);
+        yield return new WaitForSeconds(.35f);
+        yield return Place(SignalTrial.Source, 0, 2);
+        yield return Place(SignalTrial.Meter, 1, 2);
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghostLine") != null, "Kademe 1 bağ rehberi");
+        Connect(placed[SignalTrial.Source], placed[SignalTrial.Meter]);
+        yield return WaitFor(() => experiment.LastReading.MeetsTarget && experiment.OutputCard.gameObject.activeSelf, "Kademe 1 kartının basılması", 5);
+        yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Kademe 1 ölçüm kartı rehberi");
+        SignalTrialPlayChecks.CollectOutput();
+        yield return WaitFor(() => experiment.OutputCard.gameObject.activeSelf && experiment.OutputCard.Data.questID == ChalkboardTutorial.QuestID
+            && experiment.OutputCard.Data.blockType == NotebookBlockType.Quest, "Makinenin Hedef 2'yi basması", 5);
+        yield return WaitFor(() => subtitles.CurrentID == "megaphone_target2_0", "Hedef 2 konuşması", 10);
+        yield return new WaitForSecondsRealtime(1f);
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-target2-print.png"); yield return null;
+        Require(!lesson.notebookStep.HasTriggered, "Hedef 2 alınmadan Hedefler adımı geçti.");
+        yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Hedef 2 kâğıdı rehberi");
+        CollectToNotebook(experiment.OutputCard, "Hedef 2");
+        Require(NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 defterin Hedefler bölümüne geçmedi.");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: stage 1 raw trace on the board and the machine-printed target 2");
+
+        // Hedef 2 bırakılınca defter Hedefler sayfasında onu açar (numunenin yeri orada); ~2 sn görülünce adım geçer, sonra tahtadan çıkılır.
+        var sampleBook = lesson.sampleBook;
         float targetsShownAt = Time.realtimeSinceStartup;
+        Require(!lesson.notebookStep.HasTriggered && !lesson.flashlightStep.HasTriggered, "Hedef 2 bırakılır bırakılmaz Hedefler adımı geçti.");
+        yield return new WaitForSeconds(.6f);
+        Capture("2-notebook-target2"); yield return null;
         yield return WaitFor(() => lesson.notebookStep.HasTriggered, "Hedefler sayfasına bakma adımı", 6);
         float lookedFor = Time.realtimeSinceStartup - targetsShownAt;
         Require(lookedFor >= 1.8f, $"Hedefler adımı {lookedFor:F1} sn'de geçti; ~2 sn bakmak gerekiyordu.");
         Capture("3-notebook-targets-page"); yield return null;
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") == null, "Hedefler görülünce rehberin kalkması");
-        Require(game.activeInteraction == lesson.lessonBook && !lesson.flashlightStep.HasTriggered && !Field<bool>(lesson, "flashlightStarted"), "Fener dersi kitap açıkken başladı.");
+        Require(board.isMachineActive && !lesson.flashlightStep.HasTriggered && !Field<bool>(lesson, "flashlightStarted"), "Fener dersi tahta açıkken başladı.");
         Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(sampleBook.gameObject), "Numune kitabı fener dersinden önce açılabiliyor.");
-        yield return WaitFor(() => !lesson.lessonBook.ExitLocked, "Hedefler görülünce kitap kilidinin kalkması");
-        lesson.lessonBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
+        if (workspace.IsStandaloneOpen) workspace.ToggleNotebook();
+        chalkboard.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Tahtadan çıkış");
         Debug.Log($"TUTORIAL PLAY STAGE PASS: notebook Targets look ({lookedFor:F1}s)");
 
         // 28 Nov: the camera turns to the sample book's shelf sign and waits for the first flashlight charge.
@@ -168,7 +248,6 @@ public static class TutorialPlayChecks
         Debug.Log($"TUTORIAL PLAY STAGE PASS: Raf 4 sign focus, flashlight hint and first ChargeFlashlight press (energy {energyBefore:F0} -> {Field<float>(flashlight, "currentEnergy"):F0})");
 
         // 5 Nov: N-12 is in a library book; the board opens only once it is in the notebook.
-        var chalkboard = Object.FindFirstObjectByType<InteractableChalkboard>();
         Require(!ChalkboardTutorial.HasSampleCard(NotebookUI.Instance) && !lesson.sampleStep.HasTriggered, "Numune masa kitabından toplandı.");
         foreach (string id in PuzzleBookDistribution.DeskParts)
             Require(lesson.lessonBook.synthesisPages.SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Masa kitabında aygıt kartı yok veya iki kez var: " + id);
@@ -208,80 +287,24 @@ public static class TutorialPlayChecks
         sampleBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Numune kitabından çıkış");
         Debug.Log("TUTORIAL PLAY STAGE PASS: library sample book (" + sampleWhere + ", devices: " + deviceWhere + ")");
 
-        var interaction = Object.FindFirstObjectByType<InteractableChalkboard>();
-        RequireAllowed(interaction.gameObject);
-        interaction.Interact(); yield return WaitFor(() => board.isMachineActive && workspace.IsActive, "Tahtaya giriş"); yield return null;
-        var docs = board.EnsureDocuments();
-        var handle = Field<RectTransform>(docs, "targetArea");
-        // Machine mode opens before the Cinemachine blend has necessarily settled.
-        yield return WaitFor(() =>
-        {
-            var point = Camera.main.WorldToScreenPoint(handle.position);
-            return point.z > 0 && point.x > 0 && point.x < Screen.width && point.y > 0 && point.y < Screen.height
-                && !Camera.main.GetComponent<Cinemachine.CinemachineBrain>().IsBlending;
-        }, "Tahta kamera geçişi");
-        Vector2 handlePoint = Camera.main.WorldToScreenPoint(handle.position);
-        Require(handlePoint.x > 0 && handlePoint.x < Screen.width && handlePoint.y > 0 && handlePoint.y < Screen.height, "Pano tutamağı kamerada görünmüyor.");
-        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Tahtada hedef rehberi");
+        // Kademe 2: Hedef 2 panoya; Kademe 1'in Kaynak → Ölçer bağı silinir, N-12 araya girer.
+        RequireAllowed(chalkboard.gameObject);
+        yield return EnterBoard();
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Tahtada Hedef 2 rehberi");
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
-        var target = Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
-            .First(n => !n.IsSource && n.isActiveAndEnabled && n.Data.questID == ChalkboardTutorial.QuestID && n.Data.blockType == NotebookBlockType.Quest);
-        DropAwayFromNotebook(workspace, target, handlePoint);
-        workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
-        var clue = Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
-            .First(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == "tutorial/ports");
-        DropAwayFromNotebook(workspace, clue, handlePoint);
-        Require(docs.IsDocumentPanelOpen && !lesson.boardStep.HasTriggered, "Kart sabitlemek tahta dersini atladı.");
-        // Pano açık kalır: parçalar ortadaki boş alana bırakılır, kapatma adımı yok.
+        DropAwayFromNotebook(workspace, ArchiveNote(n => n.questID == ChalkboardTutorial.QuestID && n.blockType == NotebookBlockType.Quest), handlePoint);
+        Require(!lesson.boardStep.HasTriggered, "Hedef sabitlemek tahta dersini atladı.");
         yield return new WaitForSeconds(.35f);
-        // 2 Dec: önce numune Hedefler sayfasındaki GEREKENLER çipinden, sonra atım başlatıcısı ve sonlandırıcısı Parçalar'dan.
-        var parts = new DraggableFormula[3];
-        foreach (int i in new[] { 1, 0, 2 })
-        {
-            string id = new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter }[i];
-            if (i == 1)
-            {
-                yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ", "Numune için Hedefler sekmesi rehberi", 5);
-                workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
-            }
-            else Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id);
-            Canvas.ForceUpdateCanvases();
-            string label = i == 1 ? "TAHTAYA SÜRÜKLE" : i == 0 ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE";
-            yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == label && Field<NotebookDraggableBlock>(workspace, "ghostCard")?.Data.itemID == id,
-                "Parça rehberi: " + label, 5);
-            var note = Field<NotebookDraggableBlock>(workspace, "ghostCard");
-            if (i == 2) { yield return new WaitForSecondsRealtime(.8f); ScreenCapture.CaptureScreenshot("Temp/tutorial-board-meter-guide.png"); yield return null; }
-            Require(i != 1 || note.transform.IsChildOf(Field<RectTransform>(workspace, "targetContent")), "Numune rehberi Hedefler sayfasındaki çipi göstermiyor.");
-            Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.62f - i * .17f, .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
-            Vector2 pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
-            var before = new HashSet<DraggableFormula>(board.boardTransform.GetComponentsInChildren<DraggableFormula>());
-            DropAwayFromNotebook(workspace, note, pointer);
-            parts[i] = board.boardTransform.GetComponentsInChildren<DraggableFormula>().Single(p => !before.Contains(p));
-            Require(docs.IsDocumentPanelOpen && Vector2.Distance(board.boardTransform.InverseTransformPoint(parts[i].transform.position), local) < .05f,
-                "Pano açıkken parça rehber yuvasına inmedi: " + id);
-            if (i != 1) continue;
-            yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == ChalkboardTutorial.FamiliesSubtitleID, "İki aygıt ailesi düşüncesi", 5);
-            ScreenCapture.CaptureScreenshot("Temp/tutorial-board-families.png"); yield return null;
-            // Karışım başlatıcısı tahtaya konunca rehber onu kaldırtır ve düşünce uyarır.
-            var mix = board.SpawnFormula(FormulaCatalog.Instance.ResolveFormula(ColorMixtureLibrary.Source),
-                Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.5f, .3f)))));
-            Require(mix != null, "Karışım başlatıcısı tahtaya konamadı.");
-            yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "YANLIŞ TÜR: SAĞ TIKLA KALDIR"
-                && GlobalSubtitleManager.Instance.CurrentID == ChalkboardTutorial.WrongFamilySubtitleID, "Yanlış tür uyarısı", 5);
-            yield return new WaitForSecondsRealtime(.8f); // rehber etiketi yavaşça belirir
-            ScreenCapture.CaptureScreenshot("Temp/tutorial-board-wrong-family.png"); yield return null;
-            board.RemoveFormula(mix);
-            Debug.Log("TUTORIAL PLAY STAGE PASS: board sample from Targets, device families and wrong-family warning");
-        }
+        yield return Place(SignalTrial.Narrow, 1, 3);
+        yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "BAĞI SAĞ TIKLA SİL", "Eski bağı silme rehberi", 5);
+        yield return new WaitForSecondsRealtime(.8f); ScreenCapture.CaptureScreenshot("Temp/tutorial-board-stale-bond.png"); yield return null;
+        placed[SignalTrial.Source].BreakAllBonds();
         board.AttemptSynthesis(); Require(!experiment.LastReading.MeetsTarget && !lesson.boardStep.HasTriggered, "Bağlanmamış parçalar doğru ölçüm sayıldı.");
         yield return null;
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghostLine") != null, "Parçalar arası bağ rehberi");
-        for (int i = 0; i < 2; i++)
-        {
-            var output = parts[i].GetOwnNodes().First(n => n.gameObject.activeSelf && n.GetComponent<SignalPort>().output);
-            var input = parts[i + 1].GetOwnNodes().First(n => n.gameObject.activeSelf && !n.GetComponent<SignalPort>().output);
-            output.ConnectTo(input); Require(output.connectedNode == input, "Gerçek yönlü portlar bağlanamadı.");
-        }
+        var parts = new[] { placed[SignalTrial.Source], placed[SignalTrial.Narrow], placed[SignalTrial.Meter] };
+        Connect(parts[0], parts[1]); Connect(parts[1], parts[2]);
+        Debug.Log("TUTORIAL PLAY STAGE PASS: stage 2 inserts the sample between the stage 1 devices");
         var loose = board.SpawnFormula(FormulaCatalog.Instance.ResolveFormula(SignalTrial.Narrow),
             Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.5f, .3f)))));
         Require(loose != null, "Boşta durması gereken parça tahtaya konamadı.");
@@ -313,13 +336,13 @@ public static class TutorialPlayChecks
         var hits = new List<RaycastResult>();
         EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = handlePoint }, hits);
         Require(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(handle), "Pano kapatma kontrolü tıklanamıyor.");
-        var placed = parts.Select(p => p.transform.position).ToList();
+        var builtAt = parts.Select(p => p.transform.position).ToList();
         handle.GetComponent<Button>().onClick.Invoke(); window.anchoredPosition = oldWindow;
         yield return new WaitForSeconds(.35f);
         Require(!docs.IsDocumentPanelOpen && !Field<RectTransform>(docs, "shadeViewport").gameObject.activeInHierarchy, "Pano kapatılınca gövde/girdi kaldı.");
-        Require(parts.Select(p => p.transform.position).SequenceEqual(placed), "Panoyu kapatmak parçaları kaydırdı.");
+        Require(parts.Select(p => p.transform.position).SequenceEqual(builtAt), "Panoyu kapatmak parçaları kaydırdı.");
         ScreenCapture.CaptureScreenshot("Temp/tutorial-board.png");
-        interaction.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.boardStep.HasTriggered, "Tahta dersi çıkışı");
+        chalkboard.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.boardStep.HasTriggered, "Tahta dersi çıkışı");
         Debug.Log("TUTORIAL PLAY STAGE PASS: real board, close button, ports, measurement and archived output");
 
         var doorLock = lesson.officeDoor.GetComponentInChildren<InteractableDoorLock>();

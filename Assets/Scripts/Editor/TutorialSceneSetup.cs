@@ -17,7 +17,7 @@ public static class TutorialSceneSetup
     static readonly Dictionary<string, string> Speakers = new Dictionary<string, string> {
         ["collect"] = "IMI", ["lock"] = "AIA", ["hide"] = "AIA", ["wait_hidden"] = "AIA", ["leave_hiding"] = "AIA",
         ["notice_lees"] = "AIA", ["avoid_lees"] = "AIA", ["wait_power"] = "M" };
-    public static readonly string[] DialogueSteps = { "book", "collect", "notebook_look", "leave_book", "sample", "board", "pin", "build", "store",
+    public static readonly string[] DialogueSteps = { "book", "collect", "target2", "notebook_look", "leave_book", "sample", "board", "pin", "build", "store",
         "leave_board", "lock", "hide", "wait_hidden", "leave_hiding", "notice_lees", "avoid_lees", "turing", "insert", "reader", "confirm",
         "retry_measurement", "valve_room", "valve", "leave_valve", "wait_power", "breaker" };
     // Kod konuşanı gösterir: megaphone_book_0, thought_book_1, mother_lock_0...
@@ -64,8 +64,8 @@ public static class TutorialSceneSetup
         if ((sampleBook.GetComponent<PuzzleBookIdentity>().topics & PuzzleBookTopic.SignalSamples) == 0)
             throw new InvalidOperationException(ChalkboardTutorial.SampleBookTitle + " numune (SignalSamples) kitabı değil.");
         lesson.sampleBook = sampleBook;
-        // Fener dersi bitmeden numune kitabı ne açılır ne yanıp söner.
-        Step(2).GetComponent<PlayerControlAction>().allowedInteractables = new List<GameObject> { book.gameObject };
+        // Kademe 1 (ham iz) kartlar toplanınca tahtada sürer; fener dersi bitmeden numune kitabı ne açılır ne yanıp söner.
+        Step(2).GetComponent<PlayerControlAction>().allowedInteractables = new List<GameObject> { book.gameObject, board.gameObject };
         Remove<HighlightAction>(Step(2));
         EventLogicController After(string name, EventLogicController previous)
         {
@@ -169,14 +169,17 @@ public static class TutorialSceneSetup
         }
         Cue("book", 1, 2, ChalkboardTutorialCondition.Context.Book);
         Cue("collect", 1, 2, ChalkboardTutorialCondition.Context.Collect, 30);
-        // Sıra: topla → defterde Hedefler → kitabı bırak → fener (ders kendi altyazısını gösterir) → numune kitabı.
-        Cue("notebook_look", 2, 3, until: lesson.notebookStep);
+        // Sıra: topla → tahtada Kademe 1 (ham iz) → makinenin bastığı Hedef 2 deftere → defterde Hedefler → tahtadan çık
+        // → fener (ders kendi altyazısını gösterir) → numune kitabındaki yarım deney → tahtada Kademe 2.
+        Cue("target2", 2, 3, ChalkboardTutorialCondition.Context.TargetTwo, until: lesson.notebookStep);
+        Cue("notebook_look", 2, 3, ChalkboardTutorialCondition.Context.NotebookLook, until: lesson.notebookStep);
         Cue("leave_book", 2, 3, ChalkboardTutorialCondition.Context.LeaveBook, from: lesson.notebookStep, until: lesson.flashlightStep);
         Cue("sample", 2, 3, ChalkboardTutorialCondition.Context.Sample, from: lesson.flashlightStep, until: sample);
-        Cue("board", 2, 3, ChalkboardTutorialCondition.Context.Board, from: sample);
-        Cue("pin", 2, 3, ChalkboardTutorialCondition.Context.Pin, 30, from: sample);
-        Cue("build", 2, 3, ChalkboardTutorialCondition.Context.Build, 30, from: sample);
-        Cue("store", 2, 3, ChalkboardTutorialCondition.Context.Store, from: sample);
+        // Tahta konuşmaları iki kademede de geçerli; Board bağlamı aradaki kütüphane yolculuğunda susar.
+        Cue("board", 2, 3, ChalkboardTutorialCondition.Context.Board);
+        Cue("pin", 2, 3, ChalkboardTutorialCondition.Context.Pin, 30);
+        Cue("build", 2, 3, ChalkboardTutorialCondition.Context.Build, 30);
+        Cue("store", 2, 3, ChalkboardTutorialCondition.Context.Store);
         Cue("leave_board", 2, 3, ChalkboardTutorialCondition.Context.LeaveBoard, from: sample);
         Cue("lock", 3, 4);
         Cue("hide", 4, 5);

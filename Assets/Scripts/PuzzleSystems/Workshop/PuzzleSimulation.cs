@@ -11,10 +11,11 @@ public static class PuzzleSimulation
     public static string ValidateRules(PuzzleRules rules, PuzzleKind kind = PuzzleKind.Signal)
     {
         if (rules == null || rules.parts == null) return "Parça kuralları eksik.";
-        if (rules.minParts < 3 || rules.maxParts < rules.minParts || rules.maxParts > MaxParts)
-            return "Toplam parça aralığı 3–64 arasında ve alt sınır üst sınırdan küçük olmalı.";
-        if (rules.minSamples < 1 || rules.maxSamples < rules.minSamples || rules.maxSamples > rules.maxParts - 2)
-            return "En az bir numune seç; numune aralığı parça bütçesine sığmalı.";
+        // 2 parça / 0 numune: eğitimin ilk kademesi (yalnız Başlatıcı → Bitirici).
+        if (rules.minParts < 2 || rules.maxParts < rules.minParts || rules.maxParts > MaxParts)
+            return "Toplam parça aralığı 2–64 arasında ve alt sınır üst sınırdan küçük olmalı.";
+        if (rules.minSamples < 0 || rules.maxSamples < rules.minSamples || rules.maxSamples > rules.maxParts - 2)
+            return "Numune aralığı parça bütçesine sığmalı.";
         if (rules.maxDepth < 2 || rules.maxDepth > MaxParts || (kind == PuzzleKind.Signal && (rules.traceCount < 1 || rules.traceCount > 2)))
             return "Derinlik 2–64, görünür iz sayısı 1 veya 2 olmalı.";
         int required = 0, sampleMax = 0; var ids = new HashSet<string>();
