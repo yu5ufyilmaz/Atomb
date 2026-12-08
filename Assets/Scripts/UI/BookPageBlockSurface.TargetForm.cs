@@ -42,7 +42,7 @@ public partial class BookPageBlockSurface
         form.anchorMin = form.anchorMax = form.pivot = new Vector2(.5f, .5f); form.anchoredPosition = Vector2.zero;
         form.localScale = new Vector3(rect.rect.width / design.x, rect.rect.height / design.y, 1);
         float w = design.x;
-        // Tahtanın Gereklilikler kutusu: başlıksız, en üstten; karışımda üç ölçü satırı, sinyalde yalnız kayıt şeridi (izin şekli).
+        // Tahtanın Gereklilikler kutusu: başlıksız, en üstten; karışımda iki ölçü satırı (renk, yoğunluk; miktar 2026-12-08'de koşul olmaktan çıktı), sinyalde yalnız kayıt şeridi (izin şekli).
         if (rowsOnly) { if (mixture != null) MixtureForm(form, mixture, w, true); else SignalForm(form, pulses, w, false, true); return true; }
         FormText(form, "HEDEF KAYDI", 14, compact ? 5 : 6, 200, 15, 12, true).characterSpacing = 4;
         FormText(form, title, 14, compact ? 19 : 22, w - 130, compact ? 24 : 32, compact ? 20 : 28, true).textWrappingMode = TextWrappingModes.NoWrap;
@@ -65,7 +65,7 @@ public partial class BookPageBlockSurface
     }
 
     // Karışımda satır yüksekliği 76, üç satırın son yazısı 66'da biter (2 × 76 + 70); sinyalde 110'luk kayıt şeridi + paylar.
-    internal const float MixtureRowsHeight = 222, SignalRowsHeight = 124;
+    internal const float MixtureRowsHeight = 146, SignalRowsHeight = 124;
 
     private static void MixtureForm(RectTransform form, MixtureResult m, float w, bool rowsOnly = false)
     {
@@ -77,14 +77,14 @@ public partial class BookPageBlockSurface
             // Numune, defter/tahta hedefindeki kabın aynısıdır; MixtureGraphic kabı kendi alanının sol %4–32'sine, alt %12–87'sine çizer.
             var vessel = FormNode("Numune Kabı", swatch, 18, 0, 157, 75);
             MixtureGraphic.Add(vessel, new NotebookBlockData { itemID = m.Encode(true) }, Vector2.zero, Vector2.one);
-            vessel.GetComponentInChildren<TextMeshProUGUI>().gameObject.SetActive(false); // değerler aşağıdaki üç satırda
+            vessel.GetComponentInChildren<TextMeshProUGUI>().gameObject.SetActive(false); // değerler aşağıdaki iki satırda
             FormBoxFill(swatch, 26, -7, 40, 14, FormTape).rectTransform.localRotation = Quaternion.Euler(0, 0, -5);
             FormText(form, "arşiv numunesi", 14, 173, 116, 16, 12).alignment = TextAlignmentOptions.Top;
             FormText(form, "Bu numunenin aynısını analizörde üret.", 136, 104, w - 150, 44, 17, true);
-            FormText(form, "Aşağıdaki üç ölçü de tutmalı.", 136, 150, w - 150, 18, 13);
+            FormText(form, "Aşağıdaki iki ölçü de tutmalı.", 136, 150, w - 150, 18, 13);
         }
         float top = rowsOnly ? 0 : 192; const float row = 76, mid = 146, right = 318;
-        for (int i = 0; i < 3; i++) FormBoxFill(form, 14, top + i * row, w - 28, 1, FormFaint);
+        for (int i = 0; i < 2; i++) FormBoxFill(form, 14, top + i * row, w - 28, 1, FormFaint);
         // 1 RENK: her pigmentin payı bir tüpün doluluğu; sağda seyreltilmemiş karışım.
         float y = top; FormRowHead(form, y, 1, "RENK", "boyaların payı");
         string[] names = { "kırmızı\n{0:P0}", "yeşil\n{0:P0}", "mavi\n{0:P0}" };
@@ -110,21 +110,6 @@ public partial class BookPageBlockSurface
         FormText(form, "su gibi", mid - 4, y + 46, 70, 16, 12);
         FormText(form, "saf boya", mid + 4 * 32 + 30 - 70, y + 46, 70, 16, 12).alignment = TextAlignmentOptions.TopRight;
         FormValue(form, right, y, "{0:P0}", "boya", m.Concentration);
-        // 3 MİKTAR: her tam doz dolu bir kap, artan kesir yarım dolu kap, sonda boş kesikli kap. Çok dozda bir kap birkaç doz sayılır.
-        y += row; FormRowHead(form, y, 3, "MİKTAR", "kapta ne kadar");
-        int scale = 1; while (Mathf.CeilToInt(m.Volume / scale - .001f) + 1 > 9) scale++;
-        float units = m.Volume / scale; int full = Mathf.FloorToInt(units + .001f); float part = units - full > .01f ? units - full : 0;
-        int icons = full + (part > 0 ? 1 : 0) + 1; float pitch = Mathf.Min(24, 160f / icons);
-        var cup = new[] { new Vector2(0, 1), new Vector2(0, .06f), new Vector2(.12f, 0), new Vector2(.88f, 0), new Vector2(1, .06f), new Vector2(1, 1) };
-        for (int i = 0; i < icons; i++)
-        {
-            float x = mid + i * pitch, cw = pitch * .72f, fill = i < full ? 1 : i == full ? part : 0;
-            if (fill > 0) FormBoxFill(form, x + 1.5f, y + 12 + 32 * (1 - fill), cw - 3, 32 * fill - 1, m.Swatch);
-            if (i == icons - 1) FormDashed(form, cup, x, y + 12, cw, 32, new Color(FormInk.r, FormInk.g, FormInk.b, .6f), 1.5f);
-            else FormStroke(form, cup, x, y + 12, cw, 32, FormInk, 1.3f);
-        }
-        if (scale > 1) FormText(form, "1 kap = {0} doz", mid, y + 50, 166, 16, 12, false, scale);
-        FormValue(form, right, y, "{0:0.##}", "doz", m.Volume);
     }
 
     private static void SignalForm(RectTransform form, List<SignalTrial.Pulse> pulses, float w, bool compact, bool rowsOnly = false)

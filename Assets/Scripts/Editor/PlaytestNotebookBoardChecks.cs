@@ -150,7 +150,7 @@ public static class PlaytestNotebookBoardChecks
             documents.SetDocumentPanelOpen(false, true);
             var layout = new SynthesisBoardSaveData(); documents.SaveLayout(layout); documents.LoadLayout(layout); documents.Refresh();
             yield return null; Canvas.ForceUpdateCanvases();
-            // Pano kapalıyken başlığın altında Gereklilikler: karışımda üç ölçü satırı, sinyalde yalnız izin şekli (tepe kartları açık formda); şema ve ipucu metni gizli.
+            // Pano kapalıyken başlığın altında Gereklilikler: karışımda iki ölçü satırı, sinyalde yalnız izin şekli (tepe kartları açık formda); şema ve ipucu metni gizli.
             var requirements = (RectTransform)card.Find("Tahtadaki Gereklilikler");
             Require(requirements != null && !diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf, kind + " collapsed card must show the requirements, not the drawing or clue text.");
             Require(card.rect.height <= 200, kind + " collapsed card too tall: " + card.rect.height);

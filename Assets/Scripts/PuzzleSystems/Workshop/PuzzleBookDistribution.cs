@@ -23,12 +23,12 @@ public static partial class PuzzleBookDistribution
             new NotebookBlockData { instanceID = "target/" + puzzle.id, blockType = NotebookBlockType.Quest,
                 questID = puzzle.id, title = puzzle.title, description = puzzle.description,
                 itemID = puzzle.TargetVisual },
-            Note("target", "İSTENEN SONUÇ", puzzle.kind == PuzzleKind.ColorMixture ? "Rengi, pigment yoğunluğunu ve toplam miktarı hedefle karşılaştır." : "Zamanı, genişliği ve yüksekliği hedefle karşılaştır.", puzzle.TargetVisual),
+            Note("target", "İSTENEN SONUÇ", puzzle.kind == PuzzleKind.ColorMixture ? "Rengi ve pigment yoğunluğunu hedefle karşılaştır." : "Zamanı, genişliği ve yüksekliği hedefle karşılaştır.", puzzle.TargetVisual),
             Note("constraints", "DENEYİN KOŞULLARI", DescribeRules(puzzle.rules, puzzle.kind)),
             Note("ports", "HATLARIN YÖNÜ", "Halka giriş, ok çıkıştır. Bir uçtan tek hat çıkar. Tek kaynak ve tek ölçer kullan. Bütün parçalar kaynaktan beslenip ölçere ulaşmalı."),
-            Note("coincident", puzzle.kind == PuzzleKind.ColorMixture ? "RENK VE YOĞUNLUK" : "EŞZAMANLI VARIŞ", puzzle.kind == PuzzleKind.ColorMixture ? "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin miktarı veya yoğunluğu farklı olabilir." : "Aynı anda, aynı genişlikte gelen izlerin yükseklikleri toplanır. Kayıtta tek görünür iz oluşur."),
+            Note("coincident", puzzle.kind == PuzzleKind.ColorMixture ? "RENK VE YOĞUNLUK" : "EŞZAMANLI VARIŞ", puzzle.kind == PuzzleKind.ColorMixture ? "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin yoğunluğu farklı olabilir." : "Aynı anda, aynı genişlikte gelen izlerin yükseklikleri toplanır. Kayıtta tek görünür iz oluşur."),
             Note("beforeafter", "İŞLEMLERİN SIRASI", puzzle.kind == PuzzleKind.ColorMixture ? "Dağıtıcı miktarları yarıya böler; karıştırıcı iki kolu toplar. Pigment ekleme, seyreltme ve yoğunlaştırmanın sırası sonucu değiştirebilir." : "Her numunenin ve işlem parçasının etkisi, içinden geçen her ize uygulanır. Sıra ve dallanma sonucu değiştirebilir."),
-            Note("transfer", "KAYDI TAŞIMAK", "Tahtada DENEYİ ÖLÇ. Ölçüm kağıdını deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına.")
+            Note("transfer", "KAYDI TAŞIMAK", "Hedef tutunca tahtadaki monitör ölçüm kağıdını basar. Kağıdı deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına.")
         };
         foreach (var part in PuzzleParts.ForKind(puzzle.kind))
         {

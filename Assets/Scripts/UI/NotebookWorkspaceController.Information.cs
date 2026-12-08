@@ -87,7 +87,7 @@ public partial class NotebookWorkspaceController
             if (notes.Count == 0)
             {
                 var empty = Label(informationContent, showingSolutions
-                    ? "Tahtada DENEYİ ÖLÇ ile ölçüm kartı üret.\nKartı deftere al; Turing'deki yuvaya tak."
+                    ? "Hedef tutunca tahtadaki monitör ölçüm kartı basar.\nKartı deftere al; Turing'deki yuvaya tak."
                     : "Kitaplardan aldığın bilgiler burada birikir.\nHedef bulmadan da not toplayabilirsin.\nAynı kayıt farklı sorularda işe yarayabilir.", Vector2.zero, new Vector2(450, 140), 17);
                 Top(empty.rectTransform, new Vector2(0, -y)); y += 150;
             }

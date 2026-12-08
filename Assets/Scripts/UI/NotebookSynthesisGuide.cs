@@ -16,7 +16,7 @@ public static class NotebookSynthesisGuide
         entries.Add(new Entry {
             title = board.practiceQuest.title,
             text = "Hedefi ve araştırma notlarını kitaplardan deftere al. Hedefi tahtaya sabitle; parçaları defterden kopyala. "
-                + "Çıkış oklarını giriş halkalarına bağla. DENEYİ ÖLÇ ile çıkan kaydı deftere alıp Turing okuyucusuna taşı. "
+                + "Çıkış oklarını giriş halkalarına bağla. Hedef tutunca monitörün bastığı kaydı deftere alıp Turing okuyucusuna taşı. "
                 + "Kodu Enter ile sına; sonucu hedefin yüksekliği, genişliği ve zaman aralığıyla karşılaştır."
         });
         return entries;

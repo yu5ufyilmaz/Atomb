@@ -1052,8 +1052,8 @@
         },
         {
             "key": "notebook.ws.empty_measurements",
-            "source": "Tahtada DENEYİ ÖLÇ ile ölçüm kartı üret.\nKartı deftere al; Turing'deki yuvaya tak.",
-            "text": "Tahtada DENEYİ ÖLÇ ile ölçüm kartı üret.\nKartı deftere al; Turing'deki yuvaya tak."
+            "source": "Hedef tutunca tahtadaki monitör ölçüm kartı basar.\nKartı deftere al; Turing'deki yuvaya tak.",
+            "text": "Hedef tutunca tahtadaki monitör ölçüm kartı basar.\nKartı deftere al; Turing'deki yuvaya tak."
         },
         {
             "key": "notebook.ws.empty_records",
@@ -2812,8 +2812,8 @@
         },
         {
             "key": "guide.step.5",
-            "source": "5. DENEYİ ÖLÇ düğmesine bas; çıkan ölçüm kartını deftere veya Turing'in sol yuvaya sürükle.",
-            "text": "5. DENEYİ ÖLÇ düğmesine bas; çıkan ölçüm kartını deftere veya Turing'in sol yuvaya sürükle."
+            "source": "5. Hedef tutunca monitörün bastığı ölçüm kartını deftere veya Turing'in sol yuvasına sürükle.",
+            "text": "5. Hedef tutunca monitörün bastığı ölçüm kartını deftere veya Turing'in sol yuvasına sürükle."
         },
         {
             "key": "guide.step.3_board",
@@ -3277,8 +3277,8 @@
         },
         {
             "key": "dist.current.target.mixture",
-            "source": "Rengi, pigment yoğunluğunu ve toplam miktarı hedefle karşılaştır.",
-            "text": "Rengi, pigment yoğunluğunu ve toplam miktarı hedefle karşılaştır."
+            "source": "Rengi ve pigment yoğunluğunu hedefle karşılaştır.",
+            "text": "Rengi ve pigment yoğunluğunu hedefle karşılaştır."
         },
         {
             "key": "dist.current.target.signal",
@@ -3307,8 +3307,8 @@
         },
         {
             "key": "dist.current.mixture.description",
-            "source": "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin miktarı veya yoğunluğu farklı olabilir.",
-            "text": "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin miktarı veya yoğunluğu farklı olabilir."
+            "source": "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin yoğunluğu farklı olabilir.",
+            "text": "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin yoğunluğu farklı olabilir."
         },
         {
             "key": "dist.current.coincident.description",
@@ -3337,8 +3337,8 @@
         },
         {
             "key": "dist.current.transfer.description",
-            "source": "Tahtada DENEYİ ÖLÇ. Ölçüm kağıdını deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına.",
-            "text": "Tahtada DENEYİ ÖLÇ. Ölçüm kağıdını deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına."
+            "source": "Hedef tutunca tahtadaki monitör ölçüm kağıdını basar. Kağıdı deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına.",
+            "text": "Hedef tutunca tahtadaki monitör ölçüm kağıdını basar. Kağıdı deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına."
         },
         {
             "key": "dist.current.ban.title",
@@ -4417,8 +4417,8 @@
         },
         {
             "key": "exp.status.build_first",
-            "source": "Önce bir düzen kur; ÖLÇ düğmesine bas.",
-            "text": "Önce bir düzen kur; ÖLÇ düğmesine bas."
+            "source": "Önce bir düzen kur.",
+            "text": "Önce bir düzen kur."
         },
         {
             "key": "exp.status.take_sheet",
@@ -4932,8 +4932,8 @@
         },
         {
             "key": "book.target.mix_check",
-            "source": "Aşağıdaki üç ölçü de tutmalı.",
-            "text": "Aşağıdaki üç ölçü de tutmalı."
+            "source": "Aşağıdaki iki ölçü de tutmalı.",
+            "text": "Aşağıdaki iki ölçü de tutmalı."
         },
         {
             "key": "book.target.color",
@@ -5164,6 +5164,101 @@
             "key": "notebook.ws.tutorial_remove_wrong_part",
             "source": "YANLIŞ TÜR: SAĞ TIKLA KALDIR",
             "text": "YANLIŞ TÜR: SAĞ TIKLA KALDIR"
+        },
+        {
+            "key": "exp.monitor.led_height",
+            "source": "Yükseklik",
+            "text": "Yükseklik"
+        },
+        {
+            "key": "exp.monitor.led_width",
+            "source": "Genişlik",
+            "text": "Genişlik"
+        },
+        {
+            "key": "exp.monitor.led_delay",
+            "source": "Gecikme",
+            "text": "Gecikme"
+        },
+        {
+            "key": "exp.monitor.led_colour",
+            "source": "Renk",
+            "text": "Renk"
+        },
+        {
+            "key": "exp.monitor.led_density",
+            "source": "Yoğunluk",
+            "text": "Yoğunluk"
+        },
+        {
+            "key": "exp.monitor.traces_few",
+            "source": "İz sayısı eksik: {0}/{1}",
+            "text": "İz sayısı eksik: {0}/{1}"
+        },
+        {
+            "key": "exp.monitor.traces_many",
+            "source": "İz sayısı fazla: {0}/{1}",
+            "text": "İz sayısı fazla: {0}/{1}"
+        },
+        {
+            "key": "exp.monitor.trace_early",
+            "source": "{0}. iz çok erken",
+            "text": "{0}. iz çok erken"
+        },
+        {
+            "key": "exp.monitor.trace_late",
+            "source": "{0}. iz çok geç",
+            "text": "{0}. iz çok geç"
+        },
+        {
+            "key": "exp.monitor.trace_weak",
+            "source": "{0}. iz çok zayıf",
+            "text": "{0}. iz çok zayıf"
+        },
+        {
+            "key": "exp.monitor.trace_strong",
+            "source": "{0}. iz çok güçlü",
+            "text": "{0}. iz çok güçlü"
+        },
+        {
+            "key": "exp.monitor.trace_narrow",
+            "source": "{0}. iz çok dar",
+            "text": "{0}. iz çok dar"
+        },
+        {
+            "key": "exp.monitor.trace_wide",
+            "source": "{0}. iz çok geniş",
+            "text": "{0}. iz çok geniş"
+        },
+        {
+            "key": "exp.monitor.no_pigment",
+            "source": "Karışımda pigment yok",
+            "text": "Karışımda pigment yok"
+        },
+        {
+            "key": "exp.monitor.lack_red",
+            "source": "Kırmızı eksik",
+            "text": "Kırmızı eksik"
+        },
+        {
+            "key": "exp.monitor.lack_green",
+            "source": "Yeşil eksik",
+            "text": "Yeşil eksik"
+        },
+        {
+            "key": "exp.monitor.lack_blue",
+            "source": "Mavi eksik",
+            "text": "Mavi eksik"
+        },
+        {
+            "key": "exp.monitor.density_low",
+            "source": "Yoğunluk eksik: {0:P0}/{1:P0}",
+            "text": "Yoğunluk eksik: {0:P0}/{1:P0}"
+        },
+        {
+            "key": "exp.monitor.density_high",
+            "source": "Yoğunluk fazla: {0:P0}/{1:P0}",
+            "text": "Yoğunluk fazla: {0:P0}/{1:P0}"
         },
         {
             "key": "subtitle.chemistry_lab_entrance.0",

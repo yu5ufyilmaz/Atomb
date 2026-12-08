@@ -48,7 +48,7 @@ public static class SignalTrial
         content.Books[3].Add(Page(0, Note("samples", "NUMUNE GÖZLEMLERİ", "Aynı uyarım: N-12 kısa tepki, N-34 uzun tepki."),
             Note("coincident", "EŞZAMANLI VARIŞ", "İki iz aynı anda gelirse tek, daha yüksek bir iz olarak üst üste biner.")));
         content.Books[3].Add(Page(1, Note("beforeafter", "İŞLEMDEN ÖNCE / SONRA", "Değişim, parçanın kendi etkisidir. Etki, içinden geçen her ize uygulanır."),
-            Note("", "KAYDI TAŞIMAK", "Tahtada DENEYİ ÖLÇ. Oluşan çıktı deftere alınabilir; kodu Turing'de sınanır.")));
+            Note("", "KAYDI TAŞIMAK", "Tahtadaki monitör hedefi tutan ölçümün kartını basar. Kartı deftere al; kodu Turing'de sınanır.")));
         return content;
     }
 
