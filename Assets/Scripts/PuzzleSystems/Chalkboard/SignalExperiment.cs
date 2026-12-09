@@ -14,8 +14,6 @@ public sealed class SignalExperiment : MonoBehaviour
     public string CurrentQuestID => trial?.CurrentPuzzle?.id ?? SignalTrial.QuestID;
     public static bool IsMeasurementNote(NotebookBlockData note) => note != null
         && ((note.itemID ?? "").StartsWith("signal-result/") || (note.itemID ?? "").StartsWith("mixture-result/"));
-    [Tooltip("Yön ipuçları (\"çok erken\" vb.) tutorial dışındaki ana tahta bulmacalarında da görünsün. LED'ler her zaman açık.")]
-    public bool hintsOutsideTutorial;
     private ResearchPuzzleTrial trial;
     private NotebookDraggableBlock output;
     private RectTransform device, outputSlot, stub;
@@ -31,12 +29,11 @@ public sealed class SignalExperiment : MonoBehaviour
     public DraggableFormula Inspected => inspected;
     // Play kontrolleri fare olmadan incelemeyi sınar; oyunda boş kalır.
     public DraggableFormula InspectOverride { get; set; }
-    private float nextPoll, printStarted = -1, hintUntil;
+    private float nextPoll, printStarted = -1;
     private string targetSignature; // canlı düzen hedefi tutuyorsa ölçüm imzası; BAS ışığı buna bakar
     private Image printLight;
     public Transform PrintKey { get; private set; }
-    private const float PollInterval = .25f, PrintDuration = .8f, HintSeconds = 5;
-    public bool ShowHints => hintsOutsideTutorial || (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning);
+    private const float PollInterval = .25f, PrintDuration = .8f;
     private readonly Dictionary<string, Reading> readings = new Dictionary<string, Reading>();
     public int CompletedCount => trial != null ? trial.Completed.Count : 0;
     public string TerminalMessage { get; internal set; } = "Ölçümler'deki ölçüm kağıdını okuyucuya bırak veya kodu elle gir.";
@@ -98,7 +95,9 @@ public sealed class SignalExperiment : MonoBehaviour
         canvas.renderMode = RenderMode.WorldSpace; canvas.worldCamera = Camera.main; canvas.sortingOrder = 7;
         outputInput = root.GetComponent<CanvasGroup>();
         device = rect;
-        PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
+        // 1940'lar panelli konsol modeli (tuşlar, çerçeve, yazıcı ağzı dahil); yoksa eski küp gövde.
+        bool model = MeasurementConsoleModel.Attach(rect, scale);
+        if (!model) PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
         PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, Depth / scale * .5f + 2),
             new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, Depth / scale), new Color(.1f, .11f, .1f));
         monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 52), new Vector2(206, 140));
@@ -107,12 +106,11 @@ public sealed class SignalExperiment : MonoBehaviour
         mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
         mouth.rectTransform.sizeDelta = new Vector2(136, 6); mouth.rectTransform.anchoredPosition = new Vector2(-46, -30);
         stub = TornStub(rect, new Vector2(-46, -36), 128);
-        // 2026-12-08 oyun testi: dokuz tuş süstü. Üç tuş: HEDEF silüeti açar/kapar, İPUCU ipucu satırını kısa süre gösterir, BAS kartı basar.
+        // 2026-12-08 oyun testi: dokuz tuş süstü. İki tuş (2026-12-09 İPUCU kalktı, monitörde yazı yok): HEDEF silüeti açar/kapar, BAS kartı basar.
         // Tahtadan bakınca okunsun diye geniş ve alt alta: yazıcı ağzının sağında.
-        PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(66, -48), 1, 3, new Vector2(0, 30), new Vector3(88, 24, 7), new Color(.62f, .57f, .46f));
+        if (!model) PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(66, -48), 1, 2, new Vector2(0, 30), new Vector3(88, 24, 7), new Color(.62f, .57f, .46f));
         MachineKey.Create(rect, "HEDEF", new Vector2(66, -48), () => { monitor.ShowGhost = !monitor.ShowGhost; liveSignature = null; });
-        MachineKey.Create(rect, "İPUCU", new Vector2(66, -78), () => { hintUntil = Time.unscaledTime + HintSeconds; liveSignature = null; });
-        PrintKey = MachineKey.Create(rect, "BAS", new Vector2(66, -108), PressPrint);
+        PrintKey = MachineKey.Create(rect, "BAS", new Vector2(66, -78), PressPrint);
         printLight = new GameObject("BAS Işığı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         printLight.transform.SetParent(PrintKey, false); printLight.raycastTarget = false;
         printLight.rectTransform.sizeDelta = new Vector2(8, 8); printLight.rectTransform.anchoredPosition = new Vector2(-34, 0);
@@ -147,8 +145,7 @@ public sealed class SignalExperiment : MonoBehaviour
         string problem = trial.Board.BuildMeasuredGraph(out var graph);
         var puzzle = trial.CurrentPuzzle;
         string measured = problem ?? puzzle?.id + JsonUtility.ToJson(graph);
-        bool hints = ShowHints || Time.unscaledTime < hintUntil;
-        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0) + "|" + hints;
+        string signature = measured + "|" + BoardShape() + "|" + (inspected != null ? inspected.GetInstanceID() : 0);
         if (signature == liveSignature) return;
         liveSignature = signature;
         PaintCables(puzzle);
@@ -159,12 +156,12 @@ public sealed class SignalExperiment : MonoBehaviour
             // İnceleme: yalnız fareyle gösterilen parçaya kadar işlenmiş çıktı; yön ipucu yalnız son çıktı için anlamlı.
             var inspectedGraph = trial.Board.BuildGraph(inspected.GetRootFormula(), structure);
             var trace = CircuitEvaluator.Evaluate(inspectedGraph, puzzle.kind, true);
-            monitor.Show(puzzle, trace, null, false, structure.IndexOf(inspected), inspected.formulaData != null ? inspected.formulaData.itemName : null);
+            monitor.Show(puzzle, trace, structure.IndexOf(inspected));
             return;
         }
-        // 2026-12-08 oyun testi: yarım düzende ekrana yazı düşmez, yalnız hedefin silüeti kalır.
-        if (problem != null) monitor.ShowIdle(puzzle);
-        else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind), reading.Measurable ? reading.targetFeedback : null, hints);
+        // 2026-12-09: yarım düzende yalnız hedefin silüeti, hedef yoksa "Geçerli bir hedef yok"; başka yazı yok.
+        if (problem != null || puzzle == null) monitor.ShowIdle(puzzle);
+        else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind));
     }
 
     // Fare altındaki parça; parçada değilse en yakın kablonun (10 px) çıkış tarafındaki parça.
@@ -248,7 +245,7 @@ public sealed class SignalExperiment : MonoBehaviour
         {
             foreach (var candidatePuzzle in trial.Puzzles)
             {
-                if (candidatePuzzle == null || candidatePuzzle == activePuzzle || trial.IsLocked(candidatePuzzle.id)) continue;
+                if (candidatePuzzle == null || candidatePuzzle == activePuzzle) continue;
                 var candidate = PuzzleSimulation.Measure(graph, candidatePuzzle);
                 if (candidate.MeetsTarget)
                 {
@@ -344,7 +341,6 @@ public sealed class SignalExperiment : MonoBehaviour
         // Ölçüm kendi hedefini seçer; raptiyeli başka bir hedef tamamlanmış görünmesin.
         if (trial.Board.PinnedQuest != null && trial.Board.PinnedQuest.questID == CurrentQuestID) trial.Board.PinnedQuest.completed = true;
         TerminalMessage = trial.Puzzles.Count > 1 ? $"DENEY ONAYLANDI / {trial.Completed.Count}/{trial.Puzzles.Count} hedef tamamlandı." : "DENEY ONAYLANDI / Kayıt hedefle örtüşüyor.";
-        if (trial.HasSuccessor(CurrentQuestID)) TerminalMessage += "\nSıradaki hedefin sırası geldi; defterinden tahtaya as.";
         Debug.Log("SIGNAL TRIAL COMPLETE: " + code);
         MeasurementAccepted?.Invoke(CurrentQuestID);
         return true;

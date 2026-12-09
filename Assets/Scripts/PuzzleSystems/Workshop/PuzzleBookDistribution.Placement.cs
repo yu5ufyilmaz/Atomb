@@ -20,7 +20,7 @@ public static partial class PuzzleBookDistribution
 
     // Plan the entire assignment before the live session is touched. References are derived last.
     // Sıralı (unlockAfter kümede olan) deneyin hedef kâğıdı öncülünün kitabında, bir sonraki sayfadadır (2026-12-09: makine
-    // basınca çözüm kartıyla karışıyordu). Oyuncu hepsini baştan alır; sırası gelmeyen hedef tahtaya asılamaz (ResearchPuzzleTrial.IsLocked).
+    // basınca çözüm kartıyla karışıyordu). Oyuncu hepsini baştan alır ve istediğini tahtaya asar (sıra kilidi 2026-12-09'da kalktı).
     public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed)
     {
         bool Held(PuzzleDefinition p) => !string.IsNullOrEmpty(p?.unlockAfter) && puzzles.Exists(q => q != null && q.id == p.unlockAfter);
@@ -134,6 +134,7 @@ public static partial class PuzzleBookDistribution
             locations.Add(entry.note.instanceID, new PuzzleResearchReference { noteID = entry.note.instanceID,
                 bookID = books[book].bookID, bookTitle = books[book].title, location = books[book].location, pageIndex = page });
         }
+        LockSamples(pages, books, locations, random);
         foreach (var puzzle in puzzles)
         {
             var goal = targets[puzzle.id];
@@ -148,7 +149,7 @@ public static partial class PuzzleBookDistribution
         {
             int last = pages[book].FindLastIndex(p => p.blocks.Count > 0);
             pages[book].RemoveRange(Math.Max(1, last + 1), pages[book].Count - Math.Max(1, last + 1));
-            string contents = string.Join("\n", pages[book].Where(p => p.blocks.Count > 0).Select(p => "s. " + (p.pageIndex + 1) + " · " + string.Join(", ", p.blocks.Select(n => n.title))));
+            string contents = string.Join("\n", pages[book].Where(p => p.blocks.Count > 0).Select(p => "s. " + (p.pageIndex + 1) + " · " + string.Join(", ", p.blocks.Select(n => SpecimenLockBook.IsBlock(n) ? "NUMUNE DOLABI" : n.title).Distinct())));
             foreach (var page in pages[book]) page.explanation = "İÇİNDEKİLER\n" + (contents.Length > 0 ? contents : "Bu ciltteki konular için hedef kaydının kaynakçasını takip et.");
         }
         return pages;

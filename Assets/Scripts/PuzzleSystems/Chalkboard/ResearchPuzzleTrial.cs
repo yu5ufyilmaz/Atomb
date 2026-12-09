@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -147,12 +148,13 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
         {
             var book = books[i];
             book.clueData = null; book.synthesisPages = Content.Books[i];
+            SpecimenLockBook.Adopt(Content.Books[i]); // kitabın numune dolabı (yeni oturum ya da kayıttan dönen sayfalar)
             book.canContainPassword = false; book.usePhysicalPageBlocks = true;
             book.totalPages = Mathf.Max(2, (Content.Books[i].Count + 1) / 2 * 2);
             book.ClearPassword();
             var surface = book.GetComponent<BookPageBlockSurface>() ?? book.gameObject.AddComponent<BookPageBlockSurface>();
             surface.InvalidatePages();
-            if (book.printNotesOnPages && book.bookPagesMaterial != null) book.bookPagesMaterial.SetTexture("_PagesTex", Texture2D.whiteTexture);
+            if (book.bookPagesMaterial != null) book.bookPagesMaterial.SetTexture("_PagesTex", BookPageArt.Paper); // şifre kitabı/test dokusu değil, boş dönem kağıdı
             book.DisableEmission();
             if (pages != null && Content.Books[i].Count > 0)
             {
@@ -162,6 +164,8 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
                     if (label.transform.parent.name.StartsWith("Araştırma Kitap Adı")) GameLocalization.Set(label, Content.Books[i][0].title);
             }
         }
+        // Kilitli numunelerin şişeleri odalarda prop olarak durur; yer dağıtım tohumundan ayrı akışla seçilir (kayda dokunmaz).
+        SpecimenVials.Place(distributionSeed, SpecimenLockBook.Ids.OrderBy(id => id, StringComparer.Ordinal).SelectMany(SpecimenLockBook.Rewards).ToList());
         previous?.Dispose();
         Board.QuestPinned += OnQuestPinned;
         var player = FindFirstObjectByType<SynthesisBlockoutPlayer>();
@@ -223,12 +227,6 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
 
     public void MarkCompleted(string id) => Completed.Add(id);
 
-    // Sıralı seri: öncülü onaylanmamış deney kilitlidir; hedefi defterde durur ama tahtaya asılamaz, ölçüm ona geçmez.
-    public bool IsLocked(string id) => puzzles.Find(p => p.id == id) is PuzzleDefinition puzzle && !string.IsNullOrEmpty(puzzle.unlockAfter)
-        && puzzles.Exists(p => p.id == puzzle.unlockAfter) && !Completed.Contains(puzzle.unlockAfter);
-
-    // Onaylanan deneyden sonra sırası açılan deney var mı.
-    public bool HasSuccessor(string id) => puzzles.Exists(p => p.unlockAfter == id);
     private void OnQuestPinned(SynthesisQuestData quest)
     {
         if (quest == null) return;

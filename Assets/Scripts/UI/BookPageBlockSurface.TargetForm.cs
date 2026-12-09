@@ -14,8 +14,8 @@ public partial class BookPageBlockSurface
     private static readonly string[] SignalFacts = {
         "Aynı anda, aynı genişlikte gelen izlerin boyları toplanır; kayıtta tek tepe görünür.",
         "Kaynak 0,18 anında tam boyda tek uyarım yollar; her parça yalnız içinden geçen izleri değiştirir." };
-    private static readonly Color FormInk = new Color(.16f, .12f, .07f), FormAccent = new Color(.55f, .2f, .1f),
-        FormFaint = new Color(.16f, .12f, .07f, .3f), FormTape = new Color(.86f, .8f, .6f, .75f), FormPaper = new Color(.99f, .97f, .92f);
+    private static readonly Color FormInk = BookPagePalette.TypeInk, FormAccent = new Color(BookPagePalette.Stamp.r, BookPagePalette.Stamp.g, BookPagePalette.Stamp.b),
+        FormFaint = new Color(BookPagePalette.TypeInk.r, BookPagePalette.TypeInk.g, BookPagePalette.TypeInk.b, .3f), FormTape = new Color(.86f, .8f, .6f, .75f), FormPaper = new Color(.99f, .97f, .92f);
     private static readonly Vector2[] FormBox = { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0) };
     private static TMP_FontAsset formBody, formHeading;
 

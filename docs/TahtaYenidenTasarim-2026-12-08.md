@@ -52,7 +52,20 @@ Oyuncu geri bildirimi: kitaptaki yarım deney tahtanın işini tekrarlıyordu; k
 - Üreteç tohumdan belirlenimli: 24 dizilim içinde tek çözüm kalana kadar doğru kural ekler, sonra gereksizleri atar. Edit kontrolü 200 tohumda tekliği, reddi ve belirlenimliliği doğrular. Tutorial tohumu oturum kimliğinden gelir.
 - Görünüm: outputs/lock-drawer-book.png, outputs/lock-drawer-done.png.
 
-**Sıradaki türler (öneri):** Kasa Halkaları, Mühür İplikleri, Simge Sözlüğü, Terazi. **Açık:** kilit durumu kayda yazılmaz; yanlış deneme olayı henüz hiçbir şeye bağlı değil; "AÇIK" damgası çekmecelerin alt kenarına biniyor.
+**Kitap başına rastgele kilit (2026-12-09):** Rastgele bulmacalarda her kitabın numuneleri (1 ya da 2, bazen daha fazla) kitabın sonuna eklenen iki sayfalık dolaba taşınır; kilit çözülünce hepsi birden alınır. Tür oturumda karışık sırayla döner (beş tür bitmeden ikinci kez gelmez), içerik dağıtım tohumundan üretilir (`PuzzleBookDistribution.LockSamples`).
+
+- Ortak arayüz `ISpecimenLockPuzzle` (`SpecimenLockPuzzle.cs`): oyuncu durumu parça başına bir tamsayı; düğmeli türler (`HasTurn`) kilit düğmesiyle, tıklamalı türler her basışta sınanır. Yanlış → parçalar başa döner, `SpecimenLockBook.Mistake` ateşlenir.
+- Sağ sayfa düzeni: üst yarı düzenek (açılınca da görünür), orta kilit düğmesi, alt yarı parçalar; açılınca alt yarıdaki parçalar gizlenir, numune kartları oraya çıkar. Dolap sayfasında en fazla 2 kart durur; fazlası (bir kitaba 8 numune düşebiliyor) dolabın ardındaki "DOLABIN İÇİ" sayfalarına ikişer dizilir, onlar da açılınca görünür. Kartlar dağıtımdaki gerçek kart nesneleridir, kapalı dolapta `SpecimenLockBook.Hidden` ile çizilmez. Kaynakça sayfa numaraları dolabın sağ sayfasını gösterir.
+- Kilit kimliği `tür.tohum` (ör. `rings.2107662980`): `ResearchPuzzleTrial.Install` her kitapta `SpecimenLockBook.Adopt` çağırır, kayıttan dönen sayfalardan aynı kilit yeniden kurulur (save koduna dokunulmadı; açılmışlık yalnız oturumluk, numune defterdeyse açık sayılır). Tutorial dolabı eski sabit kimliği kullanır.
+- Türler:
+  - **Çekmece Düzeni** (`DrawerLock`): yukarıdaki gibi.
+  - **Kasa Halkaları** (`RingLock`): üç halka × altı simge, kapakta seri plakası (harf + üç rakam). Sol sayfa dört satır: üç koşul (son hane çift/tek, harf sesli, toplam > 12, ilk > son, 5 geçiyor, rakam tekrarı) + "hiçbiri uymuyorsa". Uyan ilk satırın simgeleri hizalanıp kilit çevrilir. Cevap satırı dört satıra eşit dağılır.
+  - **Mühür İplikleri** (`ThreadLock`): 3–6 renkli iplik, mühür numarası. Sol sayfa dört kural (yok / birden fazla / son / ilk / tam bir / mühür tek → ilk / son / n. / son renkli / ilk renkli ipliği kes). Yanlış iplik anında hata.
+  - **Simge Sözlüğü** (`GlyphLock`): dört tuş; sol sayfada 5 sütun × 6 simge, yalnız biri dört simgeyi taşır (şaşırtmacalar 2–3 tanesini). Tuşlara o sütundaki sırayla basılır.
+  - **Terazi** (`ScaleLock`): kavanoz (malzeme, kapak, etiket) sol kefede; sol sayfa boş kavanoz ağırlıkları, kapak ekleri ve "etiket tekse +k g". Ağırlıklar (1, 2, 3, 5, 8 g) sağ kefeye sürüklenip TART.
+- Kontroller: `Tümü (Edit Mode)` beş türü 200 tohumda sınar (cevap açar, bozulmuş cevap reddedilir, belirlenimli, kimlik geri çözülür, türe özgü teklik) ve sıralı kümede kitap başına tek dolabı doğrular. Play: `Senzora/Puzzle Atölyesi/Doğrulama/Numune Kilitleri (Play)` normal oyunda dolaplı bir kitaba beş türü sırayla kurar, her birinde bir yanlış + çözüm dener, görüntüler `Temp/lock-<tür>-closed/open.png` (2026-12-09 kopyası `outputs/specimen-locks-2026-12-09/`).
+
+**Açık:** kilit açılmışlığı kayda yazılmaz; yanlış deneme olayı henüz hiçbir şeye bağlı değil; simgeler ASCII (yazı tipi güvenliği).
 
 ## Faz 3 tasarımı (eski): kitap içi yarım kalmış deney (C2) — numune kilitleriyle değiştirildi
 

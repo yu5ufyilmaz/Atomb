@@ -26,7 +26,7 @@ public static class LaboratoryBlindPackChecks
                 Require(containing.Count == 1, "A target was duplicated or lost."); targets.Add(containing[0]);
             }
             Require(targets[0] == 0 && targets.Distinct().Count() == 3, "Targets must occupy three different books, with one at the start.");
-            Require(books.All(b => b.Count > 0 && b.All(p => p.blocks.Count <= 2)), "Empty book or crowded page.");
+            Require(books.All(b => b.Count > 0 && b.All(p => p.blocks.Count <= 2 || p.blocks.Exists(SpecimenLockBook.IsBlock))), "Empty book or crowded page.");
             var notes = books.SelectMany(b => b).SelectMany(p => p.blocks).ToList();
             Require(notes.Select(n => n.instanceID).Distinct().Count() == notes.Count, "Archive identities collide across puzzles.");
             foreach (var part in PuzzleParts.ForKind(PuzzleKind.Signal).Where(p => puzzles.Any(q => q.rules.Allows(p.id))))
@@ -163,7 +163,7 @@ public static class LaboratoryBlindPackChecks
         Require(notebook.EnsureCollectedQuests().Count == trial.Puzzles.Count, "Not all three goals can be collected from the physical books.");
         var boardInteraction = UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>();
         var puzzles = trial.Puzzles.ToList(); var readings = new Dictionary<string, SignalExperiment.Reading>();
-        // Sıralı küme (LabSequence, 2026-12-09): hedefler baştan kitaplarda, sırayla çözülür; sırası gelmeyen tahtaya asılamaz.
+        // Sıralı küme (LabSequence, 2026-12-09): hedefler baştan kitaplarda; test sırayla çözer ama kilit yok, her hedef asılabilir.
         // Sırasız kümede: 2,0,1 (üç hedef), 2,3,0,1 (dört hedef).
         bool ordered = puzzles.Any(p => !string.IsNullOrEmpty(p.unlockAfter));
         foreach (int index in Enumerable.Range(0, puzzles.Count).Select(i => ordered ? i : (i + 2) % puzzles.Count))
@@ -172,8 +172,9 @@ public static class LaboratoryBlindPackChecks
             if (player != null) begin.Invoke(player, new object[] { boardInteraction, player.boardView }); else boardInteraction.Interact();
             yield return WaitFor(() => board.isMachineActive, "Board opening"); yield return null;
             board.ResetBoard(); yield return null;
-            var locked = trial.Content.Quests.FirstOrDefault(q => trial.IsLocked(q.questID));
-            if (ordered && index + 1 < puzzles.Count) Require(locked != null && !board.TryPinQuest(locked.CreateQuest()), "A locked ordered target could be pinned.");
+            // 2026-12-09: sıra kilidi yok; sıralı kümede de sonraki hedef öncülü onaylanmadan asılabilmeli.
+            var later = index + 1 < puzzles.Count ? trial.Content.Quests.FirstOrDefault(q => q.questID == puzzles[index + 1].id) : null;
+            if (ordered && later != null) Require(board.TryPinQuest(later.CreateQuest()), "A later ordered target cannot be pinned.");
             typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == puzzle.id));
             workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases();
             var goal = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
@@ -229,7 +230,7 @@ public static class LaboratoryBlindPackChecks
             board.AttemptSynthesis(); Require(experiment.LastReading.MeetsTarget, "Authored puzzle cannot be solved on the physical board.");
             readings.Add(puzzle.id, experiment.LastReading); SignalTrialPlayChecks.CollectOutput();
             // 2026-10-29'dan beri ölçüm oturumdaki eşleşen hedefi seçer; başka hedef raptiyeliyken de kendi hedefine yazılmalı.
-            var wrong = trial.Content.Quests.FirstOrDefault(q => q.questID != puzzle.id && !trial.Completed.Contains(q.questID) && !trial.IsLocked(q.questID));
+            var wrong = trial.Content.Quests.FirstOrDefault(q => q.questID != puzzle.id && !trial.Completed.Contains(q.questID));
             if (wrong != null) Require(board.TryPinQuest(wrong.CreateQuest()), "Cannot pin another target before submitting.");
             boardInteraction.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Board closing"); yield return null;
             SignalTrialPlayChecks.OpenTerminal();

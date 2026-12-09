@@ -133,11 +133,14 @@ public static class ResearchGuidanceChecks
         if (puzzles[0].targetInFirstBook) Require(pages[0][0].blocks.Any(n => n.questID == puzzles[0].id), "First goal moved out of the starting book.");
         for (int b = 0; b < pages.Length; b++) foreach (var page in pages[b])
         {
-            Require(page.pageIndex < profiles[b].pageCount && page.blocks.Count <= 2, "Book capacity exceeded.");
+            // Numune dolabı kitabın sonuna eklenen kendi yayılımıdır: sayfa sınırı, iki kart ve yuva düzeni ona uygulanmaz.
+            bool lockPage = page.blocks.Exists(SpecimenLockBook.IsBlock) || page.title == SpecimenLockBook.InsideTitle;
+            Require(lockPage || page.pageIndex < profiles[b].pageCount && page.blocks.Count <= 2, "Book capacity exceeded.");
             foreach (var note in page.blocks)
             {
-                Require(note.bookRegion.xMin >= .08f && note.bookRegion.xMax <= .93f && note.bookRegion.yMin >= .1f && note.bookRegion.yMax <= .86f, "Card extends beyond safe page margin.");
-                foreach (var other in page.blocks) if (other != note) Require(!note.bookRegion.Overlaps(other.bookRegion), "Page slots overlap.");
+                if (SpecimenLockBook.IsBlock(note)) continue;
+                if (!lockPage) Require(note.bookRegion.xMin >= .08f && note.bookRegion.xMax <= .93f && note.bookRegion.yMin >= .1f && note.bookRegion.yMax <= .86f, "Card extends beyond safe page margin.");
+                if (!lockPage) foreach (var other in page.blocks) if (other != note) Require(!note.bookRegion.Overlaps(other.bookRegion), "Page slots overlap.");
                 if (note.blockType == NotebookBlockType.Quest) continue;
                 var owner = targets.First(t => t.sourceReferences.Any(r => r.noteID == note.instanceID));
                 var puzzle = puzzles.First(p => p.id == owner.questID);

@@ -336,7 +336,7 @@ public static class TutorialPlayChecks
         string lockID = ChalkboardTutorial.SampleLockID;
         Require(SpecimenLockBook.Puzzle(lockID) != null && !ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Numune dolabı kurulmadı.");
         Require(SpecimenLockBook.TryGuide(sampleBook, out _, out var lockGuide) && lockGuide == "KURALLARA GÖRE DİZ", "Rehber saklama kurallarını göstermiyor.");
-        NotebookDraggableBlock Vial(int i) => sampleBook.GetComponentsInChildren<NotebookDraggableBlock>().First(c => c.Data.itemID == SpecimenLockBook.Prefix + lockID + "/vial/" + i);
+        NotebookDraggableBlock Vial(int i) => sampleBook.GetComponentsInChildren<NotebookDraggableBlock>().First(c => c.Data.itemID == SpecimenLockBook.Prefix + lockID + "/piece/" + i);
         IEnumerator Arrange(int[] order)
         {
             for (int i = 0; i < order.Length; i++)

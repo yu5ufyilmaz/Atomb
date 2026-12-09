@@ -109,7 +109,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     // N-12 kütüphane kitabında kilitli bir numune dolabında: sol sayfadaki saklama kurallarına göre dört şişe dizilir,
     // kilit çevrilince numune deftere geçer. Kurallar oturum kimliğinden üretilir (her oyunda farklı, kayıttan dönüşte aynı).
     public static List<BookWorkspacePage> CreateSamplePages(NotebookBlockData sample, string sessionID)
-        => SpecimenLockBook.CreatePages(SampleLockID, DrawerLock.Generate(StableSeed(sessionID)), sample, "KISA TEPKİ NUMUNESİ");
+        => SpecimenLockBook.CreatePages(SampleLockID, DrawerLock.Generate(StableSeed(sessionID)), new List<NotebookBlockData> { sample }, "KISA TEPKİ NUMUNESİ");
 
     private static int StableSeed(string text)
     {

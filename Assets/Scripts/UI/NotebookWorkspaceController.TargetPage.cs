@@ -59,6 +59,13 @@ public partial class NotebookWorkspaceController
         return null;
     }
 
+    // Numunenin şişesi bir odada duruyorsa satıra eklenir: "kitap · raf · Şişe: oda · masa üstü".
+    private static string WithVial(string book, string itemID)
+    {
+        string vial = SpecimenVials.LocationOf(itemID);
+        return vial == null ? book : (book ?? "?") + " · " + GameLocalization.Translate("Şişe") + ": " + vial;
+    }
+
     // Parça kartının kitabı; aynı parçanın birden çok kopyası varsa bu hedef için konmuş kopya (instanceID "hedef/...") önce gelir.
     private static string PartBook(string itemID, string questID)
         => BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID && b.instanceID != null && b.instanceID.StartsWith(questID + "/"))
@@ -124,7 +131,7 @@ public partial class NotebookWorkspaceController
         }
         if (puzzle != null)
         {
-            foreach (var sample in samples) Spot(PartBook(sample.id, target.questID), 0, archived.Exists(n => n.itemID == sample.id));
+            foreach (var sample in samples) Spot(WithVial(PartBook(sample.id, target.questID), sample.id), 0, archived.Exists(n => n.itemID == sample.id));
             foreach (var item in notes) Spot(item.book, 1, item.note != null);
             foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
                 Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));

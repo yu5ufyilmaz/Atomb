@@ -105,7 +105,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _PagesTex:
-        m_Texture: {fileID: 2800000, guid: cbf2a64a21308b740879bd0eb4d86dcb, type: 3}
+        m_Texture: {fileID: 2800000, guid: b3a44d2068a37e64d89e75cc3e122c52, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SpecularColorMap:

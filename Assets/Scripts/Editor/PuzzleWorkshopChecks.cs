@@ -138,8 +138,34 @@ public static class PuzzleWorkshopChecks
             Check(orders.Where(o => !o.SequenceEqual(drawers.solution)).All(o => !drawers.Check(o)), "Wrong drawer order accepted.");
             Check(JsonUtility.ToJson(DrawerLock.Generate(seed)) == JsonUtility.ToJson(drawers), "Drawer lock not deterministic.");
         }
+        // Bütün numune kilidi türleri: cevap açar, bozulmuş cevap reddedilir, belirlenimci, kimlik geri çözülür, türe özgü teklik.
+        foreach (var kind in SpecimenLocks.Kinds)
+            for (int seed = 0; seed < 200; seed++)
+            {
+                var puzzle = SpecimenLocks.Create(kind, seed);
+                Check(puzzle.Type == kind && JsonUtility.ToJson(puzzle) == JsonUtility.ToJson(SpecimenLocks.Create(kind, seed)), kind + " lock not deterministic.");
+                Check(SpecimenLocks.TryParseId(SpecimenLocks.Id(kind, seed), out var parsed, out int parsedSeed) && parsed == kind && parsedSeed == seed, "Lock id round trip failed: " + kind);
+                var answer = puzzle.Answer();
+                Check(SolveLock(puzzle, answer) == LockVerdict.Open, kind + " answer does not open, seed " + seed);
+                var wrong = (int[])answer.Clone();
+                switch (kind)
+                {
+                    case SpecimenLockKind.Drawer: (wrong[0], wrong[1]) = (wrong[1], wrong[0]); break;
+                    case SpecimenLockKind.Rings: wrong[0] = (wrong[0] + 1) % RingLock.Faces; break;
+                    case SpecimenLockKind.Scale: wrong[0] = 1 - wrong[0]; break;
+                    case SpecimenLockKind.Threads: wrong[0] = (wrong[0] + 1) % puzzle.Pieces; break;
+                    case SpecimenLockKind.Glyphs: (wrong[0], wrong[1]) = (wrong[1], wrong[0]); break;
+                }
+                Check(SolveLock(puzzle, wrong) == LockVerdict.Wrong, kind + " accepted a wrong answer, seed " + seed);
+                if (puzzle is RingLock rings) Check(rings.FirstMatch() == rings.answerRow, "Ring lock answer row is not the first match, seed " + seed);
+                if (puzzle is ThreadLock threads) Check(threads.threads.Length >= 3 && threads.threads.Length <= 6 && threads.answer >= 0
+                    && threads.answer == threads.Target(threads.rules[threads.FirstMatch()]), "Thread lock answer does not follow its rules, seed " + seed);
+                if (puzzle is GlyphLock glyphs) Check(Enumerable.Range(0, GlyphLock.Columns).Count(c => glyphs.keys.All(k => glyphs.Column(c).Contains(k))) == 1,
+                    "Glyph lock does not have exactly one matching column, seed " + seed);
+                if (puzzle is ScaleLock scale) Check(scale.target >= 1 && scale.target <= ScaleLock.Weights.Sum(), "Scale lock target out of range, seed " + seed);
+            }
         Topology();
-        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, drawer locks, merger and two ends.");
+        Debug.Log("PUZZLE WORKSHOP CIRCUIT TRACE PASS: per-part outputs, meter equals measurement, cycle rejected, monitor LEDs/hints, quantity ignored, partial inspection, bypass, specimen locks, merger and two ends.");
     }
 
     // Faz 4: birleştirici, iki kaynak, iki bitirici (hedefler sırasız eşleşir).
@@ -210,6 +236,27 @@ public static class PuzzleWorkshopChecks
                 Check(pages[0][g].blocks.Exists(n => n.blockType == NotebookBlockType.Quest && n.questID == goals[g] && n.sourceReferences.Count > 0),
                     "Ordered target is not on page " + g + " of the first book with its references: " + goals[g]);
             Check(pages.SelectMany(b => b).SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.Quest) == 3, "An ordered target is missing or duplicated.");
+            // 2026-12-09: kitap başına tek numune dolabı; numuneler yalnız dolabın sağ sayfasında, kaynakça o sayfayı gösterir.
+            var references = pages.SelectMany(b => b).SelectMany(p => p.blocks).Where(n => n.blockType == NotebookBlockType.Quest).SelectMany(n => n.sourceReferences).ToList();
+            int lockedBooks = 0;
+            for (int b = 0; b < pages.Length; b++)
+            {
+                var notes = pages[b].Where(p => p.blocks.Exists(n => n.itemID != null && n.itemID.StartsWith(SpecimenLockBook.Prefix) && n.itemID.EndsWith("/notes"))).ToList();
+                var samples = pages[b].SelectMany(p => p.blocks.Where(PuzzleBookDistribution.IsSample).Select(n => (n, p))).ToList();
+                Check(notes.Count <= 1 && (notes.Count == 1) == (samples.Count > 0), "Book " + b + " does not have exactly one specimen lock for its samples.");
+                if (notes.Count == 0) continue;
+                lockedBooks++;
+                int left = notes[0].pageIndex;
+                Check(left % 2 == 0 && pages[b].IndexOf(notes[0]) == left && pages[b].Skip(left + 2).All(p => p.title == SpecimenLockBook.InsideTitle), "Specimen lock is not the last spread of book " + b);
+                Check(pages[b][left + 1].blocks.Count(PuzzleBookDistribution.IsSample) == Math.Min(SpecimenLockBook.RewardsOnLock, samples.Count), "Lock page does not show the first samples.");
+                foreach (var (sampleNote, page) in samples)
+                {
+                    Check(page.pageIndex > left && page.blocks.Count <= 2 + 8, "Sample outside its lock: " + sampleNote.itemID);
+                    Check(references.Where(r => r.noteID == sampleNote.instanceID).All(r => r.pageIndex == page.pageIndex) && references.Exists(r => r.noteID == sampleNote.instanceID),
+                        "Sample reference does not point at the lock page: " + sampleNote.itemID);
+                }
+            }
+            Check(lockedBooks > 0, "Ordered set placed no specimen lock.");
         }
         finally { UnityEngine.Object.DestroyImmediate(pool); }
 
@@ -606,7 +653,7 @@ public static class PuzzleWorkshopChecks
                 for (int page = 0; page < pages[book].Count; page++)
                 {
                     Check(JsonUtility.ToJson(pages[book][page]) == JsonUtility.ToJson(again[book][page]), "Book assignment changed for same seed.");
-                    Check(pages[book][page].blocks.Count <= 2, "Page overflow.");
+                    Check(pages[book][page].blocks.Count <= 2 || pages[book][page].blocks.Exists(SpecimenLockBook.IsBlock), "Page overflow."); // numune dolabının sayfası kendi düzeninde
                     foreach (var note in pages[book][page].blocks)
                     {
                         if (note.blockType == NotebookBlockType.Quest) targets++;
@@ -670,5 +717,15 @@ public static class PuzzleWorkshopChecks
     }
     public static void Edge(SynthesisGraphData graph, int from, int to) => graph.bonds.Add(new SynthesisBondData { fromIndex = from, toIndex = to, directed = true });
     public static T Clone<T>(T value) => JsonUtility.FromJson<T>(JsonUtility.ToJson(value));
+    // Kilidi Initial'dan başlatıp cevabı uygular: düğmeli türde değerleri koyup çevirir, tıklamalı türde sırayla basar.
+    private static LockVerdict SolveLock(ISpecimenLockPuzzle puzzle, int[] answer)
+    {
+        var values = Enumerable.Range(0, puzzle.Pieces).Select(puzzle.Initial).ToArray();
+        if (puzzle.HasTurn) { Array.Copy(answer, values, values.Length); return puzzle.Turn(values); }
+        var verdict = LockVerdict.Pending;
+        foreach (int piece in answer) if ((verdict = puzzle.Click(values, piece)) != LockVerdict.Pending) break;
+        return verdict;
+    }
+
     public static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 }

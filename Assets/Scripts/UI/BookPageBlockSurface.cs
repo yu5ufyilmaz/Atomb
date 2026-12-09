@@ -368,7 +368,13 @@ public partial class BookPageBlockSurface : MonoBehaviour
             ((RectTransform)root.transform).sizeDelta = new Vector2(1000, 700);
             pageParent = root.transform; pageRoots.Add(page.pageIndex, pageParent);
             bool rightPage = (page.pageIndex & 1) != 0;
-            AddPrintedPageText(page.title, new Rect(.09f, .89f, .82f, .07f), page.pageIndex, 24, true);
+            var kind = BookPagePalette.Classify(page);
+            AddPaperOverlay(kind, page.pageIndex, rightPage);
+            var pageTitle = AddPrintedPageText(page.title, new Rect(.09f, .89f, .82f, .07f), page.pageIndex, 24, true);
+            if (kind == BookPageKind.Notebook && pageTitle != null && BookPageArt.Instance != null)
+            {
+                pageTitle.font = BookPageArt.Instance.hand; pageTitle.color = BookPagePalette.PenInk; pageTitle.fontStyle = FontStyles.Normal;
+            }
             AddPrintedPageText("s. {0}", new Rect(.7f, .035f, .2f, .05f), page.pageIndex, 14, false, page.pageIndex + 1);
             if (page.blocks == null || page.blocks.Count == 0)
             {
@@ -377,19 +383,20 @@ public partial class BookPageBlockSurface : MonoBehaviour
             }
             for (int i = 0; i < page.blocks.Count; i++)
             {
+                if (SpecimenLockBook.Hidden(page.blocks[i])) continue; // kapalı dolabın numunesi, açık dolabın düğmesi
                 var obj = new GameObject("Sayfa İpucu", typeof(RectTransform), typeof(CanvasGroup), typeof(NotebookDraggableBlock));
                 obj.transform.SetParent(pageParent, false);
                 var block = obj.GetComponent<NotebookDraggableBlock>();
                 block.Initialize(page.blocks[i], true);
-                if (book.printNotesOnPages) block.UsePrintedTitle();
+                if (book.PrintsNotes) block.UsePrintedTitle();
                 var rect = (RectTransform)obj.transform;
                 bool traceVisual = SignalTrialGraphic.IsNote(page.blocks[i]);
                 Rect region = NoteRegion(page.blocks[i], i, page.blocks.Count);
                 rect.sizeDelta = new Vector2(region.width * 500, region.height * 700);
                 var image = obj.GetComponent<Image>();
-                image.color = new Color(0.96f, 0.92f, 0.79f, 1f);
+                image.color = BookPagePalette.Paper;
                 var outline = obj.GetComponent<UnityEngine.UI.Outline>();
-                outline.effectColor = new Color(0.12f, 0.07f, 0.02f, 1);
+                outline.effectColor = new Color(BookPagePalette.TypeInk.r, BookPagePalette.TypeInk.g, BookPagePalette.TypeInk.b, .6f);
                 outline.effectDistance = new Vector2(4, -4);
                 foreach (var label in obj.GetComponentsInChildren<TextMeshProUGUI>())
                 {
@@ -401,13 +408,15 @@ public partial class BookPageBlockSurface : MonoBehaviour
                     label.fontSizeMax = 22;
                 }
                 NotebookWorkspaceController.Instance?.StyleNotebookNote(block);
+                var typed = BookPageArt.Instance != null ? BookPageArt.Instance.typed : null;
                 foreach (var label in obj.GetComponentsInChildren<TMP_Text>())
                 {
+                    if (typed != null) { label.font = typed; label.color = BookPagePalette.TypeInk; } // kitapta daktilo kartı; defter stili ayrı
                     label.enableAutoSizing = true;
                     label.fontSizeMin = label.name == "Başlık" ? 14 : 12;
                     label.overflowMode = TextOverflowModes.Overflow;
                 }
-                if (book.printNotesOnPages)
+                if (book.PrintsNotes)
                 {
                     // Leave the ink and diagrams on the model; the transparent region still supports dragging.
                     image.color = Color.clear;
@@ -416,7 +425,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
                     {
                         border.enabled = true;
                         border.BlockType = NotebookBlockType.PartClue;
-                        border.color = new Color(.48f, .31f, .09f, .65f);
+                        border.color = new Color(.48f, .31f, .09f, 0); // durgunken sayfanın parçası; çerçeve yalnız üstüne gelince (BookPageSourceHighlight)
                     }
                     outline.enabled = false;
                     var tape = obj.transform.Find("Bant");
@@ -438,6 +447,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 RegisterInk(obj, page.pageIndex);
                 obj.AddComponent<BookPageSourceHighlight>();
             }
+            AddPageMarks(page, kind, rightPage);
             AddClueRegions(page.pageIndex);
         }
         if (book.clueData != null && book.clueData.regions != null) foreach (var region in book.clueData.regions)
@@ -473,28 +483,80 @@ public partial class BookPageBlockSurface : MonoBehaviour
         return new Rect(.09f, .85f - height - index * (height + gap), .82f, height);
     }
 
-    private void AddPrintedPageText(string content, Rect region, int pageIndex, float size, bool heading, params object[] args)
+    // Sayfa türünün kağıt çizgileri (milimetrik, rapor başlığı, form); içeriğin altında, sayfaya basılı.
+    private void AddPaperOverlay(BookPageKind kind, int pageIndex, bool rightPage)
     {
-        if (string.IsNullOrWhiteSpace(content)) return;
+        var art = BookPageArt.Instance;
+        if (art == null) return;
+        var image = PrintImage("Kağıt Katmanı", new Rect(.05f, .04f, .9f, .92f), pageIndex, rightPage, 0);
+        image.sprite = kind == BookPageKind.Notebook ? art.gridOverlay : kind == BookPageKind.Form ? art.formOverlay : art.reportOverlay;
+        // Sprite çizgileri ince ve küçülünce soluklaşır; opaklık paletin çizgi tonundan yüksek.
+        image.color = kind == BookPageKind.Notebook ? new Color(BookPagePalette.GridLine.r, BookPagePalette.GridLine.g, BookPagePalette.GridLine.b, .6f)
+            : new Color(BookPagePalette.TypeInk.r, BookPagePalette.TypeInk.g, BookPagePalette.TypeInk.b, .8f);
+    }
+
+    // Damga, kahve izi, kurşun kalem işareti; başlık, sayfa numarası ve blokların dışına.
+    private void AddPageMarks(BookWorkspacePage page, BookPageKind kind, bool rightPage)
+    {
+        var art = BookPageArt.Instance;
+        if (art == null) return;
+        var taken = new List<Rect> { new Rect(.09f, .89f, .82f, .07f), new Rect(.7f, .035f, .2f, .05f) };
+        for (int i = 0; i < page.blocks.Count; i++) taken.Add(NoteRegion(page.blocks[i], i, page.blocks.Count));
+        foreach (var mark in BookPagePalette.Marks(page.bookID ?? page.title, page.pageIndex, kind, taken))
+        {
+            var image = PrintImage("Sayfa Süsü", mark.uv, page.pageIndex, rightPage, mark.angle);
+            image.sprite = mark.sprite < 4 ? art.stamps[mark.sprite] : mark.sprite == 4 ? art.coffeeRing : art.pencilCheck;
+            image.color = mark.sprite < 4 ? BookPagePalette.Stamp : mark.sprite == 4 ? new Color(.43f, .27f, .13f, .18f) : BookPagePalette.Pencil;
+            image.preserveAspect = true;
+        }
+    }
+
+    // Sayfaya basılı görsel: bölge rect'i + onu dolduran çocuk Image. Basılı grafik köşeleri bölge rect'ine göre
+    // hesapladığından döndürme ve görüntü çocukta olmalı (kendi rect'i bölge olunca Image çizilmiyor).
+    private Image PrintImage(string name, Rect uv, int pageIndex, bool rightPage, float angle)
+    {
+        var region = (RectTransform)new GameObject(name, typeof(RectTransform), typeof(CanvasGroup)).transform;
+        region.SetParent(pageParent != null ? pageParent : surface.transform, false);
+        PlaceClueRegion(region, new BookClueRegion { regionUV = uv }, rightPage);
+        var image = new GameObject("Görsel", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(region, false);
+        image.rectTransform.anchorMin = Vector2.zero; image.rectTransform.anchorMax = Vector2.one; image.rectTransform.sizeDelta = Vector2.zero;
+        image.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+        image.raycastTarget = false;
+        var printed = image.gameObject.AddComponent<BookPagePrintedGraphic>();
+        printed.Surface = this; printed.RegionRect = region; printed.RegionUV = uv;
+        printed.RightPage = rightPage; printed.PageIndex = pageIndex;
+        RegisterInk(region.gameObject, pageIndex);
+        return image;
+    }
+
+    private void PrintOnPage(RectTransform rect, Rect region, int pageIndex, bool rightPage)
+    {
+        PlaceClueRegion(rect, new BookClueRegion { regionUV = region }, rightPage);
+        var printed = rect.gameObject.AddComponent<BookPagePrintedGraphic>();
+        printed.Surface = this; printed.RegionRect = rect; printed.RegionUV = region;
+        printed.RightPage = rightPage; printed.PageIndex = pageIndex;
+        RegisterInk(rect.gameObject, pageIndex);
+    }
+
+    private TextMeshProUGUI AddPrintedPageText(string content, Rect region, int pageIndex, float size, bool heading, params object[] args)
+    {
+        if (string.IsNullOrWhiteSpace(content)) return null;
         var obj = new GameObject(heading ? "Sayfa Başlığı" : "Kitap Dizini", typeof(RectTransform), typeof(CanvasGroup), typeof(TextMeshProUGUI));
         obj.transform.SetParent(pageParent != null ? pageParent : surface.transform, false);
         var text = obj.GetComponent<TextMeshProUGUI>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = BookPageArt.Instance != null ? BookPageArt.Instance.typed : TMP_Settings.defaultFontAsset;
         text.fontSize = text.fontSizeMax = size;
         text.fontSizeMin = heading ? 14 : 12;
         text.enableAutoSizing = true;
         text.fontStyle = heading ? FontStyles.Bold : FontStyles.Normal;
-        text.color = new Color(.16f, .12f, .07f);
+        text.color = BookPagePalette.TypeInk;
         text.alignment = TextAlignmentOptions.TopLeft;
         text.raycastTarget = false;
-        bool rightPage = (pageIndex & 1) != 0;
-        PlaceClueRegion(text.rectTransform, new BookClueRegion { regionUV = region }, rightPage);
         if (args.Length > 0) GameLocalization.SetFormat(text, content, args);
         else GameLocalization.Set(text, content);
-        var printed = obj.AddComponent<BookPagePrintedGraphic>();
-        printed.Surface = this; printed.RegionRect = text.rectTransform; printed.RegionUV = region;
-        printed.RightPage = rightPage; printed.PageIndex = pageIndex;
-        RegisterInk(obj, pageIndex);
+        PrintOnPage(text.rectTransform, region, pageIndex, (pageIndex & 1) != 0);
+        return text;
     }
 
     private void AddBookMovePage(bool rightPage)
@@ -581,7 +643,7 @@ internal class BookPageSourceHighlight : MonoBehaviour, IPointerEnterHandler, IP
     private void Awake()
     {
         originalColor = GetComponent<Image>().color;
-        printed = GetComponentInParent<InteractableBook>()?.printNotesOnPages == true;
+        printed = GetComponentInParent<InteractableBook>()?.PrintsNotes == true;
         border = GetComponentInChildren<NotebookSketchBorder>();
         if (border != null) borderColor = border.color;
     }

@@ -3,19 +3,19 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Tahtadaki analiz monitörü: silik hedefin üstünde canlı çıktı, durum LED'leri ve isteğe bağlı yön ipucu.
+// Tahtadaki analiz monitörü: hedefin silüeti (HEDEF ile açılır/kapanır) ve geçerli zincirin canlı çıktısı.
+// 2026-12-09: ekranda başka yazı yok; hedef yoksa yalnız "Geçerli bir hedef yok".
 // Tahtayı bilmez; ana tahta ve kitap içi mini deney aynı görünümü kullanır.
 public sealed class ExperimentMonitorView : MonoBehaviour
 {
     // Kitapta (paper) ekran yoktur: kâğıda mürekkeple çizilmiş kayıt gibi görünür.
     private Color Screen = new Color(.05f, .09f, .07f), Phosphor = new Color(.45f, 1, .55f), Caption = new Color(.94f, .9f, .75f);
-    static readonly Color LedOn = new Color(.3f, .95f, .35f), LedOff = new Color(.9f, .22f, .18f), LedIdle = new Color(.25f, .27f, .25f);
     private SignalTrialGraphic wave;
     private RectTransform mixturePanel, densityFill, densityTarget;
     private Image targetSwatch, liveSwatch;
-    private TextMeshProUGUI status, hint, header;
-    private readonly List<(Image dot, TextMeshProUGUI label)> leds = new List<(Image, TextMeshProUGUI)>();
+    private TextMeshProUGUI status;
     public RectTransform ScreenRect { get; private set; }
+    // Boyutların hedefi tutup tutmadığı; ekranda gösterilmez, testler okur.
     public bool[] Leds { get; private set; } = new bool[0];
     // HEDEF tuşu: hedefin silüeti (osiloskopta silik iz, analizörde hedef renk ve yoğunluk çizgisi) açılıp kapanır.
     public bool ShowGhost { get; set; } = true;
@@ -33,8 +33,10 @@ public sealed class ExperimentMonitorView : MonoBehaviour
 
     private void Build(RectTransform root, Vector2 size)
     {
-        float screenHeight = size.y - 42;
-        ScreenRect = Box(root, "Ekran", new Vector2(0, (size.y - screenHeight) * .5f), new Vector2(size.x, screenHeight), Screen).rectTransform;
+        float screenHeight = size.y;
+        ScreenRect = Box(root, "Ekran", Vector2.zero, size, Screen).rectTransform;
+        bool crt = Screen.a > 0; // kitap (paper) ekranı CRT değil
+        if (crt) Graticule(ScreenRect, size);
         wave = new GameObject("Osiloskop", typeof(RectTransform), typeof(SignalTrialGraphic)).GetComponent<SignalTrialGraphic>();
         wave.transform.SetParent(ScreenRect, false); Stretch(wave.rectTransform, 4);
         wave.ink = Phosphor;
@@ -49,35 +51,24 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         densityTarget = Box(bar, "Hedef Çizgisi", Vector2.zero, new Vector2(0, 2), new Color(1, 1, 1, .6f)).rectTransform;
         densityTarget.anchorMin = new Vector2(-.3f, 0); densityTarget.anchorMax = new Vector2(1.3f, 0);
         status = Label(ScreenRect, "", Vector2.zero, ScreenRect.sizeDelta - new Vector2(12, 12), 14, Phosphor);
-        // İnceleme modunda hangi parçanın çıkışının gösterildiği; normal modda boş.
-        header = Label(ScreenRect, "", new Vector2(0, screenHeight * .5f - 10), new Vector2(size.x - 12, 18), 13, Phosphor);
-        header.alignment = TextAlignmentOptions.Left;
-        for (int i = 0; i < 3; i++)
-        {
-            float x = (i - 1) * size.x / 3;
-            var dot = Box(root, "LED", new Vector2(x - size.x / 6 + 9, -size.y * .5f + 32), new Vector2(9, 9), LedIdle);
-            var text = Label(root, "", new Vector2(x + 5, -size.y * .5f + 32), new Vector2(size.x / 3 - 18, 16), 11, Caption);
-            text.alignment = TextAlignmentOptions.Left;
-            leds.Add((dot, text));
-        }
-        hint = Label(root, "", new Vector2(0, -size.y * .5f + 11), new Vector2(size.x, 18), 12, Caption);
-        ShowProblem("");
+        if (crt) Glass(ScreenRect);
+        ShowNoTarget();
     }
 
-    public void ShowProblem(string message)
+    public void ShowNoTarget()
     {
         wave.gameObject.SetActive(false); mixturePanel.gameObject.SetActive(false);
-        status.gameObject.SetActive(true); GameLocalization.Set(status, message ?? "");
-        SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
+        status.gameObject.SetActive(true); GameLocalization.Set(status, "Geçerli bir hedef yok");
+        Leds = new bool[0];
     }
 
-    // Düzen henüz ölçülemiyor: yazı yok, yalnız hedefin silüeti (HEDEF açıksa).
+    // Geçerli zincir yok: yalnız hedefin silüeti (HEDEF açıksa).
     public void ShowIdle(PuzzleDefinition puzzle)
     {
-        if (puzzle == null) { ShowProblem(""); return; }
+        if (puzzle == null || puzzle.MeterTargets().Count == 0) { ShowNoTarget(); return; }
         var goal = puzzle.MeterTargets()[0];
         status.gameObject.SetActive(false);
-        SetLeds(null, null); GameLocalization.Set(hint, ""); GameLocalization.Set(header, "");
+        Leds = new bool[0];
         bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
         wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
         if (mixture)
@@ -97,18 +88,16 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         densityTarget.anchorMin = new Vector2(-.3f, line); densityTarget.anchorMax = new Vector2(1.3f, line);
     }
 
-    // rules: hedef boyutları tutsa bile görevin koşulu (adet, yasak parça) bozuksa gösterilen mesaj.
-    // part >= 0: inceleme modu, o parçanın çıkışı (ölçerde gelen değer) gösterilir; title ekranın üstüne yazılır.
-    public void Show(PuzzleDefinition puzzle, GraphTrace trace, string rules, bool hints, int part = -1, string title = null)
+    // part >= 0: inceleme modu, o parçanın çıkışı (ölçerde gelen değer) gösterilir.
+    public void Show(PuzzleDefinition puzzle, GraphTrace trace, int part = -1)
     {
-        if (puzzle == null || trace == null || !trace.Valid) { ShowProblem(trace?.problem); return; }
+        if (trace == null || !trace.Valid || puzzle == null || puzzle.MeterTargets().Count == 0) { ShowIdle(puzzle); return; }
         var targets = puzzle.MeterTargets();
         int index = part >= 0 ? part : trace.Meter, goalIndex = 0;
         if (part >= 0) { int meter = trace.Meters.IndexOf(part); if (meter > 0 && meter < targets.Count) goalIndex = meter; }
-        else if (trace.Meters.Count > 1 && targets.Count > 1) title = WorstMeter(trace, targets, puzzle.tolerance, ref index, ref goalIndex);
+        else if (trace.Meters.Count > 1 && targets.Count > 1) WorstMeter(trace, targets, puzzle.tolerance, ref index, ref goalIndex);
         var goal = targets[goalIndex];
         status.gameObject.SetActive(false);
-        GameLocalization.Set(header, title ?? "");
         bool mixture = puzzle.kind == PuzzleKind.ColorMixture;
         wave.gameObject.SetActive(!mixture); mixturePanel.gameObject.SetActive(mixture);
         var diff = TargetDiff.For(trace, index, goal, puzzle.tolerance);
@@ -124,41 +113,58 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         {
             wave.ShowComparison(ShowGhost ? PuzzleSimulation.Normalize(goal.target) : null, PuzzleSimulation.Normalize(trace.pulses[index]));
         }
-        SetLeds(diff.labels, diff.ok);
-        bool matched = System.Array.TrueForAll(diff.ok, v => v);
-        if (matched && rules != null) GameLocalization.Set(hint, rules);
-        else if (matched && hints && part < 0) GameLocalization.Set(hint, "Hedef tuttu: kartı BAS ile bas.");
-        else if (hints && diff.hint != null) GameLocalization.SetFormat(hint, diff.hint, diff.hintArgs);
-        else GameLocalization.Set(hint, "");
+        Leds = diff.ok;
     }
 
     // Çift bitirici: bitiriciler hedeflere en çok LED'i yakan dizilimle eşlenir; ekranda en geride kalan bitirici gösterilir.
-    private static string WorstMeter(GraphTrace trace, List<MeterTarget> targets, float tolerance, ref int index, ref int goalIndex)
+    private static void WorstMeter(GraphTrace trace, List<MeterTarget> targets, float tolerance, ref int index, ref int goalIndex)
     {
         int Score(int meter, int goal) => TargetDiff.For(trace, trace.Meters[meter], targets[goal], tolerance).Passed;
         bool swap = Score(0, 1) + Score(1, 0) > Score(0, 0) + Score(1, 1);
         int worst = Score(0, swap ? 1 : 0) <= Score(1, swap ? 0 : 1) ? 0 : 1;
         index = trace.Meters[worst]; goalIndex = swap ? 1 - worst : worst;
-        return string.Format(GameLocalization.Translate("Bitirici {0}"), goalIndex + 1);
-    }
-
-    private void SetLeds(string[] labels, bool[] ok)
-    {
-        Leds = ok ?? new bool[0];
-        for (int i = 0; i < leds.Count; i++)
-        {
-            bool used = labels != null && i < labels.Length;
-            leds[i].dot.gameObject.SetActive(used); leds[i].label.gameObject.SetActive(used);
-            if (!used) continue;
-            leds[i].dot.color = ok[i] ? LedOn : LedOff;
-            GameLocalization.Set(leds[i].label, labels[i]);
-        }
     }
 
     private static void Stretch(RectTransform rect, float inset)
     {
         rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.one * inset; rect.offsetMax = -Vector2.one * inset;
+    }
+
+    // 1940'lar osiloskop gratikülü: 10x8 bölme, orta eksenler daha belirgin, fosfor renginde soluk.
+    private void Graticule(RectTransform screen, Vector2 size)
+    {
+        var grid = new GameObject("CRT Izgara", typeof(RectTransform)).GetComponent<RectTransform>();
+        grid.SetParent(screen, false); Stretch(grid, 6);
+        Vector2 area = size - new Vector2(12, 12);
+        for (int i = 1; i < 10; i++)
+            Box(grid, "Dikey", new Vector2(area.x * (i / 10f - .5f), 0), new Vector2(i == 5 ? 1.4f : .8f, area.y), Faint(i == 5 ? .22f : .1f));
+        for (int j = 1; j < 8; j++)
+            Box(grid, "Yatay", new Vector2(0, area.y * (j / 8f - .5f)), new Vector2(area.x, j == 4 ? 1.4f : .8f), Faint(j == 4 ? .22f : .1f));
+    }
+
+    private Color Faint(float alpha) => new Color(Phosphor.r, Phosphor.g, Phosphor.b, alpha);
+
+    // Kavisli cam: kenarlarda kararma (izin önünde, tıklamayı engellemez). Düz yansıma dikdörtgeni sert durduğu için yok.
+    private static Sprite glassSprite;
+    private static void Glass(RectTransform screen)
+    {
+        if (glassSprite == null)
+        {
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = x / (n - 1f) * 2 - 1, v = y / (n - 1f) * 2 - 1;
+                    float edge = Mathf.Clamp01(Mathf.Pow(Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), 6) + Mathf.Pow(new Vector2(u, v).magnitude / 1.42f, 4) * .5f);
+                    tex.SetPixel(x, y, new Color(0, 0, 0, edge * .85f));
+                }
+            tex.Apply();
+            glassSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f));
+        }
+        var glass = Box(screen, "CRT Cam", Vector2.zero, Vector2.zero, Color.white);
+        glass.sprite = glassSprite; Stretch(glass.rectTransform, 0);
     }
 
     private static Image Box(Transform parent, string name, Vector2 position, Vector2 size, Color color)

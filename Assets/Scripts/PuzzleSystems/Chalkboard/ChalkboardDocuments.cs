@@ -43,7 +43,7 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
 
         var cork = Paper(surface, "Mantar Pano", Vector2.zero, new Vector2(296, 660), new Color(.53f, .34f, .19f));
         cork.GetComponent<Image>().raycastTarget = false;
-        for (int i = 0; i < 36; i++)
+        for (int i = 0; i < (Cork(cork) ? 0 : 36); i++) // doku yoksa eski benekler
         {
             var fleck = Paper(cork, "Mantar Dokusu", new Vector2((i * 83 % 280) - 140, (i * 137 % 640) - 320),
                 new Vector2(3 + i % 3, 2), new Color(.28f, .17f, .09f, .3f));
@@ -90,7 +90,8 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
 
     private RectTransform ClearButton(Transform parent, Vector2 position, string label, UnityEngine.Events.UnityAction action, float width = 130, float height = 26)
     {
-        var button = Paper(parent, label, position, new Vector2(width, height), new Color(.63f, .71f, .72f));
+        var button = Paper(parent, label, position, new Vector2(width, height), ButtonTint);
+        Dress(button, BookPageArt.Instance != null ? BookPageArt.Instance.label : null);
         button.gameObject.AddComponent<Button>().onClick.AddListener(action);
         Text(button, label, Vector2.zero, new Vector2(width - 6, height - 2), 12);
         return button;
@@ -222,6 +223,41 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
     public bool IsTargetArea(Vector2 point) => RectTransformUtility.RectangleContainsScreenPoint(targetArea, point, Camera.main);
     public bool IsInformationArea(Vector2 point) => RectTransformUtility.RectangleContainsScreenPoint(informationArea, point, Camera.main);
 
+    // 1940'lar pano görünümü (BookPageArt pano sprite'ları); varlık yoksa düz renkler kalır.
+    private static readonly Color ButtonTint = new Color(1, .97f, .9f), Thread = new Color(.48f, .12f, .08f);
+
+    private static void Dress(RectTransform rect, Sprite sprite)
+    {
+        if (sprite == null) return;
+        var image = rect.GetComponent<Image>();
+        image.sprite = sprite; image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = 3;
+    }
+
+    // Mantar dokusu döşenir; tonu eski düz rengin hafif sıcağı. Doku yoksa false.
+    private static bool Cork(RectTransform rect)
+    {
+        var sprite = BookPageArt.Instance != null ? BookPageArt.Instance.cork : null;
+        if (sprite == null) return false;
+        var image = rect.GetComponent<Image>();
+        image.sprite = sprite; image.type = Image.Type.Tiled; image.pixelsPerUnitMultiplier = 2; image.color = new Color(.92f, .86f, .8f);
+        return true;
+    }
+
+    // Pirinç harita raptiyesi; adı ipler ve yerleşim için aranır ("Raptiye", "Pano Raptiyesi").
+    private static RectTransform Pin(Transform parent, string name, Vector2 position, float size)
+    {
+        var sprite = BookPageArt.Instance != null ? BookPageArt.Instance.pin : null;
+        if (sprite == null)
+        {
+            var dot = Text(parent, "●", position, new Vector2(size, size), size * .8f);
+            dot.name = name; dot.color = new Color(.68f, .12f, .08f);
+            return dot.rectTransform;
+        }
+        var pin = Paper(parent, name, position, new Vector2(size, size), Color.white);
+        var image = pin.GetComponent<Image>(); image.sprite = sprite; image.raycastTarget = false;
+        return pin;
+    }
+
     private static RectTransform Paper(Transform parent, string name, Vector2 position, Vector2 size, Color color)
     {
         var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -236,6 +272,7 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
         obj.transform.SetParent(parent, false); var text = obj.GetComponent<TextMeshProUGUI>();
         text.fontSize = text.fontSizeMax = fontSize; text.fontSizeMin = 11; text.enableAutoSizing = true;
         text.color = new Color(.12f, .15f, .13f); text.alignment = TextAlignmentOptions.Center; text.raycastTarget = false;
+        if (BookPageArt.Instance != null) text.font = BookPageArt.Instance.typed; // pano kağıtları daktilo
         text.rectTransform.sizeDelta = size; text.rectTransform.anchoredPosition = position;
         GameLocalization.Set(text, value);
         return text;

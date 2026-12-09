@@ -561,6 +561,14 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         if (message != null) ShowFeedback(message, opened);
     }
 
+    // Tıklamalı numune kilitleri (halka, iplik, simge): parçaya basılır, tür anında sınar.
+    public void PressSpecimenLock(string id, int piece)
+    {
+        if (!CanMoveBlocks) return;
+        string message = SpecimenLockBook.Press(id, piece, out bool opened);
+        if (message != null) ShowFeedback(message, opened);
+    }
+
     public bool TryDropBlock(NotebookDraggableBlock block, Vector2 screenPosition)
     {
         if (!CanMoveBlocks || block == null || block.Data == null) return false;

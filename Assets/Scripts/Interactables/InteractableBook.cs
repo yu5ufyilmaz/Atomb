@@ -87,6 +87,8 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public bool usePhysicalPageBlocks;
     [Tooltip("Notları kart penceresi yerine sayfanın UV yüzeyine basar.")]
     public bool printNotesOnPages;
+    // Araştırma kitapları da notlarını sayfaya basılı çizer; eski şifre kitapları kart stilinde kalır.
+    public bool PrintsNotes => printNotesOnPages || usePhysicalPageBlocks;
     [Tooltip("Sayfalardaki parça bölgeleri; defter blokları bu bölgelerin gerçek görüntüsünden kırpılır.")]
     public BookClueData clueData;
 
@@ -262,7 +264,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
 
     public void RefreshLocalizedPageTexture()
     {
-        if (printNotesOnPages) return;
+        if (PrintsNotes) return; // araştırma kitabı: sayfa dokusu ResearchPuzzleTrial'da dönem kağıdı
         Texture2D tex = clueData != null ? clueData.GetPageTexture()
             : bookIdentity != null ? bookIdentity.GetPageTexture() : null;
         if (tex == null) return;
@@ -824,7 +826,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             int turningPage = direction > 0 ? pageIndexR : pageIndexL - 1;
             if (allowLoop) turningPage = (turningPage + totalPages) % totalPages;
             pageTurnMaterial.SetFloat("_PageIndex", turningPage);
-            if (printNotesOnPages) pageTurnMaterial.SetTexture("_PagesTex", Texture2D.whiteTexture);
+            if (PrintsNotes) pageTurnMaterial.SetTexture("_PagesTex", BookPageArt.Paper);
             else if (bookPagesMaterial != null && bookPagesMaterial.HasProperty("_PagesTex"))
                 pageTurnMaterial.SetTexture("_PagesTex", bookPagesMaterial.GetTexture("_PagesTex"));
             if (pageFlipRenderer != null) pageFlipRenderer.sharedMaterial = pageTurnMaterial;

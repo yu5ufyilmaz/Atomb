@@ -1,17 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 // Numune kilidi türü "Çekmece Düzeni": dört şişe, araştırmacının saklama kurallarına göre dört çekmeceye dizilir.
 // Kurallar oturum tohumundan üretilir ve tek bir dizilime izin verir; doğru dizilim dolabı açar.
 // Saf veri ve mantık: kitap görünümü (BookPageBlockSurface.SpecimenLock) ve testler aynı nesneyi kullanır.
 [Serializable]
-public sealed class DrawerLock
+public sealed class DrawerLock : ISpecimenLockPuzzle
 {
     public const int Count = 4;
     // Şişeler kapak rengiyle tanınır (simge renk görmeyenler için).
     public static readonly string[] Caps = { "kırmızı", "mavi", "yeşil", "sarı" };
-    public static readonly string[] Glyphs = { "O", "X", "+", "#" }; // ASCII: her yazı tipinde var
+    public static readonly string[] Glyphs = { "O", "X", "+", "#" }; // SpecimenLocks.Glyphs'in ilk dördü
 
     public enum Kind { LeftOf, Edge, NotEdge, NotAdjacent, Before, At }
 
@@ -48,10 +49,40 @@ public sealed class DrawerLock
 
     public bool Check(int[] slotOf) => slotOf != null && slotOf.Length == Count && slotOf.SequenceEqual(solution);
 
+    // Sağ sayfa: çekmeceler üstte (dolap = SpecimenLocks.Frame), raf altta. Değer: şişenin çekmecesi, rafta -1.
+    public static Rect Drawer(int i) => new Rect(.1f + i * .205f, .56f, .185f, .25f);
+    public static Rect Rack(int i) => new Rect(.1f + i * .205f, .12f, .185f, .24f);
+
+    public SpecimenLockKind Type => SpecimenLockKind.Drawer;
+    public int Pieces => Count;
+    public bool HasTurn => true;
+    public bool Draggable => true;
+    public string TurnLabel => "KİLİDİ ÇEVİR";
+    public string GuideLabel => "KURALLARA GÖRE DİZ";
+    public string NotReadyMessage => "Dört şişeyi de çekmecelere yerleştir.";
+    public string WrongMessage => "Kilit dönmedi. Şişeler rafa geri düştü.";
+    public int Initial(int piece) => -1;
+    public bool Ready(int[] values) => values.All(v => v >= 0);
+    public Rect PieceRegion(int piece, int[] values) => values[piece] >= 0 ? Drawer(values[piece]) : Rack(piece);
+    public LockVerdict Click(int[] values, int piece) => LockVerdict.Pending;
+    public LockVerdict Turn(int[] values) => !Ready(values) ? LockVerdict.NotReady : Check(values) ? LockVerdict.Open : LockVerdict.Wrong;
+    public int[] Answer() => (int[])solution.Clone();
+
+    // Çekmeceye bırakılır; dolu çekmecede iki şişe yer değiştirir. Çekmece dışı rafa döndürür.
+    public bool Drop(int[] values, int piece, Func<Rect, bool> hit)
+    {
+        int target = -1;
+        for (int i = 0; i < Count; i++) if (hit(Drawer(i))) target = i;
+        int other = target < 0 ? -1 : Array.IndexOf(values, target);
+        if (other >= 0 && other != piece) values[other] = values[piece];
+        values[piece] = target;
+        return true;
+    }
+
     // Tek çözüm kalana kadar doğru ipucu ekler, sonra gereksizleri atar; "At" ipucu en fazla bir tane ve yalnız gerekirse.
     public static DrawerLock Generate(int seed)
     {
-        var random = new Random(seed);
+        var random = new System.Random(seed);
         var all = Permutations().ToList();
         var lockData = new DrawerLock { solution = all[random.Next(all.Count)], sampleVial = random.Next(Count) };
         var candidates = new List<Clue>();

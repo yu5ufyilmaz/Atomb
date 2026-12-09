@@ -5501,6 +5501,341 @@
             "text": "ARADIĞIN KİTAP VE RAFI BURADA"
         },
         {
+            "key": "book.lock.msg.opened_drag_many",
+            "source": "Dolap açıldı. Numuneleri deftere sürükle.",
+            "text": "Dolap açıldı. Numuneleri deftere sürükle."
+        },
+        {
+            "key": "book.lock.rings.title",
+            "source": "KASA KODU",
+            "text": "KASA KODU"
+        },
+        {
+            "key": "book.lock.rings.intro",
+            "source": "Kasa kodu kapaktaki seri plakasına göre seçilir. Yukarıdan başla; uyan ilk satırın simgelerini halkalarda soldan sağa hizala, sonra kilidi çevir.",
+            "text": "Kasa kodu kapaktaki seri plakasına göre seçilir. Yukarıdan başla; uyan ilk satırın simgelerini halkalarda soldan sağa hizala, sonra kilidi çevir."
+        },
+        {
+            "key": "book.lock.rings.last_even",
+            "source": "Seri numarasının son hanesi çiftse",
+            "text": "Seri numarasının son hanesi çiftse"
+        },
+        {
+            "key": "book.lock.rings.last_odd",
+            "source": "Seri numarasının son hanesi tekse",
+            "text": "Seri numarasının son hanesi tekse"
+        },
+        {
+            "key": "book.lock.rings.vowel",
+            "source": "Seri harfi sesliyse",
+            "text": "Seri harfi sesliyse"
+        },
+        {
+            "key": "book.lock.rings.sum",
+            "source": "Hanelerin toplamı 12'den büyükse",
+            "text": "Hanelerin toplamı 12'den büyükse"
+        },
+        {
+            "key": "book.lock.rings.first_greater",
+            "source": "İlk hane son haneden büyükse",
+            "text": "İlk hane son haneden büyükse"
+        },
+        {
+            "key": "book.lock.rings.has_five",
+            "source": "Seride 5 rakamı geçiyorsa",
+            "text": "Seride 5 rakamı geçiyorsa"
+        },
+        {
+            "key": "book.lock.rings.repeated",
+            "source": "Aynı rakam iki kez geçiyorsa",
+            "text": "Aynı rakam iki kez geçiyorsa"
+        },
+        {
+            "key": "book.lock.rule.otherwise",
+            "source": "Hiçbiri uymuyorsa",
+            "text": "Hiçbiri uymuyorsa"
+        },
+        {
+            "key": "book.lock.rings.serial",
+            "source": "SERİ {0}",
+            "text": "SERİ {0}"
+        },
+        {
+            "key": "book.lock.rings.guide",
+            "source": "PLAKAYA GÖRE HİZALA",
+            "text": "PLAKAYA GÖRE HİZALA"
+        },
+        {
+            "key": "book.lock.rings.wrong",
+            "source": "Kilit dönmedi. Halkalar başa döndü.",
+            "text": "Kilit dönmedi. Halkalar başa döndü."
+        },
+        {
+            "key": "book.lock.threads.title",
+            "source": "MÜHÜR KURALLARI",
+            "text": "MÜHÜR KURALLARI"
+        },
+        {
+            "key": "book.lock.threads.intro",
+            "source": "Mührü yalnız doğru iplik çözer. İplikleri yukarıdan aşağı say; uyan ilk kuralı uygula ve tek iplik kes.",
+            "text": "Mührü yalnız doğru iplik çözer. İplikleri yukarıdan aşağı say; uyan ilk kuralı uygula ve tek iplik kes."
+        },
+        {
+            "key": "book.lock.threads.absent",
+            "source": "Hiç {0} iplik yoksa",
+            "text": "Hiç {0} iplik yoksa"
+        },
+        {
+            "key": "book.lock.threads.several",
+            "source": "Birden fazla {0} iplik varsa",
+            "text": "Birden fazla {0} iplik varsa"
+        },
+        {
+            "key": "book.lock.threads.last_is",
+            "source": "Son iplik {0} ise",
+            "text": "Son iplik {0} ise"
+        },
+        {
+            "key": "book.lock.threads.first_is",
+            "source": "İlk iplik {0} ise",
+            "text": "İlk iplik {0} ise"
+        },
+        {
+            "key": "book.lock.threads.single",
+            "source": "Tam bir {0} iplik varsa",
+            "text": "Tam bir {0} iplik varsa"
+        },
+        {
+            "key": "book.lock.threads.seal_odd",
+            "source": "Mühür numarası tekse",
+            "text": "Mühür numarası tekse"
+        },
+        {
+            "key": "book.lock.threads.cut_first",
+            "source": "ilk ipliği kes.",
+            "text": "ilk ipliği kes."
+        },
+        {
+            "key": "book.lock.threads.cut_last",
+            "source": "son ipliği kes.",
+            "text": "son ipliği kes."
+        },
+        {
+            "key": "book.lock.threads.cut_nth",
+            "source": "{1}. ipliği kes.",
+            "text": "{1}. ipliği kes."
+        },
+        {
+            "key": "book.lock.threads.cut_last_color",
+            "source": "son {0} ipliği kes.",
+            "text": "son {0} ipliği kes."
+        },
+        {
+            "key": "book.lock.threads.cut_first_color",
+            "source": "ilk {0} ipliği kes.",
+            "text": "ilk {0} ipliği kes."
+        },
+        {
+            "key": "book.lock.threads.black",
+            "source": "siyah",
+            "text": "siyah"
+        },
+        {
+            "key": "book.lock.threads.white",
+            "source": "beyaz",
+            "text": "beyaz"
+        },
+        {
+            "key": "book.lock.threads.seal",
+            "source": "MÜHÜR NO {0}",
+            "text": "MÜHÜR NO {0}"
+        },
+        {
+            "key": "book.lock.threads.guide",
+            "source": "KURALA GÖRE KES",
+            "text": "KURALA GÖRE KES"
+        },
+        {
+            "key": "book.lock.threads.wrong",
+            "source": "Yanlış iplik. Mühür kendini yeniden bağladı.",
+            "text": "Yanlış iplik. Mühür kendini yeniden bağladı."
+        },
+        {
+            "key": "book.lock.glyphs.title",
+            "source": "SİMGE SÖZLÜĞÜ",
+            "text": "SİMGE SÖZLÜĞÜ"
+        },
+        {
+            "key": "book.lock.glyphs.intro",
+            "source": "Tuşlardaki dört simge bu sütunlardan yalnız birinde birlikte durur. O sütunda yukarıdan aşağı hangi sırayla geliyorlarsa tuşlara o sırayla bas.",
+            "text": "Tuşlardaki dört simge bu sütunlardan yalnız birinde birlikte durur. O sütunda yukarıdan aşağı hangi sırayla geliyorlarsa tuşlara o sırayla bas."
+        },
+        {
+            "key": "book.lock.glyphs.plate",
+            "source": "SİMGE KİLİDİ",
+            "text": "SİMGE KİLİDİ"
+        },
+        {
+            "key": "book.lock.glyphs.guide",
+            "source": "SÖZLÜĞE GÖRE BAS",
+            "text": "SÖZLÜĞE GÖRE BAS"
+        },
+        {
+            "key": "book.lock.glyphs.wrong",
+            "source": "Yanlış sıra. Tuşlar geri fırladı.",
+            "text": "Yanlış sıra. Tuşlar geri fırladı."
+        },
+        {
+            "key": "book.lock.scale.title",
+            "source": "TARTI DEFTERİ",
+            "text": "TARTI DEFTERİ"
+        },
+        {
+            "key": "book.lock.scale.intro",
+            "source": "Dolap, numune kavanozu kapağıyla birlikte tartılınca açılır. Sağ kefeye kavanozun ağırlığı kadar ağırlık koy, sonra tart.",
+            "text": "Dolap, numune kavanozu kapağıyla birlikte tartılınca açılır. Sağ kefeye kavanozun ağırlığı kadar ağırlık koy, sonra tart."
+        },
+        {
+            "key": "book.lock.scale.empty_jar",
+            "source": "BOŞ KAVANOZ",
+            "text": "BOŞ KAVANOZ"
+        },
+        {
+            "key": "book.lock.scale.lid",
+            "source": "KAPAK",
+            "text": "KAPAK"
+        },
+        {
+            "key": "book.lock.scale.glass",
+            "source": "cam",
+            "text": "cam"
+        },
+        {
+            "key": "book.lock.scale.porcelain",
+            "source": "porselen",
+            "text": "porselen"
+        },
+        {
+            "key": "book.lock.scale.copper",
+            "source": "bakır",
+            "text": "bakır"
+        },
+        {
+            "key": "book.lock.scale.clay",
+            "source": "toprak",
+            "text": "toprak"
+        },
+        {
+            "key": "book.lock.scale.cork",
+            "source": "mantar",
+            "text": "mantar"
+        },
+        {
+            "key": "book.lock.scale.lead",
+            "source": "kurşun",
+            "text": "kurşun"
+        },
+        {
+            "key": "book.lock.scale.tin",
+            "source": "teneke",
+            "text": "teneke"
+        },
+        {
+            "key": "book.lock.scale.odd_label",
+            "source": "Etiketteki sayı tekse içerik ağırdır: +{0} g.",
+            "text": "Etiketteki sayı tekse içerik ağırdır: +{0} g."
+        },
+        {
+            "key": "book.lock.scale.jar",
+            "source": "{0} kavanoz",
+            "text": "{0} kavanoz"
+        },
+        {
+            "key": "book.lock.scale.jar_lid",
+            "source": "{0} kapak",
+            "text": "{0} kapak"
+        },
+        {
+            "key": "book.lock.scale.label",
+            "source": "etiket {0}",
+            "text": "etiket {0}"
+        },
+        {
+            "key": "book.lock.scale.right_pan",
+            "source": "SAĞ KEFE",
+            "text": "SAĞ KEFE"
+        },
+        {
+            "key": "book.lock.scale.weigh",
+            "source": "TART",
+            "text": "TART"
+        },
+        {
+            "key": "book.lock.scale.guide",
+            "source": "AĞIRLIĞI HESAPLA",
+            "text": "AĞIRLIĞI HESAPLA"
+        },
+        {
+            "key": "book.lock.scale.not_ready",
+            "source": "Sağ kefeye ağırlık koy.",
+            "text": "Sağ kefeye ağırlık koy."
+        },
+        {
+            "key": "book.lock.scale.wrong",
+            "source": "Terazi dengelenmedi. Ağırlıklar tepsiye döndü.",
+            "text": "Terazi dengelenmedi. Ağırlıklar tepsiye döndü."
+        },
+        {
+            "key": "exp.status.no_target",
+            "source": "Geçerli bir hedef yok",
+            "text": "Geçerli bir hedef yok"
+        },
+        {
+            "key": "specimen.vial",
+            "source": "Şişe",
+            "text": "Şişe"
+        },
+        {
+            "key": "specimen.spot.desk",
+            "source": "masa üstü",
+            "text": "masa üstü"
+        },
+        {
+            "key": "specimen.spot.drawer",
+            "source": "çekmece",
+            "text": "çekmece"
+        },
+        {
+            "key": "room.office",
+            "source": "Ofis",
+            "text": "Ofis"
+        },
+        {
+            "key": "room.chemistry_lab",
+            "source": "Kimya laboratuvarı",
+            "text": "Kimya laboratuvarı"
+        },
+        {
+            "key": "room.accelerator",
+            "source": "Hızlandırıcı odası",
+            "text": "Hızlandırıcı odası"
+        },
+        {
+            "key": "room.valve",
+            "source": "Vana odası",
+            "text": "Vana odası"
+        },
+        {
+            "key": "room.fuse",
+            "source": "Sigorta odası",
+            "text": "Sigorta odası"
+        },
+        {
+            "key": "room.corridor",
+            "source": "Koridor",
+            "text": "Koridor"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

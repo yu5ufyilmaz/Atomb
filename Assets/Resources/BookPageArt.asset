@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f2a0e66aca0f794f80a91a5de6edaba, type: 3}
+  m_Name: BookPageArt
+  m_EditorClassIdentifier: 
+  typed: {fileID: 11400000, guid: f16770fb0186ae44bb680f24bc947b34, type: 2}
+  hand: {fileID: 11400000, guid: 39f09ddb6a6d5124a918e9bbc96ff49b, type: 2}
+  gridOverlay: {fileID: 21300000, guid: c53b00f46036be54695a857ba80f778f, type: 3}
+  reportOverlay: {fileID: 21300000, guid: 457eb45a609acad4d997d4d09c67dc40, type: 3}
+  formOverlay: {fileID: 21300000, guid: 64fb7f821133b5a4faaad46d82fab9ba, type: 3}
+  capInk: {fileID: 21300000, guid: d8114abe881ecd14a81ea97f5ecf9dcc, type: 3}
+  coffeeRing: {fileID: 21300000, guid: bdfaee4d45fe08244983f6f054c3e256, type: 3}
+  pencilCheck: {fileID: 21300000, guid: 35b49c9aa66885c40b5209e955365f41, type: 3}
+  stamps:
+  - {fileID: 21300000, guid: e21932d558f4848499ab72d59a55edc4, type: 3}
+  - {fileID: 21300000, guid: 61d55816cd4053c4fa9ede8f2a9cd0c7, type: 3}
+  - {fileID: 21300000, guid: 4091d936de161634899f1ff64347d81c, type: 3}
+  - {fileID: 21300000, guid: c82aead19b286674685ab9b170ab53d8, type: 3}
+  glyphs: {fileID: 11400000, guid: 8125493b11437dd479cd222de52497bb, type: 2}
+  paper: {fileID: 2800000, guid: b3a44d2068a37e64d89e75cc3e122c52, type: 3}
+  cork: {fileID: 21300000, guid: c78a67b70015c4d4d8b4b77b72f3e282, type: 3}
+  pin: {fileID: 21300000, guid: 4086145a486244d4980f45cf5bc71a36, type: 3}
+  card: {fileID: 21300000, guid: 5e31436f589d91343bbd27ec1ffc6ba0, type: 3}
+  label: {fileID: 21300000, guid: ec8cc4a8a73a3ba40b978aad701e0fb0, type: 3}

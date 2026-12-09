@@ -12,6 +12,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     internal Color ink = new Color(.12f, .19f, .20f); // kitaptaki hedef kaydı izi kırmızı-kahve çizer
     private List<SignalTrial.Pulse> ghost; // monitörde canlı izin arkasındaki silik hedef
     internal Color ghostInk = new Color(1, 1, 1, .28f);
+    private bool hideLive; // monitörde geçerli zincir yokken canlı iz (düz çizgi bile) çizilmez
     public static bool IsNote(NotebookBlockData note) => note != null && (MixtureGraphic.IsNote(note) || SignalTrial.IsPart(note.itemID)
         || (note.itemID ?? "").StartsWith("signal-result") || (note.itemID ?? "").StartsWith("signal-target")
         || ((note.itemID ?? "").StartsWith("signal-note/") && note.itemID != "signal-note/"));
@@ -28,7 +29,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     public void ShowComparison(List<SignalTrial.Pulse> target, List<SignalTrial.Pulse> live)
     {
         kind = "monitor"; raycastTarget = false;
-        ghost = target; pulses = live ?? new List<SignalTrial.Pulse>();
+        ghost = target; pulses = live ?? new List<SignalTrial.Pulse>(); hideLive = live == null;
         SetVerticesDirty();
     }
 
@@ -63,7 +64,8 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         {
             Rect plot = ComparisonPlot(rectTransform.rect.size);
             if (ghost != null) Plot(vh, ghost, plot.xMin, plot.xMax, plot.yMin, plot.height, 2.1f, ghostInk);
-            Plot(vh, pulses, plot.xMin, plot.xMax, plot.yMin, plot.height, 2.1f); return;
+            if (!hideLive) Plot(vh, pulses, plot.xMin, plot.xMax, plot.yMin, plot.height, 2.1f);
+            return;
         }
         if (SignalTrial.IsPart(kind))
         {

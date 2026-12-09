@@ -52,7 +52,8 @@ public sealed partial class ChalkboardDocuments
         title = Text(targetArea, "", new Vector2(2, 49), new Vector2(184, 30), 14);
         title.fontStyle = FontStyles.Bold; title.fontSizeMin = 9; title.overflowMode = TextOverflowModes.Ellipsis;
         // Başlığın yanındaki küçük düğme görünümü; tıklamayı kartın kendi düğmesi alır.
-        Paper(targetArea, "Pano Düğmesi", Vector2.zero, new Vector2(86, 32), new Color(.63f, .71f, .72f)).GetComponent<Image>().raycastTarget = false;
+        var toggle = Paper(targetArea, "Pano Düğmesi", Vector2.zero, new Vector2(86, 32), ButtonTint);
+        toggle.GetComponent<Image>().raycastTarget = false; Dress(toggle, BookPageArt.Instance != null ? BookPageArt.Instance.label : null);
         // En uzun kelimeye ("PINBOARD") yetecek genişlik: iki satıra yalnız boşluktan bölünür.
         shadeToggleLabel = Text(targetArea, "PANOYU AÇ", Vector2.zero, new Vector2(82, 30), 12);
         shadeToggleLabel.fontStyle = FontStyles.Bold;
@@ -89,20 +90,20 @@ public sealed partial class ChalkboardDocuments
         shadeViewport.sizeDelta = new Vector2(width, height);
         shadeInput = shadeViewport.GetComponent<CanvasGroup>();
         documentBoard = Paper(shadeViewport, "Bağımsız Belge Yüzeyi", new Vector2(0, -height / 2), new Vector2(width, height), new Color(.47f, .32f, .21f));
+        bool corkArt = Cork(documentBoard);
         documentBoard.anchorMin = documentBoard.anchorMax = new Vector2(.5f, 1);
         PhysicalBoardFixture.Attach(shadeViewport, "Belge Panosu", Vector2.down * height / 2,
             new Vector2(width, height), new Color(.22f, .18f, .13f));
         var border = documentBoard.gameObject.AddComponent<Outline>();
         border.effectColor = new Color(.18f, .16f, .12f); border.effectDistance = new Vector2(3, -3);
-        for (int i = 0; i < 65; i++)
+        for (int i = 0; i < (corkArt ? 0 : 65); i++) // doku yoksa eski benekler
         {
             var fleck = Paper(documentBoard, "Mantar Tanesi", new Vector2(i * 83 % (int)(width - 12) - width / 2 + 6,
                 i * 137 % (int)(height - 12) - height / 2 + 6), new Vector2(2 + i % 4, 2), new Color(.24f, .15f, .08f, .3f));
             fleck.GetComponent<Image>().raycastTarget = false;
         }
         // Kayıtların ipleri kart alanının ortasındaki bu raptiyeden uzanır; hedef kartı uzakta, ip çalışma alanını kesmesin.
-        var pin = Text(documentBoard, "●", new Vector2(NoteRegion().center.x, height / 2 - 5), new Vector2(14, 14), 12);
-        pin.name = "Pano Raptiyesi"; pin.color = new Color(.68f, .12f, .08f);
+        Pin(documentBoard, "Pano Raptiyesi", new Vector2(NoteRegion().center.x, height / 2 - 5), 14);
         shadeBottomBar = Paper(shadeViewport, "Stor Alt Çıtası", Vector2.zero, new Vector2(width, 10), new Color(.22f, .23f, .2f));
         shadeBottomBar.anchorMin = shadeBottomBar.anchorMax = new Vector2(.5f, 1);
     }
@@ -141,10 +142,10 @@ public sealed partial class ChalkboardDocuments
     private static RectTransform PinnedCard(Transform parent, string name, Color tint, Vector2 size)
     {
         var card = Paper(parent, name, Vector2.zero, size, tint);
+        Dress(card, BookPageArt.Instance != null ? BookPageArt.Instance.card : null);
         var shadow = card.gameObject.AddComponent<Shadow>();
         shadow.effectColor = new Color(0, 0, 0, .4f); shadow.effectDistance = new Vector2(3, -4);
-        var pin = Text(card, "●", new Vector2(-size.x / 2 + 16, size.y / 2 - 9), new Vector2(18, 18), size.x < 100 ? 12 : 17);
-        pin.name = "Raptiye"; pin.color = new Color(.68f, .12f, .08f);
+        Pin(card, "Raptiye", new Vector2(-size.x / 2 + 16, size.y / 2 - 9), size.x < 100 ? 12 : 17);
         return card;
     }
 
@@ -154,7 +155,7 @@ public sealed partial class ChalkboardDocuments
         bool same = zoomID == id; CloseZoom();
         if (same) return;
         zoomID = id;
-        zoomCard = PinnedCard(surface, "Büyütülmüş Kayıt / " + note.title, new Color(.79f, .86f, .86f), ZoomSize);
+        zoomCard = PinnedCard(surface, "Büyütülmüş Kayıt / " + note.title, new Color(.98f, .97f, .94f), ZoomSize);
         // z -8: panonun fiziksel çerçevesi tuvalden 5 birim öne çıkar; büyütülen kayıt onun da önünde durur.
         // Şeridin altına, tıklanan kaydın hizasına açılır; şerit sınırında kalır ki hedef sütununu örtmesin.
         float left = shadeViewport.anchoredPosition.x - shadeViewport.rect.width / 2, x = shadeViewport.anchoredPosition.x + noteCards[id].anchoredPosition.x;
@@ -210,21 +211,22 @@ public sealed partial class ChalkboardDocuments
         {
             if (string.IsNullOrEmpty(note.instanceID)) note.instanceID = Guid.NewGuid().ToString("N");
             string id = "note/" + note.instanceID;
-            var card = PinnedCard(documentBoard, "Kayıt / " + note.title, new Color(.79f, .86f, .86f), size);
+            var card = PinnedCard(documentBoard, "Kayıt / " + note.title, new Color(.98f, .97f, .94f), size);
             card.anchoredPosition = new Vector2(region.xMin + size.x / 2 + index * step, NoteRowY);
             bool visual = SignalTrialGraphic.IsNote(note);
             var heading = Text(card, note.title, new Vector2(2, visual ? 4 : -6), new Vector2(size.x - 14, visual ? 12 : 28), 10); // üst köşedeki raptiyenin altından başlar
             heading.fontStyle = FontStyles.Bold; heading.fontSizeMin = 6; heading.overflowMode = TextOverflowModes.Ellipsis; // kart dışına taşmaz; tamamı büyütünce
             if (visual) SignalTrialGraphic.Add(card, note, new Vector2(.05f, .06f), new Vector2(.95f, .45f));
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => ToggleZoom(note, id));
-            var remove = Paper(card, "Panodan Çıkar", new Vector2(size.x / 2 - 8, size.y / 2 - 8), new Vector2(14, 14), new Color(.67f, .76f, .76f));
+            var remove = Paper(card, "Panodan Çıkar", new Vector2(size.x / 2 - 8, size.y / 2 - 8), new Vector2(14, 14), ButtonTint);
+            Dress(remove, BookPageArt.Instance != null ? BookPageArt.Instance.label : null);
             remove.gameObject.AddComponent<Button>().onClick.AddListener(() => board.RemoveInformation(note));
             Text(remove, "×", Vector2.zero, new Vector2(14, 14), 11);
             noteCards[id] = card;
             var lines = new RectTransform[2];
             for (int i = 0; i < lines.Length; i++)
             {
-                lines[i] = Paper(documentBoard, "Raptiyeler Arasındaki İp", Vector2.zero, Vector2.one, new Color(.62f, .12f, .08f));
+                lines[i] = Paper(documentBoard, "Raptiyeler Arasındaki İp", Vector2.zero, Vector2.one, Thread);
                 lines[i].GetComponent<Image>().raycastTarget = false; lines[i].SetAsFirstSibling();
             }
             noteThreads[id] = lines; index++;

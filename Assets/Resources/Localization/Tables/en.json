@@ -5501,6 +5501,341 @@
             "text": "THE BOOK AND SHELF YOU NEED ARE HERE"
         },
         {
+            "key": "book.lock.msg.opened_drag_many",
+            "source": "Dolap açıldı. Numuneleri deftere sürükle.",
+            "text": "The cabinet is open. Drag the samples into the notebook."
+        },
+        {
+            "key": "book.lock.rings.title",
+            "source": "KASA KODU",
+            "text": "SAFE CODE"
+        },
+        {
+            "key": "book.lock.rings.intro",
+            "source": "Kasa kodu kapaktaki seri plakasına göre seçilir. Yukarıdan başla; uyan ilk satırın simgelerini halkalarda soldan sağa hizala, sonra kilidi çevir.",
+            "text": "The safe code depends on the serial plate on the door. Start at the top; align the symbols of the first matching row on the rings, left to right, then turn the lock."
+        },
+        {
+            "key": "book.lock.rings.last_even",
+            "source": "Seri numarasının son hanesi çiftse",
+            "text": "If the last digit of the serial is even"
+        },
+        {
+            "key": "book.lock.rings.last_odd",
+            "source": "Seri numarasının son hanesi tekse",
+            "text": "If the last digit of the serial is odd"
+        },
+        {
+            "key": "book.lock.rings.vowel",
+            "source": "Seri harfi sesliyse",
+            "text": "If the serial letter is a vowel"
+        },
+        {
+            "key": "book.lock.rings.sum",
+            "source": "Hanelerin toplamı 12'den büyükse",
+            "text": "If the digits add up to more than 12"
+        },
+        {
+            "key": "book.lock.rings.first_greater",
+            "source": "İlk hane son haneden büyükse",
+            "text": "If the first digit is greater than the last"
+        },
+        {
+            "key": "book.lock.rings.has_five",
+            "source": "Seride 5 rakamı geçiyorsa",
+            "text": "If the serial contains a 5"
+        },
+        {
+            "key": "book.lock.rings.repeated",
+            "source": "Aynı rakam iki kez geçiyorsa",
+            "text": "If a digit appears twice"
+        },
+        {
+            "key": "book.lock.rule.otherwise",
+            "source": "Hiçbiri uymuyorsa",
+            "text": "If none of these apply"
+        },
+        {
+            "key": "book.lock.rings.serial",
+            "source": "SERİ {0}",
+            "text": "SERIAL {0}"
+        },
+        {
+            "key": "book.lock.rings.guide",
+            "source": "PLAKAYA GÖRE HİZALA",
+            "text": "ALIGN BY THE PLATE"
+        },
+        {
+            "key": "book.lock.rings.wrong",
+            "source": "Kilit dönmedi. Halkalar başa döndü.",
+            "text": "The lock did not turn. The rings spun back."
+        },
+        {
+            "key": "book.lock.threads.title",
+            "source": "MÜHÜR KURALLARI",
+            "text": "SEAL RULES"
+        },
+        {
+            "key": "book.lock.threads.intro",
+            "source": "Mührü yalnız doğru iplik çözer. İplikleri yukarıdan aşağı say; uyan ilk kuralı uygula ve tek iplik kes.",
+            "text": "Only the right thread releases the seal. Count the threads from top to bottom; apply the first rule that matches and cut a single thread."
+        },
+        {
+            "key": "book.lock.threads.absent",
+            "source": "Hiç {0} iplik yoksa",
+            "text": "If there is no {0} thread"
+        },
+        {
+            "key": "book.lock.threads.several",
+            "source": "Birden fazla {0} iplik varsa",
+            "text": "If there is more than one {0} thread"
+        },
+        {
+            "key": "book.lock.threads.last_is",
+            "source": "Son iplik {0} ise",
+            "text": "If the last thread is {0}"
+        },
+        {
+            "key": "book.lock.threads.first_is",
+            "source": "İlk iplik {0} ise",
+            "text": "If the first thread is {0}"
+        },
+        {
+            "key": "book.lock.threads.single",
+            "source": "Tam bir {0} iplik varsa",
+            "text": "If there is exactly one {0} thread"
+        },
+        {
+            "key": "book.lock.threads.seal_odd",
+            "source": "Mühür numarası tekse",
+            "text": "If the seal number is odd"
+        },
+        {
+            "key": "book.lock.threads.cut_first",
+            "source": "ilk ipliği kes.",
+            "text": "cut the first thread."
+        },
+        {
+            "key": "book.lock.threads.cut_last",
+            "source": "son ipliği kes.",
+            "text": "cut the last thread."
+        },
+        {
+            "key": "book.lock.threads.cut_nth",
+            "source": "{1}. ipliği kes.",
+            "text": "cut thread {1}."
+        },
+        {
+            "key": "book.lock.threads.cut_last_color",
+            "source": "son {0} ipliği kes.",
+            "text": "cut the last {0} thread."
+        },
+        {
+            "key": "book.lock.threads.cut_first_color",
+            "source": "ilk {0} ipliği kes.",
+            "text": "cut the first {0} thread."
+        },
+        {
+            "key": "book.lock.threads.black",
+            "source": "siyah",
+            "text": "black"
+        },
+        {
+            "key": "book.lock.threads.white",
+            "source": "beyaz",
+            "text": "white"
+        },
+        {
+            "key": "book.lock.threads.seal",
+            "source": "MÜHÜR NO {0}",
+            "text": "SEAL NO. {0}"
+        },
+        {
+            "key": "book.lock.threads.guide",
+            "source": "KURALA GÖRE KES",
+            "text": "CUT BY THE RULES"
+        },
+        {
+            "key": "book.lock.threads.wrong",
+            "source": "Yanlış iplik. Mühür kendini yeniden bağladı.",
+            "text": "Wrong thread. The seal tied itself back up."
+        },
+        {
+            "key": "book.lock.glyphs.title",
+            "source": "SİMGE SÖZLÜĞÜ",
+            "text": "SYMBOL GLOSSARY"
+        },
+        {
+            "key": "book.lock.glyphs.intro",
+            "source": "Tuşlardaki dört simge bu sütunlardan yalnız birinde birlikte durur. O sütunda yukarıdan aşağı hangi sırayla geliyorlarsa tuşlara o sırayla bas.",
+            "text": "The four symbols on the keys appear together in only one of these columns. Press the keys in the order they appear in that column, top to bottom."
+        },
+        {
+            "key": "book.lock.glyphs.plate",
+            "source": "SİMGE KİLİDİ",
+            "text": "SYMBOL LOCK"
+        },
+        {
+            "key": "book.lock.glyphs.guide",
+            "source": "SÖZLÜĞE GÖRE BAS",
+            "text": "PRESS BY THE GLOSSARY"
+        },
+        {
+            "key": "book.lock.glyphs.wrong",
+            "source": "Yanlış sıra. Tuşlar geri fırladı.",
+            "text": "Wrong order. The keys sprang back up."
+        },
+        {
+            "key": "book.lock.scale.title",
+            "source": "TARTI DEFTERİ",
+            "text": "WEIGHING LOG"
+        },
+        {
+            "key": "book.lock.scale.intro",
+            "source": "Dolap, numune kavanozu kapağıyla birlikte tartılınca açılır. Sağ kefeye kavanozun ağırlığı kadar ağırlık koy, sonra tart.",
+            "text": "The cabinet opens once the sample jar is weighed with its lid. Put the jar's weight on the right pan, then weigh."
+        },
+        {
+            "key": "book.lock.scale.empty_jar",
+            "source": "BOŞ KAVANOZ",
+            "text": "EMPTY JAR"
+        },
+        {
+            "key": "book.lock.scale.lid",
+            "source": "KAPAK",
+            "text": "LID"
+        },
+        {
+            "key": "book.lock.scale.glass",
+            "source": "cam",
+            "text": "glass"
+        },
+        {
+            "key": "book.lock.scale.porcelain",
+            "source": "porselen",
+            "text": "porcelain"
+        },
+        {
+            "key": "book.lock.scale.copper",
+            "source": "bakır",
+            "text": "copper"
+        },
+        {
+            "key": "book.lock.scale.clay",
+            "source": "toprak",
+            "text": "clay"
+        },
+        {
+            "key": "book.lock.scale.cork",
+            "source": "mantar",
+            "text": "cork"
+        },
+        {
+            "key": "book.lock.scale.lead",
+            "source": "kurşun",
+            "text": "lead"
+        },
+        {
+            "key": "book.lock.scale.tin",
+            "source": "teneke",
+            "text": "tin"
+        },
+        {
+            "key": "book.lock.scale.odd_label",
+            "source": "Etiketteki sayı tekse içerik ağırdır: +{0} g.",
+            "text": "If the number on the label is odd, the contents are heavier: +{0} g."
+        },
+        {
+            "key": "book.lock.scale.jar",
+            "source": "{0} kavanoz",
+            "text": "{0} jar"
+        },
+        {
+            "key": "book.lock.scale.jar_lid",
+            "source": "{0} kapak",
+            "text": "{0} lid"
+        },
+        {
+            "key": "book.lock.scale.label",
+            "source": "etiket {0}",
+            "text": "label {0}"
+        },
+        {
+            "key": "book.lock.scale.right_pan",
+            "source": "SAĞ KEFE",
+            "text": "RIGHT PAN"
+        },
+        {
+            "key": "book.lock.scale.weigh",
+            "source": "TART",
+            "text": "WEIGH"
+        },
+        {
+            "key": "book.lock.scale.guide",
+            "source": "AĞIRLIĞI HESAPLA",
+            "text": "WORK OUT THE WEIGHT"
+        },
+        {
+            "key": "book.lock.scale.not_ready",
+            "source": "Sağ kefeye ağırlık koy.",
+            "text": "Put weights on the right pan."
+        },
+        {
+            "key": "book.lock.scale.wrong",
+            "source": "Terazi dengelenmedi. Ağırlıklar tepsiye döndü.",
+            "text": "The scale did not balance. The weights went back to the tray."
+        },
+        {
+            "key": "exp.status.no_target",
+            "source": "Geçerli bir hedef yok",
+            "text": "No valid target"
+        },
+        {
+            "key": "specimen.vial",
+            "source": "Şişe",
+            "text": "Vial"
+        },
+        {
+            "key": "specimen.spot.desk",
+            "source": "masa üstü",
+            "text": "desk top"
+        },
+        {
+            "key": "specimen.spot.drawer",
+            "source": "çekmece",
+            "text": "drawer"
+        },
+        {
+            "key": "room.office",
+            "source": "Ofis",
+            "text": "Office"
+        },
+        {
+            "key": "room.chemistry_lab",
+            "source": "Kimya laboratuvarı",
+            "text": "Chemistry Lab"
+        },
+        {
+            "key": "room.accelerator",
+            "source": "Hızlandırıcı odası",
+            "text": "Accelerator Room"
+        },
+        {
+            "key": "room.valve",
+            "source": "Vana odası",
+            "text": "Valve Room"
+        },
+        {
+            "key": "room.fuse",
+            "source": "Sigorta odası",
+            "text": "Fuse Room"
+        },
+        {
+            "key": "room.corridor",
+            "source": "Koridor",
+            "text": "Corridor"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
