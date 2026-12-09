@@ -191,7 +191,7 @@ public class SettingsManager : MonoBehaviour
             case "audio": d.masterVolume = d.musicVolume = d.sfxVolume = d.voiceVolume = 1; break;
             case "video": d.qualityIndex = Math.Min(1, QualitySettings.names.Length - 1); d.vSync = true; d.frameRateLimit = 144; d.brightness = 0; d.motionBlur = d.filmGrain = d.depthOfField = true; d.headBob = 1; QualitySettings.SetQualityLevel(d.qualityIndex); break;
             case "controls": d.mouseSensitivity = d.gamepadSensitivity = 1; d.invertMouseY = d.invertGamepadY = false; d.gamepadDeadzone = .125f; GameInput.ResetBindings(); break;
-            case "language": d.subtitlesEnabled = true; d.subtitleSize = 1; d.subtitleBackground = .5f; d.subtitleLanguageCode = d.voiceLanguageCode = ""; GameLocalization.SetSubtitleLanguage(""); SetLanguage("en"); break;
+            case "language": d.subtitlesEnabled = true; d.subtitleSize = 1; d.subtitleBackground = 0; d.subtitleLanguageCode = d.voiceLanguageCode = ""; GameLocalization.SetSubtitleLanguage(""); SetLanguage("en"); break;
         }
         ChangedAndSave();
     }

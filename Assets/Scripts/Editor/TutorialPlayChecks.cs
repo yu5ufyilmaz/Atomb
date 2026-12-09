@@ -15,7 +15,7 @@ public static class TutorialPlayChecks
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private enum Variant { Hide, Peek, Unlock, ExitDeath, QuickExit }
+    private enum Variant { Hide, Peek, Unlock, ExitDeath, QuickExit, WhereGuide }
     private const string Shots = "outputs/tutorial-2026-11-28/";
     private static void Capture(string name) => ScreenCapture.CaptureScreenshot(Shots + name + ".png");
     private static Variant variant;
@@ -38,6 +38,10 @@ public static class TutorialPlayChecks
     // Oyun testi 2026-12-08: Hedef 2 alınır alınmaz tahtadan çıkan oyuncu rafa yönlenmiyordu. Akış o noktada durur.
     [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Hedef 2 Sonrası Hızlı Çıkış")]
     public static void RunQuickExit() => Start(Variant.QuickExit);
+
+    // Oyun testi 2026-12-09: Hedef 2 açıkken NEREDE? satırı (kitap · raf) vurgulanır. Akış o noktada durur.
+    [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Hedef 2 Kitap Rafı Rehberi")]
+    public static void RunWhereGuide() => Start(Variant.WhereGuide);
 
     private static void Start(Variant chosen)
     {
@@ -272,7 +276,16 @@ public static class TutorialPlayChecks
         float lookedFor = Time.realtimeSinceStartup - targetsShownAt;
         Require(lookedFor >= 1.8f, $"Hedefler adımı {lookedFor:F1} sn'de geçti; ~2 sn bakmak gerekiyordu.");
         Capture("3-notebook-targets-page"); yield return null;
-        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") == null, "Hedefler görülünce rehberin kalkması");
+        // Hedefler açık kaldıkça rehber NEREDE? satırındaki kitap · rafı gösterir (2026-12-09).
+        Require(Field<string>(workspace, "ghostLabel") == "ARADIĞIN KİTAP VE RAFI BURADA" && Field<RectTransform>(workspace, "whereHighlight") != null,
+            "Hedef 2 açıkken kitap · raf satırı vurgulanmadı.");
+        if (variant == Variant.WhereGuide)
+        {
+            yield return new WaitForSeconds(1.2f); // rehber etiketi döngüde görünür olsun
+            Capture("4-where-guide"); yield return null;
+            Debug.Log("TUTORIAL WHERE GUIDE PASS: the book and shelf row is highlighted on the Targets page");
+            yield break;
+        }
         Require(board.isMachineActive && !lesson.flashlightStep.HasTriggered && !Field<bool>(lesson, "flashlightStarted"), "Fener dersi tahta açıkken başladı.");
         Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(sampleBook.gameObject), "Numune kitabı fener dersinden önce açılabiliyor.");
         if (workspace.IsStandaloneOpen) workspace.ToggleNotebook();

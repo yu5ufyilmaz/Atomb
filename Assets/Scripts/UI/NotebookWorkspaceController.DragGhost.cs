@@ -13,6 +13,8 @@ public partial class NotebookWorkspaceController
     private string ghostLabel;
     private Vector3 ghostFrom, ghostTo;
     private float ghostTime;
+    private RectTransform whereHighlight;
+    private const string WhereGuide = "ARADIĞIN KİTAP VE RAFI BURADA";
 
     public void ShowBookExitLocked() => ShowFeedback(ChalkboardTutorial.HasCollectedCards(notebook)
         ? "Önce defterin Hedefler sayfasına bak." : "Önce tüm notları deftere sürükle.", false);
@@ -29,6 +31,8 @@ public partial class NotebookWorkspaceController
 
     internal void ClearGuide()
     {
+        if (whereHighlight != null) RemoveObject(whereHighlight.gameObject);
+        whereHighlight = null;
         if (ghost == null) return;
         RemoveObject(ghost.gameObject);
         ghost = ghostLine = null;
@@ -67,8 +71,29 @@ public partial class NotebookWorkspaceController
     {
         if (!IsActive) return;
         if (!notebookExpanded) { GuideOpenNotebook(); return; }
-        if (ShowsTarget(questID)) { ClearGuide(); return; }
+        if (ShowsTarget(questID)) { GuideWhere(); return; }
         GuideTab(n => n.blockType == NotebookBlockType.Quest && n.questID == questID, "Hedefler");
+    }
+
+    // Oyun testi 2026-12-09: oyuncu NEREDE? satırının kitap adı ve raf olduğunu anlamadı, rafları rastgele aradı.
+    // Satırın arkasına fosforlu kalem şeridi, defterin dışına doğru açılan etiket. Hedefler sayfası açıkken çağrılır.
+    internal void GuideWhere()
+    {
+        if (!IsActive || nextSpotLabel == null || !nextSpotLabel.gameObject.activeInHierarchy) { ClearGuide(); return; }
+        var label = nextSpotLabel.rectTransform;
+        var window = new Vector3[4];
+        notebookWindow.GetWorldCorners(window);
+        bool rightSide = (window[0].x + window[2].x) * .5f > Screen.width * .5f;
+        Vector3 row = label.TransformPoint(label.rect.center);
+        Vector3 edge = new Vector3(rightSide ? window[0].x - 14 : window[2].x + 14, row.y);
+        GuideMark(edge, edge, WhereGuide);
+        if (whereHighlight != null) return; // sayfa yeniden kurulunca şerit satırla birlikte silinir, burada yeniden çizilir
+        float width = nextSpotLabel.GetPreferredValues(nextSpotLabel.text).x;
+        whereHighlight = Panel("Rehber Vurgusu", label.parent, new Vector2(width + 14, nextSpotLabel.fontSize + 8), new Color(GuideColor.r, GuideColor.g, GuideColor.b, .45f));
+        whereHighlight.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
+        whereHighlight.SetSiblingIndex(label.GetSiblingIndex()); // yazının arkasında
+        whereHighlight.pivot = new Vector2(0, .5f);
+        whereHighlight.position = label.TransformPoint(new Vector3(label.rect.xMin - 7, label.rect.center.y));
     }
 
     // Defter ekranda tam açık ve Hedefler sayfası bu hedefi gösteriyor (kitap yanındaki defter veya Tab defteri).

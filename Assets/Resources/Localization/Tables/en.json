@@ -5496,6 +5496,11 @@
             "text": "\nThe next target is unlocked; pin it from your notebook to the board."
         },
         {
+            "key": "notebook.ws.tutorial_where_row",
+            "source": "ARADIĞIN KİTAP VE RAFI BURADA",
+            "text": "THE BOOK AND SHELF YOU NEED ARE HERE"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

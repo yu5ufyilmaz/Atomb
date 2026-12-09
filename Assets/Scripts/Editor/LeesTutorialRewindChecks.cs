@@ -62,7 +62,12 @@ public static class LeesTutorialRewindChecks
         Require(lees.neckSnap == null || !lees.neckSnap.isActiveAndEnabled || lees.neckSnap.IsPlaying, "The neck snap must play in the tutorial.");
         end = Time.realtimeSinceStartup + 15;
         while (lees.currentState != LeesEnemyAI.LeesState.Active && Time.realtimeSinceStartup < end) yield return null;
-        yield return new WaitForSeconds(.5f);
+        yield return new WaitForSeconds(2f); // the 1.5 s head turn to him
+        Vector3 toLees = lees.transform.position - Camera.main.transform.position; toLees.y = 0;
+        Vector3 view = Camera.main.transform.forward; view.y = 0;
+        float facing = Vector3.Dot(view.normalized, toLees.normalized);
+        File.AppendAllText(Result, $"facing={facing:F2}\n");
+        Require(lees.currentState != LeesEnemyAI.LeesState.Active || facing > .9f, "The retry must turn the head to LEES.");
 
         var deathUI = DeathUIManager.Instance;
         var panel = (GameObject)typeof(DeathUIManager).GetField("deathScreenPanel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(deathUI);

@@ -25,6 +25,8 @@ public sealed partial class ChalkboardTutorial
         else if (lessonBook.ExitLocked && ReferenceEquals(interaction, lessonBook)) workspace.GuideBook(lessonBook);
         else if (flashlightStep.HasTriggered && !sampleStep.HasTriggered && ReferenceEquals(interaction, sampleBook)) workspace.GuideBook(sampleBook);
         else if (sampleStep.HasTriggered && !boardStep.HasTriggered && research.Board.isMachineActive) GuideBoard(workspace);
+        // Rafı ararken Tab defterinde Hedef 2 açılırsa kitap · raf satırı yine vurgulanır.
+        else if (notebookStep.HasTriggered && !sampleStep.HasTriggered && workspace.ShowsTarget(QuestID)) workspace.GuideWhere();
         else if (terminalReadyStep.HasTriggered && !terminalAccepted.IsMet() && ReferenceEquals(interaction, experiment.terminal)) GuideTerminal(workspace);
         else workspace.ClearGuide();
     }

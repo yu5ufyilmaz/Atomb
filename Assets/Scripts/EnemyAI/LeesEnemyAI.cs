@@ -693,6 +693,22 @@ public class LeesEnemyAI : MonoBehaviour
             SpawnLeesInRoom();
             if (currentState != LeesState.Active) yield return new WaitForSeconds(.5f);
         }
+        // 9 Dec playtest: the first sighting turns the head to him (tutorial LookAction); the retry must too.
+        var mover = playerTransform.GetComponent<StarterAssets.CharacterController>();
+        Transform point = transform.Find("LookPoint");
+        if (mover == null || playerInputs == null || playerCamera == null) yield break;
+        playerInputs.cursorInputForLook = false; playerInputs.look = Vector2.zero;
+        float startYaw = mover.IntendedLookYaw, startPitch = mover.IntendedLookPitch;
+        for (float t = 0; t < 1 && currentState == LeesState.Active;)
+        {
+            t += Time.deltaTime / 1.5f;
+            Vector3 target = Quaternion.LookRotation((point != null ? point.position : transform.position + Vector3.up * 1.6f) - playerCamera.transform.position).eulerAngles;
+            float s = Mathf.SmoothStep(0, 1, t);
+            mover.ForceCameraRotation(startYaw + Mathf.DeltaAngle(startYaw, target.y) * s, Mathf.LerpAngle(startPitch, target.x, s));
+            currentReactionTimer = 0; // the forced look is not the player staring
+            yield return null;
+        }
+        playerInputs.look = Vector2.zero; playerInputs.cursorInputForLook = true;
     }
 
     private void StartFadeAudio(AudioClip clip, bool fadeIn)

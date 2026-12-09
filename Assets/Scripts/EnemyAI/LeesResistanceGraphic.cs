@@ -57,15 +57,8 @@ public sealed class LeesResistanceGraphic : MaskableGraphic
             Line(mesh, P(x - sign * .009f, .351f), P(x, .365f), 2, bone);
             Line(mesh, P(x, .365f), P(x - sign * .009f, .379f), 2, bone);
         }
-        // A small head and shoulder outline responds to the actual forced angle.
+        // Nose and shoulder strokes respond to the actual forced angle; the head circle went (9 Dec playtest).
         Vector2 center = P(.5f, .46f); float radius = rectTransform.rect.height * .016f;
-        Vector2 last = center + Vector2.right * radius;
-        for (int i = 1; i <= 32; i++)
-        {
-            float a = i / 32f * Mathf.PI * 2;
-            Vector2 next = center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
-            Line(mesh, last, next, 1.4f, bone); last = next;
-        }
         Vector2 nose = new Vector2(Mathf.Sin(angle * 1.2f), Mathf.Cos(angle * 1.2f));
         Line(mesh, center + nose * radius, center + nose * radius * 1.65f, 2, bone);
         Line(mesh, P(.478f, .432f), P(.522f, .432f), 1.4f, bone);

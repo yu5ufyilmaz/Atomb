@@ -20,6 +20,8 @@ public partial class NotebookWorkspaceController
     private const float HandwritingScale = 1.3f;
     // Tik sesi yalnız aynı hedefin sayfası açıkken yeni kutu tiklenince; sayfa/sekme değişimi sessizdir.
     private string tickedTarget; private int tickedBoxes;
+    // Eğitim rehberinin vurguladığı satır: eksiği kalan ilk yerin kitap · raf yazısı (sayfa her kurulduğunda yenilenir).
+    private TargetSpot nextSpot; private TextMeshProUGUI nextSpotLabel;
 
     private sealed class TargetItem { public string title; public NotebookBlockData note; public string book; }
     // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not, aygıt sırasıyla).
@@ -127,6 +129,7 @@ public partial class NotebookWorkspaceController
             foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
                 Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));
         }
+        nextSpot = spots.Find(s => s.boxes.Contains(false)); nextSpotLabel = null;
         int ticked = spots.Sum(s => s.boxes.Count(b => b));
         if (target != null && target.questID == tickedTarget && ticked > tickedBoxes && targetPanel.gameObject.activeInHierarchy) StartCoroutine(PencilTickLater());
         tickedTarget = target?.questID; tickedBoxes = ticked;
@@ -151,8 +154,7 @@ public partial class NotebookWorkspaceController
             Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 6), PenInk, 1.4f, .4f, 3);
             var next = Label(targetContent, "", Vector2.zero, new Vector2(400, 26), 18);
             Top(next.rectTransform, new Vector2(16, -y)); next.alignment = TextAlignmentOptions.Left;
-            var missing = spots.Find(s => s.boxes.Contains(false));
-            if (missing != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", missing.where);
+            if (nextSpot != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", nextSpot.where);
             else GameLocalization.Set(next, "Hepsi defterde. Hedefi tahtaya sürükle.");
             Handwrite(next, 14, 20);
             y += 26;
@@ -211,6 +213,7 @@ public partial class NotebookWorkspaceController
         var where = Label(targetContent, spot.where, Vector2.zero, new Vector2(250, 18 * scale), 17 * scale);
         Top(where.rectTransform, new Vector2(-91, -y)); where.alignment = TextAlignmentOptions.Left;
         where.textWrappingMode = TextWrappingModes.NoWrap; Handwrite(where, 11, 17 * scale);
+        if (spot == nextSpot) nextSpotLabel = where;
         var parts = new List<string>();
         if (spot.samples > 0) parts.Add(spot.samples + " numune");
         if (spot.notes > 0) parts.Add(spot.notes + " not");

@@ -5496,6 +5496,11 @@
             "text": "\nSıradaki hedefin sırası geldi; defterinden tahtaya as."
         },
         {
+            "key": "notebook.ws.tutorial_where_row",
+            "source": "ARADIĞIN KİTAP VE RAFI BURADA",
+            "text": "ARADIĞIN KİTAP VE RAFI BURADA"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

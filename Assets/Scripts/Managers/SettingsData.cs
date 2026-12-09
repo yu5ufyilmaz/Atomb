@@ -48,7 +48,7 @@ public class SettingsData
     public string subtitleLanguageCode = "", voiceLanguageCode = "";
     public bool subtitlesEnabled = true;
     public int subtitleSize = 1;
-    public float subtitleBackground = .5f;
+    public float subtitleBackground = 0;
     public SettingsData Copy() { var copy = (SettingsData)MemberwiseClone(); copy.display = display?.Copy(); return copy; }
     public static SettingsData Parse(string json, Resolution[] resolutions)
     {
@@ -72,7 +72,7 @@ public class SettingsData
         masterVolume = Bounded(masterVolume, 0, 1, 1); musicVolume = Bounded(musicVolume, 0, 1, 1); sfxVolume = Bounded(sfxVolume, 0, 1, 1); voiceVolume = Bounded(voiceVolume, 0, 1, 1);
         brightness = Bounded(brightness, -2, 2, 0); headBob = Bounded(headBob, 0, 1, 1);
         mouseSensitivity = Bounded(mouseSensitivity, .1f, 5, 1); gamepadSensitivity = Bounded(gamepadSensitivity, .1f, 5, 1);
-        gamepadDeadzone = Bounded(gamepadDeadzone, .05f, .4f, .125f); subtitleBackground = Bounded(subtitleBackground, 0, 1, .5f);
+        gamepadDeadzone = Bounded(gamepadDeadzone, .05f, .4f, .125f); subtitleBackground = Bounded(subtitleBackground, 0, 1, 0);
         qualityIndex = Mathf.Clamp(qualityIndex, 0, Math.Max(0, qualityCount - 1)); subtitleSize = Mathf.Clamp(subtitleSize, 0, 2);
         if (Array.IndexOf(new[] { 30, 60, 90, 120, 144, 165, 240, -1 }, frameRateLimit) < 0) frameRateLimit = 144;
         if (string.IsNullOrWhiteSpace(languageCode)) languageCode = SettingsManager.CodeFromLegacyIndex(languageIndex);

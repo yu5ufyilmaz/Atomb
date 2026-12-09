@@ -112393,7 +112393,7 @@ MonoBehaviour:
   footstepInterval: 0.8
   closedDoorBreachTime: 2
   lockedDoorBreachTime: 5
-  walkSpeed: 1.75
+  walkSpeed: 1.25
   doorAnimationDelay: 1
   naturalWalkSpeed: 1.23
   maxWalkRate: 1.5
