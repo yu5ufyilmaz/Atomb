@@ -9,9 +9,10 @@
 - [ ] (Biz) `Senzora/Steam/Build Release` menüsüyle release build (`Builds/Steam/`).
 - [x] (Biz) Depot `4318841 "Senzora Content"` doğrulandı. Install Folder `Senzora`, Launch Option `Senzora.exe` (Windows, 64-bit, Launch Default) girildi (2026-12-09).
 - [x] (Sen) Publish sekmesi → "Prepare for Publishing" → "Publish to Steam" ile yayınlandı (2026-12-09; oyunu yayınlamaz, `ReleaseState` unavailable kalır).
-- [ ] (Biz) İlk build yüklenince Builds sayfasında `closedtest` branch'ini aç ve build'i ona al.
+- [x] İlk build yüklendi: BuildID 27269459 (2026-12-09, 1,8 GB, sürüm 0.0.6).
+- [x] (Sen) Builds sayfasında 27269459'u `default` branch'e al (Steam, default'ta build olmadan yeni branch açtırmıyor; oyun yayında olmadığı için default yalnız key sahiplerine açık, ayrı `closedtest` branch'i gerekmez).
 - [ ] (Sen) `tools/steam/upload.bat` ile ilk girişi yap (şifre + Steam Guard). Betik build'i `closedtest` branch'ine yükler.
-- [ ] (Biz) Steamworks → Keys: ana App için key iste. Key'leri sen dağıtırsın; testçiler Steam'de Properties → Betas'tan `closedtest` seçer.
+- [x] (Sen, 2026-12-09 gönderildi, Valve onayı bekleniyor) Steamworks → Manage Keys → **Release State Override → BETA TEST** key iste (Valve 48–72 saatte inceler). Karar: 10 key, etiket `Beta`, paket `Senzora for Beta Testing (1510136)`. Key'leri sen dağıtırsın; testçi key'i Steam'e girince oyun kütüphanede çıkar, branch seçmez.
 - [ ] Testçilerden geri bildirim topla (form/Discord), çökmeleri ve takılan yerleri buraya listele.
 
 ## Faz 0.5 — Steam Playtest (isteğe bağlı)
