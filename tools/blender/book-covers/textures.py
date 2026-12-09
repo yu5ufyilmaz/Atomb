@@ -18,7 +18,8 @@ W, H, OUTSIDE_H = 2048, 1536, 1424  # dış bölge alttaki 1424 satır
 STRIP = H - OUTSIDE_H
 
 # Tip başına geometri yarı ölçüleri (cm, Blender yerel); build_covers.py ile aynı olmalı.
-DIMS = {"A": dict(X=101.0, Z=70.0, spine=9.0), "B": dict(X=100.0, Z=69.5, spine=8.0), "C": dict(X=103.0, Z=72.0, spine=9.5)}
+DIMS = {"A": dict(X=101.0, Z=70.0, spine=9.0), "B": dict(X=100.0, Z=69.5, spine=8.0), "C": dict(X=103.0, Z=72.0, spine=9.5),
+        "D": dict(X=100.8, Z=67.5, spine=12.0)}  # D: ayraçlı klasör (book-types/build_types.py Binder)
 
 
 def noise(rng, shape, scale):
@@ -169,11 +170,29 @@ def type_c():
     return finish("C", albedo, height, strip_patches(edge=(28, 30, 40), inside=(214, 200, 168)))
 
 
+def type_d():
+    """Ayraçlı halka klasör: koyu gri-yeşil bez kaplı pres karton, sırtta krom çerçeveli etiketlik, köşe metalleri."""
+    rng = np.random.default_rng(44)
+    x, z, d = coords("D")
+    cloth = np.array([52, 60, 54], np.float32)
+    w = weave(x.shape, 3)
+    albedo = cloth * (0.84 + .2 * noise(rng, x.shape, 70)[..., None] + .12 * w[..., None])
+    height = w * .5
+    holder = (np.abs(x) < d["spine"] * .7) & (np.abs(z - 30) < 9)  # sırt etiketliği
+    frame = holder & ((np.abs(np.abs(x) - d["spine"] * .7) < .5) | (np.abs(np.abs(z - 30) - 9) < .5))
+    albedo[holder] = (231, 222, 196); albedo[frame] = (170, 170, 164); height[frame] = 1
+    corner = (d["X"] - np.abs(x) + d["Z"] - np.abs(z) < 12) & (np.abs(x) > d["spine"])
+    albedo[corner] = (150, 146, 136); height[corner] = .8
+    rub = wear(rng, x, z, d, .4)
+    albedo = albedo * (1 - rub[..., None]) + np.array([96, 98, 90]) * rub[..., None]
+    return finish("D", albedo, height, strip_patches(edge=(40, 44, 40), inside=(210, 204, 186)))
+
+
 def main():
-    first = [type_a(), type_b(), type_c()]
-    again = [type_a(), type_b(), type_c()]
+    first = [type_a(), type_b(), type_c(), type_d()]
+    again = [type_a(), type_b(), type_c(), type_d()]
     if any(not np.array_equal(a, b) for a, b in zip(first, again)): sys.exit("not deterministic")
-    for kind in "ABC":
+    for kind in "ABCD":
         im = Image.open(os.path.join(OUT, "BookCover%s_Albedo.png" % kind))
         assert im.size == (W, H), im.size
     print("COVERS OK", W, "x", H)

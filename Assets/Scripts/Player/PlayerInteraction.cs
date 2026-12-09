@@ -1,4 +1,5 @@
-using System.Collections.Generic; // List için gerekli
+using System.Collections.Generic;
+using System.Linq; // List için gerekli
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -140,6 +141,14 @@ public class PlayerInteraction : MonoBehaviour
         CheckForInteractable();
         HandleInteractionInput();
     }
+// Tutorial izin listesi: listedeki nesne ya da listedeki bir kitabı içinde tutan çekmece (dosya çekmeceye düşebilir).
+public static bool TutorialAllows(HashSet<GameObject> allowed, GameObject target)
+{
+    if (target == null) return false;
+    if (allowed.Contains(target)) return true;
+    return target.GetComponent<InteractableDrawer>() != null && allowed.Any(o => o != null && o.transform.IsChildOf(target.transform));
+}
+
 public void UpdateTutorialWhitelist(List<GameObject> newObjects)
 {
     BenchTrace.Log($"PlayerInteraction.UpdateTutorialWhitelist count={newObjects?.Count}"); // fence:
@@ -172,7 +181,7 @@ public void UpdateTutorialWhitelist(List<GameObject> newObjects)
 {
     MonoBehaviour interactableScript = newInteractable as MonoBehaviour;
     // Artık liste yerine HashSet'ten bakıyoruz (Çok daha hızlı)
-    if (interactableScript != null && !allowedTutorialSet.Contains(interactableScript.gameObject))
+    if (interactableScript != null && !TutorialAllows(allowedTutorialSet, interactableScript.gameObject))
     {
         ClearCurrentInteractable();
         return;
@@ -187,6 +196,8 @@ public void UpdateTutorialWhitelist(List<GameObject> newObjects)
                         currentInteractable.OnLoseFocus();
                     currentInteractable = newInteractable;
                     currentInteractable.OnFocus();
+                    // Kitap adı yalnız oyuncu bakınca (tutorial vurgusu OnFocus'u yakıp söndürür, etiket yanıp sönmesin).
+                    if (currentInteractable is InteractableBook book) FocusLabel.Show(book.FocusTitle); else FocusLabel.Hide();
                 }
 
                 UpdateUI(true);
@@ -209,6 +220,7 @@ public void UpdateTutorialWhitelist(List<GameObject> newObjects)
             currentInteractable.OnLoseFocus();
             currentInteractable = null;
         }
+        FocusLabel.Hide();
 
         UpdateUI(false);
         ActivateCursor(defaultCursor);

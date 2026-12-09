@@ -31,7 +31,9 @@ public static class SpecimenVials
         Clear();
         var prefab = Resources.Load<GameObject>(ResourcePath);
         // Sıra sahne yoluna göre: aynı tohum aynı yeri versin.
-        var spots = (candidates ?? Object.FindObjectsByType<SpecimenSpot>(FindObjectsSortMode.None)).OrderBy(Path).ToArray();
+        // Dosya yerleri ve içinde dosya duran çekmeceler şişeye verilmez.
+        var spots = (candidates ?? Object.FindObjectsByType<SpecimenSpot>(FindObjectsSortMode.None))
+            .Where(s => !s.book && (s.transform.parent == null || s.transform.parent.GetComponentInChildren<InteractableBook>() == null)).OrderBy(Path).ToArray();
         if (prefab == null || specimens == null || spots.Length == 0) return 0;
         var choice = Choose(seed, specimens.Count, spots.Length);
         var used = new int[spots.Length];

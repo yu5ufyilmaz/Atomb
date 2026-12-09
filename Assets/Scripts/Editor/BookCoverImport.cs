@@ -34,6 +34,21 @@ public static class BookCoverImport
         Debug.Log("BOOK COVERS BUILT");
     }
 
+    // Blender mesh yereli (cm) → Unity DM_Book mesh uzayı; kapak A JSON'undaki sayfa köşelerinden bir kez çözülür (kitap türleri de kullanır).
+    private static Matrix4x4? mapping;
+    public static Matrix4x4 Mapping()
+    {
+        if (mapping != null) return mapping.Value;
+        var data = JsonUtility.FromJson<CoverJson>(File.ReadAllText(Folder + "BookCoverA.json"));
+        var source = Original(); int coverSub = CoverSubmesh(source);
+        var pageVerts = Enumerable.Range(0, source.subMeshCount).Where(s => s != coverSub)
+            .SelectMany(s => source.GetTriangles(s)).Distinct().Select(i => source.vertices[i]).ToArray();
+        var m = SolveMapping(data.reference, pageVerts, out float error);
+        if (error > .002f) throw new InvalidOperationException("Blender→Unity eşlemesi tutmadı: " + error);
+        mapping = m;
+        return m;
+    }
+
     // Unity'de alt mesh sırası Blender malzeme sırasından farklı (kapak 1, sayfa 2); kapak en çok üçgenli olan.
     public static int CoverSubmesh(Mesh source)
         => Enumerable.Range(0, source.subMeshCount).OrderByDescending(s => source.GetTriangles(s).Length).First();

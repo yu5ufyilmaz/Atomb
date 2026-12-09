@@ -40,6 +40,20 @@ public partial class NotebookWorkspaceController
         return cut >= 0 ? title.Substring(cut + 3) : title ?? "";
     }
 
+    // NEREDE satırının tek satır ayarı (test de bunu kullanır).
+    public static void StyleSpotLine(TMP_Text where, float scale)
+    {
+        where.rectTransform.sizeDelta = new Vector2(432, 18 * scale);
+        where.alignment = TextAlignmentOptions.Left;
+        // Ellipsis kullanma: el yazısı satır yüksekliği 18'lik kutudan büyük, TMP satırı hiç çizmiyordu (NEREDE boş kaldı).
+        where.textWrappingMode = TextWrappingModes.NoWrap; where.overflowMode = TextOverflowModes.Overflow;
+        where.enableAutoSizing = false; where.fontSize = 17 * scale;
+    }
+
+    // NEREDE satırı yalnız "Kitabın adı - Yer" (kullanıcı kararı 2026-12-09: şişe, çekmece, özet yazısı yok).
+    public static string SpotText(string title, string location)
+        => string.IsNullOrWhiteSpace(location) ? title : title + " - " + location;
+
     // Not hangi kitaptaysa "kitap adı · raf"; dağıtım notları kitap sayfalarına aynı başlık ve kimlikle koyar.
     private static string BookOf(System.Predicate<NotebookBlockData> match)
     {
@@ -53,17 +67,10 @@ public partial class NotebookWorkspaceController
                 if (page?.blocks != null && page.blocks.Exists(b => b != null && (match(b) || SpecimenLockBook.RewardOf(b) is NotebookBlockData r && match(r))))
                 {
                     var profile = book.TryGetComponent<PuzzleBookIdentity>(out var identity) ? identity.Profile(i) : PuzzleBookProfile.Default(i, "book/" + i);
-                    return string.IsNullOrWhiteSpace(profile.location) ? profile.title : profile.title + " · " + profile.location;
+                    return SpotText(profile.title, profile.location);
                 }
         }
         return null;
-    }
-
-    // Numunenin şişesi bir odada duruyorsa satıra eklenir: "kitap · raf · Şişe: oda · masa üstü".
-    private static string WithVial(string book, string itemID)
-    {
-        string vial = SpecimenVials.LocationOf(itemID);
-        return vial == null ? book : (book ?? "?") + " · " + GameLocalization.Translate("Şişe") + ": " + vial;
     }
 
     // Parça kartının kitabı; aynı parçanın birden çok kopyası varsa bu hedef için konmuş kopya (instanceID "hedef/...") önce gelir.
@@ -131,7 +138,7 @@ public partial class NotebookWorkspaceController
         }
         if (puzzle != null)
         {
-            foreach (var sample in samples) Spot(WithVial(PartBook(sample.id, target.questID), sample.id), 0, archived.Exists(n => n.itemID == sample.id));
+            foreach (var sample in samples) Spot(PartBook(sample.id, target.questID), 0, archived.Exists(n => n.itemID == sample.id));
             foreach (var item in notes) Spot(item.book, 1, item.note != null);
             foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
                 Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));
@@ -217,21 +224,24 @@ public partial class NotebookWorkspaceController
     private float SpotRow(TargetSpot spot, float y, int index, float height)
     {
         float scale = height / 28;
-        var where = Label(targetContent, spot.where, Vector2.zero, new Vector2(250, 18 * scale), 17 * scale);
-        Top(where.rectTransform, new Vector2(-91, -y)); where.alignment = TextAlignmentOptions.Left;
-        where.textWrappingMode = TextWrappingModes.NoWrap; Handwrite(where, 11, 17 * scale);
+        // Ad tek satır, tüm genişlikte; yazı küçülmez ve satır uzamaz (kullanıcı kararı). Kutular alt satırda.
+        float textHeight = 18 * scale;
+        var where = Label(targetContent, spot.where, Vector2.zero, new Vector2(432, textHeight), 17 * scale);
+        Top(where.rectTransform, new Vector2(0, -y));
+        Handwrite(where, 17 * scale, 17 * scale);
+        StyleSpotLine(where, scale);
         if (spot == nextSpot) nextSpotLabel = where;
         var parts = new List<string>();
         if (spot.samples > 0) parts.Add(spot.samples + " numune");
         if (spot.notes > 0) parts.Add(spot.notes + " not");
         if (spot.devices > 0) parts.Add(spot.devices + " aygıt");
         var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 20), Mathf.Min(13, 10 * scale));
-        Top(summary.rectTransform, new Vector2(-91, -y - 15 * scale)); summary.alignment = TextAlignmentOptions.Left;
+        Top(summary.rectTransform, new Vector2(-91, -y - textHeight + 3 * scale)); summary.alignment = TextAlignmentOptions.Left;
         summary.fontStyle = FontStyles.Italic; summary.color = MissingInk;
         // Kutular sağdan sola dizilir; çok kutu varsa aralık daralır, ad sütununa taşmaz.
         float box = Mathf.Min(16, 11 * scale);
         int n = spot.boxes.Count; float pitch = Mathf.Min(box + 4, 170f / n);
-        for (int i = 0; i < n; i++) Checkbox(216 - box / 2 - (n - 1 - i) * pitch, y + (height - box) / 2, spot.boxes[i], index * 7 + i, box);
+        for (int i = 0; i < n; i++) Checkbox(216 - box / 2 - (n - 1 - i) * pitch, y + textHeight + (height - textHeight - box) / 2, spot.boxes[i], index * 7 + i, box);
         RowLine(y + height - 1);
         return height;
     }

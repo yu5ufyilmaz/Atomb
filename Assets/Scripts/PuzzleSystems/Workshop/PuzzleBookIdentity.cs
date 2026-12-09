@@ -11,6 +11,8 @@ public sealed class PuzzleBookIdentity : MonoBehaviour
     public string location;
     public PuzzleBookTopic topics = PuzzleBookTopic.All;
     [Min(2)] public int pageCount = 8;
+    [Tooltip("Gizli dosya gibi: her oyunda seed'e göre dosya yerlerinden birine (masa/çekmece) konur.")]
+    public bool variablePlacement;
 
     public PuzzleBookProfile Profile(int index)
     {

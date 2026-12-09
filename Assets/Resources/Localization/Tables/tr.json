@@ -5836,6 +5836,21 @@
             "text": "Koridor"
         },
         {
+            "key": "specimen.spot.library_table",
+            "source": "Kütüphane masası",
+            "text": "Kütüphane masası"
+        },
+        {
+            "key": "specimen.spot.chemistry_bench",
+            "source": "Kimya tezgâhı",
+            "text": "Kimya tezgâhı"
+        },
+        {
+            "key": "specimen.spot.accelerator_table",
+            "source": "Hızlandırıcı masası",
+            "text": "Hızlandırıcı masası"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

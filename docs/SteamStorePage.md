@@ -40,8 +40,8 @@ Senzora, rutubetli bir bodrum laboratuvarında geçen birinci şahıs korku-bulm
 
 ### About the game (EN, Steam BBCode)
 ```
-[h2]Leaving the university was a mistake, Arthur.[/h2]
-You buried yourself in a damp basement laboratory to finish the research that cost you everything. Tonight the lights go out, the pipes groan, and a familiar voice inside the walls tells you your notes are scattered through the dusty books on the shelves. Five validated sequences will open the exit. Something else is already inside.
+[h2]You betrayed your own people, Arthur.[/h2]
+A German scientist, you fled your homeland and buried yourself in a damp basement laboratory across the ocean, working out the numbers for a bomb that may one day fall on Germany. Tonight the lights go out, the pipes groan, and a familiar voice inside the walls tells you your notes are scattered through the dusty books on the shelves. Five validated sequences will open the exit. Something else is already inside.
 
 [h2]Research, don't guess[/h2]
 [list]
@@ -67,8 +67,8 @@ Footsteps in the corridor. A locker to hide in. A presence you must not look at:
 
 ### About the game (TR)
 ```
-[h2]Üniversiteden ayrılmak hataydı, Arthur.[/h2]
-Sana her şeye mal olan araştırmayı bitirmek için kendini rutubetli bir bodrum laboratuvarına gömdün. Bu gece ışıklar sönüyor, borular inliyor ve duvarların içindeki tanıdık bir ses notlarının raflardaki tozlu kitaplara dağıtıldığını söylüyor. Çıkışı beş doğrulanmış dizi açacak. Başka bir şey ise çoktan içeride.
+[h2]Kendi halkına ihanet ettin, Arthur.[/h2]
+Alman bir bilim insanıyken ülkenden kaçtın ve okyanusun öbür yakasında, bir gün Almanya'nın üzerine düşebilecek bir bombanın hesaplarını yapmak için kendini rutubetli bir bodrum laboratuvarına gömdün. Bu gece ışıklar sönüyor, borular inliyor ve duvarların içindeki tanıdık bir ses notlarının raflardaki tozlu kitaplara dağıtıldığını söylüyor. Çıkışı beş doğrulanmış dizi açacak. Başka bir şey ise çoktan içeride.
 
 [h2]Tahmin etme, araştır[/h2]
 [list]
@@ -149,7 +149,7 @@ Mevcut `Assets/Sprites/ScreenShots/*.jpg` 1920×1080 ama çoğu çok karanlık (
 
 - Format: MP4 (H.264) veya MOV, 1920×1080, 30/60 fps, 5 GB altı; 1080p için ayrıca 16:9 kapak karesi (1920×1080 PNG) istiyor.
 - Elimizde: `Assets/Videos/ScreenRecords/Movie_017..025.mp4` (ham kayıt), `cutscenefinalavideo.mov` (açılış sinematiği).
-- Öneri: 60–90 sn. Yapı: açılış sinematiğinden 5 sn → "Leaving the university was a mistake, Arthur." altyazısı → kitaptan deftere not → tahtada deney → Turing kolu → ışıkların sönmesi → LEES'e sırt dönme ve mücadele → yakalanma → logo. Trailer içinde metin serbest, kapsülde yasak.
+- Öneri: 60–90 sn. Yapı: açılış sinematiğinden 5 sn → "You betrayed your own people, Arthur." altyazısı → kitaptan deftere not → tahtada deney → Turing kolu → ışıkların sönmesi → LEES'e sırt dönme ve mücadele → yakalanma → logo. Trailer içinde metin serbest, kapsülde yasak.
 - ✍️ Kurgu kim yapacak? Sahneler yeniden çekilecekse Play'de köprüyle 1080p kayıt alınabilir.
 
 ---
@@ -230,6 +230,8 @@ Support Info: modiacgames@gmail.com girildi. Çıkış tarihi: tahmini 15 Mart 2
 **Son aşama bilerek yapılmadı:** "Review Store Page" / "Submit for review" gönderilmedi; önce sen kontrol edeceksin. Instagram linki Steam'in sosyal medya listesinde yok (yalnız Discord/YouTube/Facebook/X/Twitch).
 
 Yer tutucu görseller `outputs/steam-assets/` içinde hazır (README'de hangi alana yükleneceği yazıyor): 10 kapsül/kütüphane/ikon dosyası + 5 ekran görüntüsü (Steam'in 5 şartı karşılanıyor; kitap ve tahta kareleri Unity'den çekildi). Yükleme tarayıcıdan elle yapılacak. Eksik: LEES karesi (isteğe bağlı), trailer.
+
+**9 Aralık 2026:** UI'sız 7 ekran görüntüsü `outputs/steam-shots-2026-12-09/final/` (sağ altta yalnız logo; ellerle dolaptan peek, Guderian dolap yakalaması, Lees'in gözünden köşe, tahta x2, vana, yedek Lees köşe). Eski 5 yer tutucunun yerine bunlar yüklenecek; Steamworks'e henüz yüklenmedi.
 
 ## Sıra önerisi
 

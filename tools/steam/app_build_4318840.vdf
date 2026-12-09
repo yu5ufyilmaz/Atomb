@@ -1,0 +1,23 @@
+"AppBuild"
+{
+	"AppID" "4318840"
+	"Desc" "Senzora closed test"
+	"ContentRoot" "..\..\Builds\Steam\"
+	"BuildOutput" "..\..\Builds\SteamOutput\"
+	// SetLive yok: Steamworks'te branch yokken yükleme branch'e geçemez. Builds sayfasından closedtest'e elle al.
+
+	"Depots"
+	{
+		// "Senzora Content" depot'u (Steamworks'te doğrulandı 2026-12-09).
+		"4318841"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			"FileExclusion" "*.pdb"
+		}
+	}
+}

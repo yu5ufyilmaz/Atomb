@@ -45,7 +45,7 @@ public static class SpecimenVialChecks
                 int placed = SpecimenVials.Place(7, specimens, spots.Select(s => s.GetComponent<SpecimenSpot>()));
                 Require(placed == 3, "3 şişe bekleniyordu: " + placed);
                 foreach (var s in specimens)
-                    Require(SpecimenVials.LocationOf(s.itemID) is string l && (l.StartsWith("Ofis") || l.StartsWith("Kimya")), "Konum kaydı yok: " + s.itemID);
+                    Require(SpecimenVials.LocationOf(s.itemID) is string l && (l.StartsWith(GameLocalization.Translate("Ofis")) || l.StartsWith(GameLocalization.Translate("Kimya laboratuvarı"))), "Konum kaydı yok: " + s.itemID + " (" + SpecimenVials.LocationOf(s.itemID) + ")");
                 Require(SpecimenVials.LocationOf("yok") == null, "Bilinmeyen numunenin konumu olmamalı.");
                 Require(spots.Sum(s => s.transform.childCount) == 3, "Şişeler yerlerin altına konmalı.");
                 SpecimenVials.Clear();

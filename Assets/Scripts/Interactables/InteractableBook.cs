@@ -497,6 +497,26 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         }
     }
 
+    // Kitap yeni bir yere konduğunda (değişken yerli dosyalar) okumadan sonra döneceği yer burası olur; raftan çekme yok.
+    public void SetHome()
+    {
+        originalParent = transform.parent;
+        originalLocalPosition = transform.localPosition;
+        originalLocalRotation = transform.localRotation;
+        originalLocalScale = transform.localScale;
+        shelfPullDirection = Vector3.zero;
+    }
+
+    // Ekrandaki odak etiketi: yalnız kitap adı (yerelleştirilmiş). Yer (raf/masa) defterde, oyuncu orada arar.
+    public string FocusTitle
+    {
+        get
+        {
+            var identity = GetComponent<PuzzleBookIdentity>();
+            return identity == null || string.IsNullOrWhiteSpace(identity.title) ? "" : GameLocalization.Translate(identity.title);
+        }
+    }
+
     public void OnFocus()
     {
         if (isOpen || isAnimating || isFocused)

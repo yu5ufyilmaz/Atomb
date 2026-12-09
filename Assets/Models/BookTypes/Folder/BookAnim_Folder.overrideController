@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BookAnim_Folder
+  m_Controller: {fileID: 9100000, guid: 00f169e8d133f544e8de01555d7d6866, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: fb691f18f4a6243cf85b268fa7c39bed, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 58f430e01c95e374297163460724148e, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 71a77837d2992409c94cd87f56f4d0b6, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: c95bfb92e28c2274c9cc569c6723977b, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: e9ee5cc7b84b2483d800e527b42562d2, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: f18eb16b404055a4cb001d48702017b4, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 2979bb71a11de4c1ab112a68e65f9e2b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: ca13e88019ff82541a4a9af9abde0f2c, type: 2}

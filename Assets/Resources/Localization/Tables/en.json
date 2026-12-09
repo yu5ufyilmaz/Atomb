@@ -5836,6 +5836,21 @@
             "text": "Corridor"
         },
         {
+            "key": "specimen.spot.library_table",
+            "source": "Kütüphane masası",
+            "text": "Library Table"
+        },
+        {
+            "key": "specimen.spot.chemistry_bench",
+            "source": "Kimya tezgâhı",
+            "text": "Chemistry Bench"
+        },
+        {
+            "key": "specimen.spot.accelerator_table",
+            "source": "Hızlandırıcı masası",
+            "text": "Accelerator Table"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

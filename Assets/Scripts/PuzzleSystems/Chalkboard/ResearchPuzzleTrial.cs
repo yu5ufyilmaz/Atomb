@@ -29,6 +29,21 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
 
     public static bool IsResearch(ChalkboardManager board) => Active != null && Active.Board == board && Active.Content != null;
 
+    // Gizli dosyalar sahne açılır açılmaz masalara/çekmecelere (tutorial'da da rafta kalmasınlar); oturum kurulunca
+    // Install yeni tohumla yeniden yerleştirir.
+    private void Start()
+    {
+        if (books == null || (!allowGameplayScene && gameObject.scene.name != "scn_SynthesisBlockout")) return;
+        BookPlacement.Place(distributionSeed, VariableBooks());
+    }
+
+    // Değişken yerli kitaplar; tutorial'ın numune kitabı her durumda Raf 4'te kalır (kullanıcı emri 2026-12-09).
+    private List<InteractableBook> VariableBooks()
+    {
+        var tutorialSample = FindFirstObjectByType<ChalkboardTutorial>(FindObjectsInactive.Include)?.sampleBook;
+        return books.Where(b => b != null && b != tutorialSample && b.TryGetComponent<PuzzleBookIdentity>(out var id) && id.variablePlacement).ToList();
+    }
+
     private void ResolveReferences()
     {
         if (!enabled || (!allowGameplayScene && gameObject.scene.name != "scn_SynthesisBlockout") || partTemplate == null)
@@ -164,6 +179,8 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
                     if (label.transform.parent.name.StartsWith("Araştırma Kitap Adı")) GameLocalization.Set(label, Content.Books[i][0].title);
             }
         }
+        // Gizli dosyalar (değişken yerli) masalara/çekmecelere; şişeler dosyalı çekmecelere konmaz, o yüzden önce dosyalar.
+        BookPlacement.Place(distributionSeed, VariableBooks());
         // Kilitli numunelerin şişeleri odalarda prop olarak durur; yer dağıtım tohumundan ayrı akışla seçilir (kayda dokunmaz).
         SpecimenVials.Place(distributionSeed, SpecimenLockBook.Ids.OrderBy(id => id, StringComparer.Ordinal).SelectMany(SpecimenLockBook.Rewards).ToList());
         previous?.Dispose();

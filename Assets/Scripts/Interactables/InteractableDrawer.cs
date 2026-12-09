@@ -42,6 +42,13 @@ public class InteractableDrawer : MonoBehaviour, IInteractable
         }
     }
 
+    // İçindeki kitaplar (değişken yerli dosyalar) yalnız çekmece açıkken alınabilir; kapalıyken ışın kitaba değil çekmeceye çarpsın.
+    public void SyncContents()
+    {
+        foreach (var book in GetComponentsInChildren<InteractableBook>(true))
+            foreach (var collider in book.GetComponentsInChildren<Collider>(true)) collider.enabled = isOpen; // alt MeshCollider da bakışı keser
+    }
+
     public void Interact()
     {
         // Eğer çekmece şu an hareket halindeyse tıklamayı yok say
@@ -62,6 +69,7 @@ public class InteractableDrawer : MonoBehaviour, IInteractable
     {
         isAnimating = true;
         isOpen = !isOpen;
+        if (!isOpen) SyncContents(); // kapanırken hemen kapat
 
         // Ses çalma
         if (audioSource != null)
@@ -86,6 +94,7 @@ public class InteractableDrawer : MonoBehaviour, IInteractable
         // Tam milimetrik olarak hedefe oturt (sarsıntıları veya ufak kaymaları önlemek için)
         transform.localPosition = targetPosition;
         isAnimating = false;
+        SyncContents();
     }
 
     // Odaklanma anında ekstra bir şey yapmak istersen buraları doldurabilirsin (Örn: Outline açmak)
