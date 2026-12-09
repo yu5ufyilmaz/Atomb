@@ -26,6 +26,13 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     public InteractableDoor officeDoor;
     public EventLogicController doorStep, valveRoomStep, valveStep;
     public SignalCondition doorLocked, valvePracticed, breakerRestored;
+    // Sıra (oyun testi 2026-12-09): tahta → Turing'e ölçüm kartı → okurken kapı kilidi → saklan → okuma Guderian gidince biter
+    // → dolaptan çıkıp onay → Lees → vana.
+    [Tooltip("Kart okuyucuya girip Turing'den çıkılınca tetiklenir; kapı kilidi buna bağlı.")]
+    public EventLogicController insertStep;
+    public SignalCondition cardInserted;
+    [Tooltip("Bu adım tetiklenene kadar Turing okuması bitmez (sayaç 00:06'da bekler).")]
+    public EventLogicController readReleaseStep;
     private bool sawBreakerTrip;
     private bool valveUsed;
     private string lessonFingerprint, rawFingerprint;
@@ -177,6 +184,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         if (experiment != null) experiment.MeasurementAccepted -= OnMeasurementAccepted;
         if (finalStep != null) finalStep.OnEventTriggered -= Complete;
         if (lessonBook != null) lessonBook.ExitLocked = false;
+        if (experiment != null) experiment.terminal.HoldMeasurementRead = false;
         NotebookWorkspaceController.Instance?.ClearGuide();
         if (closeDoorStep != null) closeDoorStep.OnEventTriggered -= BeginDoorLesson;
         EndDoorLesson();
@@ -284,7 +292,12 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             BeginFlashlightLesson();
         // Rehber defteri ve kitabı tarar; 0,1 sn'de bir yeter, hayalet animasyonu kendi karesinde akar.
         if (Time.unscaledTime >= nextGuidePoll) { nextGuidePoll = Time.unscaledTime + .1f; UpdateGuide(); }
-        if (boardStep.HasTriggered && !doorStep.HasTriggered && officeDoor.IsLocked())
+        var terminal = experiment.terminal;
+        terminal.HoldMeasurementRead = boardStep.HasTriggered && !readReleaseStep.HasTriggered;
+        if (boardStep.HasTriggered && !insertStep.HasTriggered && GameManager.Instance.activeInteraction == null
+            && (terminal.IsReadingMeasurement || terminal.HasReadMeasurement))
+            cardInserted.ReceiveSignal();
+        if (insertStep.HasTriggered && !doorStep.HasTriggered && officeDoor.IsLocked())
         {
             TutorialManager.Instance?.RecordLockCheckpoint(officeDoor);
             doorLocked.ReceiveSignal();

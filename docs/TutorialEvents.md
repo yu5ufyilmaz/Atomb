@@ -4,6 +4,8 @@ Sahne: `Assets/Scenes/scn_LaboratorySynthesis.unity`.
 
 `TutorialSequence` altındaki mevcut eventler ilerlemeyi, whitelist'i, kamera ve düşman aksiyonlarını yönetir. `Konuşma Eventleri` altındaki 26 event konuşmaları yönetir. Çalışma zamanında `TutorialManager` tarafından event diyaloglarının yerine geçen ayrı bir anlatıcı bulunmaz.
 
+Sıra (oyun testi 2026-12-09): tahta (`_003`) → Turing'e ölçüm kartı (`Tutorial_TuringCard`, kart okuyucuda ve Turing'den çıkıldı) → kapı kilidi (`_004`, Guderian gelir) → dolap (`_005`) → Guderian gider (`_006`) → dolaptan çık (`_007`) → Turing'de onay (`_010`, Turing'den çıkarır ve Lees'i odaya saklı doğurur) → Lees'i bul (`_008`) → Lees gider (`_009`, kütüphane kapısı, basınç 80, vana yolu) → vana odası (`_011`). Tutorial'da okuma 2 dk'lık normal bir okuma gibi akar (tekerlekler döner, sayaç geri sayar) ama 00:06'da bekler; `_006` tetiklenince kalan kısım 3 sn'de biter. Okuma bitince her oyunda duyulan bir zil çalar (30 m menzil, dolaptan duyulur). Sahneyi bu sıraya `Senzora > Tutorial > Yeni Tahta Dersini Bağla` kurar.
+
 Her konuşma düğümünde:
 
 - `EventLogicController` mevcut koşul sistemini kullanır.

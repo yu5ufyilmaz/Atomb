@@ -214,9 +214,9 @@ Kanal: **M** megafon, **İ** iç ses, **A** anne.
 | 9 Dolaptan çık (A → İ → A) | `mother_leave_hiding_0` | A | Gitti, yavrum. Çıkabilirsin artık. |
 | | `thought_leave_hiding_1` | İ | Sesler uzaklaştı. Kapının önünde kimseyi duymuyorum. |
 | | `mother_leave_hiding_2` | A | Korkma, Johan. Dışarısı sessiz. |
-| 10 Lees'i fark et (A → İ → A) | `mother_notice_lees_0` | A | Johan... Odada biri var. |
-| | `thought_notice_lees_1` | İ | Bir şey değişti... Yalnız olduğumdan emin değilim. |
-| | `mother_notice_lees_2` | A | Dikkatli bak, yavrum. Yalnız değilsin. |
+| 10 Lees'i fark et (A → İ → A) | `mother_notice_lees_0` | A | Johan... Odada biri var. Saklanıyor. Her köşeye bak, yavrum. |
+| | `thought_notice_lees_1` | İ | Bir yere saklanmış... Odanın her yerine bakmalıyım. Bakılmadık yer kalmasın. |
+| | `mother_notice_lees_2` | A | Bakılmadık yer bırakma, Johan. Burada bir yerde. |
 | 11 Lees'ten kaçın (A → İ → A) | `mother_avoid_lees_0` | A | Bakma ona, Johan. Gözlerini çevir... ve kıpırdama. |
 | | `thought_avoid_lees_1` | İ | Ona bakmak iyi gelmiyor. Başımı çevirip beklemeliyim. |
 | | `mother_avoid_lees_2` | A | Kıpırdama... Buradayım. Geçecek. |
@@ -226,9 +226,12 @@ Kanal: **M** megafon, **İ** iç ses, **A** anne.
 | 12a Kağıdı yerleştir | `megaphone_insert_0` | M | Ölçüm kağıdını okuyucuya ver. Sol klavyedeki yuva. |
 | | `thought_insert_1` | İ | Defterimin Ölçümler bölümünde... İlk İz kağıdı o yuvaya uyacak. |
 | | `megaphone_insert_2` | M | Kağıdı okuyucuya koy dedim, Doktor! |
-| 12b Okuyucu | `megaphone_reader_0` | M | Bekle. Makine okuyor. |
-| | `thought_reader_1` | İ | Hâlâ okuyor... Sonucu ben de merak ediyorum. |
-| | `megaphone_reader_2` | M | Sabret, Doktor. Makine acele etmez. |
+| 12b Okuyucu (uzun okuma, çık) | `megaphone_reader_0` | M | Makine okuyor. Bu biraz sürer, Doktor. Başında dikilme. |
+| | `thought_reader_1` | İ | İki dakika... Beklerken başka bir işe bakabilirim. |
+| | `megaphone_reader_2` | M | Makine kendi işini yapar. Sen de kendininkini yap, Doktor! |
+| 12d Turing'e dön (dolaptan sonra) | `megaphone_return_turing_0` | M | Okuma bitti. Turing'e dön, Doktor. Sonucu onayla. |
+| | `thought_return_turing_1` | İ | O zil... Makine okumayı bitirmiş olmalı. |
+| | `megaphone_return_turing_2` | M | Makine bekliyor, Doktor! Turing'e! |
 | 12c Onayla | `megaphone_confirm_0` | M | Kod yerleşti. Onayla, Doktor. Makine kararını versin. |
 | | `thought_confirm_1` | İ | Okuma bitti ama henüz sınamadım. Onaylarsam Turing kararını verecek. |
 | | `megaphone_confirm_2` | M | Ne bekliyorsun? Onayla! |

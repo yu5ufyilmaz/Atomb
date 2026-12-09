@@ -6063,17 +6063,17 @@
         {
             "key": "subtitle.mother_notice_lees_0.0",
             "source": "",
-            "text": "Johan... Odada biri var."
+            "text": "Johan... Odada biri var. Saklanıyor. Her köşeye bak, yavrum."
         },
         {
             "key": "subtitle.thought_notice_lees_1.0",
             "source": "",
-            "text": "Bir şey değişti... Yalnız olduğumdan emin değilim."
+            "text": "Bir yere saklanmış... Odanın her yerine bakmalıyım. Bakılmadık yer kalmasın."
         },
         {
             "key": "subtitle.mother_notice_lees_2.0",
             "source": "",
-            "text": "Dikkatli bak, yavrum. Yalnız değilsin."
+            "text": "Bakılmadık yer bırakma, Johan. Burada bir yerde."
         },
         {
             "key": "subtitle.mother_avoid_lees_0.0",
@@ -6123,17 +6123,17 @@
         {
             "key": "subtitle.megaphone_reader_0.0",
             "source": "",
-            "text": "Bekle. Makine okuyor."
+            "text": "Makine okuyor. Bu biraz sürer, Doktor. Başında dikilme."
         },
         {
             "key": "subtitle.thought_reader_1.0",
             "source": "",
-            "text": "Hâlâ okuyor... Sonucu ben de merak ediyorum."
+            "text": "İki dakika... Beklerken başka bir işe bakabilirim."
         },
         {
             "key": "subtitle.megaphone_reader_2.0",
             "source": "",
-            "text": "Sabret, Doktor. Makine acele etmez."
+            "text": "Makine kendi işini yapar. Sen de kendininkini yap, Doktor!"
         },
         {
             "key": "subtitle.megaphone_confirm_0.0",
@@ -6334,6 +6334,21 @@
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
             "text": "Hedefler sayfasında ikinci hedef seni bekliyor, Doktor."
+        },
+        {
+            "key": "subtitle.megaphone_return_turing_0.0",
+            "source": "",
+            "text": "Okuma bitti. Turing'e dön, Doktor. Sonucu onayla."
+        },
+        {
+            "key": "subtitle.thought_return_turing_1.0",
+            "source": "",
+            "text": "O zil... Makine okumayı bitirmiş olmalı."
+        },
+        {
+            "key": "subtitle.megaphone_return_turing_2.0",
+            "source": "",
+            "text": "Makine bekliyor, Doktor! Turing'e!"
         }
     ]
 }

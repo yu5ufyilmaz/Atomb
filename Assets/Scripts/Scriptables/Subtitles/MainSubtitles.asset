@@ -935,10 +935,12 @@ MonoBehaviour:
     channel: 3
     overlap: 0
     segments:
-    - duration: 3
-      textTR: Johan... Odada biri var.
-      textEN: Johan... Someone is in the room.
-      textDE: Johan... Jemand ist im Raum.
+    - duration: 4
+      textTR: "Johan... Odada biri var. Saklan\u0131yor. Her k\xF6\u015Feye bak,
+        yavrum."
+      textEN: Johan... Someone is in the room. Hiding. Look in every corner, my dear.
+      textDE: Johan... Jemand ist im Raum. Er versteckt sich. Schau in jede Ecke,
+        mein Schatz.
   - id: thought_notice_lees_1
     note: Tutorial inner voice / notice_lees
     voiceClip: {fileID: 0}
@@ -946,11 +948,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Bir \u015Fey de\u011Fi\u015Fti... Yaln\u0131z oldu\u011Fumdan emin
-        de\u011Filim."
-      textEN: Something has changed... I'm not sure I'm alone.
-      textDE: "Etwas hat sich ver\xE4ndert... Ich bin nicht sicher, ob ich allein
-        bin."
+      textTR: "Bir yere saklanm\u0131\u015F... Odan\u0131n her yerine bakmal\u0131y\u0131m.
+        Bak\u0131lmad\u0131k yer kalmas\u0131n."
+      textEN: He's hiding somewhere... I have to search the whole room. Leave no
+        spot unchecked.
+      textDE: Er hat sich irgendwo versteckt... Ich muss den ganzen Raum absuchen.
+        Keine Stelle auslassen.
   - id: mother_notice_lees_2
     note: Tutorial mother / notice_lees
     voiceClip: {fileID: 0}
@@ -958,9 +961,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 3
-      textTR: "Dikkatli bak, yavrum. Yaln\u0131z de\u011Filsin."
-      textEN: Look carefully, my dear. You are not alone.
-      textDE: Sieh genau hin, mein Kind. Du bist nicht allein.
+      textTR: "Bak\u0131lmad\u0131k yer b\u0131rakma, Johan. Burada bir yerde."
+      textEN: Don't leave a single spot unchecked, Johan. He's here somewhere.
+      textDE: Lass keine Stelle aus, Johan. Er ist irgendwo hier.
   - id: mother_avoid_lees_0
     note: Tutorial mother / avoid_lees
     voiceClip: {fileID: 0}
@@ -1066,20 +1069,23 @@ MonoBehaviour:
     channel: 2
     overlap: 0
     segments:
-    - duration: 3
-      textTR: Bekle. Makine okuyor.
-      textEN: Wait. The machine is reading.
-      textDE: Warte. Die Maschine liest.
+    - duration: 4
+      textTR: "Makine okuyor. Bu biraz s\xFCrer, Doktor. Ba\u015F\u0131nda dikilme."
+      textEN: The machine is reading. This will take a while, Doctor. Don't stand
+        over it.
+      textDE: Die Maschine liest. Das dauert eine Weile, Doktor. Steh nicht daneben
+        herum.
   - id: thought_reader_1
     note: Tutorial inner voice / reader
     voiceClip: {fileID: 0}
     channel: 1
     overlap: 0
     segments:
-    - duration: 3
-      textTR: "H\xE2l\xE2 okuyor... Sonucu ben de merak ediyorum."
-      textEN: Still reading... I want to see the result myself.
-      textDE: Sie liest noch... Ich bin selbst gespannt auf das Ergebnis.
+    - duration: 4
+      textTR: "\u0130ki dakika... Beklerken ba\u015Fka bir i\u015Fe bakabilirim."
+      textEN: Two minutes... I can see to something else while I wait.
+      textDE: "Zwei Minuten... W\xE4hrend ich warte, kann ich mich um etwas anderes
+        k\xFCmmern."
   - id: megaphone_reader_2
     note: Tutorial megaphone / reader
     voiceClip: {fileID: 0}
@@ -1087,9 +1093,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 3
-      textTR: Sabret, Doktor. Makine acele etmez.
-      textEN: Patience, Doctor. The machine does not hurry.
-      textDE: Geduld, Doktor. Die Maschine hat es nicht eilig.
+      textTR: "Makine kendi i\u015Fini yapar. Sen de kendininkini yap, Doktor!"
+      textEN: The machine does its job. Do yours, Doctor!
+      textDE: Die Maschine macht ihre Arbeit. Mach du deine, Doktor!
   - id: megaphone_confirm_0
     note: Tutorial megaphone / confirm
     voiceClip: {fileID: 0}
@@ -1519,3 +1525,34 @@ MonoBehaviour:
       textTR: "Hedefler sayfas\u0131nda ikinci hedef seni bekliyor, Doktor."
       textEN: The second target is waiting on the Targets page, Doctor.
       textDE: Das zweite Ziel wartet auf der Zielseite, Doktor.
+  - id: megaphone_return_turing_0
+    note: Tutorial megaphone / return_turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Okuma bitti. Turing'e d\xF6n, Doktor. Sonucu onayla."
+      textEN: The reading is done. Back to the Turing, Doctor. Confirm the result.
+      textDE: "Das Lesen ist fertig. Zur\xFCck zur Turing, Doktor. Best\xE4tige das
+        Ergebnis."
+  - id: thought_return_turing_1
+    note: Tutorial inner voice / return_turing
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "O zil... Makine okumay\u0131 bitirmi\u015F olmal\u0131."
+      textEN: That bell... The machine must have finished reading.
+      textDE: Diese Glocke... Die Maschine muss fertig gelesen haben.
+  - id: megaphone_return_turing_2
+    note: Tutorial megaphone / return_turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: Makine bekliyor, Doktor! Turing'e!
+      textEN: The machine is waiting, Doctor! To the Turing!
+      textDE: Die Maschine wartet, Doktor! Zur Turing!

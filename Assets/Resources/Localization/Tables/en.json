@@ -6063,17 +6063,17 @@
         {
             "key": "subtitle.mother_notice_lees_0.0",
             "source": "",
-            "text": "Johan... Someone is in the room."
+            "text": "Johan... Someone is in the room. Hiding. Look in every corner, my dear."
         },
         {
             "key": "subtitle.thought_notice_lees_1.0",
             "source": "",
-            "text": "Something has changed... I'm not sure I'm alone."
+            "text": "He's hiding somewhere... I have to search the whole room. Leave no spot unchecked."
         },
         {
             "key": "subtitle.mother_notice_lees_2.0",
             "source": "",
-            "text": "Look carefully, my dear. You are not alone."
+            "text": "Don't leave a single spot unchecked, Johan. He's here somewhere."
         },
         {
             "key": "subtitle.mother_avoid_lees_0.0",
@@ -6123,17 +6123,17 @@
         {
             "key": "subtitle.megaphone_reader_0.0",
             "source": "",
-            "text": "Wait. The machine is reading."
+            "text": "The machine is reading. This will take a while, Doctor. Don't stand over it."
         },
         {
             "key": "subtitle.thought_reader_1.0",
             "source": "",
-            "text": "Still reading... I want to see the result myself."
+            "text": "Two minutes... I can see to something else while I wait."
         },
         {
             "key": "subtitle.megaphone_reader_2.0",
             "source": "",
-            "text": "Patience, Doctor. The machine does not hurry."
+            "text": "The machine does its job. Do yours, Doctor!"
         },
         {
             "key": "subtitle.megaphone_confirm_0.0",
@@ -6334,6 +6334,21 @@
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
             "text": "The second target is waiting on the Targets page, Doctor."
+        },
+        {
+            "key": "subtitle.megaphone_return_turing_0.0",
+            "source": "",
+            "text": "The reading is done. Back to the Turing, Doctor. Confirm the result."
+        },
+        {
+            "key": "subtitle.thought_return_turing_1.0",
+            "source": "",
+            "text": "That bell... The machine must have finished reading."
+        },
+        {
+            "key": "subtitle.megaphone_return_turing_2.0",
+            "source": "",
+            "text": "The machine is waiting, Doctor! To the Turing!"
         }
     ]
 }

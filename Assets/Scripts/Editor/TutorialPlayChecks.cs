@@ -427,6 +427,34 @@ public static class TutorialPlayChecks
         chalkboard.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.boardStep.HasTriggered, "Tahta dersi çıkışı");
         Debug.Log("TUTORIAL PLAY STAGE PASS: real board, close button, ports, measurement and archived output");
 
+        // 2026-12-09: tahtadan sonra önce Turing'e kart; okuma 2 dk'lık normal bir okuma gibi akar, okurken kapı kilitlenir.
+        var terminal = experiment.terminal;
+        yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Turing kamera odağının bitmesi");
+        RequireAllowed(terminal.gameObject); terminal.Interact();
+        yield return WaitFor(() => game.activeInteraction == terminal && terminal.RequiresMeasurementCursor, "Turing'e giriş");
+        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Turing okuyucu rehberi");
+        Call(terminal, "CheckPassword");
+        yield return null;
+        Require(!lesson.terminalAccepted.IsMet() && manager.tutorialEventsParent.GetComponentsInChildren<ChalkboardTutorialCondition>()
+            .Any(c => c.context == ChalkboardTutorialCondition.Context.RetryMeasurement && c.IsMet()), "Yanlış kayıt sonrası iç ses aynı onayı tekrar istiyor.");
+        workspace.ShowSolutions(); Canvas.ForceUpdateCanvases();
+        var measurement = Field<RectTransform>(workspace, "informationContent").GetComponentsInChildren<NotebookDraggableBlock>()
+            .First(n => n.Data.questID == ChalkboardTutorial.QuestID);
+        var reader = Field<Transform>(terminal, "measurementReader");
+        DropAwayFromNotebook(workspace, measurement, Camera.main.WorldToScreenPoint(reader.position));
+        yield return WaitFor(() => terminal.IsReadingMeasurement, "Ölçüm kartının okuyucuya girmesi");
+        string readAt5 = null;
+        yield return new WaitForSeconds(5); readAt5 = Field<string>(terminal, "readerText");
+        yield return new WaitForSeconds(10); // eski okuma 8 sn sürüyordu; tutorial okuması bitmemeli
+        string readAt15 = Field<string>(terminal, "readerText");
+        // Normal okuma gibi: sayaç geri sayar (ör. "> 01:52 OKUNUYOR"), 10 sn'de değişir.
+        Require(terminal.IsReadingMeasurement && System.Text.RegularExpressions.Regex.IsMatch(readAt15, @"> \d\d:\d\d ") && readAt15 != readAt5,
+            $"Tutorial okuması normal sayaçla akmıyor: '{readAt5}' -> '{readAt15}'");
+        Require(!lesson.insertStep.HasTriggered, "Kart adımı oyuncu Turing'deyken geçti.");
+        ScreenCapture.CaptureScreenshot("outputs/tutorial-2026-12-09/1-turing-reading.png");
+        terminal.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.insertStep.HasTriggered, "Kart okunurken Turing'den çıkış");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: card inserted, reading counts down like a normal read and the door step opens");
+
         var doorLock = lesson.officeDoor.GetComponentInChildren<InteractableDoorLock>();
         yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Kapıya odaklanmanın bitmesi");
         RequireAllowed(doorLock.gameObject); doorLock.Interact();
@@ -589,11 +617,26 @@ public static class TutorialPlayChecks
             yield return new WaitForSeconds(1.5f);
             ScreenCapture.CaptureScreenshot("outputs/playtest-stage3-hidden-normal.png");
             yield return WaitFor(() => GuderianAI.Instance.currentState == GuderianAI.GuderianState.Hidden, "Guderian'ın gitmesi", 100);
+            Require(experiment.terminal.IsReadingMeasurement, "Okuma Guderian gitmeden bitti.");
         }
         Require(GuderianAI.Instance.currentState == GuderianAI.GuderianState.Hidden, "Dolap Guderian gitmeden açıldı.");
         spot.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Dolaptan çıkış");
         yield return WaitFor(() => !spot.IsOccupied && Object.FindFirstObjectByType<UnityEngine.CharacterController>().enabled
             && Camera.main.GetComponent<Cinemachine.CinemachineBrain>().enabled, "Dolap çıkış animasyonu ve oyuncu kontrolü");
+        yield return WaitFor(() => !experiment.terminal.IsReadingMeasurement && experiment.terminal.HasReadMeasurement, "Dolaptan çıkınca okumanın bitmesi", 10);
+        var bell = Field<AudioSource>(experiment.terminal, "readerBell");
+        float bellDistance = Vector3.Distance(spot.transform.position, bell.transform.position);
+        Require(bellDistance < bell.maxDistance, $"Okuma zili dolaptan duyulmaz ({bellDistance:F1} m > {bell.maxDistance} m).");
+        Debug.Log($"TUTORIAL PLAY STAGE PASS: reading finished after Guderian left, bell {bellDistance:F1} m from the wardrobe");
+        yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Dolaptan sonra etkileşim");
+        RequireAllowed(experiment.terminal.gameObject); experiment.terminal.Interact();
+        yield return WaitFor(() => game.activeInteraction == experiment.terminal && experiment.terminal.RequiresMeasurementCursor, "Turing'e dönüş");
+        Require(LeesEnemyAI.Instance.currentState != LeesEnemyAI.LeesState.Active, "Lees onaydan önce geldi.");
+        Call(experiment.terminal, "CheckPassword");
+        yield return WaitFor(() => lesson.terminalAccepted.IsMet() && game.activeInteraction == null, "Turing doğrulaması ve çıkışı");
+        Require(manager.IsRunning && PlayerInteraction.Instance.isTutorialMode, "Turing eğitimi erkenden bitirdi.");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: real Turing reader and acceptance after hiding");
+        var leesGone = manager.tutorialEventsParent.GetComponentsInChildren<EventLogicController>(true).First(e => e.name.EndsWith("_009"));
         yield return WaitFor(() => LeesEnemyAI.Instance.currentState == LeesEnemyAI.LeesState.Active, "Lees'in görünmesi");
         var enemy = LeesEnemyAI.Instance;
         // Doğma noktası rastgele; raf arkasına düşerse görülemez, oyuncu Lees'in görüş hattına alınır.
@@ -630,27 +673,9 @@ public static class TutorialPlayChecks
             yield return new WaitForEndOfFrame();
         }
         Require(enemy.HasBeenSpotted, "Gerçek kamera/raycast Lees'i görmedi; Temp/tutorial-lees-state.txt ayrıntılarını kontrol et.");
-        yield return ResistWithMouse(enemy, () => lesson.terminalReadyStep.HasTriggered);
+        yield return ResistWithMouse(enemy, () => leesGone.HasTriggered);
         Debug.Log("TUTORIAL PLAY STAGE PASS: lock, hiding and scripted enemies");
 
-        yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Turing kamera odağının bitmesi");
-        RequireAllowed(experiment.terminal.gameObject); experiment.terminal.Interact();
-        yield return WaitFor(() => game.activeInteraction == experiment.terminal && experiment.terminal.RequiresMeasurementCursor, "Turing'e giriş");
-        yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Turing okuyucu rehberi");
-        Call(experiment.terminal, "CheckPassword");
-        yield return null;
-        Require(!lesson.terminalAccepted.IsMet() && manager.tutorialEventsParent.GetComponentsInChildren<ChalkboardTutorialCondition>()
-            .Any(c => c.context == ChalkboardTutorialCondition.Context.RetryMeasurement && c.IsMet()), "Yanlış kayıt sonrası iç ses aynı onayı tekrar istiyor.");
-        workspace.ShowSolutions(); Canvas.ForceUpdateCanvases();
-        var measurement = Field<RectTransform>(workspace, "informationContent").GetComponentsInChildren<NotebookDraggableBlock>()
-            .First(n => n.Data.questID == ChalkboardTutorial.QuestID);
-        var reader = Field<Transform>(experiment.terminal, "measurementReader");
-        DropAwayFromNotebook(workspace, measurement, Camera.main.WorldToScreenPoint(reader.position));
-        yield return WaitFor(() => !experiment.terminal.IsReadingMeasurement, "Ölçüm okuyucusu", 40);
-        Call(experiment.terminal, "CheckPassword");
-        yield return WaitFor(() => lesson.terminalAccepted.IsMet() && game.activeInteraction == null, "Turing doğrulaması ve çıkışı");
-        Require(manager.IsRunning && PlayerInteraction.Instance.isTutorialMode, "Turing eğitimi erkenden bitirdi.");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: real Turing reader and acceptance");
 
         var movement = Object.FindFirstObjectByType<StarterAssets.CharacterController>();
         var closeDoor = Field<EventLogicController>(lesson, "closeDoorStep");
@@ -711,11 +736,14 @@ public static class TutorialPlayChecks
     {
         var mouse = AddGameMouse();
         float end = Time.realtimeSinceStartup + 75;
+        bool shotResistance = false;
         while (!finished() && Time.realtimeSinceStartup < end)
         {
             var resistance = enemy.resistance;
             if (resistance.IsRunning && resistance.Model.State == LeesResistanceModel.Phase.Struggling)
                 InputSystem.QueueDeltaStateEvent(mouse.delta, new Vector2(-resistance.Model.PullDirection * 400 * Time.deltaTime, 0));
+            if (!shotResistance && resistance.IsRunning && resistance.Model.State == LeesResistanceModel.Phase.Struggling)
+            { shotResistance = true; ScreenCapture.CaptureScreenshot("outputs/tutorial-2026-12-09/2-lees-resistance-hud.png"); }
             yield return null;
         }
         RemoveGameMouse(mouse);

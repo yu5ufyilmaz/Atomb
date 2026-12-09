@@ -14,8 +14,11 @@ public partial class InteractableTuringMachine
     private Coroutine measurementRoutine;
     private bool readerNotebookOpen;
     [SerializeField, Range(3, 30)] private float measurementReadSeconds = 8;
-    private AudioSource readerMotor, readerTicks;
-    private AudioClip readerMotorClip;
+    private AudioSource readerMotor, readerTicks, readerBell;
+    private AudioClip readerMotorClip, readerBellClip;
+    // Tutorial: okuma uzun bir süreyle normal akar ama son saniyelerde bekler; ders bırakınca 3 sn'de biter.
+    [System.NonSerialized] public bool HoldMeasurementRead;
+    private const float HeldReadSeconds = 120, HeldReadCap = .95f;
     public bool IsReadingMeasurement { get; private set; }
     public Vector3 ReaderPoint => measurementReader.position;
     public bool HasReadMeasurement => readerPaper != null && !IsReadingMeasurement;
@@ -100,11 +103,13 @@ public partial class InteractableTuringMachine
             {
                 readerFeedProgress = Mathf.Min(1, readerFeedProgress + Time.deltaTime / 1.15f);
                 physicalFeed.SetFeed(Mathf.SmoothStep(0, 1, readerFeedProgress));
-                SetReaderDisplay("KART ALINIYOR", measurementReadSeconds + 1.15f * (1 - readerFeedProgress));
+                SetReaderDisplay("KART ALINIYOR", (HoldMeasurementRead ? HeldReadSeconds : measurementReadSeconds) + 1.15f * (1 - readerFeedProgress));
             }
             yield return null;
         }
         yield return DriveMeasurement(fields);
+        // Okuma bitti zili: oyuncu makinenin başında değilken de (dolapta) duyulur.
+        readerBell.PlayOneShot(readerBellClip, .8f);
         yield return ReaderWait(.25f);
         SetReaderDisplay("ENTER: SINA", 0);
         SignalExperiment.Active.TerminalMessage = "Ölçüm okundu. Enter ile sına.";
@@ -162,10 +167,10 @@ public partial class InteractableTuringMachine
         public bool latched;
     }
 
-    private ReaderDrive CreateReaderDrive(int slot, int total, string[] fields)
+    private ReaderDrive CreateReaderDrive(int slot, int total, string[] fields, float seconds)
     {
         var drive = new ReaderDrive { leverSign = 1, begin = slot * .025f,
-            end = Mathf.Max(3, measurementReadSeconds) * Mathf.Lerp(.72f, 1, (float)slot / (total - 1)) };
+            end = Mathf.Max(3, seconds) * Mathf.Lerp(.72f, 1, (float)slot / (total - 1)) };
         int start;
         if (slot < wordWheelModels.Length)
         {
@@ -200,12 +205,14 @@ public partial class InteractableTuringMachine
 
     private IEnumerator DriveMeasurement(string[] fields)
     {
+        bool held = HoldMeasurementRead;
+        float duration = Mathf.Max(3, held ? HeldReadSeconds : measurementReadSeconds), speed = 1;
         int total = wordWheelModels.Length + 1 + numberWheelModels.Length;
         var drives = new List<ReaderDrive>(total);
-        for (int i = 0; i < total; i++) drives.Add(CreateReaderDrive(i, total, fields));
+        for (int i = 0; i < total; i++) drives.Add(CreateReaderDrive(i, total, fields, duration));
         EnsureReaderAudio();
         readerMotor.Play();
-        float elapsed = 0, nextTick = 0;
+        float elapsed = 0, clock = 0, nextTick = 0; // clock: tıklar sayaç beklerken de sürer
         int latched = 0, tick = 0;
         bool wasPaused = false;
         while (latched < total)
@@ -217,16 +224,18 @@ public partial class InteractableTuringMachine
                 continue;
             }
             if (wasPaused) { readerMotor.UnPause(); readerTicks.UnPause(); wasPaused = false; }
-            elapsed += Time.deltaTime;
-            float duration = Mathf.Max(3, measurementReadSeconds);
+            // Ders bırakınca kalan süre 3 sn'ye sıkışır; tutulurken sayaç son saniyelerde bekler.
+            if (held && !HoldMeasurementRead) { held = false; speed = Mathf.Max(1, (duration - elapsed) / 3); }
+            elapsed = Mathf.Min(held ? duration * HeldReadCap : duration, elapsed + Time.deltaTime * speed);
+            clock += Time.deltaTime;
             float motorLoad = Mathf.Min(Mathf.Clamp01(elapsed / .8f), Mathf.Clamp01((duration - elapsed) / 1.2f));
             readerMotor.pitch = Mathf.Lerp(.55f, 1.08f, motorLoad);
             readerMotor.volume = Mathf.Lerp(.025f, .10f, motorLoad);
-            if (elapsed >= nextTick)
+            if (clock >= nextTick)
             {
                 readerTicks.pitch = .86f + tick++ % 3 * .07f;
                 if (wheelClickSound != null) readerTicks.PlayOneShot(wheelClickSound, .16f);
-                nextTick = elapsed + Mathf.Lerp(.17f, .075f, motorLoad);
+                nextTick = clock + Mathf.Lerp(.17f, .075f, motorLoad);
             }
             for (int i = 0; i < total; i++)
             {
@@ -296,6 +305,7 @@ public partial class InteractableTuringMachine
             return source;
         }
         readerMotor = Source("Okuyucu Motoru"); readerTicks = Source("Dişli ve Kilit Sesleri");
+        readerBell = Source("Okuma Bitti Zili"); readerBell.minDistance = 2; readerBell.maxDistance = 30;
         const int rate = 22050;
         var samples = new float[rate / 2];
         for (int i = 0; i < samples.Length; i++)
@@ -306,6 +316,16 @@ public partial class InteractableTuringMachine
         }
         readerMotorClip = AudioClip.Create("Deneme okuyucusu motor yatağı", samples.Length, 1, rate, false);
         readerMotorClip.SetData(samples, 0); readerMotor.clip = readerMotorClip; readerMotor.loop = true;
+        // Daktilo zili gibi: metal çan kısmileri (1 : 2,76 : 5,4), hızlı vuruş, uzun sönüm.
+        var bell = new float[rate * 3 / 2];
+        for (int i = 0; i < bell.Length; i++)
+        {
+            float t = (float)i / rate;
+            bell[i] = Mathf.Min(1, t * 400) * (.6f * Mathf.Sin(2 * Mathf.PI * 1560 * t) * Mathf.Exp(-t * 2.6f)
+                + .28f * Mathf.Sin(2 * Mathf.PI * 4306 * t) * Mathf.Exp(-t * 5f) + .12f * Mathf.Sin(2 * Mathf.PI * 8424 * t) * Mathf.Exp(-t * 9f));
+        }
+        readerBellClip = AudioClip.Create("Okuma bitti zili", bell.Length, 1, rate, false);
+        readerBellClip.SetData(bell, 0);
     }
 
     private IEnumerator ReaderWait(float seconds)
@@ -358,5 +378,6 @@ public partial class InteractableTuringMachine
         physicalFeed?.Dispose();
         screenInk?.Dispose();
         if (readerMotorClip != null) Destroy(readerMotorClip);
+        if (readerBellClip != null) Destroy(readerBellClip);
     }
 }

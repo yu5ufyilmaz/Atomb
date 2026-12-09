@@ -57,11 +57,7 @@ public sealed class LeesResistanceGraphic : MaskableGraphic
             Line(mesh, P(x - sign * .009f, .351f), P(x, .365f), 2, bone);
             Line(mesh, P(x, .365f), P(x - sign * .009f, .379f), 2, bone);
         }
-        // Nose and shoulder strokes respond to the actual forced angle; the head circle went (9 Dec playtest).
-        Vector2 center = P(.5f, .46f); float radius = rectTransform.rect.height * .016f;
-        Vector2 nose = new Vector2(Mathf.Sin(angle * 1.2f), Mathf.Cos(angle * 1.2f));
-        Line(mesh, center + nose * radius, center + nose * radius * 1.65f, 2, bone);
-        Line(mesh, P(.478f, .432f), P(.522f, .432f), 1.4f, bone);
+        // The head figure (circle, nose, shoulders) in the middle went entirely (9 Dec playtest); the neck axis shows the angle.
     }
     // One branching network per side, grown once in height units (x inward from the edge, y up) with a fixed seed.
     sealed class Vein { public readonly List<Vector2> points = new List<Vector2>(); public readonly List<float> reach = new List<float>(), width = new List<float>(); }
