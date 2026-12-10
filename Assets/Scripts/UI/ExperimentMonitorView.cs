@@ -62,7 +62,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         Leds = new bool[0];
     }
 
-    // Geçerli zincir yok: yalnız hedefin silüeti (HEDEF açıksa).
+    // Geçerli zincir yok: düz canlı iz ve hedefin silüeti (HEDEF açıksa).
     public void ShowIdle(PuzzleDefinition puzzle)
     {
         if (puzzle == null || puzzle.MeterTargets().Count == 0) { ShowNoTarget(); return; }
@@ -131,16 +131,17 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         rect.offsetMin = Vector2.one * inset; rect.offsetMax = -Vector2.one * inset;
     }
 
-    // 1940'lar osiloskop gratikülü: 10x8 bölme, orta eksenler daha belirgin, fosfor renginde soluk.
+    // 1940'lar osiloskop gratikülü: 10x8 bölme, fosfor renginde soluk.
+    // 2026-12-10: belirgin orta eksen ikinci bir düz iz gibi okunuyordu; bütün çizgiler aynı soluklukta.
     private void Graticule(RectTransform screen, Vector2 size)
     {
         var grid = new GameObject("CRT Izgara", typeof(RectTransform)).GetComponent<RectTransform>();
         grid.SetParent(screen, false); Stretch(grid, 6);
         Vector2 area = size - new Vector2(12, 12);
         for (int i = 1; i < 10; i++)
-            Box(grid, "Dikey", new Vector2(area.x * (i / 10f - .5f), 0), new Vector2(i == 5 ? 1.4f : .8f, area.y), Faint(i == 5 ? .22f : .1f));
+            Box(grid, "Dikey", new Vector2(area.x * (i / 10f - .5f), 0), new Vector2(.8f, area.y), Faint(.1f));
         for (int j = 1; j < 8; j++)
-            Box(grid, "Yatay", new Vector2(0, area.y * (j / 8f - .5f)), new Vector2(area.x, j == 4 ? 1.4f : .8f), Faint(j == 4 ? .22f : .1f));
+            Box(grid, "Yatay", new Vector2(0, area.y * (j / 8f - .5f)), new Vector2(area.x, .8f), Faint(.1f));
     }
 
     private Color Faint(float alpha) => new Color(Phosphor.r, Phosphor.g, Phosphor.b, alpha);

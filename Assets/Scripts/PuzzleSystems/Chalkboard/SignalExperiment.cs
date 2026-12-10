@@ -27,7 +27,7 @@ public sealed class SignalExperiment : MonoBehaviour
     private DraggableFormula inspected;
     private readonly List<DraggableFormula> structure = new List<DraggableFormula>();
     public DraggableFormula Inspected => inspected;
-    // Play kontrolleri fare olmadan incelemeyi sınar; oyunda boş kalır.
+    // Play kontrolleri incelemeyi sınar; oyunda boş kalır (fare üzeri inceleme 2026-12-10'da kalktı).
     public DraggableFormula InspectOverride { get; set; }
     private float nextPoll, printStarted = -1;
     private string targetSignature; // canlı düzen hedefi tutuyorsa ölçüm imzası; BAS ışığı buna bakar
@@ -138,7 +138,8 @@ public sealed class SignalExperiment : MonoBehaviour
     // Tahta değiştikçe monitörü günceller; kart yalnız BAS ile basılır.
     private void PollBoard()
     {
-        var pointed = InspectOverride != null ? InspectOverride : PointedPart();
+        // 2026-12-10: fareyle üzerine gelmek monitörü değiştirmez; inceleme yalnız Play kontrolleri için.
+        var pointed = InspectOverride;
         if (pointed != inspected) { inspected = pointed; nextPoll = 0; }
         if (Time.unscaledTime < nextPoll) return;
         nextPoll = Time.unscaledTime + PollInterval;
@@ -162,32 +163,6 @@ public sealed class SignalExperiment : MonoBehaviour
         // 2026-12-09: yarım düzende yalnız hedefin silüeti, hedef yoksa "Geçerli bir hedef yok"; başka yazı yok.
         if (problem != null || puzzle == null) monitor.ShowIdle(puzzle);
         else monitor.Show(puzzle, CircuitEvaluator.Evaluate(graph, puzzle.kind));
-    }
-
-    // Fare altındaki parça; parçada değilse en yakın kablonun (10 px) çıkış tarafındaki parça.
-    private DraggableFormula PointedPart()
-    {
-        var camera = Camera.main;
-        if (camera == null || DraggableFormula.Dragged != null || FormulaNode.IsPointerOverUI()) return null;
-        var board = trial.Board.boardTransform;
-        var hits = Physics.RaycastAll(camera.ScreenPointToRay(Input.mousePosition), 100f);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        foreach (var hit in hits)
-        {
-            var part = hit.collider.GetComponentInParent<DraggableFormula>();
-            if (part != null && part.transform.IsChildOf(board)) return part;
-        }
-        Vector2 mouse = Input.mousePosition; float best = 10; DraggableFormula cable = null;
-        foreach (var part in board.GetComponentsInChildren<DraggableFormula>())
-            foreach (var node in part.GetOwnNodes())
-            {
-                if (node.connectedNode == null || node.GetComponent<SignalPort>() is not SignalPort port || !port.output) continue;
-                Vector2 a = camera.WorldToScreenPoint(node.transform.position), b = camera.WorldToScreenPoint(node.connectedNode.transform.position);
-                Vector2 ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(mouse - a, ab) / Mathf.Max(1, ab.sqrMagnitude));
-                float distance = Vector2.Distance(mouse, a + ab * t);
-                if (distance < best) { best = distance; cable = part; }
-            }
-        return cable;
     }
 
     // Parçalar, bağlar ve şalterler değişmedikçe kablolar yeniden boyanmaz.

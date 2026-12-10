@@ -166,6 +166,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     public DraggableFormula SpawnFormula(FormulaItemSO data, Vector2 screenPosition)
     {
         if (!TryGetBoardPoint(screenPosition, out Vector3 point)) return null;
+        if (MeterLimitReached(data)) { UISoundPlayer.Play(UISoundKind.BondBreak); return null; }
         try
         {
             var formula = CreateFormula(data, point, false);
@@ -177,6 +178,18 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             Report("Parça tahtaya aktarılamadı: " + exception.Message, false);
             return null;
         }
+    }
+
+    // 2026-12-10: tahtada hedef sayısından fazla Sonuç (ölçer) olmaz; tek hedefli deneyde ikinci Sonuç kafa karıştırıyordu.
+    private bool MeterLimitReached(FormulaItemSO data)
+    {
+        string id = data != null ? data.itemID : null;
+        if (id != SignalTrial.Meter && id != ColorMixtureLibrary.Meter) return false;
+        int limit = Mathf.Max(1, ResearchPuzzleTrial.Active?.CurrentPuzzle?.MeterTargets().Count ?? 1);
+        int placed = 0;
+        foreach (var part in boardTransform.GetComponentsInChildren<DraggableFormula>())
+            if (part.formulaData != null && part.formulaData.itemID == id) placed++;
+        return placed >= limit;
     }
 
     private DraggableFormula CreateFormula(FormulaItemSO data, Vector3 point, bool synthesized)
