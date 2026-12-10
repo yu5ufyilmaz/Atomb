@@ -27,10 +27,11 @@ Rol dağılımı: **Sen** = videolar + yalnız senin yapabileceğin şeyler (Ste
 
 Demo, ana oyunun mağaza sayfası onaylanıp yayına girmeden çıkamaz.
 
-- [ ] (Biz) Kapsül ve kütüphane görsellerini yükle: `outputs/steam-upload-2026-12-09/1_magaza_kapsulleri`, `4_kutuphane`.
-- [ ] (Biz) Ekran görüntülerini yükle: `outputs/steam-upload-2026-12-09/2_ekran_goruntuleri_logolu` (eski 5 yer tutucunun yerine).
-- [ ] (Sen) **Trailer** videosu. Steam en az 1 trailer ister. 1920×1080, 30–90 sn; ilk 5 sn oynanış.
-- [ ] (Biz) Trailer'ı yükle, Full Audio dilini doldur, "Review Store Page" ile eksikleri listele.
+- [x] (Biz) Kapsül ve kütüphane görsellerini yükle: `outputs/steam-upload-2026-12-09/1_magaza_kapsulleri`, `4_kutuphane`.
+- [x] (Biz) Ekran görüntülerini yükle: `outputs/steam-upload-2026-12-09/2_ekran_goruntuleri_logolu` (eski 5 yer tutucunun yerine).
+- [x] (Sen) **Trailer** videosu (10 Aralık: Senzora Teaser + Senzora Trailer yüklendi). Steam en az 1 trailer ister. 1920×1080, 30–90 sn; ilk 5 sn oynanış.
+- [x] (Biz) Trailer'ı yükle, Full Audio dilini doldur (English), eksikleri listele.
+- [ ] (Sen) Client Images: Shortcut Icon `outputs/steam-assets/shortcut_icon_256.png`, "Convert shortcut icon to app icon" işaretli. Sonra Steamworks Settings > Publish. (Mağaza listesinde kalan tek eksik App Icon + Shortcut Icon.)
 - [ ] (Sen onaylar, biz tıklarız) "Submit for review". Valve 2–5 iş günü.
 - [ ] Onay gelince "Coming Soon" olarak yayınla. Wishlist toplanmaya başlar.
 

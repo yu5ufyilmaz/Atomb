@@ -1,287 +1,128 @@
-# Türkçe ses kayıt listesi — iç ses
+# Türkçe ses kayıt listesi — megafon, iç ses, anne
 
-Kaynak: `Content/GameContent.xlsx` (Altyazilar sekmesi), 2026-11-30. Bu dosya üretilmiştir; metni değiştirmek için Excel'i düzenle, listeyi yeniden çıkarırım.
+Kaynak: `Content/GameContent.xlsx` (Altyazilar + Diyaloglar), 2026-12-09. Bu dosya üretilmiştir; metni değiştirmek için Excel'i düzenle, listeyi yeniden çıkarırım.
 
-**Toplam:** 85 replik, yazılı altyazı süresiyle yaklaşık 7 dakika 45 saniye konuşma.
-**Tuş adı geçen (⚠):** 2 replik.
-
+**Toplam:** 91 replik. Megafon 48 replik (~3 dk 26 sn), İç ses 31 replik (~2 dk 23 sn), Anne 12 replik (~0 dk 39 sn) — süreler yazılı altyazı süresidir.
 
 ## Nasıl kaydedilir
 
-- **Her satır bir replik.** Dosya adı konuşma kodu olsun: `thought_book_0.m4a`. Ya da hepsini bu sırayla tek kayıtta oku, replikler arasında 2 saniye sus.
+- **Her satır bir replik.** Dosya adı konuşma kodu olsun: `mother_lock_0.wav`. Ya da hepsini bu sırayla tek kayıtta oku, replikler arasında 2 saniye sus.
+- **Baştaki etiket** (`[Megafon]`, `[İç ses]`, `[Anne]`) kimin konuştuğunu gösterir; okunmaz.
 - **` / ` işareti** aynı repliğin içinde kısa bir duraksamadır (yarım saniye). Dosyayı bölme.
-- **⚠ işaretli satırlarda tuş adı geçiyor.** Ekranda `[Tab]` gibi görünür; sesli söylenmez. Köşeli parantezli kısmı atlayıp cümleyi doğal söyle, ya da metni Excel'de değiştir.
-- Hepsi oyuncunun **iç sesi**: sakin, kendi kendine konuşur gibi, yakın mikrofon.
-- Aynı adımın 1. ve 2. hatırlatması aynı şeyi farklı sözle söyler; ton biraz daha sabırsız olabilir.
-
-
-## Kitabı bul
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 1 | `thought_book_0` | adıma girince | Şu masadaki kitap... Belki burada ne olduğunu anlatıyordur. |
-| 2 | `thought_book_1` | 1. hatırlatma | Aklım hâlâ o kitapta. Sen hiç merak etmedin mi? |
-| 3 | `thought_book_2` | 2. hatırlatma | Hemen önündeki masada. Kitaba tıklayınca birlikte bakabiliriz. |
-
-## Sayfaları topla
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 4 | `thought_collect_0` | adıma girince | Hedef, bağlantı notu, kaynaklar ve ölçerler... Bunlar defterinde dursa iyi olur. Tab ile açabiliyorsun. |
-| 5 | `thought_collect_1` | 1. hatırlatma | Sayfalardaki notlar orada kalacak. Defterine sürüklersen yanımızda da olur. |
-| 6 | `thought_collect_2` | 2. hatırlatma | Bir şeyler eksik hâlâ. Hedef, Bağlantı Sırası, yan sayfadaki kaynaklar ve ölçerler... Hepsi lazım olabilir. |
-
-## Deftere bak
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 7 | `thought_notebook_look_0` | adıma girince | Hepsi defterde. Peki numune nerede? Defterin Hedefler sayfası sıradaki yeri söylüyor olmalı. |
-| 8 | `thought_notebook_look_1` | 1. hatırlatma | Hedefler sekmesine bakalım. 'Sıradaki' satırı kitabı ve rafı gösteriyor. |
-| 9 | `thought_notebook_look_2` | 2. hatırlatma | ⚠ Defter kapalıysa [ToggleNotebook tuşu] ile açabiliriz. Hedefler sayfası eksiklerin nerede olduğunu yazıyor. |
-
-## Kitaptan çık
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 10 | `thought_leave_book_0` | adıma girince | Tamam, bunlar yanımızda. Numune burada yok ama; kütüphaneye bakalım. |
-| 11 | `thought_leave_book_1` | 1. hatırlatma | Kitaptaki işimiz bitti gibi. F ile bıraktığında kütüphaneye geçebiliriz. |
-| 12 | `thought_leave_book_2` | 2. hatırlatma | Notlar kaybolmayacak; defterindeler. F ile kitabı bırakıp etrafa bakabiliriz. |
-
-## Numune
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 13 | `thought_sample_0` | adıma girince | Numune masada değil. Kütüphanede, 'Kısa ve Uzun Tepkiler' kitabında olmalı. / Defterde hangi rafta olduğu yazıyor. |
-| 14 | `thought_sample_1` | 1. hatırlatma | Kütüphaneye bakalım. Yanıp sönen kitap, N-12 orada olmalı. |
-| 15 | `thought_sample_2` | 2. hatırlatma | Rafı unuttuysan defterin hedef sayfasına bak; numunenin yeri orada yazıyor. |
-
-## Tahtaya git
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 16 | `thought_board_0` | adıma girince | Kara tahta... Belki bu parçaların nasıl bir araya geldiğini orada anlayabiliriz. |
-| 17 | `thought_board_1` | 1. hatırlatma | Tahtayı merak ediyorum. Kitaptan aldıklarımızı orada deneyebiliriz. |
-| 18 | `thought_board_2` | 2. hatırlatma | Şu kara tahtaya tıklayınca çalışabiliriz. Notların da defterinde; Tab ile elinin altında. |
-
-## Hedefi panoya as
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 19 | `thought_pin_0` | adıma girince | Hedefle bağlantı notunu şu panoda yan yana görebilsek, düşünmek daha kolay olurdu. |
-| 20 | `thought_pin_1` | 1. hatırlatma | Defterde Hedefler ve Bilgiler vardı. İkisindeki notları panoya taşıyabiliriz. |
-| 21 | `thought_pin_2` | 2. hatırlatma | Hedef ve Bağlantı Sırası... İkisi de panoya sürüklendiğinde gözümüzün önünde olacak. |
-
-## Tahtayı temizle
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 22 | `thought_clear_board_0` | adıma girince | Şimdi önümüzde yer olsa iyi olur. Panonun üstündeki tutamak belgeleri topluyor galiba. |
-| 23 | `thought_clear_board_1` | 1. hatırlatma | Şu BELGELERİ TOPLA tutamağı... Notlar dururken çalışma alanını açabiliriz. |
-| 24 | `thought_clear_board_2` | 2. hatırlatma | Panoyu tutamaktan kapatınca parçalara yer açılıyor. Sonra tekrar bakabiliriz. |
-
-## Parçaları kur
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 25 | `thought_build_0` | adıma girince | Üç parçayı defterden tahtaya taşıyabiliriz. Nasıl bağlanacakları aldığımız notta yazıyordu. |
-| 26 | `thought_build_1` | 1. hatırlatma | Oklar çıkış, halkalar giriş... Aralarını sürükleyerek bağlayabiliriz. Sonucu merak ediyorum. |
-| 27 | `thought_build_2` | 2. hatırlatma | Bağlantı notuna bir daha bakabiliriz. DENEYİ ÖLÇ sonucu gösteriyor; yanlış bağı sağ tıkla silebiliyorsun. |
-
-## Deftere kaydet
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 28 | `thought_store_0` | adıma girince | İşte bu iz... İşimize yarayacak. Ölçüm kağıdını defterinde saklayabiliriz. |
-| 29 | `thought_store_1` | 1. hatırlatma | O kağıdı burada bırakırsak geri dönmemiz gerekir. Defterine sürüklemek daha iyi olabilir. |
-| 30 | `thought_store_2` | 2. hatırlatma | Tahtadaki ölçüm kağıdı hâlâ orada. Defterine sürükleyince yanımızda olacak. |
-
-## Tahtadan çık
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 31 | `thought_leave_board_0` | adıma girince | Ölçüm defterde. Burada biraz fazla kaldık sanki... Kapıya da bir baksak iyi olur. |
-| 32 | `thought_leave_board_1` | 1. hatırlatma | Tahtadaki işimiz şimdilik bitti. F ile buradan ayrılabiliriz. |
-| 33 | `thought_leave_board_2` | 2. hatırlatma | Notların güvende. F ile tahtadan çıkınca kapıya bakabiliriz. |
-
-## Kapıyı kilitle
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 34 | `thought_lock_0` | adıma girince | Kapı açık kalmasın... Buraya birinin rahatça girebilmesi hoşuma gitmiyor. |
-| 35 | `thought_lock_1` | 1. hatırlatma | Kapının kilidini fark ettin mi? Kendimi biraz daha güvende hissetmek isterdim. |
-| 36 | `thought_lock_2` | 2. hatırlatma | Ofis kapısının üzerindeki kilit... Üzerine tıklamak yeterli olmalı. |
-
-## Saklan
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 37 | `thought_hide_0` | adıma girince | Ayak sesleri... Sen de duydun, değil mi? Şu dolapta bizi göremeyebilir. |
-| 38 | `thought_hide_1` | 1. hatırlatma | Yaklaşıyor. Dolap hâlâ hemen orada... |
-| 39 | `thought_hide_2` | 2. hatırlatma | İşaretli dolaba tıklayabiliriz. Şu an görünür olmak istemiyorum. |
-
-## Saklanırken bekle
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 40 | `thought_wait_hidden_0` | adıma girince | Ben buradayım. Biraz daha sessiz kalalım... Dışarıda hâlâ biri var. |
-| 41 | `thought_wait_hidden_1` | 1. hatırlatma | Henüz uzaklaşmadı. Burada beklemek daha iyi geliyor. |
-| 42 | `thought_wait_hidden_2` | 2. hatırlatma | Sesleri dinliyorum. Güvenli olduğunda sana söyleyeceğim. |
-
-## Saklandığın yerden çık
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 43 | `thought_leave_hiding_0` | adıma girince | Sesler uzaklaştı. Sanırım artık dışarı bakabiliriz. |
-| 44 | `thought_leave_hiding_1` | 1. hatırlatma | Artık kapının önünde kimseyi duymuyorum. Çıkış için F vardı, hatırlıyor musun? |
-| 45 | `thought_leave_hiding_2` | 2. hatırlatma | Burada kalmak zorunda değiliz. F ile dolaptan çıkabiliyorsun. |
-
-## Lees'i fark et
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 46 | `thought_notice_lees_0` | adıma girince | Bir saniye... Odada bir şey değişti. Yalnız olduğumuzdan emin değilim. |
-| 47 | `thought_notice_lees_1` | 1. hatırlatma | Odada bir şey var. Sen de gördün mü? |
-| 48 | `thought_notice_lees_2` | 2. hatırlatma | Etrafına bakarken dikkatli ol... Birinin varlığını hissediyorum. |
-
-## Lees'ten kaçın
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 49 | `thought_avoid_lees_0` | adıma girince | Lees... Ona bakmak iyi gelmiyor. Bakışını çevirsek... ve bir süre kıpırdamasak. |
-| 50 | `thought_avoid_lees_1` | 1. hatırlatma | Gözlerin hâlâ onda mı? Ben olsam başka yere bakıp sessizce beklerdim. |
-| 51 | `thought_avoid_lees_2` | 2. hatırlatma | Başını ondan çevirince ve hareket etmeyince uzaklaşabilir... Buradayım. |
-
-## Turing makinesi
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 52 | `thought_turing_0` | adıma girince | Tamam... Ölçümü hâlâ taşıyoruz. Turing'in o kağıttan ne çıkaracağını merak ediyorum. |
-| 53 | `thought_turing_1` | 1. hatırlatma | Tahtadan aldığımız kağıt defterde. Şu Turing makinesinde deneyebiliriz. |
-| 54 | `thought_turing_2` | 2. hatırlatma | Turing'e tıklayınca okuyucuya ulaşabiliriz. Ölçüm de defterindeki Ölçümler bölümünde. |
-
-## Notu yerleştir
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 55 | `thought_insert_0` | adıma girince | Sol klavyedeki okuyucu... Ölçüm kağıdı oraya uyacak gibi görünüyor. |
-| 56 | `thought_insert_1` | 1. hatırlatma | Defterinin Ölçümler bölümündeki İlk İz kağıdını okuyucuya taşıyabiliriz. |
-| 57 | `thought_insert_2` | 2. hatırlatma | Kağıdı sol klavyedeki yuvaya sürükleyince makine kendisi okumaya başlıyor. |
-
-## Okuyucu
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 58 | `thought_reader_0` | adıma girince | Çalışıyor... Kağıdı okumayı bitirmesini bekleyelim. Ben de sonucu merak ediyorum. |
-| 59 | `thought_reader_1` | 1. hatırlatma | Hâlâ okuyor. Şimdilik makineye biraz zaman verebiliriz. |
-| 60 | `thought_reader_2` | 2. hatırlatma | Kod yerleşince hazır olacak. Şu an işlemi bitiriyor gibi. |
-
-## Onayla
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 61 | `thought_confirm_0` | adıma girince | Kod yerleşti. Enter ile sınayınca elimizdekinin doğru olup olmadığını öğrenebiliriz. |
-| 62 | `thought_confirm_1` | 1. hatırlatma | Hazır görünüyor. Sonucu görmek için Enter kalmış olmalı. |
-| 63 | `thought_confirm_2` | 2. hatırlatma | Okuma bitti, ama henüz sınamadık. Enter'a basınca Turing kararını verecek. |
-
-## Vana odası
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 64 | `thought_valve_room_0` | adıma girince | Şu basınç sesi... Vana odasından geliyor olabilir. Oraya baksak iyi olur. |
-| 65 | `thought_valve_room_1` | 1. hatırlatma | Vana odasına giden kapı işaretliydi. Ses oradan geliyor gibi. |
-| 66 | `thought_valve_room_2` | 2. hatırlatma | İşaretli kapıdan geçince vanalara ulaşabiliriz. Bu sesi burada bırakmak içime sinmiyor. |
-
-## Vana
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 67 | `thought_valve_0` | adıma girince | Gösterge hiç iyi görünmüyor. Vanayı çevirsek basınç düşer mi dersin? |
-| 68 | `thought_valve_1` | 1. hatırlatma | İbre hâlâ yüksek. Vanaya tıklayıp fareyle çevirince hareket etmesi gerekiyor. |
-| 69 | `thought_valve_2` | 2. hatırlatma | Yirmi ya da altı... İbre oraya inince biraz rahatlayabiliriz. |
-
-## Vana odasından çık
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 70 | `thought_leave_valve_0` | adıma girince | İbre indi. Tamam, bu daha iyi... F ile vanayı bırakabiliriz. |
-| 71 | `thought_leave_valve_1` | 1. hatırlatma | Basınç artık yeterince düşük. Burada daha fazla kalmamız gerekmiyor gibi. |
-| 72 | `thought_leave_valve_2` | 2. hatırlatma | Vanadaki işimiz bitti. F ile geri çekilebiliriz. |
-
-## Elektriği bekle
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 73 | `thought_wait_power_0` | adıma girince | Bu sessizlik... Bir an dinleyelim. |
-| 74 | `thought_wait_power_1` | 1. hatırlatma | Bir şey olacakmış gibi geliyor. Sen de hissediyor musun? |
-| 75 | `thought_wait_power_2` | 2. hatırlatma | Hâlâ buradayım. Biraz etrafa bakabiliriz. |
-
-## Şartel
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 76 | `thought_breaker_0` | adıma girince | Işıklar... Sanırım sigorta attı. Ana şalter sigorta odasında olmalı. |
-| 77 | `thought_breaker_1` | 1. hatırlatma | Karanlıkta kalmak içime sinmiyor. Sigorta odasına bakabiliriz. |
-| 78 | `thought_breaker_2` | 2. hatırlatma | Sigorta odasındaki ana şaltere tıklayınca elektriği geri getirebiliriz. |
-
-## Ölçümü yeniden dene
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 79 | `thought_retry_measurement_0` | adıma girince | Bu kayıt uymadı. Defterdeki İlk İz ölçümlerinden hedefe uyanı seçmemiz gerekiyor. |
-| 80 | `thought_retry_measurement_1` | 1. hatırlatma | Birden fazla deneme vardı. Tek kısa iz çıkan ölçüm kağıdını yeniden okuyucuya bırakabiliriz. |
-| 81 | `thought_retry_measurement_2` | 2. hatırlatma | Aynı kaydı tekrar onaylayınca sonuç değişmiyor. Ölçümler bölümündeki doğru kağıdı deneyebiliriz. |
-
-## Kapı dersi: kapıyı kapat
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 82 | `thought_close_door_0` | tek seferlik | Dur, kapıyı açık bırakmayalım. Kapalıyken biri gelirse en azından ayak seslerini duyarız. |
-
-## Fener dersi
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 83 | `thought_flashlight_0` | tek seferlik | ⚠ Şurası Raf 4. Numune o rafta olmalı. / Raflar loş ama... Feneri [ChargeFlashlight tuşu] ile kuralım; söndükçe yeniden kurarız. |
-
-## Basınç yükselince
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 84 | `thought_pressure_warning` | tek seferlik | Basınç yükseliyor... vana odasına gitmeliyim. |
-
-## Eğitim biterken
-
-| No | Kod | Ne zaman | Metin |
-|---:|---|---|---|
-| 85 | `thought_tutorial_end` | tek seferlik | Elektrik geri geldi. Bundan sonra bize kimse yol göstermeyecek. / Laboratuvardaki bulmacaları artık kendimiz çözmeliyiz. Kitaplar ve defter yanımızda. |
-
-## Listede olmayanlar (şimdi kaydetme)
-
-Bu replikler tabloda var ama bugün oyunda çalmıyor ya da Türkçe metni eksik. Kaydetmeden önce karar gerekiyor.
-
-| Kod | Durum | İlk cümle |
-|---|---|---|
-| `chemistry_lab_entrance` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Beni üniversitede geride bıraktığını mı sandın Arthur? |
-| `start_game` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Üniversitedeki o parlak koltuğu bırakmak bir hataydı Arthur. |
-| `pressure_emergency` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Borulardaki basınç çok fazla... tıpkı kafatasının içindeki basınç gibi. |
-| `particle_room_entrance` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Kütle Spektrometresi... |
-| `first_notepad` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Güzel. Okumayı unutmamışsın. |
-| `first_mistake` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Yanlış Arthur! Tıpkı kazaya sebep olduğun günkü gibi özensiz ve dikkatsiz! |
-| `tutorial_solved` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Etkileyici. Makine girdini kabul etti. |
-| `final_code` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Beş dizilim... Hepsi doğrulandı. |
-| `pressure_room_entrance` | Eski megafon repliği; megafon nesnesi sahnede kapalı | Boruların yük altında nasıl inlediğini dinle. |
-| `tut_001` | Eski öğretici repliği; oyunda canlı mı doğrulanmadı | Önce masadaki defteri açıp kalibrasyon notunu almalıyım. |
-| `tut_002` | Eski öğretici repliği; oyunda canlı mı doğrulanmadı | Şifreyi aldım. Şimdi bunu Turing makinesine girmem gerekiyor. |
-| `tut_003` | Eski öğretici repliği; 1 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | O ses de neydi?... Elektrikler mi kesildi? |
-| `tut_004` | Eski öğretici repliği; 1 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Her yer zifiri karanlık... Böyle çalışamam. Fenerim masanın üzerinde, onu almalıyım. |
-| `tut_005` | Eski öğretici repliği; oyunda canlı mı doğrulanmadı | Güzel, en azından önümü görebiliyorum. Şimdi koridora çıkıp sigorta kutusunu bulmalı ve el |
-| `tut_006` | Eski öğretici repliği; 3 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Sanırım ana şartel koridorun sonundaki odada. Oraya bakmalıyım. |
-| `tut_007` | Eski öğretici repliği; 2 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Elektrik geldi, sistemler çalışıyor. Şimdi diğer odalardaki gizli şifreleri bulmam gerekiy |
-| `tut_008` | Eski öğretici repliği; 2 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Basınç göstergesi tavan yaptı! Kazan dairesindeki vanaları hemen kapatmazsam burası havaya |
-| `tut_009` | Eski öğretici repliği; 3 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Basınç normale döndü, tehlike geçti. İşe geri dönelim... Şifreleri bulmak için raflardaki  |
-| `tut_010` | Eski öğretici repliği; 3 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Bu osiloskoptaki frekans tanıdık görünüyor... Ekrandaki dalgayı eşleştirirsem şifreyi elde |
-| `tut_011` | Eski öğretici repliği; 2 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Burada bir şifre var! Birini buldum, bunu not alıp hemen Turing makinesinde denemeliyim. |
-| `tut_012` | Eski öğretici repliği; 2 cümlenin Türkçesi boş; oyunda canlı mı doğrulanmadı | Bu ses... Buraya geliyor! Hemen dolabın içine saklanmalıyım! |
-| `tut_board_intro` | Eski öğretici repliği; oyunda canlı mı doğrulanmadı | Önce defterdeki kalibrasyon şemasına bakmalıyım. [{input:ToggleNotebook}] ile açıp hedefi  |
-| `tut_board_terminal` | Eski öğretici repliği; oyunda canlı mı doğrulanmadı | Sentez tamamlandı. Tahtanın verdiği kodu Turing makinesine girersem kilit açılacak. |
-| `guderian_gute_nacht` | Düşman repliği, Almanca; sesi timeline'da | Gute Nacht. (İyi geceler.) |
+- Satırlar oyundaki sırayla dizili. "Adım" sütunu repliğin hangi tutorial adımında çaldığını gösterir.
+
+## Ses tonları
+
+- **[Megafon]** — Doktor'a hoparlörden seslenen sert, emreden ses. "Doktor" diye hitap eder. Sabırsız; 2. hatırlatmalar daha sert.
+- **[İç ses]** — Oyuncunun kendi düşüncesi, birinci tekil. Sakin, kendi kendine konuşur gibi, yakın mikrofon.
+- **[Anne]** — Kadın sesi; Johan'ın annesi. Fısıltıya yakın, şefkatli ama korkulu. "Johan", "yavrum" der. Yalnız Guderian ve Lees anlarında konuşur.
+
+## Megafon (48 replik)
+
+| No | Kod | Adım | Ne zaman | Metin |
+|---:|---|---|---|---|
+| 1 | `megaphone_intro_0` | intro | adıma girince | [Megafon] Doktor... Uyan! / Uyan, Doktor Senekas. İş başına. |
+| 2 | `megaphone_book_0` | book | adıma girince | [Megafon] Orada boş boş oturacağına önündeki kitabı aç, Doktor. Ne yapacağın içinde yazıyor. |
+| 3 | `megaphone_book_2` | book | 2. hatırlatma | [Megafon] Hâlâ oturuyor musun? Kitap masanda, Doktor. Aç onu! |
+| 4 | `megaphone_collect_1` | collect | 1. hatırlatma | [Megafon] Kitaba boş boş bakıp duracak mısın? Notları defterine al! |
+| 5 | `megaphone_notebook_look_0` | notebook_look | adıma girince | [Megafon] Not almayı unutma, Doktor. Her şeyi o deftere kaydet. Sıradaki işin de orada yazıyor. |
+| 6 | `megaphone_notebook_look_2` | notebook_look | 2. hatırlatma | [Megafon] Sıradaki yer Hedefler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor. |
+| 7 | `megaphone_leave_book_0` | leave_book | adıma girince | [Megafon] Numune burada yok, Doktor. Kütüphaneye bakalım. |
+| 8 | `megaphone_leave_book_2` | leave_book | 2. hatırlatma | [Megafon] Notlar defterinizde, Doktor. Kütüphaneye geçin. |
+| 9 | `megaphone_sample_0` | sample | adıma girince | [Megafon] Numune N-12. Kütüphanede, 'Kısa ve Uzun Tepkiler' kitabında. Git al. |
+| 10 | `megaphone_sample_2` | sample | 2. hatırlatma | [Megafon] Numune kendi kendine gelmeyecek, Doktor. Dördüncü raf! |
+| 11 | `megaphone_flashlight_0` | flashlight | adıma girince | [Megafon] Raf dört, Doktor. Numune orada. / Raflar karanlık. Fenerini kur; söndükçe yeniden kur. |
+| 12 | `megaphone_board_0` | board | adıma girince | [Megafon] Kara tahtaya geç. Parçaları orada birleştireceksin. |
+| 13 | `megaphone_board_2` | board | 2. hatırlatma | [Megafon] Tahtaya, Doktor! Zamanımız sınırsız değil. |
+| 14 | `megaphone_pin_0` | pin | adıma girince | [Megafon] Hedefi ve bağlantı notunu panoya as. Gözünün önünde dursun. |
+| 15 | `megaphone_pin_2` | pin | 2. hatırlatma | [Megafon] Notları panoya as dedim, Doktor. Hedefler ve Bilgiler sayfalarında duruyorlar. |
+| 16 | `megaphone_build_0` | build | adıma girince | [Megafon] Hedefin istediği parçaları tahtaya koyun, Doktor. Oklar çıkış, halkalar giriş. |
+| 17 | `megaphone_build_2` | build | 2. hatırlatma | [Megafon] Bağlantı notuna bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın. |
+| 18 | `megaphone_device_families_0` | device_families | adıma girince | [Megafon] Başlatıcı da sonlandırıcı da ikişer tane: biri atım, biri karışım için. / Bu numune atım istiyor. Atım olanları al. |
+| 19 | `megaphone_wrong_family_0` | wrong_family | adıma girince | [Megafon] O aygıt bu hatta uymaz, Doktor. Başlatıcı da sonlandırıcı da atım olacak. Kaldır onu. |
+| 20 | `megaphone_store_0` | store | adıma girince | [Megafon] İşte iz. Ölçüm kağıdını defterine al, burada bırakma. |
+| 21 | `megaphone_store_2` | store | 2. hatırlatma | [Megafon] Ölçüm kağıdı hâlâ tahtada, Doktor! Defterine al onu. |
+| 22 | `megaphone_target2_0` | target2 | adıma girince | [Megafon] İlk iz tamam, Doktor. Sıradaki hedef zaten defterinde; Hedefler sayfasını aç. |
+| 23 | `megaphone_target2_2` | target2 | 2. hatırlatma | [Megafon] Hedefler sayfasında ikinci hedef seni bekliyor, Doktor. |
+| 24 | `megaphone_leave_board_0` | leave_board | adıma girince | [Megafon] Ölçüm defterinde. Kalk tahtadan, Doktor. |
+| 25 | `megaphone_leave_board_2` | leave_board | 2. hatırlatma | [Megafon] Tahtayla işin bitti dedim! Kalk oradan. |
+| 26 | `megaphone_close_door_0` | close_door | adıma girince | [Megafon] Kapıyı arkandan kapat, Doktor. Açık kapı davetiyedir. |
+| 27 | `megaphone_turing_0` | turing | adıma girince | [Megafon] Ölçümün hazır. Turing makinesine, Doktor. |
+| 28 | `megaphone_turing_2` | turing | 2. hatırlatma | [Megafon] Makine bekliyor, Doktor! |
+| 29 | `megaphone_insert_0` | insert | adıma girince | [Megafon] Ölçüm kağıdını okuyucuya ver. Sol klavyedeki yuva. |
+| 30 | `megaphone_insert_2` | insert | 2. hatırlatma | [Megafon] Kağıdı okuyucuya koy dedim, Doktor! |
+| 31 | `megaphone_reader_0` | reader | adıma girince | [Megafon] Makine okuyor. Bu biraz sürer, Doktor. Başında dikilme. |
+| 32 | `megaphone_reader_2` | reader | 2. hatırlatma | [Megafon] Makine kendi işini yapar. Sen de kendininkini yap, Doktor! |
+| 33 | `megaphone_return_turing_0` | return_turing | adıma girince | [Megafon] Okuma bitti. Turing'e dön, Doktor. Sonucu onayla. |
+| 34 | `megaphone_return_turing_2` | return_turing | 2. hatırlatma | [Megafon] Makine bekliyor, Doktor! Turing'e! |
+| 35 | `megaphone_confirm_0` | confirm | adıma girince | [Megafon] Kod yerleşti. Onayla, Doktor. Makine kararını versin. |
+| 36 | `megaphone_confirm_2` | confirm | 2. hatırlatma | [Megafon] Ne bekliyorsun? Onayla! |
+| 37 | `megaphone_retry_measurement_0` | retry_measurement | adıma girince | [Megafon] Ret. Yanlış kağıt, Doktor. Dikkatsizsin. |
+| 38 | `megaphone_retry_measurement_2` | retry_measurement | 2. hatırlatma | [Megafon] Aynı kağıdı tekrar verme! Doğru ölçümü bul. |
+| 39 | `megaphone_valve_room_0` | valve_room | adıma girince | [Megafon] Basınç yükseliyor. Vana odasına. Hemen. |
+| 40 | `megaphone_valve_room_2` | valve_room | 2. hatırlatma | [Megafon] Burayı havaya mı uçuracaksın? Vana odasına, Doktor! |
+| 41 | `megaphone_valve_0` | valve | adıma girince | [Megafon] Vanayı çevir. İbre yirminin altına insin. |
+| 42 | `megaphone_valve_2` | valve | 2. hatırlatma | [Megafon] Çevir şu vanayı, Doktor! |
+| 43 | `megaphone_leave_valve_0` | leave_valve | adıma girince | [Megafon] Yeter. Basınç düştü. Bırak vanayı. |
+| 44 | `megaphone_leave_valve_2` | leave_valve | 2. hatırlatma | [Megafon] Vanayla işin bitti, Doktor. Bırak onu. |
+| 45 | `megaphone_wait_power_0` | wait_power | adıma girince | [Megafon] Kıpırdama. Dinle... |
+| 46 | `megaphone_breaker_0` | breaker | adıma girince | [Megafon] Sigorta attı. Ana şalter sigorta odasında. Kaldır onu. |
+| 47 | `megaphone_breaker_2` | breaker | 2. hatırlatma | [Megafon] Karanlıkta mı çalışacaksın, Doktor? Şalteri kaldır! |
+| 48 | `megaphone_tutorial_end` | tutorial_end | tek seferlik | [Megafon] Işıklar geldi. / Burada inşa ettiğin şey, Doktor... insanlığın kaderini önümüzdeki beş yüz yıl boyunca belirleyecek. / Çalışmaya devam et. |
+
+## İç ses (31 replik)
+
+| No | Kod | Adım | Ne zaman | Metin |
+|---:|---|---|---|---|
+| 1 | `thought_intro_0` | intro | adıma girince | [İç ses] Almanya'dan kaçtım... ailemden, karanlığın kendisinden. / Ama uyku peşimden buraya hiç gelmedi. |
+| 2 | `thought_book_1` | book | 1. hatırlatma | [İç ses] Masadaki el kitabı... Ne yapmam gerektiği orada yazıyor olmalı. |
+| 3 | `thought_collect_0` | collect | adıma girince | [İç ses] İki hedef, bağlantı notu, kaynak ve ölçer... Hepsini defterime almalıyım. |
+| 4 | `thought_collect_2` | collect | 2. hatırlatma | [İç ses] Bir şeyler eksik hâlâ. İki hedef, bağlantı sırası, yan sayfadaki kaynak ve ölçer... Hepsi lazım olacak. |
+| 5 | `thought_notebook_look_1` | notebook_look | 1. hatırlatma | [İç ses] Defterimin Hedefler sayfası... Sıradaki satır kitabı ve rafı gösteriyor olmalı. |
+| 6 | `thought_leave_book_1` | leave_book | 1. hatırlatma | [İç ses] Burada işim bitti gibi. Kütüphaneye geçebilirim. |
+| 7 | `thought_sample_1` | sample | 1. hatırlatma | [İç ses] Yanıp sönen kitap... N-12 orada olmalı. Rafın yeri defterimde yazıyordu. |
+| 8 | `thought_board_1` | board | 1. hatırlatma | [İç ses] Kara tahta... Kitaptan aldıklarımı orada deneyebilirim. |
+| 9 | `thought_pin_1` | pin | 1. hatırlatma | [İç ses] Hedefle bağlantı sırasını yan yana görebilsem, düşünmek kolaylaşır. |
+| 10 | `thought_build_1` | build | 1. hatırlatma | [İç ses] Oklar çıkış, halkalar giriş... Parçaları sırayla bağlayayım; monitör hedefi tutunca kart basılır. |
+| 11 | `thought_store_1` | store | 1. hatırlatma | [İç ses] Bu kağıdı burada bırakırsam geri dönmem gerekir. Defterimde dursun. |
+| 12 | `thought_target2_1` | target2 | 1. hatırlatma | [İç ses] İlki tamam. İkinci hedef defterimde; Hedefler sayfasına bakayım. |
+| 13 | `thought_leave_board_1` | leave_board | 1. hatırlatma | [İç ses] Tahtadaki işim şimdilik bitti. Burada fazla kaldım sanki... |
+| 14 | `thought_turing_1` | turing | 1. hatırlatma | [İç ses] Tahtadan aldığım kağıt defterimde. Turing ondan ne çıkaracak, merak ediyorum. |
+| 15 | `thought_insert_1` | insert | 1. hatırlatma | [İç ses] Defterimin Ölçümler bölümünde... İlk İz kağıdı o yuvaya uyacak. |
+| 16 | `thought_reader_1` | reader | 1. hatırlatma | [İç ses] İki dakika... Beklerken başka bir işe bakabilirim. |
+| 17 | `thought_lock_1` | lock | 1. hatırlatma | [İç ses] Kapı açık kalmasın... Birinin buraya rahatça girebilmesi hoşuma gitmiyor. |
+| 18 | `thought_hide_1` | hide | 1. hatırlatma | [İç ses] Yaklaşıyor... Dolap hemen orada. Beni görmemeli. |
+| 19 | `thought_wait_hidden_1` | wait_hidden | 1. hatırlatma | [İç ses] Henüz uzaklaşmadı. Nefesimi tutmalıyım. |
+| 20 | `thought_leave_hiding_1` | leave_hiding | 1. hatırlatma | [İç ses] Sesler uzaklaştı. Kapının önünde kimseyi duymuyorum. |
+| 21 | `thought_return_turing_1` | return_turing | 1. hatırlatma | [İç ses] O zil... Makine okumayı bitirmiş olmalı. |
+| 22 | `thought_confirm_1` | confirm | 1. hatırlatma | [İç ses] Okuma bitti ama henüz sınamadım. Onaylarsam Turing kararını verecek. |
+| 23 | `thought_retry_measurement_1` | retry_measurement | 1. hatırlatma | [İç ses] Birden fazla deneme vardı... Tek kısa iz çıkan kağıdı seçmeliyim. |
+| 24 | `thought_notice_lees_1` | notice_lees | 1. hatırlatma | [İç ses] Bir yere saklanmış... Odanın her yerine bakmalıyım. Bakılmadık yer kalmasın. |
+| 25 | `thought_avoid_lees_1` | avoid_lees | 1. hatırlatma | [İç ses] Ona bakmak iyi gelmiyor. Başımı çevirip beklemeliyim. |
+| 26 | `thought_pressure_warning` | pressure_warning | tek seferlik | [İç ses] Basınç yükseliyor... vana odasına gitmeliyim. |
+| 27 | `thought_valve_room_1` | valve_room | 1. hatırlatma | [İç ses] Şu basınç sesi... Vana odasından geliyor. |
+| 28 | `thought_valve_1` | valve | 1. hatırlatma | [İç ses] Gösterge hiç iyi görünmüyor... Vanayı çevirirsem basınç düşer. |
+| 29 | `thought_leave_valve_1` | leave_valve | 1. hatırlatma | [İç ses] İbre indi... Burada daha fazla kalmama gerek yok. |
+| 30 | `thought_breaker_1` | breaker | 1. hatırlatma | [İç ses] Karanlıkta kalmak içime sinmiyor. Sigorta odasına gitmeliyim. |
+| 31 | `thought_tutorial_end` | tutorial_end | tek seferlik | [İç ses] Beş yüz yıl... Artık kimse bana yol göstermeyecek. Kitaplar ve defter yanımda. |
+
+## Anne (12 replik)
+
+| No | Kod | Adım | Ne zaman | Metin |
+|---:|---|---|---|---|
+| 1 | `mother_lock_0` | lock | adıma girince | [Anne] Johan... Kapıyı kilitle, yavrum. Gece kimse girmesin. |
+| 2 | `mother_lock_2` | lock | 2. hatırlatma | [Anne] Kilitle kapıyı, Johan. Annen burada. |
+| 3 | `mother_hide_0` | hide | adıma girince | [Anne] Johan... Ayak sesleri. Dolaba saklan, çabuk. |
+| 4 | `mother_hide_2` | hide | 2. hatırlatma | [Anne] Saklan, yavrum. Ses çıkarma. |
+| 5 | `mother_wait_hidden_0` | wait_hidden | adıma girince | [Anne] Şşş... Geçecek. Buradayım. |
+| 6 | `mother_wait_hidden_2` | wait_hidden | 2. hatırlatma | [Anne] Kıpırdama, Johan. Daha gitmedi. |
+| 7 | `mother_leave_hiding_0` | leave_hiding | adıma girince | [Anne] Gitti, yavrum. Çıkabilirsin artık. |
+| 8 | `mother_leave_hiding_2` | leave_hiding | 2. hatırlatma | [Anne] Korkma, Johan. Dışarısı sessiz. |
+| 9 | `mother_notice_lees_0` | notice_lees | adıma girince | [Anne] Johan... Odada biri var. Saklanıyor. Her köşeye bak, yavrum. |
+| 10 | `mother_notice_lees_2` | notice_lees | 2. hatırlatma | [Anne] Bakılmadık yer bırakma, Johan. Burada bir yerde. |
+| 11 | `mother_avoid_lees_0` | avoid_lees | adıma girince | [Anne] Bakma ona, Johan. Gözlerini çevir... ve kıpırdama. |
+| 12 | `mother_avoid_lees_2` | avoid_lees | 2. hatırlatma | [Anne] Kıpırdama... Buradayım. Geçecek. |
+
+## Listede olmayanlar
+
+Eski megafon replikleri (`chemistry_lab_entrance`, `start_game`, `first_mistake` …), eski `tut_*` replikleri ve Guderian'ın Almanca `guderian_gute_nacht` repliği bugün tutorial'da çalmıyor ya da sesi timeline'da; kaydetme.

@@ -20,6 +20,20 @@ public static class GuderianBehindTimelineSetup
     const float CrawlPeak = .25f; // Player_Sit_Stand's energy peak: it lands on each shove's effort.
     // Guderian's foot contacts in timeline seconds: foot-contact sampling of Guderian_behind.fbx, 2026-11-06 (R .933 dropped, a flam 17 ms before L .95).
     static readonly float[] StepTimes = { .43f, .95f, 1.57f, 2.53f, 3.2f, 3.67f };
+    // Oyuncunun sesi (2026-12-10 oyun testi: "korkan, mücadele eden biri gibi çıkmalı"): nefeslerle aynı kayıtlar.
+    // Dönüşte irkilme, yumrukta acı, düşüşte nefesin kesilmesi, her itişte zorlanma, namlu önünde korkulu soluk; Gute Nacht'ın üstü boş.
+    const string PlayerVoicePath = "Assets/Sounds/Sound Fx/Player/";
+    static readonly (string Name, string Clip, float Start, float Volume)[] PlayerVoice =
+    {
+        ("Gasp", "Breath/Heavy/Breath_Heavy_1.wav", .5f, .9f),
+        ("Punch Grunt", "Effort/Struggle/Struggle_3.wav", .78f, 1),
+        ("Knocked Out", "Effort/Struggle/Struggle_4.wav", 1.17f, .9f),
+        ("Crawl Effort 1", "Effort/Valve/Valve_0.wav", 1.62f, .9f),
+        ("Crawl Effort 2", "Effort/Valve/Valve_3.wav", 2.32f, .9f),
+        ("Crawl Effort 3", "Effort/Valve/Valve_1.wav", 3.02f, .9f),
+        ("Scared Breath", "Breath/Heavy/Breath_Heavy_7.wav", 3.72f, .8f),
+        ("Last Breath", "Breath/Light/Breath_Light_2.wav", 6.72f, .7f),
+    };
     // Beats follow the acted reference (2026-11-04): calm, whip turn, punch, a hard fall, crawl back, look up, a long held aim, shot.
     // Camera keys are laid on Guderian_behind.fbx as sampled in Play (Senzora/Doğrulama/Guderian Arka Jumpscare Ham Animasyon).
     const float WalkStart = .05f;
@@ -156,6 +170,10 @@ public static class GuderianBehindTimelineSetup
         foley.AddRange(Enumerable.Range(0, PushShares.Length).Select(i => ($"Crawl {i + 1}", crawl, PushStart + i * PushEvery + Effort - CrawlPeak, .75f)));
         LayAudio(timeline, audio, "Audio Track (Foley)", foley);
         LayAudio(timeline, audio, "Audio Track (Steps)", StepTimes.Select((time, i) => ($"Step {i + 1}", steps[i % 5], time, .6f)).ToList());
+        var voiceClips = PlayerVoice.Select(cue => AssetDatabase.LoadAssetAtPath<AudioClip>(PlayerVoicePath + cue.Clip)).ToArray();
+        if (voiceClips.Contains(null)) { Debug.LogError("GUDERIAN BEHIND INVALID: oyuncu sesi yok: " + PlayerVoice[System.Array.IndexOf(voiceClips, null)].Clip); return; }
+        // Son soluk atışla kesilir; Gute Nacht'a kadar korkulu soluk biter.
+        LayAudio(timeline, audio, "Audio Track (Player Voice)", PlayerVoice.Select((cue, i) => (cue.Name, voiceClips[i], cue.Start, cue.Volume)).ToList(), ShotTime);
         var damageTrack = timeline.GetOutputTracks().OfType<DamageFxTrack>().FirstOrDefault() ?? timeline.CreateTrack<DamageFxTrack>(null, "Damage FX");
         var damage = damageTrack.GetClips().FirstOrDefault() ?? damageTrack.CreateClip<DamageFxClip>();
         damage.start = 0; damage.duration = End; damage.displayName = "Damage FX";
@@ -280,7 +298,7 @@ public static class GuderianBehindTimelineSetup
     }
 
     // One clip per cue, reusing the track's clips in order; each is cut at the next cue so nothing crossfades.
-    static void LayAudio(TimelineAsset timeline, AudioTrack source, string name, List<(string Name, AudioClip Sound, float Start, float Volume)> cues)
+    static void LayAudio(TimelineAsset timeline, AudioTrack source, string name, List<(string Name, AudioClip Sound, float Start, float Volume)> cues, float until = End)
     {
         var track = timeline.GetOutputTracks().OfType<AudioTrack>().FirstOrDefault(item => item.name == name) ?? timeline.CreateTrack<AudioTrack>(null, name);
         var clips = track.GetClips().OrderBy(clip => clip.start).ToList();
@@ -292,7 +310,7 @@ public static class GuderianBehindTimelineSetup
             var asset = (AudioPlayableAsset)clip.asset;
             asset.clip = cue.Sound;
             clip.displayName = cue.Name; clip.start = cue.Start; clip.clipIn = 0;
-            clip.duration = Mathf.Min(cue.Sound.length, (i + 1 < cues.Count ? cues[i + 1].Start : End) - cue.Start);
+            clip.duration = Mathf.Min(cue.Sound.length, (i + 1 < cues.Count ? cues[i + 1].Start : until) - cue.Start);
             var properties = new SerializedObject(asset); // Timeline 1.8 keeps the clip volume internal.
             properties.FindProperty("m_ClipProperties.volume").floatValue = cue.Volume;
             properties.ApplyModifiedPropertiesWithoutUndo();

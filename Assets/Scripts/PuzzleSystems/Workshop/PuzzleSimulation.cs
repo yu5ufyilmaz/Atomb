@@ -145,7 +145,8 @@ public static class PuzzleSimulation
     }
 
     // Deney koşulları: tüm parçalar çalışmalı; adet, numune, derinlik, izin ve parça başına adet sınırları.
-    internal static string CheckRules(Dag dag, PuzzleRules rules, PuzzleKind kind)
+    // minimums=false: alt sınırlar sınanmaz (hedefi tutan eksik parçalı düzen kabul edilir); üst sınırlar ve yasaklar hep sınanır.
+    internal static string CheckRules(Dag dag, PuzzleRules rules, PuzzleKind kind, bool minimums = true)
     {
         bool mixture = kind == PuzzleKind.ColorMixture; int count = dag.parts.Length;
         for (int i = 0; i < count; i++)
@@ -153,9 +154,9 @@ public static class PuzzleSimulation
                 return mixture ? "Bütün parçalar çalışmalı. Dağıtıcının iki çıkışını ve karıştırıcının iki girişini de bağla."
                     : "Bütün parçalar kaynaktan beslenip ölçere ulaşmalı; açık veya kullanılmayan uçları kaldır.";
         if (rules == null) return null;
-        if (count < rules.minParts || count > rules.maxParts)
+        if (count < (minimums ? rules.minParts : 0) || count > rules.maxParts)
             return mixture ? $"Parça adedi {rules.minParts}–{rules.maxParts} olmalı." : $"Toplam parça koşulu: {rules.minParts}–{rules.maxParts}.";
-        if (dag.samples < rules.minSamples || dag.samples > rules.maxSamples)
+        if (dag.samples < (minimums ? rules.minSamples : 0) || dag.samples > rules.maxSamples)
             return mixture ? $"Pigment adedi {rules.minSamples}–{rules.maxSamples} olmalı." : $"Numune adedi koşulu: {rules.minSamples}–{rules.maxSamples}.";
         if (dag.meters.Exists(m => dag.depth[m] > rules.maxDepth)) return mixture ? "En fazla hat derinliği aşıldı." : "En fazla bağlantı derinliği aşıldı.";
         foreach (var part in dag.parts) if (!rules.Allows(part.id)) return (mixture ? "Yasak parça: " : "Bu görevde kullanılamaz: ") + part.title;
@@ -163,7 +164,7 @@ public static class PuzzleSimulation
         {
             if (rule == null) continue;
             dag.quantities.TryGetValue(rule.itemID, out int quantity);
-            if (quantity < rule.minimum || quantity > (rule.allowed ? rule.maximum : 0))
+            if (quantity < (minimums ? rule.minimum : 0) || quantity > (rule.allowed ? rule.maximum : 0))
                 return PuzzleParts.Find(rule.itemID)?.title + $": adet koşulu {rule.minimum}–{(rule.allowed ? rule.maximum : 0)}.";
         }
         return null;
@@ -180,8 +181,10 @@ public static class PuzzleSimulation
         if (pulses.Count == 0) return Invalid("Ölçere ulaşan iz yok. Açık kalan hatları gözlemle.");
         // Sinyalde "beslenen parça" iz taşıyan parçadır; tekrar sayısı sıfır olan bir parça iz üretmez.
         for (int i = 0; i < count; i++) dag.reached[i] = signals[i].Count > 0;
-        string condition = CheckRules(dag, puzzle?.rules, PuzzleKind.Signal) ?? CircuitEvaluator.BypassIssue(graph);
-        bool matches = condition == null && puzzle?.target != null
+        // Hedef izi tutan düzen en az adet koşulunu sağlamasa da kabul edilir (2026-12-10 oyun testi: birleştiricisiz çözüm kart basmıyordu).
+        string structure = CheckRules(dag, puzzle?.rules, PuzzleKind.Signal, false) ?? CircuitEvaluator.BypassIssue(graph);
+        string condition = structure ?? CheckRules(dag, puzzle?.rules, PuzzleKind.Signal);
+        bool matches = structure == null && puzzle?.target != null
             && MetersMatch(dag.meters, puzzle.MeterTargets().Count, (m, t) => SameTrace(Normalize(signals[dag.meters[m]]), puzzle.MeterTargets()[t].target, puzzle.tolerance));
         return new SignalExperiment.Reading { directedTrial = true, pulses = pulses, targetMatch = matches,
             targetFeedback = condition, main = pulses[0].height, echo = pulses.Count > 1 ? pulses[1].height : 0 };

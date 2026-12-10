@@ -37,6 +37,11 @@ public class PasswordManager : MonoBehaviour, ISaveable
     [SerializeField]
     private int totalPasswordsNeeded = 5;
 
+    [Tooltip("Tahtada onaylanan araştırma deneyi başına bir şifre (tutorial deneyleri hariç); kitaplara kalan = toplam - makineler - bu")]
+    [SerializeField]
+    private int researchPasswords = 4;
+    private const string ResearchPrefix = "research/";
+
     // Takip Listeleri
     private List<string> requiredPasswords = new List<string>();
     private List<string> discoveredClues = new List<string>();
@@ -105,8 +110,11 @@ public class PasswordManager : MonoBehaviour, ISaveable
             tutorialNote.AssignPassword(tutorialPassword); // Sadece şifreyi veriyoruz, sayfa no yok!
         }
 
-        int machineCount = 2; // Osiloskop + Spektrometre
-        int bookCount = totalPasswordsNeeded - machineCount;
+        // Kapalı makine şifre almaz (kütle spektrometresi 2026-12-10'dan beri model görünür, bileşeni kapalı).
+        if (spectrometer != null && !spectrometer.isActiveAndEnabled)
+            spectrometer = null;
+        int machineCount = (oscilloscope != null ? 1 : 0) + (spectrometer != null ? 1 : 0);
+        int bookCount = totalPasswordsNeeded - machineCount - researchPasswords;
 
         // --- DİĞER MAKİNELER ---
         if (oscilloscope != null)
@@ -300,6 +308,22 @@ public class PasswordManager : MonoBehaviour, ISaveable
         if (validatedPasswords.Contains(passwordID))
             return true;
 
+        Approve(passwordID);
+        OnPasswordSuccess?.Invoke(passwordID); // <--- BUNU EKLE (Doğru şifre durumu)
+        return true;
+    }
+
+    // Turing'de onaylanan araştırma deneyi kapıya giden bir şifre sayılır; tutorial deneyleri sayılmaz.
+    public void ValidateResearch(string questID)
+    {
+        if (string.IsNullOrEmpty(questID) || questID == ChalkboardTutorial.QuestID || questID == ChalkboardTutorial.RawQuestID)
+            return;
+        if (!validatedPasswords.Contains(ResearchPrefix + questID))
+            Approve(ResearchPrefix + questID);
+    }
+
+    private void Approve(string passwordID)
+    {
         validatedPasswords.Add(passwordID);
         Debug.Log($"  OYUN ŞİFRESİ ONAYLANDI: {validatedPasswords.Count}/{totalPasswordsNeeded}");
 
@@ -309,9 +333,6 @@ public class PasswordManager : MonoBehaviour, ISaveable
                 MegaphoneSystem.Instance.OnFinalCodeEntered();
             OnGameReadyToFinish?.Invoke();
         }
-
-        OnPasswordSuccess?.Invoke(passwordID); // <--- BUNU EKLE (Doğru şifre durumu)
-        return true;
     }
 
     public bool IsPasswordUsed(string passwordID)

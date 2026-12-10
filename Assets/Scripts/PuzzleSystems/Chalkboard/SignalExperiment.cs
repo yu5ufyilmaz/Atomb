@@ -101,6 +101,8 @@ public sealed class SignalExperiment : MonoBehaviour
         PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, Depth / scale * .5f + 2),
             new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, Depth / scale), new Color(.1f, .11f, .1f));
         monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 52), new Vector2(206, 140));
+        // Sigorta atınca monitör söner: kendi canvas'ı PoweredDevice ile kapanır, tuşlar ve kart yerinde kalır.
+        monitor.gameObject.AddComponent<Canvas>(); monitor.gameObject.AddComponent<PoweredDevice>();
         // Alt panel: solda yazıcı ağzı, kart fiş gibi ağızdan ön yüzün üstüne sarkar; sağda değer girilen tuş takımı.
         var mouth = new GameObject("Yazıcı Ağzı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
@@ -127,7 +129,7 @@ public sealed class SignalExperiment : MonoBehaviour
     // BAS: tahtadaki düzeni ölçer; hedef tutarsa kart basılır (2026-12-08: kart artık kendiliğinden çıkmaz).
     public void PressPrint()
     {
-        if (trial == null || !trial.Board.isMachineActive) return;
+        if (trial == null || !trial.Board.isMachineActive || PoweredDevice.PowerOut) return;
         UISoundPlayer.Play(UISoundKind.Pin);
         trial.Board.AttemptSynthesis();
     }
@@ -313,6 +315,7 @@ public sealed class SignalExperiment : MonoBehaviour
             return false;
         }
         trial.MarkCompleted(CurrentQuestID);
+        PasswordManager.Instance?.ValidateResearch(CurrentQuestID);
         // Ölçüm kendi hedefini seçer; raptiyeli başka bir hedef tamamlanmış görünmesin.
         if (trial.Board.PinnedQuest != null && trial.Board.PinnedQuest.questID == CurrentQuestID) trial.Board.PinnedQuest.completed = true;
         TerminalMessage = trial.Puzzles.Count > 1 ? $"DENEY ONAYLANDI / {trial.Completed.Count}/{trial.Puzzles.Count} hedef tamamlandı." : "DENEY ONAYLANDI / Kayıt hedefle örtüşüyor.";

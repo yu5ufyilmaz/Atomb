@@ -56,6 +56,9 @@ public sealed class LeesResistanceController : MonoBehaviour
     int lastPullDirection;
     LeesResistanceModel.Phase lastPhase;
     Volume strainVolume;
+    // Ensedeki şeyin nefesi (ruh gibi: tersine çekilen, yankılı hava): kameranın hemen arkasında 3B ses; boğuşma boyunca arka arkaya.
+    AudioSource behindSource;
+    int lastBehind = -1;
 
     void Awake()
     {
@@ -69,7 +72,7 @@ public sealed class LeesResistanceController : MonoBehaviour
         strainVolume.isGlobal = true; strainVolume.priority = 900; strainVolume.weight = 0; strainVolume.sharedProfile = profile;
     }
 
-    void OnDestroy() { if (strainVolume != null) Destroy(strainVolume.sharedProfile); }
+    void OnDestroy() { if (strainVolume != null) Destroy(strainVolume.sharedProfile); if (behindSource != null) Destroy(behindSource.gameObject); }
 
     public void BeginResistance() { BeginResistance(false); }
 
@@ -138,7 +141,29 @@ public sealed class LeesResistanceController : MonoBehaviour
                 return;
             }
         }
-        UpdateFeel(); UpdateAudio(); hud?.Present(Model, false, !useGamePause);
+        UpdateFeel(); UpdateAudio(); UpdateVoices(); hud?.Present(Model, false, !useGamePause);
+    }
+
+    // Boğuşmada oyuncu zorlanarak solur (tehlike arttıkça sıklaşır), arkadaki şey kulağın dibinde nefes alır (2026-12-10 oyun testi: sessizdi).
+    void UpdateVoices()
+    {
+        if (Model.State != LeesResistanceModel.Phase.Struggling) return;
+        PlayerBodyAudio.Current?.Effort(PlayerEffort.Struggle, Mathf.Lerp(.8f, .15f, Model.Danger));
+        var data = PlayerBodyAudio.Current != null ? PlayerBodyAudio.Current.data : null;
+        if (data == null || data.leesBehind == null || data.leesBehind.Length == 0) return;
+        if (behindSource == null)
+        {
+            behindSource = new GameObject("Lees Ense Sesi").AddComponent<AudioSource>();
+            behindSource.spatialBlend = 1; behindSource.minDistance = .3f; behindSource.maxDistance = 6; behindSource.playOnAwake = false;
+            behindSource.outputAudioMixerGroup = SettingsManager.EnsureInstance().effectsGroup;
+        }
+        var head = viewCamera.transform;
+        behindSource.transform.position = head.position - head.forward * .3f + head.up * .05f;
+        if (behindSource.isPlaying) return;
+        lastBehind = PlayerBodyAudioRules.NextIndex(data.leesBehind.Length, lastBehind, Mathf.Min(Random.value, .9999f));
+        behindSource.clip = data.leesBehind[lastBehind]; behindSource.pitch = Random.Range(.9f, 1.05f);
+        behindSource.volume = data.leesBehindVolume * (.7f + Model.Danger * .3f);
+        behindSource.Play();
     }
 
     // The grab used to be silent and flat, and pull flips barely moved the view (3 Nov playtest).
@@ -225,6 +250,7 @@ public sealed class LeesResistanceController : MonoBehaviour
             if (suspendDuringResistance[i] != null && suspendDuringResistance[i] != this)
                 suspendDuringResistance[i].enabled = previousEnabled[i];
         heartbeatAudio?.Stop(); hands?.Hide();
+        if (behindSource != null) behindSource.Stop();
         if (strainVolume != null && !caught) strainVolume.weight = 0;
         if (hud != null) hud.gameObject.SetActive(false);
         Cursor.lockState = previousLock; Cursor.visible = previousCursor;

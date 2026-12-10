@@ -214,7 +214,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
 
     public void SetPower(bool state)
     {
-        if (IsSolved || IsBroken)
+        if (!enabled || IsSolved || IsBroken) // bileşen kapalıysa makine kullanım dışı
             return;
         IsPoweredOn = state;
 

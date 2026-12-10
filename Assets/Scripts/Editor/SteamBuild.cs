@@ -11,6 +11,11 @@ public static class SteamBuild
     [MenuItem("Senzora/Steam/Build Release")]
     private static void BuildRelease()
     {
+        // Her Steam build'i yeni sürüm: son sayı bir artar (0.0.6 -> 0.0.7), Ayarlar > Destek bunu gösterir.
+        var parts = PlayerSettings.bundleVersion.Split('.');
+        parts[^1] = (int.Parse(parts[^1]) + 1).ToString();
+        PlayerSettings.bundleVersion = string.Join(".", parts);
+        AssetDatabase.SaveAssets();
         if (Directory.Exists(Folder)) Directory.Delete(Folder, true); // eski build'den kalan dosyalar depot'a gitmesin
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {

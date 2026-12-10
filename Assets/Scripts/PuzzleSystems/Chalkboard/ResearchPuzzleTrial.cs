@@ -96,6 +96,7 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
             if (issue != null) throw new InvalidOperationException(issue);
             var set = simultaneousPuzzles.SessionSet(assets);
             distributionSeed = unchecked(seed * 31 + 17);
+            BookPlacement.Place(distributionSeed, VariableBooks()); // kaynakça gizli dosyanın bu oturumdaki yerini yazsın
             var combined = PuzzleBookDistribution.Build(set, BookProfiles(), distributionSeed);
             Install(set, set[0].id, Guid.NewGuid().ToString("N"), combined);
             Completed.Clear(); NotebookUI.Instance?.ResetWorkspace(); SessionStarted?.Invoke(); return;
@@ -105,6 +106,7 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
         string error = PuzzleSimulation.Validate(puzzle);
         if (error != null) throw new InvalidOperationException(error);
         distributionSeed = unchecked(seed * 31 + 17);
+        BookPlacement.Place(distributionSeed, VariableBooks());
         var pages = puzzlePool == null && previewPuzzle == null && books.Length == 4 ? null
             : PuzzleBookDistribution.Build(new List<PuzzleDefinition> { puzzle }, BookProfiles(), distributionSeed);
         Install(puzzle, Guid.NewGuid().ToString("N"), pages);

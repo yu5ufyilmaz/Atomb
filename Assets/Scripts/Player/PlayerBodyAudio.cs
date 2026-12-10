@@ -3,9 +3,17 @@ using UnityEngine;
 
 // Oyuncunun gövde sesleri: çeşitlenen adım, kıyafet hışırtısı ve efora bağlı nefes.
 // CharacterController çalışma anında ekler ve adım/iniş animasyon olaylarını buraya iletir; sahneye elle konmaz.
+public enum PlayerEffort { Valve, Struggle, Cough, Choke }
+
 public class PlayerBodyAudio : MonoBehaviour
 {
     public PlayerBodyAudioData data;
+    // Oyuncunun tek gövdesi; vana ve Lees direnişi efor sesini buradan çalar.
+    public static PlayerBodyAudio Current { get; private set; }
+    float nextEffort, nextGasp;
+    int lastEffort = -1;
+    public AudioSource EffortSource { get; private set; }
+    public int EffortCount { get; private set; }
 
     const float BreathFadeSeconds = .3f, SnapDegrees = 40, TurnSmoothSeconds = .1f, BreathPitchJitter = .04f, BreathVolumeJitter = .1f, BreathPauseJitter = .2f;
     StarterAssets.CharacterController controller;
@@ -35,8 +43,29 @@ public class PlayerBodyAudio : MonoBehaviour
         StepSource = Create("Step audio", 1); ClothSource = Create("Cloth audio", 1);
         // Nefes oyuncunun kendi nefesi: 2D.
         BreathSource = Create("Breath audio", 0);
+        EffortSource = Create("Effort audio", 0);
+        Current = this;
         lastYaw = LookYaw();
     }
+
+    // Efor sesi: biri bitmeden ve aradaki duraklama geçmeden yenisi çalmaz, aynı klip art arda gelmez. gap: bir sonrakine kadar
+    // en az bekleme (sn). Çaldıysa true. Efor çalarken nefes susar (aynı ağız).
+    public bool Effort(PlayerEffort kind, float gap, float volume = 1)
+    {
+        if (data == null || EffortSource == null || Time.time < nextEffort || EffortSource.isPlaying) return false;
+        var clips = kind == PlayerEffort.Valve ? data.effortValve : kind == PlayerEffort.Struggle ? data.effortStruggle : kind == PlayerEffort.Cough ? data.effortCough : data.effortChoke;
+        if (clips == null || clips.Length == 0) return false;
+        int index = PlayerBodyAudioRules.NextIndex(clips.Length, clips == lastEffortSet ? lastEffort : -1, Roll());
+        lastEffortSet = clips; lastEffort = index;
+        var clip = clips[index];
+        if (clip == null) return false;
+        if (BreathSource != null) BreathSource.Stop();
+        EffortSource.clip = clip; EffortSource.pitch = Jitter(BreathPitchJitter); EffortSource.volume = data.effortVolume * volume * Jitter(BreathVolumeJitter);
+        EffortSource.Play(); EffortCount++;
+        nextEffort = Time.time + clip.length / EffortSource.pitch + gap * Jitter(BreathPauseJitter);
+        return true;
+    }
+    AudioClip[] lastEffortSet;
 
     AudioSource Create(string name, float spatialBlend)
     {
@@ -170,6 +199,20 @@ public class PlayerBodyAudio : MonoBehaviour
         exertion = PlayerBodyAudioRules.Exertion(exertion, running, active && controller.IsExhausted && !rested, dt,
             data != null ? data.exertionRiseSeconds : 6, data != null ? data.exertionFallSeconds : 10);
         Breathe(dt);
+        Gasp();
+    }
+
+    // Basınç 75'i geçince ara ara öksürür, 88'den sonra nefes alamaz; basınç arttıkça sıklaşır (görüntü bozulması da 75'te başlar).
+    void Gasp()
+    {
+        var pressure = PressureSystemManager.Instance;
+        float level = pressure != null ? pressure.GetPressure() : 0;
+        if (level <= 75) { nextGasp = 0; return; }
+        if (nextGasp == 0) nextGasp = Time.time + Random.Range(.5f, 2f); // eşiği geçer geçmez değil
+        if (Time.time < nextGasp) return;
+        bool choke = level > 88 && Random.value < .55f;
+        if (Effort(choke ? PlayerEffort.Choke : PlayerEffort.Cough, .4f))
+            nextGasp = Time.time + Mathf.Lerp(9, 2.5f, (level - 75) / 25) * Jitter(.3f);
     }
 
     // Nefesler tek tek çalar: biri biter, efora göre kısalan bir duraklama geçer, sonraki başlar. Aynı nefes art arda gelmez.
@@ -178,7 +221,7 @@ public class PlayerBodyAudio : MonoBehaviour
     {
         float level = data != null ? PlayerBodyAudioRules.BreathLevel(exertion) * Mathf.Max(data.breathVolume, 0) : 0;   // breathVolume 0 nefesi kapatır
         if (level <= 0) { breathWait = 0; return; }
-        if (BreathSource.isPlaying) return;
+        if (BreathSource.isPlaying || EffortSource.isPlaying) return;
         breathWait -= dt;
         if (breathWait > 0) return;
         bool heavy = PlayerBodyAudioRules.HeavyBreath(exertion);
@@ -201,6 +244,8 @@ public class PlayerBodyAudio : MonoBehaviour
         if (StepSource != null) StepSource.Stop();
         if (ClothSource != null) ClothSource.Stop();
     }
+
+    void OnDestroy() { if (Current == this) Current = null; }
 
     void OnDisable()
     {

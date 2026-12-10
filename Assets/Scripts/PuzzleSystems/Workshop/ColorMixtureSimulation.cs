@@ -24,9 +24,11 @@ public static class ColorMixtureSimulation
         if (!trace.Valid) return Invalid(trace.problem);
         var dag = trace.dag; var values = trace.mixtures;
         if (!dag.reached[dag.meter]) return Invalid("Analizöre sıvı ulaşmıyor.");
-        string issue = PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture) ?? CircuitEvaluator.BypassIssue(graph);
+        // Sinyaldeki gibi: hedefi tutan düzen en az adet koşulunu sağlamasa da kabul edilir.
+        string structure = PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture, false) ?? CircuitEvaluator.BypassIssue(graph);
+        string issue = structure ?? PuzzleSimulation.CheckRules(dag, puzzle?.rules, PuzzleKind.ColorMixture);
         var result = values[dag.meter];
-        bool matches = issue == null && puzzle?.mixtureTarget != null && PuzzleSimulation.MetersMatch(dag.meters, puzzle.MeterTargets().Count,
+        bool matches = structure == null && puzzle?.mixtureTarget != null && PuzzleSimulation.MetersMatch(dag.meters, puzzle.MeterTargets().Count,
             (m, t) => SameMixture(values[dag.meters[m]], puzzle.MeterTargets()[t].mixtureTarget, puzzle.tolerance));
         return new SignalExperiment.Reading { kind = PuzzleKind.ColorMixture, directedTrial = true, mixture = result, targetMatch = matches, targetFeedback = issue };
     }

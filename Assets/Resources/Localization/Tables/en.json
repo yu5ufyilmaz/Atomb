@@ -5911,6 +5911,11 @@
             "text": "Join Discord"
         },
         {
+            "key": "ui.subtitle.speaker.mother",
+            "source": "Mother",
+            "text": "Mother"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

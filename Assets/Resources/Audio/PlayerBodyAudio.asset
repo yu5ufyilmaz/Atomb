@@ -79,3 +79,35 @@ MonoBehaviour:
   breathVolume: 0.5
   exertionRiseSeconds: 6
   exertionFallSeconds: 10
+  effortValve:
+  - {fileID: 8300000, guid: 2228a3414d1f26b498c4a7e067d96614, type: 3}
+  - {fileID: 8300000, guid: 8251e7d695cd17f418f0f1279d603701, type: 3}
+  - {fileID: 8300000, guid: e8ca0afe24447e949a902d24f49d403d, type: 3}
+  - {fileID: 8300000, guid: 7cc4c3f4fabb6db489dd331da4bcc85a, type: 3}
+  - {fileID: 8300000, guid: 2bf41d41a72c8dc41a067c1199778019, type: 3}
+  - {fileID: 8300000, guid: 8ce0c452bcc0afe428b0d6d596d24326, type: 3}
+  effortStruggle:
+  - {fileID: 8300000, guid: a7be0126b4f570546a046badf8a080f4, type: 3}
+  - {fileID: 8300000, guid: f61a4a4e4fed1e249bb6b5a00088bdbb, type: 3}
+  - {fileID: 8300000, guid: 869b02d0afac47e48915d0890aaa1123, type: 3}
+  - {fileID: 8300000, guid: 9ad0a18cac4e25f4ab0c1f3b0db6e075, type: 3}
+  - {fileID: 8300000, guid: 3436c5850f83cb747929c83339fea391, type: 3}
+  - {fileID: 8300000, guid: 674002d59fc97494a87a217810cf3fdf, type: 3}
+  effortCough:
+  - {fileID: 8300000, guid: de488490209c03645a1aa4f59e9aed61, type: 3}
+  - {fileID: 8300000, guid: ce36a3e799afc1048a620b9af88065d2, type: 3}
+  - {fileID: 8300000, guid: 68a37bb707b46524eb725e7f61771462, type: 3}
+  - {fileID: 8300000, guid: 9bfa31842b837a34688c0d06c356bfe3, type: 3}
+  - {fileID: 8300000, guid: 9284886b68b02934c832d4d39d273ce5, type: 3}
+  effortChoke:
+  - {fileID: 8300000, guid: 16ebbbf9fc48905418bd07a5768906aa, type: 3}
+  - {fileID: 8300000, guid: 265f0eb2b3bbf0a41b8a5c111edb350f, type: 3}
+  - {fileID: 8300000, guid: 6b15a8ed248b25f49832d3102778e750, type: 3}
+  - {fileID: 8300000, guid: bb64e14e6c59f0d4babcd4addbb3de76, type: 3}
+  leesBehind:
+  - {fileID: 8300000, guid: eb532e3ae8fb5964f8b027315ca36f5e, type: 3}
+  - {fileID: 8300000, guid: ad9f77bc915d18c46940d2bd81d6b3f7, type: 3}
+  - {fileID: 8300000, guid: c679edc78e8fee44290a54feba2b48db, type: 3}
+  - {fileID: 8300000, guid: 40f86457a96567443995c94fb1731b36, type: 3}
+  effortVolume: 0.8
+  leesBehindVolume: 0.9

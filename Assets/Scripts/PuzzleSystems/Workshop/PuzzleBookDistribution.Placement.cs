@@ -68,7 +68,8 @@ public static partial class PuzzleBookDistribution
             foreach (var note in notes.Skip(1))
             {
                 if (note.instanceID == "rule/target" || note.instanceID.StartsWith("rule/ban/")) continue;
-                bool common = note.blockType == NotebookBlockType.PartClue || note.instanceID == "rule/ports" || note.instanceID == "rule/transfer"
+                // Numune kartı deneye özgüdür: her hedefin dolabı kendi numunelerini taşır (aynı numune iki dolapta olabilir).
+                bool common = note.blockType == NotebookBlockType.PartClue && !IsSample(note) || note.instanceID == "rule/ports" || note.instanceID == "rule/transfer"
                     || note.instanceID == "rule/coincident" || note.instanceID == "rule/beforeafter";
                 if (note.blockType == NotebookBlockType.PartClue)
                 {
@@ -110,6 +111,18 @@ public static partial class PuzzleBookDistribution
             if (deskSlots.Count == 0) break;
             var slot = deskSlots[0]; deskSlots.RemoveAt(0); available[0].Remove(slot);
             slot.owner = entry; entry.slot = slot;
+        }
+        // Her deneyin numuneleri tek kitapta, deney başına ayrı kitapta toplanır: hedef başına bir dolap (2026-12-10, kullanıcı isteği;
+        // önceden ilk kitap dolana kadar bütün numuneler oraya düşüyordu). Yer yoksa normal dağıtım.
+        var sampleBooks = new HashSet<int>();
+        foreach (var group in entries.Where(e => e.slot == null && (e.topic == PuzzleBookTopic.SignalSamples || e.topic == PuzzleBookTopic.ColorMaterials))
+            .GroupBy(e => puzzles.First(p => e.quests.Contains(p.id)).id).ToList())
+        {
+            var topics = group.Aggregate((PuzzleBookTopic)0, (all, e) => all | e.topic);
+            var eligible = Enumerable.Range(0, books.Count).Where(b => !sampleBooks.Contains(b) && (books[b].topics & topics) == topics && available[b].Count >= group.Count()).ToList();
+            if (eligible.Count == 0) continue;
+            int book = eligible[random.Next(eligible.Count)]; sampleBooks.Add(book);
+            foreach (var entry in group) { var slot = available[book][0]; available[book].RemoveAt(0); slot.owner = entry; entry.slot = slot; }
         }
         foreach (var entry in entries)
         {

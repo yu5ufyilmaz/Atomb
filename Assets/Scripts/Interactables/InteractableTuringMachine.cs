@@ -627,7 +627,7 @@ public partial class InteractableTuringMachine : MonoBehaviour, IInteractable, I
             bool accepted = experiment.Submit(pw);
             ShowMeasurementResult(accepted, experiment.TerminalMessage);
             PlaySound(accepted ? successSound : failSound);
-            UpdateIndicators(experiment.CompletedCount);
+            UpdateIndicators(ApprovedCount(experiment));
             return;
         }
 
@@ -642,6 +642,10 @@ public partial class InteractableTuringMachine : MonoBehaviour, IInteractable, I
         PlaySound(acceptedPassword ? successSound : failSound);
         if (acceptedPassword) UpdateIndicators(PasswordManager.Instance.GetValidatedPasswordCount());
     }
+
+    // Lambalar kapıya giden onayları gösterir (tahta deneyleri + osiloskop); PasswordManager yoksa deney sayısı.
+    private static int ApprovedCount(SignalExperiment experiment)
+        => PasswordManager.Instance != null ? PasswordManager.Instance.GetValidatedPasswordCount() : experiment.CompletedCount;
 
     private void UpdateIndicators(int c)
     {

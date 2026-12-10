@@ -88,6 +88,7 @@ public class GlobalSubtitleManager : MonoBehaviour
             if (entry == null || lineSegments[i] < 0 || lineSegments[i] >= entry.segments.Count || (!subtitlesOn && !lineRequired[i])) continue;
             string line = LineText(entry, lineSegments[i], code); visible = true;
             if (line.Length == 0) continue;
+            if (entry.channel == SpeechChannel.Mother) line = "[" + GameLocalization.Get("ui.subtitle.speaker.mother", "Mother") + "]: " + line;
             text += (text.Length > 0 ? "\n" : "") + (i == 1 ? "<i>" + line + "</i>" : line);
         }
         subtitleText.text = text;

@@ -361,6 +361,9 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
 
     private void HandleAudio()
     {
+        // Çevirirken karakter zorlanır: "hığ" ıkınmaları, aralarında kısa soluk.
+        if (inValveMode && isTurning && PlayerBodyAudio.Current != null)
+            PlayerBodyAudio.Current.Effort(PlayerEffort.Valve, Random.Range(.25f, .7f));
         if (!audioSource)
             return;
         float target = (inValveMode && isTurning) ? 1f : 0f;

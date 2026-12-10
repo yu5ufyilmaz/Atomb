@@ -221,8 +221,9 @@ public static class PuzzleWorkshopChecks
             "Series samples in the other order rejected.");
         Check(!PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, SignalTrial.Narrow, "pulse-n08", SignalTrial.Meter }, (0, 1), (1, 2), (2, 3)), series).MeetsTarget,
             "Series target accepted without the delaying sample.");
-        Check(!PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Splitter, SignalTrial.Delay, SignalTrial.Meter },
-            (0, 1), (1, 2), (2, 3), (3, 4), (2, 4)), splitMerge).MeetsTarget, "Split-merge target accepted without the merger.");
+        // 2026-12-10 oyun testi: hedefi tutan düzen en az adet koşulu (birleştirici 1) eksik olsa da kabul edilir.
+        Check(PuzzleSimulation.Measure(Graph(new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Splitter, SignalTrial.Delay, SignalTrial.Meter },
+            (0, 1), (1, 2), (2, 3), (3, 4), (2, 4)), splitMerge).MeetsTarget, "Split-merge target rejected without the merger.");
         var pool = ScriptableObject.CreateInstance<PuzzlePoolSO>();
         try
         {

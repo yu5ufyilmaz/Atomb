@@ -60,9 +60,14 @@ public static class PlayerBodyAudioSetup
         data.surfaces = surfaces.ToArray();
         data.cloth = Clips("Cloth", data.cloth, warnings); data.turn = Clips("Turn", data.turn, warnings);
         data.breathsLight = Clips("Breath/Light", data.breathsLight, warnings); data.breathsHeavy = Clips("Breath/Heavy", data.breathsHeavy, warnings);
+        data.effortValve = Clips("Effort/Valve", data.effortValve, warnings); data.effortStruggle = Clips("Effort/Struggle", data.effortStruggle, warnings);
+        data.effortCough = Clips("Effort/Cough", data.effortCough, warnings); data.effortChoke = Clips("Effort/Choke", data.effortChoke, warnings);
+        data.leesBehind = Clips("Effort/LeesBehind", data.leesBehind, warnings);
         EditorUtility.SetDirty(data); AssetDatabase.SaveAssetIfDirty(data);
         foreach (string warning in warnings) Debug.LogWarning("PLAYER BODY AUDIO DATA: " + warning);
         Debug.Log("PLAYER BODY AUDIO DATA: " + string.Join(", ", data.surfaces.Select(s => s.name + " " + s.steps.Length + " adım / " + s.materials.Length + " malzeme / seviye " + s.volume))
-            + "; kumaş " + data.cloth.Length + ", dönüş " + data.turn.Length + ", hafif nefes " + data.breathsLight.Length + ", ağır nefes " + data.breathsHeavy.Length + ".");
+            + "; kumaş " + data.cloth.Length + ", dönüş " + data.turn.Length + ", hafif nefes " + data.breathsLight.Length + ", ağır nefes " + data.breathsHeavy.Length
+            + ", efor vana/mücadele/öksürük/boğulma " + data.effortValve.Length + "/" + data.effortStruggle.Length + "/" + data.effortCough.Length + "/" + data.effortChoke.Length
+            + ", Lees ense " + data.leesBehind.Length + ".");
     }
 }

@@ -335,10 +335,11 @@ public class InteractableRetroOscilloscope : MonoBehaviour, IInteractable, IForc
     private void HandlePaddleInput()
     {
         float rotationInput = 0f;
+        // A raketi sola, D sağa götürür (2026-12-10 oyun testi: terslerdi).
         if (GameInput.Held("DeviceLeft"))
-            rotationInput = 1f;
-        if (GameInput.Held("DeviceRight"))
             rotationInput = -1f;
+        if (GameInput.Held("DeviceRight"))
+            rotationInput = 1f;
 
         float scroll = GameInput.Scroll;
         if (scroll > 0.1f)

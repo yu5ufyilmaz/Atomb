@@ -12,6 +12,10 @@ public class PlayerBodyAudioData : ScriptableObject
     public float clothWalkVolume = .25f, clothSprintVolume = .4f, clothMinSpeed = .8f;
     public float turnDegreesPerSecond = 320, turnCooldown = .6f, turnVolume = .35f;
     public float breathVolume = .5f, exertionRiseSeconds = 6, exertionFallSeconds = 10;
+    // Efor sesleri (2026-12-10): vana çevirirken ve Lees'le boğuşurken zorlanan nefesler (nefeslerle aynı kayıt), basınç yüksekken
+    // öksürük ve nefes alamama. Lees'in ensedeki ruh nefesi de burada.
+    public AudioClip[] effortValve = new AudioClip[0], effortStruggle = new AudioClip[0], effortCough = new AudioClip[0], effortChoke = new AudioClip[0], leesBehind = new AudioClip[0];
+    public float effortVolume = .8f, leesBehindVolume = .9f;
 
     // Eşleşme yoksa ya da material null ise null.
     public Surface Find(Material material)

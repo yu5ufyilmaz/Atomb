@@ -10342,7 +10342,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &136798052
 Transform:
   m_ObjectHideFlags: 0
@@ -10486,7 +10486,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &139993023
 Transform:
   m_ObjectHideFlags: 0
@@ -11499,7 +11499,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &148973922
 Transform:
   m_ObjectHideFlags: 0
@@ -16574,7 +16574,7 @@ GameObject:
   - component: {fileID: 210862873}
   - component: {fileID: 210862872}
   - component: {fileID: 210862875}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: MassSpec_System_Fixed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16588,7 +16588,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 210862871}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16ef0ea77384a4109bf6805ea602179e, type: 3}
   m_Name: 
@@ -67465,7 +67465,8 @@ MonoBehaviour:
   - {fileID: 2411254160245811821}
   tutorialPassword: BEGINNER_=_638
   tutorialNote: {fileID: 919132147498327389}
-  totalPasswordsNeeded: 3
+  totalPasswordsNeeded: 5
+  researchPasswords: 4
   currentSessionPasswords: []
 --- !u!4 &914896468
 Transform:
@@ -68677,7 +68678,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &930323601
 Transform:
   m_ObjectHideFlags: 0
@@ -105748,6 +105749,8 @@ PlayableDirector:
     value: {fileID: 1337260405}
   - key: {fileID: 2885194053470392811, guid: f8c7f077f20df8b4e85544a33ff8c702, type: 2}
     value: {fileID: 1337260405}
+  - key: {fileID: -8671841223990301826, guid: f8c7f077f20df8b4e85544a33ff8c702, type: 2}
+    value: {fileID: 1337260405}
   m_ExposedReferences:
     m_References:
     - bbe11525d9b0c074d8a449bc3b30409f: {fileID: 2070925443028286826}
@@ -109679,7 +109682,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1491979354
 Transform:
   m_ObjectHideFlags: 0
