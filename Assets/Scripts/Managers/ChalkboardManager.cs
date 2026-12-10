@@ -133,6 +133,13 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     {
         // 2026-12-09: sıra kilidi kalktı; oyuncu kitaptan aldığı her hedefi istediği an asar.
         if (!isMachineActive || quest == null) return false;
+        // Turing'de onaylanan (ya da tutorialda ölçümü deftere geçen) hedef kapanır; tahtaya yeniden asılmaz.
+        if (ResearchPuzzleTrial.IsSolved(quest.questID))
+        {
+            UISoundPlayer.Play(UISoundKind.BondBreak);
+            Report("Bu hedef çözüldü; tahtaya yeniden asılmaz.", false);
+            return false;
+        }
         var practice = FindPracticeQuest(quest.questID);
         if (practiceQuest != null && practice == null) return false;
         if (practice != null) practiceQuest = practice;

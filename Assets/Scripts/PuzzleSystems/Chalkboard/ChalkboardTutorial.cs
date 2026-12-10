@@ -278,6 +278,13 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         {
             // Kademe 1: tahtada ham iz. Ölçüm deftere geçince sıra defterdeki Hedef 2'de.
             if (!StageTwo && HasCorrectReading && GameManager.Instance.activeInteraction == null) EnsureStoredReading();
+            // Kademe 1 Turing'e gitmez: ölçümü deftere geçince ham iz çözüldü sayılır, tahtaya yeniden asılmaz.
+            if (StageTwo && !research.Completed.Contains(RawQuestID))
+            {
+                research.MarkCompleted(RawQuestID);
+                if (research.Board.PinnedQuest?.questID == RawQuestID) research.Board.PinnedQuest.completed = true;
+                NotebookWorkspaceController.Instance?.RefreshPage();
+            }
             // Kademe 1 kaydedildiyse Hedefler sayfası onu kesintisiz ~2 sn göstermeli; kitabın yanındaki defter de Tab defteri de sayılır.
             var workspace = NotebookWorkspaceController.Instance;
             targetSeenFor = StageTwo && workspace != null && workspace.ShowsTarget(QuestID) ? targetSeenFor + Time.unscaledDeltaTime : 0;

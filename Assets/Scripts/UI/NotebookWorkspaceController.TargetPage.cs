@@ -168,7 +168,8 @@ public partial class NotebookWorkspaceController
             Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 6), PenInk, 1.4f, .4f, 3);
             var next = Label(targetContent, "", Vector2.zero, new Vector2(400, 26), 18);
             Top(next.rectTransform, new Vector2(16, -y)); next.alignment = TextAlignmentOptions.Left;
-            if (nextSpot != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", nextSpot.where);
+            if (ResearchPuzzleTrial.IsSolved(target.questID)) GameLocalization.Set(next, "Çözüldü. Bu hedef kapandı.");
+            else if (nextSpot != null) GameLocalization.SetFormat(next, "Sıradaki: {0}", nextSpot.where);
             else GameLocalization.Set(next, "Hepsi defterde. Hedefi tahtaya sürükle.");
             Handwrite(next, 14, 20);
             y += 26;
@@ -259,6 +260,13 @@ public partial class NotebookWorkspaceController
         if (title != null) { title.anchorMin = new Vector2(.22f, .5f); title.anchorMax = new Vector2(1, 1); title.offsetMin = new Vector2(0, 0); title.offsetMax = new Vector2(-8, -6); }
         var progress = Label(rect, "", new Vector2(50, -12), new Vector2(320, 22), 12);
         progress.alignment = TextAlignmentOptions.Left; progress.color = done >= total && total > 0 ? DoneInk : ink;
+        if (ResearchPuzzleTrial.IsSolved(block.Data.questID))
+        {
+            // Çözülen hedef: hazırlık sayacı yerine damga; tahta bu hedefi artık kabul etmez (ChalkboardManager.TryPinQuest).
+            progress.color = DoneInk; progress.fontStyle = FontStyles.Bold; progress.characterSpacing = 3;
+            GameLocalization.Set(progress, "ÇÖZÜLDÜ · tahtaya yeniden asılmaz");
+            return;
+        }
         GameLocalization.SetFormat(progress, "Hazırlık {0} / {1}", done, total);
         // Çubuk da kalemle: soluk dalgalı çizgi, üstünde dolu kısım kalın yeşil çizgi.
         Stroke(NotebookPenStroke.Wavy(16), new Vector2(320, 4), new Vector2(50, -59), PlaceholderLine, 1f, .5f, 3, rect).name = "Hazırlık Çubuğu";

@@ -252,6 +252,32 @@ public static class FullRunPlayChecks
         SignalTrialPlayChecks.SubmitLastOutput();
         Require(trial.Completed.Contains(puzzle.id), "Turing deneyi onaylamadı: " + puzzle.title);
         experiment.terminal.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Turing'den çıkış"); yield return null;
+        if (index == 0) yield return SolvedTargetLocked(puzzle, boardInteraction);
+    }
+
+    // Onaylanan hedef defterde ÇÖZÜLDÜ yazar ve tahtaya gerçek bırakma yoluyla yeniden asılamaz (2026-12-10).
+    private static IEnumerator SolvedTargetLocked(PuzzleDefinition puzzle, InteractableChalkboard boardInteraction)
+    {
+        var board = ResearchPuzzleTrial.Active.Board; var notebook = NotebookUI.Instance; var workspace = NotebookWorkspaceController.Instance;
+        boardInteraction.Interact(); yield return WaitFor(() => board.isMachineActive, "Tahta açılışı"); yield return null;
+        board.ResetBoard(); yield return null;
+        typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == puzzle.id));
+        workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases(); yield return null;
+        var goal = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
+            .FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.blockType == NotebookBlockType.Quest && n.Data.questID == puzzle.id);
+        Require(goal != null && goal.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.StartsWith("ÇÖZÜLDÜ")), "Defter hedef kartında ÇÖZÜLDÜ yok.");
+        ScreenCapture.CaptureScreenshot("Temp/run-solved-target.png"); yield return null; yield return null;
+        var area = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(board.EnsureDocuments());
+        var window = (RectTransform)((RectTransform)typeof(NotebookWorkspaceController).GetField("page", Private).GetValue(workspace)).parent;
+        var parent = (RectTransform)window.parent; Vector2 original = window.anchoredPosition, pointer = Camera.main.WorldToScreenPoint(area.position);
+        float half = window.rect.width * window.localScale.x * .5f + 50;
+        window.anchoredPosition = new Vector2(pointer.x < Screen.width * .5f ? -half : -parent.rect.width + half, original.y); Canvas.ForceUpdateCanvases();
+        bool pinned = workspace.TryDropBlock(goal, pointer); window.anchoredPosition = original;
+        Require(!pinned, "Çözülen hedef panoya yeniden asıldı.");
+        Require(board.LastSynthesisMessage.Contains("çözüldü"), "Tahta çözülen hedefi başka nedenle reddetti: " + board.LastSynthesisMessage);
+        Require(board.PinnedQuest?.questID != puzzle.id, "Çözülen hedef raptiyelendi.");
+        Note("Çözülen hedef kilitli: defterde ÇÖZÜLDÜ, tahta reddetti (" + board.LastSynthesisMessage + ").");
+        boardInteraction.ForceExit(); yield return WaitFor(() => GameManager.Instance.activeInteraction == null, "Tahtadan çıkış"); yield return null;
     }
 
     // Bot insan sınırlarıyla oynar: 0,25 sn tepki, raket en fazla paddleSpeed; raketin kenarıyla sektirip işarete nişan alır. 8 dk'da bitmezse not düşer.

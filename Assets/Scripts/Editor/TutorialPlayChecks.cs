@@ -247,6 +247,11 @@ public static class TutorialPlayChecks
         Debug.Log("SIGNAL TRIAL OUTPUT COLLECT PASS: torn with pointer events");
         // Makine Hedef 2 basmaz; Kademe 1 kaydedilince konuşma ve rehber defterin Hedefler sayfasındaki Hedef 2'yi gösterir.
         yield return WaitFor(() => lesson.StageTwo, "Kademe 1'in deftere kaydı", 5);
+        // Kademe 1 Turing'e gitmez; kâğıdı deftere geçince çözülmüş sayılır ve tahtaya yeniden asılmaz.
+        yield return WaitFor(() => ResearchPuzzleTrial.IsSolved(ChalkboardTutorial.RawQuestID), "Kademe 1'in çözüldü sayılması", 3);
+        var rawQuest = NotebookWorkspaceController.FindQuest(ChalkboardTutorial.RawQuestID);
+        Require(rawQuest != null && !ResearchPuzzleTrial.Active.Board.TryPinQuest(rawQuest), "Çözülen Kademe 1 tahtaya yeniden asıldı.");
+        Debug.Log("TUTORIAL RAW TRACE LOCK PASS: stage 1 solved without Turing and cannot be re-pinned");
         yield return WaitFor(() => subtitles.CurrentID == "megaphone_target2_0", "Hedef 2 konuşması", 10);
         Require((!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.blockType != NotebookBlockType.Quest), "Makine yine hedef kâğıdı bastı.");
         Require(!lesson.notebookStep.HasTriggered, "Hedef 2'ye bakılmadan Hedefler adımı geçti.");

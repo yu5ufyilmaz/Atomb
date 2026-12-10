@@ -5916,6 +5916,21 @@
             "text": "Mother"
         },
         {
+            "key": "board.quest.already_solved",
+            "source": "Bu hedef çözüldü; tahtaya yeniden asılmaz.",
+            "text": "This target is solved; it cannot be pinned to the board again."
+        },
+        {
+            "key": "notebook.target.solved_next",
+            "source": "Çözüldü. Bu hedef kapandı.",
+            "text": "Solved. This target is closed."
+        },
+        {
+            "key": "notebook.target.solved_stamp",
+            "source": "ÇÖZÜLDÜ · tahtaya yeniden asılmaz",
+            "text": "SOLVED · cannot be pinned again"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

@@ -246,6 +246,8 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
 
     public void MarkCompleted(string id) => Completed.Add(id);
 
+    public static bool IsSolved(string id) => Active != null && !string.IsNullOrEmpty(id) && Active.Completed.Contains(id);
+
     private void OnQuestPinned(SynthesisQuestData quest)
     {
         if (quest == null) return;
