@@ -250,7 +250,7 @@ public sealed class SettingsMenuView : MonoBehaviour
         var button=style.Button(Row("report"),"Report",560,10,436,56,Text("report.create"),CreateReport,23);Surface(button);
         var discord=style.Button(Row("discord"),"Discord",560,10,436,56,Text("discord.join"),()=>Application.OpenURL(DiscordInvite),23);Surface(discord);
     }
-    const string DiscordInvite="https://discord.gg/9jMJ7fVWhv"; // süresi dolmayan davet, #hoş-geldin kanalına açılır
+    const string DiscordInvite="https://discord.gg/9jMJ7fVWhv"; // süresi dolmayan davet, #welcome kanalına açılır
     void CreateReport()
     {
         try{var path=PlaytestReport.Create();status.text=Text("report.saved");Application.OpenURL("file:///"+System.IO.Path.GetDirectoryName(path).Replace('\\','/'));}

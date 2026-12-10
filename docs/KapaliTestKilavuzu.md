@@ -14,14 +14,14 @@ Bu dosyada üç şey var: testçiye gidecek mesaj, Discord düzeni ve oturum son
 >
 > **Hata bulursan:**
 > 1. Oyunda *Ayarlar > Destek > Rapor hazırla* düğmesine bas. Masaüstü'ne `Senzora-rapor-....zip` dosyası kaydedilir.
-> 2. Bu dosyayı Discord'da `#hata-bildir` kanalına sürükle. Ne yaptığını ve ne olduğunu bir iki cümleyle yaz.
+> 2. Bu dosyayı Discord'da `#bug-reports` kanalına sürükle. Ne yaptığını ve ne olduğunu bir iki cümleyle yaz.
 > 3. Mümkünse ekran görüntüsü de ekle. Steam'de F12 ile alabilirsin.
 >
 > **Oyun çöktüyse:** Oyunu yeniden aç ve hemen *Rapor hazırla*'ya bas. Önceki oturumun logu ve çökme dosyası rapora otomatik eklenir. Oyun hiç açılmıyorsa şu iki klasörü zip'leyip gönder:
 > - `%USERPROFILE%\AppData\LocalLow\Modiac\Senzora\`
 > - `%TEMP%\Modiac\Senzora\Crashes\`
 >
-> **Bitirince:** Anketi doldur (link Discord'da `#duyurular` kanalında). Yaklaşık 5 dakika sürer.
+> **Bitirince:** Anketi doldur (link Discord'da `#announcements` kanalında). Yaklaşık 5 dakika sürer.
 >
 > **Bilinen sorunlar:** (her build'den önce buraya yaz)
 >
@@ -30,14 +30,14 @@ Bu dosyada üç şey var: testçiye gidecek mesaj, Discord düzeni ve oturum son
 
 ## 2. Discord düzeni
 
-Sunucu kuruldu (2026-12-10): **Senzora**, davet linki `https://discord.gg/9jMJ7fVWhv`. Linkin süresi dolmaz ve oyunda *Ayarlar > Destek > Discord'a katıl* düğmesinde kullanılıyor. Herkese açık kanal `#hoş-geldin`. `KAPALI TEST` kategorisi özel, yalnız `Testçi` ve `Ekip` rolleri görebilir. Key sahibine `Testçi` rolünü elle ver.
+Sunucu kuruldu (2026-12-10): **Senzora**, davet linki `https://discord.gg/9jMJ7fVWhv`. Linkin süresi dolmaz ve oyunda *Ayarlar > Destek > Discord'a katıl* düğmesinde kullanılıyor. Herkese açık kanal `#welcome`. `CLOSED TEST` kategorisi özel, yalnız `Tester` ve `Team` rolleri görebilir. Key sahibine `Tester` rolünü elle ver.
 
 | Kanal | Amaç |
 |---|---|
-| `#duyurular` | Yalnız biz yazarız: yeni build, bilinen sorunlar, anket linki |
-| `#hata-bildir` | Rapor zip'i ve kısa açıklama. Sabitlenmiş mesajda aşağıdaki şablon olur |
-| `#geri-bildirim` | Fikirler, beğenilen ve beğenilmeyen şeyler |
-| `#videolar` | Oynanış kayıtları (büyük dosyalar için Drive/YouTube liste dışı linki) |
+| `#announcements` | Yalnız biz yazarız: yeni build, bilinen sorunlar, anket linki |
+| `#bug-reports` | Rapor zip'i ve kısa açıklama. Sabitlenmiş mesajda aşağıdaki şablon olur |
+| `#feedback` | Fikirler, beğenilen ve beğenilmeyen şeyler |
+| `#videos` | Oynanış kayıtları (büyük dosyalar için Drive/YouTube liste dışı linki) |
 
 Sabitlenecek hata şablonu:
 ```
