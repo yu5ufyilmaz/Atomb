@@ -30,7 +30,7 @@ Bu dosyada üç şey var: testçiye gidecek mesaj, Discord düzeni ve oturum son
 
 ## 2. Discord düzeni
 
-Özel bir sunucu kur ya da mevcut sunucuda gizli bir kategori aç. Kategoriyi yalnız "Testçi" rolü görebilmeli.
+Sunucu kuruldu (2026-12-10): **Senzora**, davet linki `https://discord.gg/9jMJ7fVWhv`. Linkin süresi dolmaz ve oyunda *Ayarlar > Destek > Discord'a katıl* düğmesinde kullanılıyor. Herkese açık kanal `#hoş-geldin`. `KAPALI TEST` kategorisi özel, yalnız `Testçi` ve `Ekip` rolleri görebilir. Key sahibine `Testçi` rolünü elle ver.
 
 | Kanal | Amaç |
 |---|---|

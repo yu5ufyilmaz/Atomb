@@ -118,7 +118,7 @@ public static class SettingsMenuChecks
                 Require(labelRight <= controlLeft - 8, "Setting label overlaps control: " + label.text);
                 Require(Mathf.Abs(label.rectTransform.anchoredPosition.x) < .1f, "Setting labels lost shared left edge.");
             }
-            Require(count >= (section == "controls" ? 15 : section == "video" ? 10 : section == "support" ? 2 : 4), "Section has missing controls: " + section);
+            Require(count >= (section == "controls" ? 15 : section == "video" ? 10 : section == "support" ? 3 : 4), "Section has missing controls: " + section);
             var scroll=view.Rows.GetComponentInParent<ScrollRect>();Require(scroll.verticalScrollbar!=null, "Scrollable settings need a visible scrollbar.");
         }
     }

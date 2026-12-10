@@ -5896,6 +5896,21 @@
             "text": "Could not create the report."
         },
         {
+            "key": "settings.discord",
+            "source": "Discord",
+            "text": "Discord"
+        },
+        {
+            "key": "settings.discord.help",
+            "source": "Join our test server. Send your bug reports and feedback there, and follow new builds.",
+            "text": "Join our test server. Send your bug reports and feedback there, and follow new builds."
+        },
+        {
+            "key": "settings.discord.join",
+            "source": "Join Discord",
+            "text": "Join Discord"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

@@ -5896,6 +5896,21 @@
             "text": "Rapor hazırlanamadı."
         },
         {
+            "key": "settings.discord",
+            "source": "Discord",
+            "text": "Discord"
+        },
+        {
+            "key": "settings.discord.help",
+            "source": "Join our test server. Send your bug reports and feedback there, and follow new builds.",
+            "text": "Test sunucumuza katıl. Hata raporlarını ve görüşlerini oraya gönder, yeni sürümleri oradan takip et."
+        },
+        {
+            "key": "settings.discord.join",
+            "source": "Join Discord",
+            "text": "Discord'a katıl"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
