@@ -779,8 +779,8 @@ public static class TutorialPlayChecks
                 + $"brain={(brain != null && brain.enabled)} cameraParent={camera.transform.parent?.name}\n");
         }
         ScreenCapture.CaptureScreenshot("Temp/tutorial-lees-death-respawn.png");
-        mover.ForceCameraRotation(mover.IntendedLookYaw + 180, 0);
-        float end = Time.realtimeSinceStartup + 5;
+        // 2026-12-11: ilk karşılaşmadaki gibi adım başı kendisi çevirir; oyuncu hiçbir şey yapmaz.
+        float end = Time.realtimeSinceStartup + 8;
         while (!enemy.resistance.IsRunning && Time.realtimeSinceStartup < end) yield return null;
         System.IO.File.AppendAllText(result, State("retry"));
         System.IO.File.AppendAllText(result, enemy.resistance.IsRunning ? "PASS\n" : "FAIL struggle did not start\n");

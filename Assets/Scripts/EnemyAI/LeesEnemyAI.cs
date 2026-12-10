@@ -685,13 +685,16 @@ public class LeesEnemyAI : MonoBehaviour
         if (neckSnap != null) neckSnap.ResetAfterRewind();
         if (timelineJumpscare != null) timelineJumpscare.Stop();
         currentState = LeesState.Hidden;
-        // Oyun testi 2026-12-10: tutorial'ın "Lees'i gör" bakış adımı (Tutorail_SeeingLees_008) başı 10 sn Lees'ten çevrik tutar;
-        // ölümden sonra da sürüp yeni denemenin bakışını eziyordu, Lees görülmüyor, mücadele başlamıyordu. Süren bakışlar bırakılır.
+        // Oyun testi 2026-12-10: tutorial'ın "Lees'i gör" adımı (Tutorail_SeeingLees_008) başı 10 sn Lees'ten çevrik tutar;
+        // ölümden sonra da sürüp yeni denemenin bakışını eziyordu. Süren bakışlar bırakılır, adım yeni denemede baştan oynar.
         foreach (var look in FindObjectsByType<LookAction>(FindObjectsSortMode.None)) look.CancelFocus();
-        StartCoroutine(RespawnPracticeRoutine());
+        EventLogicController encounter = null;
+        foreach (var condition in FindObjectsByType<LeesCondition>(FindObjectsSortMode.None))
+            if (condition.triggerOnSpotted && condition.TryGetComponent(out EventLogicController step) && step.HasTriggered) encounter = step;
+        StartCoroutine(RespawnPracticeRoutine(encounter));
     }
 
-    private IEnumerator RespawnPracticeRoutine()
+    private IEnumerator RespawnPracticeRoutine(EventLogicController encounter)
     {
         // A spawn point the player can see is refused; keep trying until he can appear unseen.
         while (currentState != LeesState.Active)
@@ -716,6 +719,10 @@ public class LeesEnemyAI : MonoBehaviour
             yield return null;
         }
         playerInputs.look = Vector2.zero; playerInputs.cursorInputForLook = true;
+        // Oyun testi 2026-12-11: ilk karşılaşmadaki gibi; Lees görülünce adım oyuncuyu dondurur, repliği söyler, başı ondan
+        // çevirir ve mücadele başlar.
+        for (float wait = 0; !HasBeenSpotted && wait < 1f && currentState == LeesState.Active; wait += Time.deltaTime) yield return null;
+        if (encounter != null && HasBeenSpotted && currentState == LeesState.Active) encounter.Replay();
     }
 
     private void StartFadeAudio(AudioClip clip, bool fadeIn)

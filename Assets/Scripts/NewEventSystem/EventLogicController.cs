@@ -53,6 +53,9 @@ public class EventLogicController : MonoBehaviour
         }
     }
 
+    // Eğitim ölümü geri sarması: koşulu bir kez sağlanmış adımın eylemleri yeni denemede yeniden oynar.
+    public void Replay() { if (actions != null) FireActions(); }
+
     public void RefreshConditions() { if (conditions != null) EvaluateConditions(); }
     public bool ConditionsAreMet => isActiveAndEnabled && conditions != null && CheckConditions();
 
