@@ -5851,6 +5851,51 @@
             "text": "Accelerator Table"
         },
         {
+            "key": "settings.support",
+            "source": "Support",
+            "text": "Support"
+        },
+        {
+            "key": "settings.support.intro",
+            "source": "Closed test tools. If something goes wrong, create a report here and send it to us.",
+            "text": "Closed test tools. If something goes wrong, create a report here and send it to us."
+        },
+        {
+            "key": "settings.version",
+            "source": "Game version",
+            "text": "Game version"
+        },
+        {
+            "key": "settings.version.help",
+            "source": "Write this number in your bug reports so we know which build you played.",
+            "text": "Write this number in your bug reports so we know which build you played."
+        },
+        {
+            "key": "settings.report",
+            "source": "Bug report",
+            "text": "Bug report"
+        },
+        {
+            "key": "settings.report.help",
+            "source": "Saves a zip with the game log, your save files and system info to your Desktop. Drag it into the bug report channel. If the game crashed, open it again and create the report right away.",
+            "text": "Saves a zip with the game log, your save files and system info to your Desktop. Drag it into the bug report channel. If the game crashed, open it again and create the report right away."
+        },
+        {
+            "key": "settings.report.create",
+            "source": "Create report",
+            "text": "Create report"
+        },
+        {
+            "key": "settings.report.saved",
+            "source": "Report saved to your Desktop.",
+            "text": "Report saved to your Desktop."
+        },
+        {
+            "key": "settings.report.failed",
+            "source": "Could not create the report.",
+            "text": "Could not create the report."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

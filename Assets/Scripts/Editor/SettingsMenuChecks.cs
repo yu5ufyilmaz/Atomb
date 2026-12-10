@@ -99,7 +99,7 @@ public static class SettingsMenuChecks
     {
         var style = view.style; Require(style != null, "Settings style not assigned.");
         Require(style.barInside != null && style.barOutside != null && style.box != null && style.check != null && style.arrow != null && style.qualityFrame != null, "Existing settings artwork was not loaded as sprites.");
-        foreach (string section in new[] { "audio", "video", "controls", "language" })
+        foreach (string section in new[] { "audio", "video", "controls", "language", "support" })
         {
             view.ShowSection(section); Canvas.ForceUpdateCanvases();
             foreach(var text in view.Rows.GetComponentsInChildren<TMP_Text>())Require(!text.text.Contains("NaN"), "Invalid display refresh label: "+text.text);
@@ -118,7 +118,7 @@ public static class SettingsMenuChecks
                 Require(labelRight <= controlLeft - 8, "Setting label overlaps control: " + label.text);
                 Require(Mathf.Abs(label.rectTransform.anchoredPosition.x) < .1f, "Setting labels lost shared left edge.");
             }
-            Require(count >= (section == "controls" ? 15 : section == "video" ? 10 : 4), "Section has missing controls: " + section);
+            Require(count >= (section == "controls" ? 15 : section == "video" ? 10 : section == "support" ? 2 : 4), "Section has missing controls: " + section);
             var scroll=view.Rows.GetComponentInParent<ScrollRect>();Require(scroll.verticalScrollbar!=null, "Scrollable settings need a visible scrollbar.");
         }
     }
@@ -142,7 +142,7 @@ public static class SettingsMenuChecks
                 GameLocalization.SetLanguage(code);
                 foreach(var size in sizes)
                 {
-                    foreach(string section in new[]{"audio","video","controls","language"})
+                    foreach(string section in new[]{"audio","video","controls","language","support"})
                     {
                         view.ShowSection(section);SaveRender(host,camera,size,section+"-"+code);
                     }

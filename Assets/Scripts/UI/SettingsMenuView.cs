@@ -33,7 +33,7 @@ public sealed class SettingsMenuView : MonoBehaviour
     readonly List<InputAction> disabledUIActions = new List<InputAction>();
     readonly List<(GameObject chip, TMP_Text label)> hints = new List<(GameObject, TMP_Text)>();
     readonly Dictionary<RectTransform, string> rowKeys = new Dictionary<RectTransform, string>();
-    readonly string[] sections = { "audio", "video", "controls", "language" };
+    readonly string[] sections = { "audio", "video", "controls", "language", "support" };
     DisplaySettings draft;
     Action closeAction, modalCancel;
     InputActionRebindingExtensions.RebindingOperation capture;
@@ -159,9 +159,9 @@ public sealed class SettingsMenuView : MonoBehaviour
         EnsureBuilt(); if(!built)return; Section=next; rebuilding=true; activeRow=hoveredRow=null; rowKeys.Clear();
         for(int i=Rows.childCount-1;i>=0;i--) { var child=Rows.GetChild(i).gameObject; child.SetActive(false); if(Application.isPlaying)Destroy(child);else DestroyImmediate(child); }
         refresh.Clear(); rowY=0; title.text=Text("title");
-        back.GetComponentInChildren<TMP_Text>().text=Text("back"); reset.GetComponentInChildren<TMP_Text>().text=Text("reset"); apply.GetComponentInChildren<TMP_Text>().text=Text("apply"); apply.gameObject.SetActive(Section=="video");
+        back.GetComponentInChildren<TMP_Text>().text=Text("back"); reset.GetComponentInChildren<TMP_Text>().text=Text("reset"); apply.GetComponentInChildren<TMP_Text>().text=Text("apply"); apply.gameObject.SetActive(Section=="video"); reset.gameObject.SetActive(Section!="support");
         LayoutTabs();
-        switch(Section){case "audio": AudioRows();break;case "video":VideoRows();break;case "controls":ControlRows();break;case "language":LanguageRows();break;}
+        switch(Section){case "audio": AudioRows();break;case "video":VideoRows();break;case "controls":ControlRows();break;case "language":LanguageRows();break;case "support":SupportRows();break;}
         Rows.sizeDelta=new Vector2(ListWidth,Mathf.Max(ListHeight,rowY)); Rows.anchoredPosition=Vector2.zero; scroll.verticalNormalizedPosition=1; rebuilding=false; RefreshValues();
         WireFocus(); SetActiveRow(Application.isPlaying?null:rowKeys.Keys.FirstOrDefault()); if(Application.isPlaying && !HasModal)SelectFirst();
     }
@@ -243,6 +243,17 @@ public sealed class SettingsMenuView : MonoBehaviour
         var bg=style.Image(Rows,"SubtitlePreviewBackground",RowInset,rowY+25,RowWidth,150,null,Color.black);sample=style.Label(bg.transform,"Preview",25,10,RowWidth-50,130,GameLocalization.GetSubtitle("settings.subtitle.sample","subtitle.sample"),36);sample.alignment=TextAlignmentOptions.Center;
         rowY+=200;var note=style.Label(Rows,"RequiredSubtitleNote",RowInset,rowY,RowWidth,65,Text("subtitle.required"),21);note.color=Faint;rowY+=75;UpdateSample();
     }
+    // Kapalı test: sürüm ve rapor yalnız burada; ana menüde gösterilmez.
+    void SupportRows()
+    {
+        var value=style.Label(Row("version"),"Value",560,0,436,76,Application.version,23);value.color=Muted;value.alignment=TextAlignmentOptions.MidlineRight;value.textWrappingMode=TextWrappingModes.NoWrap;
+        var button=style.Button(Row("report"),"Report",560,10,436,56,Text("report.create"),CreateReport,23);Surface(button);
+    }
+    void CreateReport()
+    {
+        try{var path=PlaytestReport.Create();status.text=Text("report.saved");Application.OpenURL("file:///"+System.IO.Path.GetDirectoryName(path).Replace('\\','/'));}
+        catch(Exception e){Debug.LogException(e);status.text=Text("report.failed");}
+    }
     void UpdateSample(){if(sample==null)return;sample.fontSize=36*(Data.subtitleSize==0?.85f:Data.subtitleSize==2?1.25f:1);sample.color=new Color(.9f,.9f,.86f,Data.subtitlesEnabled?1:.35f);sample.transform.parent.GetComponent<Image>().color=new Color(0,0,0,Data.subtitleBackground);}
     void RefreshValues(){if(!built||rebuilding)return;foreach(var callback in refresh)callback();UpdateSample();}
     void LanguageChanged(){if(!built)return;ShowSection(Section);foreach(var callback in modalRefresh)callback();if(HasModal)SetUnderlyingInteractable(false);}
@@ -279,8 +290,8 @@ public sealed class SettingsMenuView : MonoBehaviour
         }
         if(!HasModal&&Gamepad.current!=null)
         {
-            if(Gamepad.current.leftShoulder.wasPressedThisFrame)ChangeSection(sections[(Array.IndexOf(sections,Section)+3)%4]);if(Gamepad.current.rightShoulder.wasPressedThisFrame)ChangeSection(sections[(Array.IndexOf(sections,Section)+1)%4]);
-            bool resetPressed=Gamepad.current.buttonNorth.wasPressedThisFrame,applyPressed=Section=="video"&&Gamepad.current.buttonWest.wasPressedThisFrame;
+            if(Gamepad.current.leftShoulder.wasPressedThisFrame)ChangeSection(sections[(Array.IndexOf(sections,Section)+sections.Length-1)%sections.Length]);if(Gamepad.current.rightShoulder.wasPressedThisFrame)ChangeSection(sections[(Array.IndexOf(sections,Section)+1)%sections.Length]);
+            bool resetPressed=Section!="support"&&Gamepad.current.buttonNorth.wasPressedThisFrame,applyPressed=Section=="video"&&Gamepad.current.buttonWest.wasPressedThisFrame;
             if((resetPressed||applyPressed)&&!stage.GetComponentsInChildren<TMP_Dropdown>().Any(d=>d.IsExpanded)){if(resetPressed)AskReset();else ApplyDisplay();}
         }
     }

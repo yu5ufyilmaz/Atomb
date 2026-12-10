@@ -46,6 +46,8 @@ public class EventLogicController : MonoBehaviour
         if (CheckConditions())
         {
             HasTriggered = true;
+            // Kapalı test: oyuncunun nerede ne kadar kaldığı Player.log'dan okunur (Ayarlar > Destek raporu).
+            Debug.Log($"[MILESTONE] {TimeSpan.FromSeconds(Time.realtimeSinceStartup):hh\\:mm\\:ss} {gameObject.scene.name}/{name}");
             FireActions();
             OnEventTriggered?.Invoke(); // Görev bittiğinde tüm dinleyicilere bağırır
         }

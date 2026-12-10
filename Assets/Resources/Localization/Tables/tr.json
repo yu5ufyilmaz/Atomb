@@ -5851,6 +5851,51 @@
             "text": "Hızlandırıcı masası"
         },
         {
+            "key": "settings.support",
+            "source": "Support",
+            "text": "Destek"
+        },
+        {
+            "key": "settings.support.intro",
+            "source": "Closed test tools. If something goes wrong, create a report here and send it to us.",
+            "text": "Kapalı test araçları. Bir sorun olursa buradan rapor hazırlayıp bize gönder."
+        },
+        {
+            "key": "settings.version",
+            "source": "Game version",
+            "text": "Oyun sürümü"
+        },
+        {
+            "key": "settings.version.help",
+            "source": "Write this number in your bug reports so we know which build you played.",
+            "text": "Hata bildirirken bu numarayı yaz; hangi sürümü oynadığını buradan anlarız."
+        },
+        {
+            "key": "settings.report",
+            "source": "Bug report",
+            "text": "Hata raporu"
+        },
+        {
+            "key": "settings.report.help",
+            "source": "Saves a zip with the game log, your save files and system info to your Desktop. Drag it into the bug report channel. If the game crashed, open it again and create the report right away.",
+            "text": "Oyun logunu, kayıt dosyalarını ve sistem bilgisini Masaüstü'ne tek bir zip olarak kaydeder. Bu dosyayı hata bildirim kanalına sürükle. Oyun çöktüyse yeniden açıp raporu hemen hazırla."
+        },
+        {
+            "key": "settings.report.create",
+            "source": "Create report",
+            "text": "Rapor hazırla"
+        },
+        {
+            "key": "settings.report.saved",
+            "source": "Report saved to your Desktop.",
+            "text": "Rapor Masaüstü'ne kaydedildi."
+        },
+        {
+            "key": "settings.report.failed",
+            "source": "Could not create the report.",
+            "text": "Rapor hazırlanamadı."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
