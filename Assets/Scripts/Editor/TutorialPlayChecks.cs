@@ -15,7 +15,7 @@ public static class TutorialPlayChecks
 {
     private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private enum Variant { Hide, Peek, Unlock, ExitDeath, QuickExit, WhereGuide }
+    private enum Variant { Hide, Peek, Unlock, ExitDeath, QuickExit, WhereGuide, LeesDeath }
     private const string Shots = "outputs/tutorial-2026-11-28/";
     private static void Capture(string name) => ScreenCapture.CaptureScreenshot(Shots + name + ".png");
     private static Variant variant;
@@ -42,6 +42,11 @@ public static class TutorialPlayChecks
     // Oyun testi 2026-12-09: Hedef 2 açıkken NEREDE? satırı (kitap · raf) vurgulanır. Akış o noktada durur.
     [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Hedef 2 Kitap Rafı Rehberi")]
     public static void RunWhereGuide() => Start(Variant.WhereGuide);
+
+    // Oyun testi 2026-12-10: Lees'e yakalanıp geri sarınca, onu yeniden görüp arkasını dönen oyuncuda mücadele başlamıyordu.
+    // Akış Lees'e kadar gerçek; mücadeleye direnmeden yakalanır, geri sarmadan sonra mücadelenin yeniden başlaması aranır. Sonuç Temp/tutorial-lees-death.txt.
+    [MenuItem("Senzora/Doğrulama/Tutorial Gerçek Oyun Akışı - Lees'e Yakalan")]
+    public static void RunLeesDeath() => Start(Variant.LeesDeath);
 
     private static void Start(Variant chosen)
     {
@@ -678,6 +683,7 @@ public static class TutorialPlayChecks
             yield return new WaitForEndOfFrame();
         }
         Require(enemy.HasBeenSpotted, "Gerçek kamera/raycast Lees'i görmedi; Temp/tutorial-lees-state.txt ayrıntılarını kontrol et.");
+        if (variant == Variant.LeesDeath) { yield return LeesDeathRetry(enemy); yield break; }
         yield return ResistWithMouse(enemy, () => leesGone.HasTriggered);
         Debug.Log("TUTORIAL PLAY STAGE PASS: lock, hiding and scripted enemies");
 
@@ -734,6 +740,64 @@ public static class TutorialPlayChecks
         Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial megaphone then thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
         ReportSpeakers();
         Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → parts built with the pano open → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
+    }
+
+    private static IEnumerator LeesDeathRetry(LeesEnemyAI enemy)
+    {
+        const string result = "Temp/tutorial-lees-death.txt";
+        var mover = Object.FindFirstObjectByType<StarterAssets.CharacterController>();
+        string State(string label) => $"{label}: state={enemy.currentState} spotted={enemy.HasBeenSpotted} struggle={enemy.resistance.IsRunning} "
+            + $"phase={enemy.resistance.Model.State} paused={enemy.resistance.IsPaused} stopped={GlobalEnemyManager.Instance.stopAllEnemies} "
+            + $"body={Object.FindFirstObjectByType<UnityEngine.CharacterController>().enabled} mover={mover.enabled} frozen={mover.IsFrozen} "
+            + $"interaction={GameManager.Instance.activeInteraction} over={GameManager.Instance.IsGameplayOver}\n";
+        System.IO.File.WriteAllText(result, "RUNNING\n");
+        yield return new WaitForSeconds(.4f);
+        mover.ForceCameraRotation(mover.IntendedLookYaw + 180, 0);
+        yield return WaitFor(() => enemy.resistance.IsRunning, "İlk mücadelenin başlaması", 5);
+        System.IO.File.AppendAllText(result, State("first"));
+        string Steps() => string.Join(",", TutorialManager.Instance.tutorialEventsParent.GetComponentsInChildren<EventLogicController>(true).Where(e => e.HasTriggered).Select(e => e.name.Substring(Math.Max(0, e.name.Length - 14))));
+        System.IO.File.AppendAllText(result, "steps before death: " + Steps() + "\n");
+        ResearchPuzzleTrial.Active.StartCoroutine(WatchSteps(result, Steps));
+        yield return WaitFor(() => enemy.currentState == LeesEnemyAI.LeesState.Jumpscare, "Direnmeyen oyuncunun yakalanması", 40);
+        yield return WaitFor(() => enemy.currentState == LeesEnemyAI.LeesState.Active && !GameManager.Instance.IsGameplayOver, "Geri sarmadan sonra Lees'in yeniden belirmesi", 30);
+        yield return new WaitForSeconds(2f); // zorunlu bakış
+        System.IO.File.AppendAllText(result, State("respawn"));
+        {
+            var camera = enemy.playerCamera;
+            Vector3 eyes = enemy.eyesPosition != null ? enemy.eyesPosition.position : enemy.transform.position + Vector3.up * 1.5f;
+            Vector3 origin = camera.transform.position + camera.transform.forward * .3f, direction = eyes - origin;
+            var hits = Physics.RaycastAll(origin, direction, direction.magnitude, Field<int>(enemy, "visionLayerMask"), QueryTriggerInteraction.Collide);
+            bool visible = (bool)typeof(LeesEnemyAI).GetMethod("CheckIfVisible", Private).Invoke(enemy, null);
+            System.IO.File.AppendAllText(result, $"visible={visible} viewport={camera.WorldToViewportPoint(eyes)} camera={camera.name} main={Camera.main.name} "
+                + $"leesColliders={string.Join(",", enemy.GetComponentsInChildren<Collider>(true).Select(c => c.name + ":" + c.enabled))} hits="
+                + string.Join(" | ", hits.OrderBy(h => h.distance).Select(h => h.collider.name + "/" + LayerMask.LayerToName(h.collider.gameObject.layer) + "/" + h.distance.ToString("F2"))) + "\n");
+            System.IO.File.AppendAllText(result, "looks: " + string.Join(" | ", Object.FindObjectsByType<LookAction>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(a => Field<bool>(a, "capturedInput")).Select(a => $"{a.name} target={a.lookTarget?.name}@{a.lookTarget?.position} wait={a.waitUntilInput} release={a.autoReleaseTime}")) + "\n");
+            var pivot = enemy.resistance.headPivot; var brain = camera.GetComponent<Cinemachine.CinemachineBrain>();
+            System.IO.File.AppendAllText(result, $"pivot={pivot.name} local={pivot.localEulerAngles} world={pivot.eulerAngles} cameraYaw={camera.transform.eulerAngles.y:F0} "
+                + $"toLeesYaw={Quaternion.LookRotation(eyes - camera.transform.position).eulerAngles.y:F0} moverYaw={mover.IntendedLookYaw:F0} external={mover.ExternalCameraControl} "
+                + $"brain={(brain != null && brain.enabled)} cameraParent={camera.transform.parent?.name}\n");
+        }
+        ScreenCapture.CaptureScreenshot("Temp/tutorial-lees-death-respawn.png");
+        mover.ForceCameraRotation(mover.IntendedLookYaw + 180, 0);
+        float end = Time.realtimeSinceStartup + 5;
+        while (!enemy.resistance.IsRunning && Time.realtimeSinceStartup < end) yield return null;
+        System.IO.File.AppendAllText(result, State("retry"));
+        System.IO.File.AppendAllText(result, enemy.resistance.IsRunning ? "PASS\n" : "FAIL struggle did not start\n");
+        Require(enemy.resistance.IsRunning, "Geri sarmadan sonra arkasını dönen oyuncuda mücadele başlamadı; Temp/tutorial-lees-death.txt.");
+        Debug.Log("TUTORIAL LEES DEATH RETRY PASS");
+    }
+
+    private static IEnumerator WatchSteps(string result, Func<string> steps)
+    {
+        string last = steps();
+        for (float end = Time.realtimeSinceStartup + 60; Time.realtimeSinceStartup < end; )
+        {
+            string now = steps();
+            if (now != last) System.IO.File.AppendAllText(result, $"t={Time.realtimeSinceStartup:F1} lees={LeesEnemyAI.Instance.currentState} steps: {now}\n");
+            last = now;
+            yield return null;
+        }
     }
 
     // Direniş gerçek fare deltasını okur; sanal fare çekişin tersine sürerek oyuncu gibi kazanır.

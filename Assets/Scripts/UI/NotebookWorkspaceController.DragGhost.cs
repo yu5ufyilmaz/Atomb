@@ -5,7 +5,7 @@ using UnityEngine;
 // Sıradaki hareketi ChalkboardTutorial seçer; burası yalnız gösterir.
 public partial class NotebookWorkspaceController
 {
-    private const float GhostCycle = 3.2f, GhostAlpha = .6f;
+    private const float GhostCycle = 3.2f, GhostAlpha = .75f, GhostScale = 1.35f;
     private static readonly Color GuideColor = new Color(1f, .85f, .3f);
     private NotebookDraggableBlock ghostCard;
     private RectTransform ghost, ghostLine;
@@ -150,9 +150,7 @@ public partial class NotebookWorkspaceController
                 ghostLine = Panel("Rehber Çizgisi", ghost, new Vector2(0, 5), GuideColor);
                 ghostLine.pivot = new Vector2(1, .5f);
             }
-            var dot = Label(ghost, "●", Vector2.zero, Vector2.one * 40, 30);
-            dot.font = TMP_Settings.defaultFontAsset;
-            dot.color = GuideColor;
+            // Oyun testi 2026-12-10: yanıp sönen sarı nokta rahatsız ediyordu; yalnız etiket kalır, yerinde durur.
             // Etiket ekranın içine doğru açılır; sağ kenardaki sekmelerde taşmasın.
             bool rightSide = from.x > Screen.width * .5f;
             StartGhost(label, new Vector2(.5f, .5f), new Vector2(rightSide ? 1 : 0, .5f), new Vector2(rightSide ? -24 : 24, 0), 270);
@@ -169,6 +167,7 @@ public partial class NotebookWorkspaceController
         {
             ClearGuide();
             ghost = card.CreateFloatingCopy(DragCanvas, world);
+            ghost.localScale *= GhostScale; // oyun testi 2026-12-10: örnek sürükleme küçük kalıyordu
             ghostCard = card;
             StartGhost(label, new Vector2(.5f, 1), new Vector2(.5f, 0), Vector2.zero, ghost.sizeDelta.x);
         }
@@ -209,6 +208,7 @@ public partial class NotebookWorkspaceController
             ghostGroup.alpha = 0;
             return;
         }
+        if (ghostCard == null && ghostLine == null) { ghost.position = ghostTo; ghostGroup.alpha = 1; return; } // işaret etiketi yanıp sönmez
         ghostTime = (ghostTime + delta) % GhostCycle;
         float t = ghostTime / GhostCycle;
         ghost.position = Vector3.Lerp(ghostFrom, ghostTo, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, .8f, t)));

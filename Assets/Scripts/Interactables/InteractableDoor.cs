@@ -11,6 +11,10 @@ public class InteractableDoor : MonoBehaviour, IInteractable
     [SerializeField]
     private float animationDuration = 1.0f;
 
+    [Tooltip("Açılma/kapanma animasyonu hız çarpanı")]
+    [SerializeField]
+    private float playbackSpeed = 1.6f;
+
     [Header("Door State")]
     public bool isOpen = false;
 
@@ -48,8 +52,13 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         if (doorAnimator == null)
             doorAnimator = GetComponent<Animator>();
 
+        // Oyun testi 2026-12-10: kapılar yavaş ve sesle senkron değildi. Hız burada, Open/Close geçişleri
+        // exit time beklemeden başlar (DoorParent ve DM_Door* controller'ları), ses tetikle aynı karede.
         if (doorAnimator != null)
+        {
+            doorAnimator.speed = playbackSpeed;
             doorAnimator.SetBool(IsOpenBool, isOpen);
+        }
 
         // Oyuncuyu bul ve bileşenlerini al
         if (playerPhysics == null)
@@ -123,7 +132,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         PlaySound(isOpen ? openSound : closeSound);
 
         // Animasyonun bitmesini bekle (Spam'i engellemek için gerekli)
-        yield return new WaitForSeconds(animationDuration);
+        yield return new WaitForSeconds(animationDuration / Mathf.Max(.1f, playbackSpeed));
 
         isAnimating = false;
     }

@@ -333,11 +333,24 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         var shadow = copy.AddComponent<Shadow>();
         shadow.effectColor = new Color(0, 0, 0, .35f); shadow.effectDistance = new Vector2(5, -6);
         copyRect.SetAsLastSibling();
+        // Oyun testi 2026-12-10: kapak 300x230 boş not olarak büyüyordu, hangi şişenin elde olduğu belli değildi.
+        // Kitaptaki şişe ekranda göründüğü boyun biraz üstünde, kendi çizimiyle taşınır.
+        if (fromWorld && BookPageBlockSurface.BuildFloatingPiece(Data, copyRect, ((RectTransform)transform).rect.size))
+            copyRect.localScale = Vector3.one * ScreenScale((RectTransform)transform, canvas) * 1.15f;
         var copyGroup = copy.GetComponent<CanvasGroup>();
         copyGroup.blocksRaycasts = false;
         copyGroup.interactable = false;
         copyGroup.alpha = 1;
         return copyRect;
+    }
+
+    // Dünya kanvasındaki kaynağın ekrandaki genişliği, ekran kanvası birimine oranı.
+    private static float ScreenScale(RectTransform source, Canvas canvas)
+    {
+        var corners = new Vector3[4];
+        source.GetWorldCorners(corners);
+        float pixels = Vector3.Distance(Camera.main.WorldToScreenPoint(corners[0]), Camera.main.WorldToScreenPoint(corners[3]));
+        return pixels / Mathf.Max(1, source.rect.width * canvas.rootCanvas.scaleFactor);
     }
 
     // Makineden çıkan kâğıt: sürükleme önce yırtma; kart çekilen yöne esner, TearDistance aşılınca kopar (onTorn) ve taşınır.

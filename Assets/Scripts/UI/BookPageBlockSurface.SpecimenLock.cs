@@ -127,7 +127,19 @@ public partial class BookPageBlockSurface
         }
     }
 
-    private void BuildDrawerPiece(LockView v, int vial)
+    // Sürüklenen çekmece şişesinin kopyası sayfadakiyle aynı çizilir (NotebookDraggableBlock.CreateFloatingCopy).
+    internal static bool BuildFloatingPiece(NotebookBlockData data, RectTransform copy, Vector2 size)
+    {
+        if (!SpecimenLockBook.TryParse(data, out string id, out string role) || !role.StartsWith("piece/")) return false;
+        var puzzle = SpecimenLockBook.Puzzle(id);
+        if (puzzle == null || puzzle.Type != SpecimenLockKind.Drawer) return false;
+        foreach (var label in copy.GetComponentsInChildren<TMP_Text>(true)) label.gameObject.SetActive(false);
+        copy.sizeDelta = size;
+        BuildDrawerPiece(new LockView { id = id, puzzle = puzzle, rewards = SpecimenLockBook.Rewards(id), rect = copy, size = size }, int.Parse(role.Substring(6)));
+        return true;
+    }
+
+    private static void BuildDrawerPiece(LockView v, int vial)
     {
         var puzzle = (DrawerLock)v.puzzle; var rect = v.rect; Vector2 size = v.size;
         var cap = new GameObject("Kapak", typeof(RectTransform), typeof(Image)).GetComponent<Image>();

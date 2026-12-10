@@ -13,6 +13,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     private SignalTrialGraphic wave;
     private RectTransform mixturePanel, densityFill, densityTarget;
     private Image targetSwatch, liveSwatch;
+    private TextMeshProUGUI targetValues, liveValues;
     private TextMeshProUGUI status;
     public RectTransform ScreenRect { get; private set; }
     // Boyutların hedefi tutup tutmadığı; ekranda gösterilmez, testler okur.
@@ -46,6 +47,14 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         targetSwatch = Box(mixturePanel, "Hedef Renk", new Vector2(-w * .27f, 0), new Vector2(w * .38f, h * .8f), Color.white);
         liveSwatch = Box(mixturePanel, "Canlı Renk", new Vector2(w * .13f, 0), new Vector2(w * .38f, h * .8f), Color.white);
         var bar = Box(mixturePanel, "Yoğunluk", new Vector2(w * .42f, 0), new Vector2(w * .08f, h * .9f), new Color(.15f, .2f, .17f)).rectTransform;
+        // Oyun testi 2026-12-10: yalnız renk yetmedi; her kutunun altında pigment payları ve yoğunluk yazar.
+        targetValues = Label(targetSwatch.transform, "", new Vector2(0, -h * .3f), new Vector2(w * .36f, h * .18f), 14, Caption);
+        liveValues = Label(liveSwatch.transform, "", new Vector2(0, -h * .3f), new Vector2(w * .36f, h * .18f), 14, Caption);
+        foreach (var values in new[] { targetValues, liveValues })
+        {
+            var back = Box(values.transform.parent, "Değer Şeridi", values.rectTransform.anchoredPosition, values.rectTransform.sizeDelta + new Vector2(4, 2), Screen.a > 0 ? new Color(0, 0, 0, .55f) : new Color(1, 1, 1, .6f));
+            back.transform.SetSiblingIndex(values.transform.GetSiblingIndex());
+        }
         densityFill = Box(bar, "Dolgu", Vector2.zero, Vector2.zero, Phosphor).rectTransform;
         densityFill.anchorMin = Vector2.zero; densityFill.anchorMax = new Vector2(1, 0); densityFill.pivot = new Vector2(.5f, 0);
         densityTarget = Box(bar, "Hedef Çizgisi", Vector2.zero, new Vector2(0, 2), new Color(1, 1, 1, .6f)).rectTransform;
@@ -75,6 +84,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         {
             ShowMixtureGoal(goal);
             liveSwatch.color = Screen;
+            Values(liveValues, null);
             densityFill.anchorMax = new Vector2(1, 0); densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
         }
         else wave.ShowComparison(ShowGhost ? PuzzleSimulation.Normalize(goal.target) : null, null);
@@ -84,6 +94,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     {
         targetSwatch.gameObject.SetActive(ShowGhost); densityTarget.gameObject.SetActive(ShowGhost);
         targetSwatch.color = goal.mixtureTarget != null ? goal.mixtureTarget.Swatch : Color.white;
+        Values(targetValues, goal.mixtureTarget);
         float line = goal.mixtureTarget != null ? Mathf.Clamp01(goal.mixtureTarget.Concentration) : 0;
         densityTarget.anchorMin = new Vector2(-.3f, line); densityTarget.anchorMax = new Vector2(1.3f, line);
     }
@@ -106,6 +117,7 @@ public sealed class ExperimentMonitorView : MonoBehaviour
             var live = trace.mixtures[index];
             ShowMixtureGoal(goal);
             liveSwatch.color = live.Swatch;
+            Values(liveValues, live);
             densityFill.anchorMax = new Vector2(1, Mathf.Clamp01(live.Concentration));
             densityFill.offsetMin = densityFill.offsetMax = Vector2.zero;
         }
@@ -123,6 +135,15 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         bool swap = Score(0, 1) + Score(1, 0) > Score(0, 0) + Score(1, 1);
         int worst = Score(0, swap ? 1 : 0) <= Score(1, swap ? 0 : 1) ? 0 : 1;
         index = trace.Meters[worst]; goalIndex = swap ? 1 - worst : worst;
+    }
+
+    private static void Values(TextMeshProUGUI label, MixtureResult mixture)
+    {
+        label.transform.parent.GetChild(label.transform.GetSiblingIndex() - 1).gameObject.SetActive(mixture != null); // şerit
+        label.gameObject.SetActive(mixture != null);
+        if (mixture != null)
+            GameLocalization.SetFormat(label, "Yoğunluk: {0:P0} · Miktar: {1:0.##} doz\nPigment K/Y/M: {2:P0} / {3:P0} / {4:P0}", // MixtureGraphic ile aynı metin, çeviri tablosunda var
+                mixture.Concentration, mixture.Volume, mixture.Ratios.x, mixture.Ratios.y, mixture.Ratios.z);
     }
 
     private static void Stretch(RectTransform rect, float inset)

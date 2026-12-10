@@ -131,6 +131,7 @@ public class ControlsUIManager : MonoBehaviour
             case MachineType.Oscilloscope:
                 DoFManager.Instance.SetFocus(oscilloscopeFocus);
                 currentActivePanel = oscilloscopePanel;
+                FitRetroOscilloscopeRows();
                 break;
             case MachineType.PressureValve:
                 DoFManager.Instance.SetFocus(pressureValveFocus);
@@ -191,6 +192,23 @@ public class ControlsUIManager : MonoBehaviour
         SetControlRow(notebookKey, -480, "Defter");
         SetControlIcon(notebookKey, "Tab", "ToggleNotebook", "<Keyboard>/tab");
         return chalkboardPanel;
+    }
+
+    // Oyun testi 2026-12-10: sahnedeki panel eski osiloskobun A / D / W / S satırlarını gösteriyordu. Retro osiloskop:
+    // A / D raketi çevirir, sol tık (Interact) başlatır ve topu fırlatır.
+    private bool oscilloscopeRowsFitted;
+    private void FitRetroOscilloscopeRows()
+    {
+        if (oscilloscopeRowsFitted || oscilloscopePanel == null) return;
+        var panel = oscilloscopePanel.transform;
+        Transform d = panel.Find("Icon (1)"), w = panel.Find("Icon (2)"), s = panel.Find("Icon (3)");
+        if (d == null || w == null || s == null) return;
+        oscilloscopeRowsFitted = true;
+        RemoveRow(w);
+        GameLocalization.Set(d.GetComponentInChildren<TMP_Text>(true), "Move Paddle");
+        ((RectTransform)s).sizeDelta = new Vector2(((RectTransform)s).sizeDelta.y, ((RectTransform)s).sizeDelta.y);
+        SetControlIcon(s, "MouseLeftButton", "Interact", "<Mouse>/leftButton");
+        GameLocalization.Set(s.GetComponentInChildren<TMP_Text>(true), "Interaction");
     }
 
     private GameObject EnsureDoorLessonPanel()

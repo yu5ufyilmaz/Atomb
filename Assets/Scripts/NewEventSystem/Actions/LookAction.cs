@@ -257,7 +257,10 @@ public class LookAction : ActionBase
         if (interactNow) interaction?.InteractNow();
     }
 
-    private void OnDisable()
+    private void OnDisable() => CancelFocus();
+
+    // Eğitim ölümü geri sarması: süren bakış (ör. Lees'ten başı çeviren 10 sn'lik tutuş) yeni denemenin bakışını ezmesin.
+    public void CancelFocus()
     {
         StopAllCoroutines();
         ReleaseFocus();

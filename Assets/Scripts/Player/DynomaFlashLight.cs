@@ -55,7 +55,12 @@ public class DynomaFlashLight : MonoBehaviour
     [SerializeField]
     private float machineIntensityScale = 0.4f;
 
+    [Tooltip("Açık fenerde sağ tık bu kadar saniye basılı tutulunca fener kapanır")]
+    [SerializeField]
+    private float holdToOffSeconds = 1.6f;
+
     private FlashlightHand hand;
+    private float holdTime = -1f; // < 0: bu basış sayılmıyor (silme tıkı ya da zaten kapattı)
 
     /// <summary>Fener kullanılamaz: oyun başlamadı (giriş sinematiği) ya da ölüm/final sinematiği sürüyor
     /// (GameManager.BeginEnding; eğitim geri sarması CancelDeath ile açar). Işık kapalı, enerji donar, el feneri gizler.</summary>
@@ -96,7 +101,18 @@ public class DynomaFlashLight : MonoBehaviour
         // Sağ tık her yerde feneri kurar (karanlıkta tahta/kitap/makine okunabilsin); imleç altındaki formülü/bağı ya da defter bloğunu silen tık kurmaz.
         if (GameInput.Pressed("ChargeFlashlight") && !PointerDeletes())
         {
+            // Oyun testi 2026-12-10: açık feneri kapatmak için sağ tık basılı tutulur; basış ışığı kurmaya devam eder.
+            holdTime = currentEnergy > 0 ? 0f : -1f;
             ChargeFlashlight();
+        }
+        if (holdTime < 0f) return;
+        if (!GameInput.Held("ChargeFlashlight")) { holdTime = -1f; return; }
+        holdTime += Time.deltaTime;
+        if (holdTime >= holdToOffSeconds)
+        {
+            currentEnergy = 0f;
+            holdTime = -1f;
+            if (audioSource && crankSound) { audioSource.pitch = 0.7f; audioSource.PlayOneShot(crankSound, 0.6f); }
         }
     }
 

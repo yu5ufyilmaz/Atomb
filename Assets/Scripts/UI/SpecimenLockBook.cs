@@ -197,6 +197,8 @@ public static class SpecimenLockBook
             var marker = ready ? s.turnMarker : s.notesMarker;
             if (marker == null) continue;
             world = marker.position; label = ready ? s.puzzle.TurnLabel : s.puzzle.GuideLabel;
+            // Oyun testi 2026-12-10: ipucu sayfasının ortasındaki etiket kuralları örtüyordu; sayfanın üst kenarının üstüne çıkar.
+            if (!ready && marker is RectTransform notes) world = notes.TransformPoint(new Vector3(0, notes.rect.yMax + 40));
             return true;
         }
         return false;

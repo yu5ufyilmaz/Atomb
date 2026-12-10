@@ -81,6 +81,8 @@ public class LeesEnemyAI : MonoBehaviour
     [Header("Jumpscare Ayarları")]
     public float jumpscareDistance = 1.2f;
     public float jumpscareYOffset = -0.5f;
+    [Tooltip("Zemine oturtulunca kökün zeminden yüksekliği (m); ayaklar yere gömülüyorsa artır")]
+    public float groundLift = 0.04f;
 
     // --- YENİ EKLENEN KISIM ---
     public JumpscareProfile leesJumpscareProfile;
@@ -386,7 +388,9 @@ public class LeesEnemyAI : MonoBehaviour
             Vector3 behind = playerTransform.position - resistanceApproachForward * 1.15f; behind.y = resistanceApproachStart.y;
             float progress = resistance.Model.Elapsed / Mathf.Max(.01f, resistance.Model.Settings.approachSeconds);
             stepProgress = progress;
-            transform.position = Vector3.Lerp(resistanceApproachStart, behind, Mathf.SmoothStep(0, 1, progress));
+            // Oyun testi 2026-12-10: odadan oyuncunun arkasına süzülmesi havada uçuyor gibiydi. Yerinde durur, ayak sesleri
+            // yaklaşır; son anda görünmeden arkada belirir.
+            transform.position = progress < .9f ? resistanceApproachStart : Grounded(behind);
             Vector3 facing = playerTransform.position - transform.position; facing.y = 0;
             if (facing.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(facing);
         }
@@ -681,6 +685,9 @@ public class LeesEnemyAI : MonoBehaviour
         if (neckSnap != null) neckSnap.ResetAfterRewind();
         if (timelineJumpscare != null) timelineJumpscare.Stop();
         currentState = LeesState.Hidden;
+        // Oyun testi 2026-12-10: tutorial'ın "Lees'i gör" bakış adımı (Tutorail_SeeingLees_008) başı 10 sn Lees'ten çevrik tutar;
+        // ölümden sonra da sürüp yeni denemenin bakışını eziyordu, Lees görülmüyor, mücadele başlamıyordu. Süren bakışlar bırakılır.
+        foreach (var look in FindObjectsByType<LookAction>(FindObjectsSortMode.None)) look.CancelFocus();
         StartCoroutine(RespawnPracticeRoutine());
     }
 
@@ -820,7 +827,7 @@ public class LeesEnemyAI : MonoBehaviour
         if (resistance != null) resistance.CancelResistance();
         StopEncounterAudio();
         spawnRoom = currentRoom;
-        transform.position = bestPoint.position;
+        transform.position = Grounded(bestPoint.position);
         transform.LookAt(
             new Vector3(
                 playerTransform.position.x,
@@ -852,6 +859,14 @@ public class LeesEnemyAI : MonoBehaviour
         LeesSpawnAnomalies.Play(this);
     }
 
+    // Oyun testi 2026-12-10: spawn noktalarının yüksekliği zeminle aynı değil (havada / ayaklar gömülü); alttaki zemine oturt.
+    private Vector3 Grounded(Vector3 point)
+    {
+        int mask = ~(1 << gameObject.layer | (playerTransform != null ? 1 << playerTransform.gameObject.layer : 0));
+        return Physics.Raycast(point + Vector3.up, Vector3.down, out var floor, 3f, mask, QueryTriggerInteraction.Ignore)
+            ? new Vector3(point.x, floor.point.y + groundLift, point.z) : point;
+    }
+
     private Transform GetSafeSpawnPoint()
     {
         if (currentRoom == null || currentRoom.spawnPoints.Count == 0)
@@ -870,12 +885,26 @@ public class LeesEnemyAI : MonoBehaviour
             shuffleBuffer[randomIndex] = temp;
         }
 
+        // Eğitim (isSafeSpawn): oyuncu başını çevirince onu görebilmeli. Oyun testi 2026-12-10: geri sarmada iki kitaplığın
+        // arkasında doğdu, zorunlu bakış rafa baktı, Lees hiç görülmedi. Görüş hattı açık nokta yoksa eski seçim.
+        Transform fallback = null;
         foreach (Transform point in shuffleBuffer)
         {
-            if (!IsPositionVisibleToPlayer(point.position))
+            if (IsPositionVisibleToPlayer(point.position))
+                continue;
+            if (!isSafeSpawn || InClearSight(point.position))
                 return point;
+            if (fallback == null) fallback = point;
         }
-        return null;
+        return fallback;
+    }
+
+    // Kameradan noktadaki göz hizasına CheckIfVisible'ın ışınını engelleyen bir şey yok.
+    private bool InClearSight(Vector3 point)
+    {
+        Vector3 origin = playerCamera.transform.position, eyes = point + Vector3.up * 1.5f;
+        return !Physics.Raycast(origin, eyes - origin, out var hit, Vector3.Distance(origin, eyes), visionLayerMask, QueryTriggerInteraction.Collide)
+            || hit.transform == transform || hit.transform.IsChildOf(transform);
     }
 
     private bool IsPositionVisibleToPlayer(Vector3 position)
