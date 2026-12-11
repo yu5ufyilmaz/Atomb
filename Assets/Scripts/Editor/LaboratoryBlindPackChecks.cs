@@ -29,10 +29,10 @@ public static class LaboratoryBlindPackChecks
             Require(books.All(b => b.Count > 0 && b.All(p => p.blocks.Count <= 2 || p.blocks.Exists(SpecimenLockBook.IsBlock))), "Empty book or crowded page.");
             var notes = books.SelectMany(b => b).SelectMany(p => p.blocks).ToList();
             Require(notes.Select(n => n.instanceID).Distinct().Count() == notes.Count, "Archive identities collide across puzzles.");
-            foreach (var part in PuzzleParts.ForKind(PuzzleKind.Signal).Where(p => puzzles.Any(q => q.rules.Allows(p.id))))
+            // Faz 5: kaynak ve ölçer tahtanın sabitidir; kartları hiçbir kitapta yok.
+            foreach (var part in PuzzleParts.ForKind(PuzzleKind.Signal).Where(p => !ChalkboardManager.IsSourceOrMeter(p.id) && puzzles.Any(q => q.rules.Allows(p.id))))
                 Require(notes.Any(n => n.blockType == NotebookBlockType.PartClue && n.itemID == part.id), "Missing collectable part.");
-            foreach (string id in PuzzleBookDistribution.DeskParts.Where(id => puzzles.Any(q => q.rules.Allows(id))))
-                Require(books[0].SelectMany(p => p.blocks).Any(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id), "Desk book lacks device card: " + id);
+            Require(!notes.Any(n => n.blockType == NotebookBlockType.PartClue && ChalkboardManager.IsSourceOrMeter(n.itemID)), "A book holds a source or meter card.");
         }
             Debug.Log("LAB BLIND PACK MODEL PASS: distinct target books, bounded pages, unique archive identities, 48 distributions including 47-book library.");
     }
@@ -189,7 +189,6 @@ public static class LaboratoryBlindPackChecks
             Require(goal != null && workspace.TryDropBlock(goal, goalPointer), "Collected target cannot be pinned.");
             notebookWindow.anchoredPosition = original;
             Require(trial.CurrentPuzzle.id == puzzle.id, "Pinning a different target did not select its simulator: pinned=" + board.PinnedQuest?.questID + " active=" + trial.CurrentPuzzle.id + " wanted=" + puzzle.id);
-            board.EnsureDocuments().SetDocumentPanelOpen(false, true);
             var parts = new List<DraggableFormula>();
             for (int i = 0; i < puzzle.solution.parts.Count; i++)
             {

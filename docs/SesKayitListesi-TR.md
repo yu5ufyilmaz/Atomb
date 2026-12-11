@@ -24,7 +24,7 @@ Kaynak: `Content/GameContent.xlsx` (Altyazilar + Diyaloglar), 2026-12-09. Bu dos
 | 1 | `megaphone_intro_0` | intro | adıma girince | [Megafon] Doktor... Uyan! / Uyan, Doktor Senekas. İş başına. |
 | 2 | `megaphone_book_0` | book | adıma girince | [Megafon] Orada boş boş oturacağına önündeki kitabı aç, Doktor. Ne yapacağın içinde yazıyor. |
 | 3 | `megaphone_book_2` | book | 2. hatırlatma | [Megafon] Hâlâ oturuyor musun? Kitap masanda, Doktor. Aç onu! |
-| 4 | `megaphone_collect_1` | collect | 1. hatırlatma | [Megafon] Kitaba boş boş bakıp duracak mısın? Notları defterine al! |
+| 4 | `megaphone_collect_1` | collect | 1. hatırlatma | [Megafon] Kitaba boş boş bakıp duracak mısın? Hedefleri defterine al! |
 | 5 | `megaphone_notebook_look_0` | notebook_look | adıma girince | [Megafon] Not almayı unutma, Doktor. Her şeyi o deftere kaydet. Sıradaki işin de orada yazıyor. |
 | 6 | `megaphone_notebook_look_2` | notebook_look | 2. hatırlatma | [Megafon] Sıradaki yer Hedefler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor. |
 | 7 | `megaphone_leave_book_0` | leave_book | adıma girince | [Megafon] Numune burada yok, Doktor. Kütüphaneye bakalım. |
@@ -34,12 +34,12 @@ Kaynak: `Content/GameContent.xlsx` (Altyazilar + Diyaloglar), 2026-12-09. Bu dos
 | 11 | `megaphone_flashlight_0` | flashlight | adıma girince | [Megafon] Raf dört, Doktor. Numune orada. / Raflar karanlık. Fenerini kur; söndükçe yeniden kur. |
 | 12 | `megaphone_board_0` | board | adıma girince | [Megafon] Kara tahtaya geç. Parçaları orada birleştireceksin. |
 | 13 | `megaphone_board_2` | board | 2. hatırlatma | [Megafon] Tahtaya, Doktor! Zamanımız sınırsız değil. |
-| 14 | `megaphone_pin_0` | pin | adıma girince | [Megafon] Hedefi ve bağlantı notunu panoya as. Gözünün önünde dursun. |
-| 15 | `megaphone_pin_2` | pin | 2. hatırlatma | [Megafon] Notları panoya as dedim, Doktor. Hedefler ve Bilgiler sayfalarında duruyorlar. |
-| 16 | `megaphone_build_0` | build | adıma girince | [Megafon] Hedefin istediği parçaları tahtaya koyun, Doktor. Oklar çıkış, halkalar giriş. |
-| 17 | `megaphone_build_2` | build | 2. hatırlatma | [Megafon] Bağlantı notuna bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın. |
-| 18 | `megaphone_device_families_0` | device_families | adıma girince | [Megafon] Başlatıcı da sonlandırıcı da ikişer tane: biri atım, biri karışım için. / Bu numune atım istiyor. Atım olanları al. |
-| 19 | `megaphone_wrong_family_0` | wrong_family | adıma girince | [Megafon] O aygıt bu hatta uymaz, Doktor. Başlatıcı da sonlandırıcı da atım olacak. Kaldır onu. |
+| 14 | `megaphone_pin_0` | pin | adıma girince | [Megafon] Hedef kartını monitörün yuvasına tak. Ne istendiğini ekranda göreceksin. |
+| 15 | `megaphone_pin_2` | pin | 2. hatırlatma | [Megafon] Hedef kartını monitöre tak dedim, Doktor. Defterinin Hedefler sayfasında duruyor. |
+| 16 | `megaphone_build_0` | build | adıma girince | [Megafon] Kaynaktan monitöre giden hattı kurun, Doktor. Oklar çıkış, halkalar giriş. |
+| 17 | `megaphone_build_2` | build | 2. hatırlatma | [Megafon] Ekrandaki ize bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın. |
+| 18 | `megaphone_device_families_0` | device_families | adıma girince | (Faz 5, 2026-12-11: silindi; kaydedilmeyecek.) |
+| 19 | `megaphone_wrong_family_0` | wrong_family | adıma girince | [Megafon] O parça bu deneyde işe yaramaz, Doktor. Kaldır onu. |
 | 20 | `megaphone_store_0` | store | adıma girince | [Megafon] İşte iz. Ölçüm kağıdını defterine al, burada bırakma. |
 | 21 | `megaphone_store_2` | store | 2. hatırlatma | [Megafon] Ölçüm kağıdı hâlâ tahtada, Doktor! Defterine al onu. |
 | 22 | `megaphone_target2_0` | target2 | adıma girince | [Megafon] İlk iz tamam, Doktor. Sıradaki hedef zaten defterinde; Hedefler sayfasını aç. |
@@ -76,13 +76,13 @@ Kaynak: `Content/GameContent.xlsx` (Altyazilar + Diyaloglar), 2026-12-09. Bu dos
 |---:|---|---|---|---|
 | 1 | `thought_intro_0` | intro | adıma girince | [İç ses] Almanya'dan kaçtım... ailemden, karanlığın kendisinden. / Ama uyku peşimden buraya hiç gelmedi. |
 | 2 | `thought_book_1` | book | 1. hatırlatma | [İç ses] Masadaki el kitabı... Ne yapmam gerektiği orada yazıyor olmalı. |
-| 3 | `thought_collect_0` | collect | adıma girince | [İç ses] İki hedef, bağlantı notu, kaynak ve ölçer... Hepsini defterime almalıyım. |
-| 4 | `thought_collect_2` | collect | 2. hatırlatma | [İç ses] Bir şeyler eksik hâlâ. İki hedef, bağlantı sırası, yan sayfadaki kaynak ve ölçer... Hepsi lazım olacak. |
+| 3 | `thought_collect_0` | collect | adıma girince | [İç ses] İki hedef var. İkisini de defterime almalıyım. |
+| 4 | `thought_collect_2` | collect | 2. hatırlatma | [İç ses] Bir şey eksik hâlâ. İki hedef vardı; ikisi de lazım olacak. |
 | 5 | `thought_notebook_look_1` | notebook_look | 1. hatırlatma | [İç ses] Defterimin Hedefler sayfası... Sıradaki satır kitabı ve rafı gösteriyor olmalı. |
 | 6 | `thought_leave_book_1` | leave_book | 1. hatırlatma | [İç ses] Burada işim bitti gibi. Kütüphaneye geçebilirim. |
 | 7 | `thought_sample_1` | sample | 1. hatırlatma | [İç ses] Yanıp sönen kitap... N-12 orada olmalı. Rafın yeri defterimde yazıyordu. |
 | 8 | `thought_board_1` | board | 1. hatırlatma | [İç ses] Kara tahta... Kitaptan aldıklarımı orada deneyebilirim. |
-| 9 | `thought_pin_1` | pin | 1. hatırlatma | [İç ses] Hedefle bağlantı sırasını yan yana görebilsem, düşünmek kolaylaşır. |
+| 9 | `thought_pin_1` | pin | 1. hatırlatma | [İç ses] Hedefi monitöre takarsam, tutturmam gereken izi ekranda görürüm. |
 | 10 | `thought_build_1` | build | 1. hatırlatma | [İç ses] Oklar çıkış, halkalar giriş... Parçaları sırayla bağlayayım; monitör hedefi tutunca kart basılır. |
 | 11 | `thought_store_1` | store | 1. hatırlatma | [İç ses] Bu kağıdı burada bırakırsam geri dönmem gerekir. Defterimde dursun. |
 | 12 | `thought_target2_1` | target2 | 1. hatırlatma | [İç ses] İlki tamam. İkinci hedef defterimde; Hedefler sayfasına bakayım. |

@@ -172,9 +172,9 @@ Kanal: **M** megafon, **İ** iç ses, **A** anne.
 | 1 Kitabı aç | `megaphone_book_0` | M | Orada boş boş oturacağına önündeki kitabı aç, Doktor. Ne yapacağın içinde yazıyor. |
 | | `thought_book_1` | İ | Masadaki el kitabı... Ne yapmam gerektiği orada yazıyor olmalı. |
 | | `megaphone_book_2` | M | Hâlâ oturuyor musun? Kitap masanda, Doktor. Aç onu! |
-| 1b Notları topla (İ → M → İ) | `thought_collect_0` | İ | Hedef, bağlantı notu, kaynaklar ve ölçerler... Hepsini defterime almalıyım. |
-| | `megaphone_collect_1` | M | Kitaba boş boş bakıp duracak mısın? Notları defterine al! |
-| | `thought_collect_2` | İ | Bir şeyler eksik hâlâ. Hedef, bağlantı sırası, yan sayfadaki kaynaklar ve ölçerler... Hepsi lazım olacak. |
+| 1b Hedefleri topla (İ → M → İ) | `thought_collect_0` | İ | İki hedef var. İkisini de defterime almalıyım. |
+| | `megaphone_collect_1` | M | Kitaba boş boş bakıp duracak mısın? Hedefleri defterine al! |
+| | `thought_collect_2` | İ | Bir şey eksik hâlâ. İki hedef vardı; ikisi de lazım olacak. |
 | 2 Hedeflere bak | `megaphone_notebook_look_0` | M | Not almayı unutma, Doktor. Her şeyi o deftere kaydet. Sıradaki işin de orada yazıyor. |
 | | `thought_notebook_look_1` | İ | Defterimin Hedefler sayfası... Sıradaki satır kitabı ve rafı gösteriyor olmalı. |
 | | `megaphone_notebook_look_2` | M | Sıradaki yer Hedefler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor. |
@@ -188,14 +188,14 @@ Kanal: **M** megafon, **İ** iç ses, **A** anne.
 | 5 Tahtaya git | `megaphone_board_0` | M | Kara tahtaya geç. Parçaları orada birleştireceksin. |
 | | `thought_board_1` | İ | Kara tahta... Kitaptan aldıklarımı orada deneyebilirim. |
 | | `megaphone_board_2` | M | Tahtaya, Doktor! Zamanımız sınırsız değil. |
-| 5a Panoya as | `megaphone_pin_0` | M | Hedefi ve bağlantı notunu panoya as. Gözünün önünde dursun. |
-| | `thought_pin_1` | İ | Hedefle bağlantı sırasını yan yana görebilsem, düşünmek kolaylaşır. |
-| | `megaphone_pin_2` | M | Notları panoya as dedim, Doktor. Hedefler ve Bilgiler sayfalarında duruyorlar. |
-| 5b Devreyi kur | `megaphone_build_0` | M | Önce numune. Hedefler sayfasında, gerekenlerin altında. Tahtaya koy. |
+| 5a Hedefi monitöre tak | `megaphone_pin_0` | M | Hedef kartını monitörün yuvasına tak. Ne istendiğini ekranda göreceksin. |
+| | `thought_pin_1` | İ | Hedefi monitöre takarsam, tutturmam gereken izi ekranda görürüm. |
+| | `megaphone_pin_2` | M | Hedef kartını monitöre tak dedim, Doktor. Defterinin Hedefler sayfasında duruyor. |
+| 5b Devreyi kur | `megaphone_build_0` | M | Kaynaktan monitöre giden hattı kurun, Doktor. Oklar çıkış, halkalar giriş. |
 | | `thought_build_1` | İ | Oklar çıkış, halkalar giriş... Soldan sağa bağlamalıyım. Sonra ölçerim. |
-| | `megaphone_build_2` | M | Bağlantı notunu oku, Doktor! Yanlış bağı sök, baştan kur. |
-| 5b tek seferlik | `megaphone_device_families_0` | M | Başlatıcı da sonlandırıcı da ikişer tane: biri atım, biri karışım için. / Bu numune atım istiyor. Atım olanları al. |
-| 5b her yanlış aygıtta | `megaphone_wrong_family_0` | M | O aygıt bu hatta uymaz, Doktor. Başlatıcı da sonlandırıcı da atım olacak. Kaldır onu. |
+| | `megaphone_build_2` | M | Ekrandaki ize bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın. |
+| 5b tek seferlik | `megaphone_device_families_0` | M | (Faz 5, 2026-12-11: silindi; kodda hiç gösterilmiyordu.) |
+| 5b her yanlış aygıtta | `megaphone_wrong_family_0` | M | O parça bu deneyde işe yaramaz, Doktor. Kaldır onu. |
 | 5c Ölçümü kaydet | `megaphone_store_0` | M | İşte iz. Ölçüm kağıdını defterine al, burada bırakma. |
 | | `thought_store_1` | İ | Bu kağıdı burada bırakırsam geri dönmem gerekir. Defterimde dursun. |
 | | `megaphone_store_2` | M | Ölçüm kağıdı hâlâ tahtada, Doktor! Defterine al onu. |
@@ -266,6 +266,7 @@ Kanal: **M** megafon, **İ** iç ses, **A** anne.
 
 - `thought_clear_board_0/1/2`: hiç çalmıyor.
 - `thought_wait_power_1/2`: elektrik 3 sn içinde kesildiği için duyulmuyor.
+- `megaphone_device_families_0` (Faz 5, 2026-12-11): kodda hiç gösterilmiyor; kod sabiti silindi. Excel satırı `Sesler` sekmesinde de geçtiği için şimdilik duruyor.
 
 ### Açık kararlar
 

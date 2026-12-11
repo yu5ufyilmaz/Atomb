@@ -125,19 +125,20 @@ public static class TutorialPlayChecks
         workspace.ToggleNotebook();
         Require(Field<bool>(workspace, "notebookExpanded"), "Kilitli kitapta defter, kartların tek bırakma alanı kapatılabiliyor.");
         ResearchTrialBookChecks.CheckReadability();
-        // 8 Dec: Kademe 1 — ders sayfası yalnız iki atım aygıtını taşır; karışım aygıtları masa kitabının kendi sayfalarında kalır.
-        foreach (string id in ChalkboardTutorial.LessonDevices)
-            Require(lesson.lessonBook.synthesisPages[1].blocks.Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Ders sayfasında aygıt kartı yok: " + id);
-        Require(!lesson.lessonBook.synthesisPages[1].blocks.Any(n => n.itemID == ColorMixtureLibrary.Source || n.itemID == ColorMixtureLibrary.Meter), "Karışım aygıtları ders sayfasında.");
+        // Faz 5: ders yayılımı yalnız iki hedefi taşır (sağ sayfa boş); masa kitabında aygıt kartı yok, kaynak ve ölçer tahtanın sabiti.
+        Require(lesson.lessonBook.synthesisPages[0].blocks.Count(n => n.blockType == NotebookBlockType.Quest) == 2 && lesson.lessonBook.synthesisPages[1].blocks.Count == 0,
+            "Ders yayılımı iki hedeften başka kart taşıyor.");
+        Require(!lesson.lessonBook.synthesisPages.SelectMany(p => p.blocks).Any(n => n.blockType == NotebookBlockType.PartClue && ChalkboardManager.IsSourceOrMeter(n.itemID)),
+            "Masa kitabında aygıt kartı var.");
         Capture("1-lesson-book-two-devices"); yield return null; yield return null;
         ResearchTrialBookChecks.CollectVisible();
         yield return WaitFor(() => lesson.collectedStep.HasTriggered, "Gerçek kartların toplanması");
-        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "İki hedef, bağlantı ve iki aygıt kartı arşivlenmedi.");
+        Require(ChalkboardTutorial.HasCollectedCards(NotebookUI.Instance), "İki hedef arşivlenmedi.");
         Require(NotebookUI.Instance.EnsureCollectedQuests().Exists(q => q.questID == ChalkboardTutorial.QuestID), "Hedef 2 masa kitabından deftere alınmadı.");
         yield return null;
         Require(!lesson.lessonBook.ExitLocked, "Kartlar toplanınca masa kitabı serbest kalmadı.");
         lesson.lessonBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (both targets, ports and two pulse devices)");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: book collection (both targets only)");
 
         // Kademe 1: tahtada ham iz (Başlatıcı → Bitirici). Tutunca makine Hedef 2'yi basar.
         var subtitles = GlobalSubtitleManager.Instance;
@@ -208,8 +209,7 @@ public static class TutorialPlayChecks
         typeof(NotebookWorkspaceController).GetMethod("ChangeArchivePage", Private).Invoke(workspace, new object[] { rawIndex - Field<int>(workspace, "targetArchivePage") });
         yield return null; Canvas.ForceUpdateCanvases();
         DropAwayFromNotebook(workspace, ArchiveNote(n => n.questID == ChalkboardTutorial.RawQuestID && n.blockType == NotebookBlockType.Quest), handlePoint);
-        workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
-        DropAwayFromNotebook(workspace, ArchiveNote(n => n.itemID == "tutorial/ports"), handlePoint);
+        Require(board.PinnedQuest?.questID == ChalkboardTutorial.RawQuestID, "Hedef 1 monitör yuvasına takılmadı.");
         yield return new WaitForSeconds(.35f);
         // Faz 2: başlatıcı ve sonlandırıcı hedef asılınca tahtanın sabiti olarak gelir; sürüklenmez.
         foreach (string id in ChalkboardTutorial.LessonDevices)
@@ -219,11 +219,7 @@ public static class TutorialPlayChecks
         yield return new WaitForSeconds(.6f);
         Require(!experiment.OutputCard.gameObject.activeSelf || experiment.OutputCard.Data.questID != ChalkboardTutorial.RawQuestID || string.IsNullOrEmpty(experiment.OutputCard.Data.measurementCode),
             "Kart BAS'a basılmadan çıktı.");
-        // Bilgi kaydı panoyu açtı; zincir bitince rehber önce panoyu kapattırır (kendiliğinden kapanmaz), sonra BAS'ı gösterir.
-        yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "PANOYU KAPAT", "Pano kapatma rehberi", 5);
-        Require(docs.IsDocumentPanelOpen, "Pano rehberden önce kapandı.");
-        handle.GetComponent<Button>().onClick.Invoke(); yield return new WaitForSeconds(.35f);
-        Require(!docs.IsDocumentPanelOpen, "Pano kapanmadı.");
+        // Faz 5: pano yok; zincir bitince rehber doğrudan BAS'ı gösterir.
         yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "BAS'A BAS", "BAS rehberi", 5);
         experiment.PressPrint();
         yield return WaitFor(() => experiment.LastReading.MeetsTarget && experiment.OutputCard.gameObject.activeSelf, "Kademe 1 kartının BAS ile basılması", 5);
@@ -325,24 +321,22 @@ public static class TutorialPlayChecks
 
         // 5 Nov: N-12 is in a library book; the board opens only once it is in the notebook.
         Require(!ChalkboardTutorial.HasSampleCard(NotebookUI.Instance) && !lesson.sampleStep.HasTriggered, "Numune masa kitabından toplandı.");
-        foreach (string id in PuzzleBookDistribution.DeskParts)
-            Require(lesson.lessonBook.synthesisPages.SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.PartClue && n.itemID == id) == 1, "Masa kitabında aygıt kartı yok veya iki kez var: " + id);
+        Require(!trial.books.Where(b => b != null).SelectMany(b => b.synthesisPages).Where(p => p?.blocks != null).SelectMany(p => p.blocks)
+            .Any(n => n != null && n.blockType == NotebookBlockType.PartClue && ChalkboardManager.IsSourceOrMeter(n.itemID)), "Bir kitapta aygıt kartı var (Faz 5: tahtanın sabiti).");
         Require(!Field<HashSet<GameObject>>(PlayerInteraction.Instance, "allowedTutorialSet").Contains(chalkboard.gameObject), "Numune alınmadan tahta açılabiliyor.");
         RequireAllowed(sampleBook.gameObject);
         Require(sampleBook.emissionIntensity > 0, "Numune kitabı yanıp sönmüyor (ışık kapalı).");
         yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "megaphone_sample_0", "Kütüphane kitabı altyazısı", 20);
         var partBook = typeof(NotebookWorkspaceController).GetMethod("PartBook", BindingFlags.Static | BindingFlags.NonPublic);
         string sampleWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID });
-        string deviceWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Meter, ChalkboardTutorial.QuestID });
         Require(sampleWhere != null && sampleWhere.StartsWith(ChalkboardTutorial.SampleBookTitle), "Defter numunenin yerini göstermiyor: " + sampleWhere);
-        Require(deviceWhere != null && deviceWhere.StartsWith(lesson.lessonBook.GetComponent<PuzzleBookIdentity>().title), "Defter ölçerin yerini masa kitabı göstermiyor: " + deviceWhere);
         yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Numune kitabından önce kamera");
         sampleBook.Interact();
         yield return WaitFor(() => sampleBook.isOpen && !sampleBook.isAnimating && workspace.IsActive, "Numune kitabı");
         yield return null;
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases(); yield return null;
         ScreenCapture.CaptureScreenshot("Temp/tutorial-sample-book.png"); yield return null; yield return null;
-        Require(workspace.ShowCollectedPart(SignalTrial.Source), "Defter Parçalar sayfasına dönmedi."); Canvas.ForceUpdateCanvases(); yield return null;
+        workspace.GoToPage(0); Canvas.ForceUpdateCanvases(); yield return null; // Parçalar sekmesine döner (Faz 5: aygıt kartı yok, sekme boş olabilir)
         // Numune dolabı: şişeler sol sayfadaki saklama kurallarına göre dizilir, kilit çevrilir. Önce bir yanlış deneme: şişeler rafa döner.
         string lockID = ChalkboardTutorial.SampleLockID;
         Require(SpecimenLockBook.Puzzle(lockID) != null && !ChalkboardTutorial.HasSampleCard(NotebookUI.Instance), "Numune dolabı kurulmadı.");
@@ -377,9 +371,9 @@ public static class TutorialPlayChecks
         Debug.Log("TUTORIAL PLAY STAGE PASS: specimen cabinet lock in the sample book (one wrong try, then the rules)");
         Require(sampleBook.emissionIntensity == 0, "Numune alındıktan sonra kitap ışığı söndürülmedi.");
         sampleBook.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Numune kitabından çıkış");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: library sample book (" + sampleWhere + ", devices: " + deviceWhere + ")");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: library sample book (" + sampleWhere + ")");
 
-        // Kademe 2: Hedef 2 panoya; Kademe 1'in Kaynak → Ölçer bağı silinir, N-12 araya girer.
+        // Kademe 2: Hedef 2 monitör yuvasına; Kademe 1'in Kaynak → Ölçer bağı silinir, N-12 araya girer.
         RequireAllowed(chalkboard.gameObject);
         yield return EnterBoard();
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghost") != null, "Tahtada Hedef 2 rehberi");
@@ -420,23 +414,12 @@ public static class TutorialPlayChecks
         yield return null;
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Ölçüm kartı rehberi");
         SignalTrialPlayChecks.CollectOutput();
-        ScreenCapture.CaptureScreenshot("Temp/tutorial-board-pano.png"); yield return null; yield return null; // defter de açık: üst şeritteki pano görünür
         workspace.ToggleNotebook(); yield return new WaitForSeconds(.35f);
-        // Confirm the visible handle wins the actual UI raycast; closing the pano must not move the built parts.
-        var window = Field<RectTransform>(workspace, "notebookWindow");
-        Vector2 oldWindow = window.anchoredPosition; window.anchoredPosition += Vector2.down * 1000; Canvas.ForceUpdateCanvases();
-        var hits = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = handlePoint }, hits);
-        Require(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(handle), "Pano kapatma kontrolü tıklanamıyor.");
-        var builtAt = parts.Select(p => p.transform.position).ToList();
-        if (!docs.IsDocumentPanelOpen) { docs.SetDocumentPanelOpen(true, true); yield return null; } // Kademe 1'de kapatıldı; kapatma düğmesi yine sınanır
-        handle.GetComponent<Button>().onClick.Invoke(); window.anchoredPosition = oldWindow;
-        yield return new WaitForSeconds(.35f);
-        Require(!docs.IsDocumentPanelOpen && !Field<RectTransform>(docs, "shadeViewport").gameObject.activeInHierarchy, "Pano kapatılınca gövde/girdi kaldı.");
-        Require(parts.Select(p => p.transform.position).SequenceEqual(builtAt), "Panoyu kapatmak parçaları kaydırdı.");
+        // Faz 5: tahtada pano yok; hedef kartı monitör yuvasında kalır.
+        Require(board.PinnedQuest?.questID == ChalkboardTutorial.QuestID && handle.IsChildOf(experiment.Device), "Hedef 2 monitör yuvasında değil.");
         ScreenCapture.CaptureScreenshot("Temp/tutorial-board.png");
         chalkboard.ForceExit(); yield return WaitFor(() => game.activeInteraction == null && lesson.boardStep.HasTriggered, "Tahta dersi çıkışı");
-        Debug.Log("TUTORIAL PLAY STAGE PASS: real board, close button, ports, measurement and archived output");
+        Debug.Log("TUTORIAL PLAY STAGE PASS: real board, monitor slot, measurement and archived output");
 
         // 2026-12-09: tahtadan sonra önce Turing'e kart; okuma 2 dk'lık normal bir okuma gibi akar, okurken kapı kilitlenir.
         var terminal = experiment.terminal;
@@ -740,7 +723,7 @@ public static class TutorialPlayChecks
         Require(endSeen.Count == endLines.Length && endShown >= endLines.Sum(l => l.duration) - 1, $"Eğitim sonu replikleri yarıda kesildi ({endSeen.Count}/{endLines.Length} satır, {endShown:F1} sn).");
         Debug.Log($"TUTORIAL PLAY STAGE PASS: end-of-tutorial megaphone then thought shown to the end ({endShown:F1}s): " + string.Join(" | ", endSeen));
         ReportSpeakers();
-        Debug.Log("TUTORIAL REAL FLOW PASS: book → archive → pinned documents → parts built with the pano open → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
+        Debug.Log("TUTORIAL REAL FLOW PASS: book (two targets) → archive → target in the monitor slot → circuit on the fixed source and meter → physical graph → measured note → lock/hiding/enemies → Turing → valve → single scripted breaker reset → normal play.");
     }
 
     private static IEnumerator LeesDeathRetry(LeesEnemyAI enemy)

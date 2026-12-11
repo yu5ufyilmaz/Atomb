@@ -118,7 +118,7 @@ public partial class NotebookWorkspaceController
         Vector3 point = page.parent.Find(tab).position;
         // Açık bölümde "bu bölümü aç" kafa karıştırır; sekmenin adı yazılır.
         GuideMark(point, point, tab == "Hedefler" ? "HEDEFLER SEKMESİNİ AÇ" : tab == "Parçalar" ? "PARÇALAR SEKMESİNİ AÇ"
-            : tab == "Bilgiler" ? "BİLGİLER SEKMESİNİ AÇ" : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ");
+            : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ");
     }
 
     // Açık sekmede aranan kartın sayfası ile görünen sayfa arasındaki fark; sekme kapalıysa veya kart yoksa 0.
@@ -128,8 +128,7 @@ public partial class NotebookWorkspaceController
             return PartsPages().FindIndex(p => p.slots.Exists(n => n != null && match(n))) is int part && part >= 0 ? part - partsArchivePage : 0;
         if (tab == "Hedefler" && currentNotebookView == NotebookView.Targets)
             return notebook.EnsureCollectedQuests().FindIndex(n => match(n)) is int target && target >= 0 ? target - targetArchivePage : 0;
-        if (tab == "Bilgiler" && currentNotebookView == NotebookView.Information)
-            return InformationNotes().FindIndex(n => match(n)) is int info && info >= 0 ? info / 2 - informationArchivePage : 0;
+
         if (tab == "Ölçümler" && currentNotebookView == NotebookView.Solutions)
             return InformationNotes(true).FindIndex(n => match(n)) is int reading && reading >= 0 ? reading / 2 - solutionsArchivePage : 0;
         return 0;

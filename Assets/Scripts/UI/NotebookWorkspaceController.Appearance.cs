@@ -66,7 +66,7 @@ public partial class NotebookWorkspaceController
             line.name = "Defter Cetveli"; line.rectTransform.anchorMin = line.rectTransform.anchorMax = line.rectTransform.pivot = new Vector2(.5f, .5f);
             line.rectTransform.anchoredPosition = rule;
         }
-        foreach (string name in new[] { "Hedefler", "Parçalar", "Bilgiler", "Ölçümler" }) StyleNotebookTab(window.Find(name), name == "Hedefler");
+        foreach (string name in new[] { "Hedefler", "Parçalar", "Ölçümler" }) StyleNotebookTab(window.Find(name), name == "Hedefler");
     }
 
     private void LayoutNotebookSkin()
@@ -79,7 +79,9 @@ public partial class NotebookWorkspaceController
         partsPager.GetComponent<RectTransform>().sizeDelta = new Vector2(460, 36);
         partsPager.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(-211, 0);
         partsPager.transform.GetChild(1).GetComponent<RectTransform>().anchoredPosition = new Vector2(211, 0);
-        string[] names = { "Hedefler", "Parçalar", "Bilgiler", "Ölçümler" }; // En üstte Hedefler: oyuncunun ilk bakacağı sayfa.
+        // En üstte Hedefler: oyuncunun ilk bakacağı sayfa. Faz 5: Bilgiler kalktı, üç sekme aynı aralıkla üstten dizilir.
+        string[] names = { "Hedefler", "Parçalar", "Ölçümler" };
+
         for (int i = 0; i < names.Length; i++)
         {
             var tab = (RectTransform)window.Find(names[i]);

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Araştırma tahtasında parçalar boş tahtanın her yerine konur; yalnız o an görünen şeyler (hedef kartı, açık pano,
+// Araştırma tahtasında parçalar boş tahtanın her yerine konur; yalnız o an görünen şeyler (hedef kartı,
 // ölçüm cihazı, TAHTAYI TEMİZLE, açık defter) dolu sayılır. Biri açılınca altında kalan parçalar kenarına kayar,
 // parça sürüklenirken dolu alanlar tebeşir çerçevesiyle belirir.
 public sealed partial class ChalkboardDocuments
@@ -10,7 +10,7 @@ public sealed partial class ChalkboardDocuments
     private RectTransform boardClearButton;
     private readonly List<Rect> blocked = new List<Rect>();
     private readonly List<RectTransform> blockedGuides = new List<RectTransform>();
-    private (bool shade, bool notebook, Vector2 target) blockedState;
+    private (bool notebook, Vector2 target) blockedState;
     private static readonly Vector3[] Corners = new Vector3[4];
     private const float GuideOutset = 6;
 
@@ -21,7 +21,6 @@ public sealed partial class ChalkboardDocuments
         if (!freeLayout) return blocked;
         AddWorld(targetArea);
         AddWorld(boardClearButton);
-        if (shadeExpanded) AddWorld(documentBoard);
         var meter = SignalExperiment.Active;
         if (meter != null && meter.Device != null && meter.Device.IsChildOf(board.boardTransform)) AddWorld(meter.Device);
         var notebook = NotebookWorkspaceController.Instance != null ? NotebookWorkspaceController.Instance.OpenWindow : null;
@@ -99,7 +98,7 @@ public sealed partial class ChalkboardDocuments
     private void UpdateBlockedAreas(bool active)
     {
         var notebook = NotebookWorkspaceController.Instance;
-        var state = (shadeExpanded, notebook != null && notebook.OpenWindow != null, targetArea.sizeDelta);
+        var state = (notebook != null && notebook.OpenWindow != null, targetArea.sizeDelta);
         if (active && !state.Equals(blockedState)) board.KeepFormulasInWorkingArea(true);
         blockedState = state;
         int count = active && DraggableFormula.Dragged != null ? BlockedAreas().Count : 0;
@@ -109,7 +108,8 @@ public sealed partial class ChalkboardDocuments
             Vector2 a = surface.InverseTransformPoint(board.boardTransform.TransformPoint(blocked[i].min)),
                 b = surface.InverseTransformPoint(board.boardTransform.TransformPoint(blocked[i].max));
             var guide = blockedGuides[i]; guide.gameObject.SetActive(true); guide.SetAsLastSibling();
-            guide.anchoredPosition3D = new Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, -9); // büyütülen kaydın (-8) da önünde
+            guide.anchoredPosition3D = new Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, -9); // tuvaldeki her şeyin önünde
+
             guide.sizeDelta = new Vector2(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y)) + Vector2.one * GuideOutset * 2;
         }
         for (int i = count; i < blockedGuides.Count; i++) blockedGuides[i].gameObject.SetActive(false);

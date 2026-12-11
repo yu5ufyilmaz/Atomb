@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public partial class NotebookWorkspaceController
 {
     private RectTransform informationPanel, informationContent;
-    private int informationArchivePage, solutionsArchivePage;
+    private int solutionsArchivePage;
     private bool showingSolutions;
     private readonly Dictionary<string, float> informationGroupPositions = new Dictionary<string, float>();
 
@@ -77,18 +77,15 @@ public partial class NotebookWorkspaceController
         var board = ChalkboardManager.Instance;
         if (ResearchPuzzleTrial.IsResearch(board))
         {
+            // Faz 5: araştırma defterinde bu panel yalnız Ölçümler sekmesidir (Bilgiler kalktı).
             informationGroupPositions.Clear();
             int pages = Mathf.Max(1, (notes.Count + 1) / 2);
-            int index = Mathf.Clamp(showingSolutions ? solutionsArchivePage : informationArchivePage, 0, pages - 1);
-            if (showingSolutions) solutionsArchivePage = index; else informationArchivePage = index;
-            GameLocalization.SetFormat(pageLabel, UsesNotebookSkin ? "{0} / {1}"
-                : showingSolutions ? "ÖLÇÜMLER  {0} / {1}" : "KAYITLAR  {0} / {1}", index + 1, pages);
+            int index = solutionsArchivePage = Mathf.Clamp(solutionsArchivePage, 0, pages - 1);
+            GameLocalization.SetFormat(pageLabel, UsesNotebookSkin ? "{0} / {1}" : "ÖLÇÜMLER  {0} / {1}", index + 1, pages);
             UpdateArchivePager(index, pages);
             if (notes.Count == 0)
             {
-                var empty = Label(informationContent, showingSolutions
-                    ? "Hedef tutunca tahtadaki monitör ölçüm kartı basar.\nKartı deftere al; Turing'deki yuvaya tak."
-                    : "Kitaplardan aldığın bilgiler burada birikir.\nHedef bulmadan da not toplayabilirsin.\nAynı kayıt farklı sorularda işe yarayabilir.", Vector2.zero, new Vector2(450, 140), 17);
+                var empty = Label(informationContent, "Hedef tutunca tahtadaki monitör ölçüm kartı basar.\nKartı deftere al; Turing'deki yuvaya tak.", Vector2.zero, new Vector2(450, 140), 17);
                 Top(empty.rectTransform, new Vector2(0, -y)); y += 150;
             }
             for (int slot = 0; slot < 2; slot++)

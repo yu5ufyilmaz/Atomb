@@ -252,7 +252,6 @@ public sealed class TargetPreviewWindow : EditorWindow
         }
         var quest = trial.Content.Quests.Find(q => q.questID == trial.CurrentPuzzle.id);
         Require(board.TryPinQuest(quest.CreateQuest()), "Hedef tahtaya asılamadı.");
-        board.EnsureDocuments().SetDocumentPanelOpen(false, true);
         var workspace = NotebookWorkspaceController.Instance;
         if (!(bool)typeof(NotebookWorkspaceController).GetField("notebookExpanded", Private).GetValue(workspace)) workspace.ToggleNotebook();
         yield return new WaitForSecondsRealtime(.9f);

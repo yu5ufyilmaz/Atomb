@@ -337,7 +337,8 @@ public static class LocalizationPresentationChecks
         var puzzle = ChalkboardTutorial.CreatePuzzle();
         foreach (var page in ChalkboardTutorial.CreatePages(ChalkboardTutorial.CreateRawPuzzle(), puzzle))
         {
-            Require(GameLocalization.Translate(page.title) != page.title && GameLocalization.Translate(page.explanation) != page.explanation,
+            // Faz 5: ders yayılımının sağ sayfası boş (açıklama yok).
+            Require(GameLocalization.Translate(page.title) != page.title && (string.IsNullOrEmpty(page.explanation) || GameLocalization.Translate(page.explanation) != page.explanation),
                 "Generated tutorial page remains Turkish: " + page.title);
             foreach (var note in page.blocks)
                 Require(GameLocalization.Translate(note.title) != note.title && GameLocalization.Translate(note.description) != note.description,

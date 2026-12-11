@@ -112,7 +112,7 @@ public static class UISoundPlayChecks
         yield return new WaitForSecondsRealtime(.5f);
         var workspace = NotebookWorkspaceController.Instance; Require(workspace != null && workspace.IsActive, "Notebook workspace not open at the chalkboard.");
         // The workspace builds its own "Senzora Workspace" canvas at the scene root, not under the controller; section tabs are named by their label.
-        var tabViews = new Dictionary<string, string> { ["Notlar"] = "Notes", ["Parçalar"] = "Notes", ["Hedefler"] = "Targets", ["Bilgiler"] = "Information" };
+        var tabViews = new Dictionary<string, string> { ["Notlar"] = "Notes", ["Parçalar"] = "Notes", ["Hedefler"] = "Targets", ["Bilgiler"] = "Information", ["Ölçümler"] = "Solutions" }; // Faz 5: araştırma defterinde Bilgiler yok
         var tabs = UnityEngine.Object.FindObjectsByType<UISoundOnPointer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(h => tabViews.ContainsKey(h.name) && h.GetComponent<Button>() != null && h.transform.root.name == "Senzora Workspace").ToArray();
         Require(tabs.Length >= 3 && tabs.All(h => h.click == UISoundKind.PaperTap), "Notebook section tabs lack the PaperTap hook: " + string.Join(" | ", tabs.Select(State)));
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;

@@ -161,3 +161,35 @@ Her faz sonunda `Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)` koşar.
 - `LabSequence` dağılımı: SeriIkiNumune dolabı N-08, N-12, N-21, N-34; AyirBirlestir dolapsız; SeriIkiBitirici dolabı N-46; Archive01 dolabı kırmızı, yeşil, mavi. Dört dalga numunesi tek dolapta toplanıyor; dengeli dağıtım kuralı yazılmadı.
 - Yapılmadı: monitörde gereken numune siluetleri (defterin Hedefler sayfası gösteriyor); "her hedef en az bir yeni numune" kuralı (hedefler serbest sırada, bulmacalar sabit).
 - Kontrol: `Tümü (Edit Mode)` temiz; iki yeni koşul (numune tek dolapta, yalnız tek Dağıtıcı/Birleştirici kartı). Önizleme tek bulmacalı oturumdur, paylaşımı göstermez. Play'de bakılmadı: karışım tahtasına Dağıtıcı bırakma, deftere geri alma, eski kayıt, dört bulmacalı gerçek oturum.
+
+### Faz 5 kararları (2026-12-11, kullanıcı onayı)
+
+Tutorial adımları: "topla" adımında masa kitabından yalnız iki hedef kartı alınır (AYGITLARI TOPLA sayfası, dört aygıt kartı, BAĞLANTI SIRASI notu silinir); "as" adımı "hedef kartını monitöre tak" olur; "PANOYU KAPAT" rehber adımı kalkar; ardından pano ve Bilgiler sekmesi tamamen silinir. Sahnedeki olay düğümleri, sıraları ve koşul enum değerleri değişmez. Hiçbir repliğin ses kaydı yok; değişiklik yalnız altyazı.
+
+| Kod | Yeni Türkçe metin |
+|---|---|
+| `thought_collect_0` | İki hedef var. İkisini de defterime almalıyım. |
+| `megaphone_collect_1` | Kitaba boş boş bakıp duracak mısın? Hedefleri defterine al! |
+| `thought_collect_2` | Bir şey eksik hâlâ. İki hedef vardı; ikisi de lazım olacak. |
+| `megaphone_pin_0` | Hedef kartını monitörün yuvasına tak. Ne istendiğini ekranda göreceksin. |
+| `thought_pin_1` | Hedefi monitöre takarsam, tutturmam gereken izi ekranda görürüm. |
+| `megaphone_pin_2` | Hedef kartını monitöre tak dedim, Doktor. Defterinin Hedefler sayfasında duruyor. |
+| `megaphone_build_0` | Kaynaktan monitöre giden hattı kurun, Doktor. Oklar çıkış, halkalar giriş. |
+| `megaphone_build_2` | Ekrandaki ize bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın. |
+| `megaphone_wrong_family_0` | O parça bu deneyde işe yaramaz, Doktor. Kaldır onu. |
+
+Silinecek: `megaphone_device_families_0` (kodda hiç gösterilmiyor).
+
+### Faz 5 notları (2026-12-11)
+
+- Masa kitabı: ders yayılımının sol sayfasında yalnız iki hedef; sağ sayfa boş (`InsertPages` çift sayfa ister). AYGITLARI TOPLA sayfası, BAĞLANTI SIRASI notu (`tutorial/ports`) ve dersin aygıt kartları silindi. N-12'nin `TakeCard` yolu aynı.
+- `PuzzleBookDistribution.DeskParts` ve masa kitabı yerleşimi, `ChalkboardTutorial.GrantDeskCards` silindi. `Notes` kaynak/ölçer kartı üretmez (`ChalkboardManager.IsSourceOrMeter`); hiçbir kitapta aygıt kartı yok.
+- Defter: Hedef sayfasında aygıt satırı/kutusu yok; Parçalar'da BAŞLATICI ve SONLANDIRICI grubu yok. Eski kayıttaki aygıt kartları defterde durur, hiçbir sayfada gösterilmez.
+- Tutorial: topla = iki hedef defterde; as = etkin hedef monitör yuvasında. Rehber: hedef yuvaya → devre → BAS → kart deftere. Bağlantı notu ve PANOYU KAPAT adımı yok. Sahne düğümleri, LineID sırası ve `Context` değerleri değişmedi.
+- Pano silindi (`ChalkboardDocuments.Research.cs`): şerit, kayıt kartları, ipler, büyütme, PANOYU AÇ/KAPAT/TEMİZLE. Yuvadaki kart yalnız başlık, tıklanmaz. `SaveLayout`/`LoadLayout` boş; kayıt biçimi aynı, `documentShadeOpen` ve `documents` artık yazılmaz/okunmaz. `ChalkboardTutorial.LessonRunning` silindi.
+- `ChalkboardManager.TryPinInformation` araştırma tahtasında hep false; eski alıştırma tahtası (scn_SynthesisBlockout) aynen çalışır. Eski kayıttaki `pinnedInformation` yüklenir, görünmez.
+- Defter: araştırma defterinde Bilgiler sekmesi yok; Hedefler, Parçalar, Ölçümler üstten aynı aralıkla (deri kapakta 114, düz görünümde -128/0/128). Q/E ve sayfa çevirme yönü bu sırayı izler (`ArchiveTabOrder`). Eski alıştırma defteri dört sekmeyi korur.
+- Altyazı: dokuz replik Excel'de değişti (TR birebir, EN/DE yazıldı). `megaphone_device_families_0` kod sabiti silindi; Excel satırları `Sesler` sekmesinde de geçtiği için kaldı.
+- Kontroller: `Tutorial Gerçek Oyun Akışı` yeni sıraya göre düzenlendi. `ClosedPanelReleasesBoard`, "Kart Panosunu Doğrula", "Stor Panosunu Doğrula" ve "Belge Panosunu Aç Kapat" silindi. Hiçbiri koşulmadı.
+- Açık: Unity'de `Doğrula ve Aktar` ve Play kontrolleri; masa kitabının boş sağ sayfasına bakılmadı; kayıttan dönüş (eski kayıtta açık pano, aygıt kartı) bakılmadı; `docs/NotebookVisualLanguage.md` silinen "Kart Panosunu Doğrula" menüsünü anıyor.
+- Doğrulama (2026-12-11 akşam): `Tümü (Edit Mode)` temiz; `Doğrula ve Aktar` CONTENT IMPORT PASS, `Aktarım Durumunu Doğrula` CONTENT SYNC PASS; `Tutorial Gerçek Oyun Akışı` Play'de baştan sona geçti (TUTORIAL REAL FLOW PASS, yaklaşık 3,5 dk). Karelere bakıldı: masa kitabında iki hedef + boş sağ sayfa, defterde üç sekme, tahtada sabit kaynak → N-12 → sabit ölçer ve monitörde iz. Koşulmadı: `Tam Oyun Koşusu (Play)`, tutorial'ın öbür varyantları, eski kayıtla açılış.

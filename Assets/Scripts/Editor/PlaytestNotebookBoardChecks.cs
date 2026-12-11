@@ -27,17 +27,12 @@ public static class PlaytestNotebookBoardChecks
 
     static void CheckHeader(ChalkboardDocuments documents, QuestDiagramGraphic diagram, PuzzleKind kind, string code, bool oneLine = true)
     {
-        var title = Field<TextMeshProUGUI>(documents, "title"); var toggle = Field<TextMeshProUGUI>(documents, "shadeToggleLabel");
-        title.ForceMeshUpdate(); toggle.ForceMeshUpdate();
-        // Kısa başlık tek satır; uzun başlık (eğitim: "İlk İz / Tahta Alıştırması") en çok iki satır, kesilmeden ve düğmeye taşmadan.
+        var title = Field<TextMeshProUGUI>(documents, "title");
+        title.ForceMeshUpdate();
+        // Kısa başlık tek satır; uzun başlık (eğitim: "İlk İz / Tahta Alıştırması") en çok iki satır, kesilmeden ve karttan taşmadan.
         Require(title.textInfo.lineCount <= (oneLine ? 1 : 2) && (oneLine || title.fontSize >= 10) && !Enumerable.Range(0, title.textInfo.characterCount).Any(i => title.textInfo.characterInfo[i].character == '…') && title.textBounds.size.x <= title.rectTransform.rect.width + 1,
             code + " title '" + title.text + "' wraps, truncates or overflows (" + title.textInfo.lineCount + " lines, " + title.textBounds.size.x + " > " + title.rectTransform.rect.width + ")");
-        // Faz 3: pano düğmesi yalnız tutorial dersi sürerken var.
-        bool panel = ChalkboardTutorial.LessonRunning;
-        Require(panel == toggle.gameObject.activeSelf, code + " pano toggle shown outside the lesson (or hidden in it).");
-        Require(!panel || title.rectTransform.anchoredPosition.x + title.textBounds.max.x < toggle.rectTransform.anchoredPosition.x + toggle.textBounds.min.x,
-            code + " title runs under the toggle label.");
-        Require(!panel || toggle.textInfo.lineCount <= 2 && WholeWords(toggle), code + " toggle '" + toggle.text + "' breaks mid-word.");
+        // Faz 5: pano düğmesi yok; kart yalnız başlık.
         // Gereklilikler satırlarındaki her yazı kendi alanına sığar (iki dilde); en küçük punto raporlanır.
         float smallest = float.MaxValue;
         // Monitör yuvasındaki kapalı kartta Gereklilikler yoktur (ölçüleri monitör gösterir).
@@ -49,19 +44,7 @@ public static class PlaytestNotebookBoardChecks
             smallest = Mathf.Min(smallest, label.fontSize * label.rectTransform.lossyScale.x / Field<RectTransform>(documents, "targetArea").lossyScale.x);
         }
         string values = ", requirements min " + smallest.ToString("0.#") + "px";
-        Log("header " + kind + " " + code + " PASS: title " + title.textInfo.lineCount + " lines " + title.fontSize.ToString("0.#") + "pt, toggle " + toggle.textInfo.lineCount + " lines " + toggle.fontSize.ToString("0.#") + "pt" + values);
-    }
-
-    static bool WholeWords(TMP_Text text)
-    {
-        var info = text.textInfo;
-        for (int i = 0; i < info.lineCount - 1; i++)
-        {
-            int last = info.lineInfo[i].lastCharacterIndex;
-            char next = last + 1 < info.characterCount ? info.characterInfo[last + 1].character : ' ';
-            if (!char.IsWhiteSpace(info.characterInfo[last].character) && !char.IsWhiteSpace(next)) return false;
-        }
-        return true;
+        Log("header " + kind + " " + code + " PASS: title " + title.textInfo.lineCount + " lines " + title.fontSize.ToString("0.#") + "pt" + values);
     }
 
     // Fener: bir şarj (15) ≈4.3 sn tam parlak, son %2'de (~0.67 sn) söner.
@@ -152,7 +135,6 @@ public static class PlaytestNotebookBoardChecks
             var puzzle = trial.Puzzles.FirstOrDefault(p => p.kind == kind);
             if (puzzle == null) { Log("no " + kind + " puzzle in this session; skipped"); continue; }
             Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Could not pin " + puzzle.title);
-            documents.SetDocumentPanelOpen(false, true);
             var layout = new SynthesisBoardSaveData(); documents.SaveLayout(layout); documents.LoadLayout(layout); documents.Refresh();
             yield return null; Canvas.ForceUpdateCanvases();
             // Pano kapalıyken başlığın altında Gereklilikler: karışımda iki ölçü satırı, sinyalde yalnız izin şekli (tepe kartları açık formda); şema ve ipucu metni gizli.
@@ -198,13 +180,11 @@ public static class PlaytestNotebookBoardChecks
                 Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Could not re-pin " + puzzle.title);
             }
             GameLocalization.SetLanguage(language); yield return null;
-            // Faz 3: büyük form kalktı; laboratuvarda pano da açılmaz.
-            documents.SetDocumentPanelOpen(true, true); yield return null;
-            Require(documents.IsDocumentPanelOpen == ChalkboardTutorial.LessonRunning && card.Find("Tahtadaki Hedef Formu") == null, kind + " card opened a big form or a lab pano.");
-            documents.SetDocumentPanelOpen(false, true);
+            // Faz 3/5: büyük form ve pano kalktı.
+            Require(card.Find("Tahtadaki Hedef Formu") == null, kind + " card opened a big form.");
         }
 
-        // Not 6: Hedef sayfasındaki toplanmış numune çipi Parçalar sayfasına, bilgi satırı Bilgiler sayfasına götürür.
+        // Not 6: Hedef sayfasındaki toplanmış numune çipi Parçalar sayfasına götürür (Faz 5: Bilgiler sekmesi yok).
         var workspace = NotebookWorkspaceController.Instance;
         var store = typeof(NotebookWorkspaceController).GetMethod("StoreArchiveNote", Private);
         var target = trial.Puzzles.First();
@@ -233,19 +213,6 @@ public static class PlaytestNotebookBoardChecks
         Log("chip click PASS: " + itemID + " on parts page " + Field<int>(workspace, "partsArchivePage"));
         yield return new WaitForSecondsRealtime(.6f);
         yield return Shot("chip-to-part");
-
-        workspace.ShowCollectedTargets(); yield return null;
-        var row = targetContent.GetComponentsInChildren<NotebookDraggableBlock>().FirstOrDefault(b => b.onClick != null && b.Data.blockType == NotebookBlockType.RuleClue);
-        if (row == null) Log("no collected info row on the target page; info click not checked");
-        else
-        {
-            ExecuteEvents.Execute(row.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
-            yield return null;
-            Require(Field<object>(workspace, "currentNotebookView").ToString() == "Information", "Info row click did not open the information page.");
-            Log("info row click PASS: " + row.Data.title + " on information page " + Field<int>(workspace, "informationArchivePage"));
-            yield return new WaitForSecondsRealtime(.6f);
-            yield return Shot("row-to-information");
-        }
 
         // Not 8: Parçalar grup başlığı o grubun ilk sayfasına götürür.
         workspace.GoToPage(0); yield return null;

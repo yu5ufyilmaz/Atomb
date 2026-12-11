@@ -214,7 +214,6 @@ public static class FullRunPlayChecks
         window.anchoredPosition = new Vector2(goalPointer.x < Screen.width * .5f ? -half : -parent.rect.width + half, original.y); Canvas.ForceUpdateCanvases();
         Require(goal != null && workspace.TryDropBlock(goal, goalPointer), "Hedef panoya asılamadı: " + puzzle.title);
         window.anchoredPosition = original;
-        board.EnsureDocuments().SetDocumentPanelOpen(false, true);
         var parts = new List<DraggableFormula>();
         for (int i = 0; i < puzzle.solution.parts.Count; i++)
         {

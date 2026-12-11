@@ -479,7 +479,6 @@ public static class PuzzleWorkshopChecks
         Check(target != null, "Actual book target was not archived.");
         var area = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(board.EnsureDocuments());
         Check(workspace.TryDropBlock(target, Camera.main.WorldToScreenPoint(area.position)), "Target cannot be pinned.");
-        board.EnsureDocuments().SetDocumentPanelOpen(false, true);
         var parts = new List<DraggableFormula>();
         var graph = trial.CurrentPuzzle.solution;
         var page = (RectTransform)typeof(NotebookWorkspaceController).GetField("page", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(workspace);
@@ -488,6 +487,9 @@ public static class PuzzleWorkshopChecks
         for (int i = 0; i < graph.parts.Count; i++)
         {
             string id = graph.parts[i].itemID;
+            // Faz 2/5: başlatıcı/bitirici tahtanın sabitidir, kartı yok; sıradaki boş sabit kullanılır.
+            if (ChalkboardManager.IsSourceOrMeter(id))
+            { parts.Add(board.boardTransform.GetComponentsInChildren<DraggableFormula>().First(p => p.IsFixture && p.formulaData.itemID == id && !parts.Contains(p))); continue; }
             Check(workspace.ShowCollectedPart(id), "Part missing from collected archive: " + id); Canvas.ForceUpdateCanvases();
             var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
                 .FirstOrDefault(b => !b.IsSource && b.isActiveAndEnabled && b.Data.itemID == id);

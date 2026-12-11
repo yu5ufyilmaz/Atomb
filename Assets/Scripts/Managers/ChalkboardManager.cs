@@ -38,10 +38,10 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
 
     public bool TryPinInformation(NotebookBlockData note)
     {
-        if (!isMachineActive || note == null || note.blockType != NotebookBlockType.RuleClue) return false;
-        bool research = ResearchPuzzleTrial.IsResearch(this);
-        bool linked = !research && PuzzleInformation.TryResolve(note, this);
-        if (!research && PinnedQuest != null && (!linked || note.questID != PinnedQuest.questID))
+        // Faz 5 (2026-12-11): araştırma tahtasında pano yok, bilgi asılmaz; bu yol yalnız eski alıştırma tahtası için.
+        if (!isMachineActive || note == null || note.blockType != NotebookBlockType.RuleClue || ResearchPuzzleTrial.IsResearch(this)) return false;
+        bool linked = PuzzleInformation.TryResolve(note, this);
+        if (PinnedQuest != null && (!linked || note.questID != PinnedQuest.questID))
         {
             Report(linked ? "Bu bilgi " + PuzzleInformation.Title(note.questID, this) + " hedefine ait. Önce o hedefi seç."
                 : "Bu bilginin hangi hedefe ait olduğu henüz belirlenemedi.", false);
@@ -52,7 +52,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
             : n.questID == note.questID && n.title == note.title && n.description == note.description))
             { pinnedInformation.Add(note.Clone()); UISoundPlayer.Play(UISoundKind.Pin); }
         EnsureDocuments()?.Refresh();
-        Report(research ? "Araştırma kaydı panoya takıldı. İlgili olup olmadığını sen değerlendir." : "Bilgi doğru hedefe bağlandı.", true);
+        Report("Bilgi doğru hedefe bağlandı.", true);
         return true;
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class ChalkboardTutorial
 {
     private const string ToBoard = "TAHTAYA SÜRÜKLE";
-    public const string FamiliesSubtitleID = "megaphone_device_families_0", WrongFamilySubtitleID = "megaphone_wrong_family_0";
+    public const string WrongFamilySubtitleID = "megaphone_wrong_family_0";
     private float nextGuidePoll;
     private DraggableFormula warnedPart;
 
@@ -36,19 +36,18 @@ public sealed partial class ChalkboardTutorial
         var board = research.Board;
         var documents = board.EnsureDocuments();
         string quest = ActiveQuestID;
-        if (board.PinnedQuest?.questID != quest)
+        // Sıra (Faz 5): hedef kartı monitör yuvasına → devre → BAS → kart deftere.
+        if (!HasPinnedCards)
             workspace.GuideNote(n => n.blockType == NotebookBlockType.Quest && n.questID == quest, "Hedefler",
                 NotebookWorkspaceController.ScreenPoint(documents.TargetSlot), ToBoard);
-        else if (!HasPinnedCards)
-            workspace.GuideNote(n => n.itemID == "tutorial/ports", "Bilgiler", BoardPoint(.5f, .6f), ToBoard);
         else if (!HasCorrectReading)
             GuideCircuit(workspace);
         else if (!HasStoredReading) workspace.GuideCardToNotebook(experiment.OutputCard);
         else workspace.ClearGuide();
     }
 
-    // Önce numune Hedefler sayfasından iner (bulmacanın istediği numune orada yazar), sonra atım başlatıcısı ve sonlandırıcısı
-    // Parçalar'dan; zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
+    // Önce numune Hedefler sayfasından iner (bulmacanın istediği numune orada yazar; başlatıcı ve sonlandırıcı tahtanın sabiti);
+    // zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
     private void GuideCircuit(NotebookWorkspaceController workspace)
     {
         string[] chain = StageTwo ? new[] { SignalTrial.Source, SignalTrial.Narrow, SignalTrial.Meter } : LessonDevices;
@@ -97,10 +96,8 @@ public sealed partial class ChalkboardTutorial
                 NotebookWorkspaceController.ScreenPoint(input.transform.position), "ÇIKIŞI GİRİŞE BAĞLA", true);
             return;
         }
-        // Zincir tamam: önce açık kalan pano kapatılır (oyuncu kendi kapatır), sonra kart BAS ile basılır.
-        var documents = research.Board.EnsureDocuments();
-        if (documents.IsDocumentPanelOpen) Mark(workspace, documents.PanelButton, "PANOYU KAPAT");
-        else Mark(workspace, experiment.PrintKey.position, "BAS'A BAS");
+        // Zincir tamam: kart BAS ile basılır.
+        Mark(workspace, experiment.PrintKey.position, "BAS'A BAS");
     }
 
     private void GuideTerminal(NotebookWorkspaceController workspace)

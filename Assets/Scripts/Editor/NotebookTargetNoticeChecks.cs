@@ -98,7 +98,7 @@ public static class NotebookTargetNoticeChecks
         else Require(page == firstIndex, "Page did not turn to the first target: " + page);
         Log("target turn PASS: page " + secondIndex + " -> " + page);
         Require(Dot(window.Find("Parçalar")), "Parts tab has no notice dot.");
-        Require(!Dot(window.Find("Hedefler")) && !Dot(window.Find("Bilgiler")), "Dot on a tab with nothing new.");
+        Require(!Dot(window.Find("Hedefler")) && !Dot(window.Find("Ölçümler")), "Dot on a tab with nothing new.");
         Log("tab dot PASS");
         yield return Shot("2-first-target-with-parts-dot");
 

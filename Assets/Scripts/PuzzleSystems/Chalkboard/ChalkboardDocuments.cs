@@ -16,7 +16,7 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
 
     private void OnEnable() { GameLocalization.LanguageChanged += Refresh; }
     private void OnDisable() { GameLocalization.LanguageChanged -= Refresh; }
-    // Araştırma tahtasında dış sınır tahtanın kendisidir; hedef kartı, açık pano, ölçüm cihazı ve açık defter ayrıca BlockedAreas ile dışarıda kalır.
+    // Araştırma tahtasında dış sınır tahtanın kendisidir; hedef kartı, ölçüm cihazı ve açık defter ayrıca BlockedAreas ile dışarıda kalır.
     public float WorkingMaxX => freeLayout ? board.maxBounds.x : surface != null
         ? surface.localPosition.x - surface.rect.width * surface.localScale.x * .5f - .18f : board.maxBounds.x;
     public float WorkingMinX => board.minBounds.x;
@@ -206,7 +206,7 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
         if (input == null) return;
         bool active = board.isMachineActive && (GameManager.Instance == null || !GameManager.Instance.isGamePaused);
         input.interactable = input.blocksRaycasts = active;
-        if (freeLayout) { UpdateDocumentShade(); if (shadeReveal > 0) UpdateResearchThreads(); UpdateZoom(active); UpdateBlockedAreas(active); }
+        if (freeLayout) UpdateBlockedAreas(active);
     }
 
     private void OnDestroy() { if (surface != null) { if (Application.isPlaying) Destroy(surface.gameObject); else DestroyImmediate(surface.gameObject); } }
@@ -221,10 +221,11 @@ public sealed partial class ChalkboardDocuments : MonoBehaviour
     }
 
     public bool IsTargetArea(Vector2 point) => RectTransformUtility.RectangleContainsScreenPoint(targetArea, point, Camera.main);
-    public bool IsInformationArea(Vector2 point) => RectTransformUtility.RectangleContainsScreenPoint(informationArea, point, Camera.main);
+    // Bilgi alanı yalnız eski (araştırma dışı) tahtada var.
+    public bool IsInformationArea(Vector2 point) => informationArea != null && RectTransformUtility.RectangleContainsScreenPoint(informationArea, point, Camera.main);
 
     // 1940'lar pano görünümü (BookPageArt pano sprite'ları); varlık yoksa düz renkler kalır.
-    private static readonly Color ButtonTint = new Color(1, .97f, .9f), Thread = new Color(.48f, .12f, .08f);
+    private static readonly Color ButtonTint = new Color(1, .97f, .9f);
 
     private static void Dress(RectTransform rect, Sprite sprite)
     {

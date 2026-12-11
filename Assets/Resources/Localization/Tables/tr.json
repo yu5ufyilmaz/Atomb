@@ -6328,17 +6328,17 @@
         {
             "key": "subtitle.thought_collect_0.0",
             "source": "",
-            "text": "İki hedef, bağlantı notu, kaynak ve ölçer... Hepsini defterime almalıyım."
+            "text": "İki hedef var. İkisini de defterime almalıyım."
         },
         {
             "key": "subtitle.megaphone_collect_1.0",
             "source": "",
-            "text": "Kitaba boş boş bakıp duracak mısın? Notları defterine al!"
+            "text": "Kitaba boş boş bakıp duracak mısın? Hedefleri defterine al!"
         },
         {
             "key": "subtitle.thought_collect_2.0",
             "source": "",
-            "text": "Bir şeyler eksik hâlâ. İki hedef, bağlantı sırası, yan sayfadaki kaynak ve ölçer... Hepsi lazım olacak."
+            "text": "Bir şey eksik hâlâ. İki hedef vardı; ikisi de lazım olacak."
         },
         {
             "key": "subtitle.megaphone_leave_book_0.0",
@@ -6373,22 +6373,22 @@
         {
             "key": "subtitle.megaphone_pin_0.0",
             "source": "",
-            "text": "Hedefi ve bağlantı notunu panoya as. Gözünün önünde dursun."
+            "text": "Hedef kartını monitörün yuvasına tak. Ne istendiğini ekranda göreceksin."
         },
         {
             "key": "subtitle.thought_pin_1.0",
             "source": "",
-            "text": "Hedefle bağlantı sırasını yan yana görebilsem, düşünmek kolaylaşır."
+            "text": "Hedefi monitöre takarsam, tutturmam gereken izi ekranda görürüm."
         },
         {
             "key": "subtitle.megaphone_pin_2.0",
             "source": "",
-            "text": "Notları panoya as dedim, Doktor. Hedefler ve Bilgiler sayfalarında duruyorlar."
+            "text": "Hedef kartını monitöre tak dedim, Doktor. Defterinin Hedefler sayfasında duruyor."
         },
         {
             "key": "subtitle.megaphone_build_0.0",
             "source": "",
-            "text": "Hedefin istediği parçaları tahtaya koyun, Doktor. Oklar çıkış, halkalar giriş."
+            "text": "Kaynaktan monitöre giden hattı kurun, Doktor. Oklar çıkış, halkalar giriş."
         },
         {
             "key": "subtitle.thought_build_1.0",
@@ -6398,7 +6398,7 @@
         {
             "key": "subtitle.megaphone_build_2.0",
             "source": "",
-            "text": "Bağlantı notuna bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın."
+            "text": "Ekrandaki ize bir daha bakın, Doktor. Yanlış bir bağ varsa silip yeniden bağlayın."
         },
         {
             "key": "subtitle.megaphone_store_0.0",
@@ -6748,7 +6748,7 @@
         {
             "key": "subtitle.megaphone_wrong_family_0.0",
             "source": "",
-            "text": "O aygıt bu hatta uymaz, Doktor. Başlatıcı da sonlandırıcı da atım olacak. Kaldır onu."
+            "text": "O parça bu deneyde işe yaramaz, Doktor. Kaldır onu."
         },
         {
             "key": "subtitle.megaphone_target2_0.0",

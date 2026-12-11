@@ -15,9 +15,6 @@ public static partial class PuzzleBookDistribution
 
     private sealed class Slot { public int book, index; public Entry owner; }
 
-    // Masa kitabına sabitlenen aygıt kartları, bu sırayla.
-    public static readonly string[] DeskParts = { SignalTrial.Source, SignalTrial.Meter, ColorMixtureLibrary.Source, ColorMixtureLibrary.Meter };
-
     // Plan the entire assignment before the live session is touched. References are derived last.
     // Sıralı (unlockAfter kümede olan) deneyin hedef kâğıdı öncülünün kitabında, bir sonraki sayfadadır (2026-12-09: makine
     // basınca çözüm kartıyla karışıyordu). Oyuncu hepsini baştan alır ve istediğini tahtaya asar (sıra kilidi 2026-12-09'da kalktı).
@@ -90,17 +87,6 @@ public static partial class PuzzleBookDistribution
             Shuffle(slots, random); available.Add(slots);
         }
         Shuffle(entries, random);
-        // Masa kitabı (0) her oturumda iki ailenin kaynak ve ölçer kartını hedef sayfasından sonraki ilk boş yuvalarda taşır.
-        // Sabitlenen yuvalar aday listesine girmez; yer kalmazsa kalan kart normal dağıtıma düşer.
-        var deskSlots = available[0].OrderBy(s => s.index).ToList();
-        foreach (var entry in entries.Where(e => e.topic == PuzzleBookTopic.Foundations && e.note.blockType == NotebookBlockType.PartClue
-                && Array.IndexOf(DeskParts, e.note.itemID) >= 0).GroupBy(e => e.note.itemID).Select(g => g.First())
-                .OrderBy(e => Array.IndexOf(DeskParts, e.note.itemID)).ToList())
-        {
-            if (deskSlots.Count == 0) break;
-            var slot = deskSlots[0]; deskSlots.RemoveAt(0); available[0].Remove(slot);
-            slot.owner = entry; entry.slot = slot;
-        }
         // Her deneyin numuneleri tek kitapta, deney başına ayrı kitapta toplanır: hedef başına bir dolap (2026-12-10, kullanıcı isteği;
         // önceden ilk kitap dolana kadar bütün numuneler oraya düşüyordu). Yer yoksa normal dağıtım.
         // Faz 4: numune, oturum sırasında onu isteyen ilk deneyin dolabına girer; yeni numunesi kalmayan deneyin dolabı yoktur.

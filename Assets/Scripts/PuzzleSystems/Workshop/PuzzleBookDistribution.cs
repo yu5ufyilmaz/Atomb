@@ -29,6 +29,8 @@ public static partial class PuzzleBookDistribution
         // Parça sınırları hiçbir yerde yazmaz, yalnız BAS kartındaki hata metninden öğrenilir.
         foreach (var part in PuzzleParts.ForKind(puzzle.kind))
         {
+            // Faz 5: kaynak ve ölçer tahtanın sabitidir; kartları hiçbir kitaba dağıtılmaz.
+            if (ChalkboardManager.IsSourceOrMeter(part.id)) continue;
             var rule = puzzle.rules.Find(part.id);
             // Faz 4: karışımın dağıtıcı/kabı da tek Dağıtıcı/Birleştirici kartı olarak dağıtılır (PuzzleParts.Card).
             var card = PuzzleParts.Find(PuzzleParts.Card(part.id));

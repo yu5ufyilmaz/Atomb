@@ -191,7 +191,6 @@ public static class SignalTrialSetup
         Check(target != null, "Collect the target from its actual book.");
         var area = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(board.EnsureDocuments());
         Check(workspace.TryDropBlock(target, Camera.main.WorldToScreenPoint(area.position)), "Target drop failed.");
-        board.EnsureDocuments().SetDocumentPanelOpen(false, true);
         var page = (RectTransform)typeof(NotebookWorkspaceController).GetField("page", Private).GetValue(workspace);
         var window = (RectTransform)page.parent; var bounds = (RectTransform)window.parent; var original = window.anchoredPosition;
         window.anchoredPosition = new Vector2(-bounds.rect.width + 290, original.y);
@@ -246,7 +245,6 @@ public static class SignalTrialSetup
             Check(SignalTrial.Simulate(board.BuildGraph(root)).MeetsTarget, "Moving a connected group changed its experiment.");
             Check(Vector3.Distance(stationary.transform.position, stationaryPosition) < .0001f, "Moving one part also moved its neighbor.");
             root.transform.position = beforeMove; root.SyncMovementTarget();
-            board.EnsureDocuments().SetDocumentPanelOpen(false, true);
             Check(workspace.ShowCollectedPart(SignalTrial.Attenuator), "Repeated part is missing."); Canvas.ForceUpdateCanvases();
             var repeatNote = Array.Find(UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None), b => !b.IsSource && b.isActiveAndEnabled && b.Data.itemID == SignalTrial.Attenuator);
             Vector2 repeatPosition = trial.allowGameplayScene ? Vector2.Lerp(board.minBounds, board.maxBounds, .5f) : new Vector2(.3f, -.7f);
@@ -263,120 +261,16 @@ public static class SignalTrialSetup
         finally { window.anchoredPosition = original; }
     }
 
-    [MenuItem("Senzora/Çift Kayıt/Geliştirici/Kart Panosunu Doğrula")]
-    public static void ValidateCards()
-    {
-        var workspace = NotebookWorkspaceController.Instance; var board = ChalkboardManager.Instance;
-        Check(Application.isPlaying && board != null && board.isMachineActive && board.PinnedQuest != null, "Collect a target and open its board first.");
-        Check(ChalkboardTutorial.LessonRunning, "The pano and book records exist only during the tutorial lesson (Faz 3).");
-        var notebook = NotebookUI.Instance;
-        var expected = new HashSet<string>();
-        foreach (var note in PuzzleInformation.NotebookNotes(notebook))
-            if (!SignalExperiment.IsMeasurementNote(note)) expected.Add(note.title + "|" + note.description);
-        Check(expected.Count > 2, "Collect several book records to check multiple pages.");
-        // Use the same buttons as the player to visit each record page.
-        typeof(NotebookWorkspaceController).GetField("informationArchivePage", Private).SetValue(workspace, 0);
-        workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
-        var panel = (RectTransform)typeof(NotebookWorkspaceController).GetField("informationPanel", Private).GetValue(workspace);
-        var content = (RectTransform)typeof(NotebookWorkspaceController).GetField("informationContent", Private).GetValue(workspace);
-        var pager = (GameObject)typeof(NotebookWorkspaceController).GetField("partsPager", Private).GetValue(workspace);
-        Check(panel.GetComponent<UnityEngine.UI.ScrollRect>() == null, "Record view should use pages, not scrolling.");
-        var found = new HashSet<string>(); NotebookBlockData firstNote = null;
-        for (int page = 0; page < (expected.Count + 1) / 2; page++)
-        {
-            Canvas.ForceUpdateCanvases();
-            var cards = content.GetComponentsInChildren<NotebookDraggableBlock>();
-            Check(cards.Length > 0 && cards.Length <= 2, "A record page must show at most two cards.");
-            foreach (var card in cards)
-            {
-                firstNote ??= card.Data.Clone();
-                Check(found.Add(card.Data.title + "|" + card.Data.description), "A record appeared on multiple pages.");
-                foreach (var text in card.GetComponentsInChildren<TMP_Text>())
-                { text.ForceMeshUpdate(); Check(!text.isTextOverflowing, "Record text overflow: " + card.Data.title); }
-            }
-            if (page + 1 < (expected.Count + 1) / 2) pager.transform.GetChild(1).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-        }
-        Check(found.SetEquals(expected), "Some collected records are inaccessible.");
-        var docs = board.EnsureDocuments();
-        var target = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
-        var surface = (RectTransform)target.parent;
-        Check(docs.TryDropDocument(firstNote, Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(.95f, -.15f, .04f)))), "Record cannot be pinned freely.");
-        docs.SetDocumentPanelOpen(true, true);
-        var noteCards = (Dictionary<string, RectTransform>)typeof(ChalkboardDocuments).GetField("noteCards", Private).GetValue(docs);
-        var pinned = new List<RectTransform>(noteCards.Values)[0];
-        var targetPosition = target.anchoredPosition;
-        // Small pinned cards sit in a fixed grid; a click opens a readable copy beside the pano, a second click closes it.
-        pinned.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-        var zoom = (RectTransform)typeof(ChalkboardDocuments).GetField("zoomCard", Private).GetValue(docs);
-        Check(zoom != null && zoom.rect.width > pinned.rect.width * 2, "Clicking a pinned card does not enlarge it.");
-        foreach (var text in zoom.GetComponentsInChildren<TMP_Text>())
-        { text.ForceMeshUpdate(); Check(!text.isTextOverflowing, "Board card text overflow: " + text.text); }
-        pinned.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-        Check(typeof(ChalkboardDocuments).GetField("zoomCard", Private).GetValue(docs) == null, "Clicking the pinned card again does not close it.");
-        Check(target.GetComponent<DraggableWorkspaceItem>() == null && target.anchoredPosition == targetPosition, "The target must stay in its fixed slot.");
-        var saved = new GameData(); board.SaveData(ref saved);
-        Check(saved.savedChalkboard.documents.Count >= 1, "Card positions were not saved.");
-        board.LoadData(JsonUtility.FromJson<GameData>(JsonUtility.ToJson(saved)));
-        var again = new GameData(); board.SaveData(ref again);
-        foreach (var item in saved.savedChalkboard.documents)
-            Check(again.savedChalkboard.documents.Exists(n => n.id == item.id && Vector2.Distance(n.position, item.position) < .01f), "A card moved after reloading.");
-        Debug.Log("SIGNAL PINBOARD PASS: two records per page, compact notebook and board cards, free pinning, click-to-enlarge pano cards and saved layout roundtrip.");
-    }
-
-    [MenuItem("Senzora/Çift Kayıt/Geliştirici/Stor Panosunu Doğrula")]
-    public static void ValidateShade()
-    {
-        var board = ChalkboardManager.Instance;
-        Check(Application.isPlaying && board != null && board.isMachineActive && board.PinnedQuest != null, "Open a board with collected documents.");
-        Check(ChalkboardTutorial.LessonRunning, "The pano exists only during the tutorial lesson (Faz 3).");
-        var docs = board.EnsureDocuments();
-        var viewport = (RectTransform)typeof(ChalkboardDocuments).GetField("shadeViewport", Private).GetValue(docs);
-        var target = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
-        docs.SetDocumentPanelOpen(true, true);
-        var saved = new GameData(); board.SaveData(ref saved);
-        Check(saved.savedChalkboard.documentShadeOpen, "The open document panel wasn't saved.");
-        var outputSource = Array.Find(UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None), b => b.IsSource && (b.Data.itemID ?? "").StartsWith("signal-result/"));
-        Check(outputSource != null && !outputSource.transform.IsChildOf(viewport), "Measurement paper was hidden inside the document panel.");
-        var experiment = SignalExperiment.Active;
-        var paperInput = outputSource.GetComponentInParent<Canvas>().GetComponent<CanvasGroup>();
-        var refreshPaper = typeof(SignalExperiment).GetMethod("LateUpdate", Private);
-        refreshPaper.Invoke(experiment, null);
-        Check(paperInput.alpha == 1 && paperInput.blocksRaycasts, "Opening documents hides or disables the measurement paper.");
-        var paperPosition = board.boardTransform.InverseTransformPoint(paperInput.transform.position);
-        Check(paperPosition.x < board.minBounds.x + .5f && paperPosition.y < board.minBounds.y + .5f, "Measurement paper is not in the board's lower-right corner.");
-        docs.SetDocumentPanelOpen(false, true);
-        refreshPaper.Invoke(experiment, null);
-        Check(paperInput.alpha == 1 && paperInput.blocksRaycasts, "Closing documents did not restore the measurement paper.");
-        Check(!viewport.gameObject.activeSelf && target.gameObject.activeInHierarchy && outputSource.gameObject.activeInHierarchy,
-            "A closed panel still covers the experiment area or hides its handle.");
-        var closed = new GameData(); board.SaveData(ref closed);
-        Check(!closed.savedChalkboard.documentShadeOpen && closed.savedChalkboard.documents.Count == saved.savedChalkboard.documents.Count,
-            "Closing the panel lost pinned documents.");
-        board.LoadData(JsonUtility.FromJson<GameData>(JsonUtility.ToJson(closed)));
-        Check(!docs.IsDocumentPanelOpen && !viewport.gameObject.activeSelf, "Reloading reopened a closed document panel.");
-        target.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-        Check(docs.IsDocumentPanelOpen && viewport.gameObject.activeSelf, "The actual panel handle does not open it.");
-        docs.SetDocumentPanelOpen(true, true);
-        var again = new GameData(); board.SaveData(ref again);
-        foreach (var item in saved.savedChalkboard.documents)
-            Check(again.savedChalkboard.documents.Exists(n => n.id == item.id && Vector2.Distance(n.position, item.position) < .01f), "Opening the panel changed the card arrangement.");
-        Check(again.savedChalkboard.parts.Count == saved.savedChalkboard.parts.Count && again.savedChalkboard.bonds.Count == saved.savedChalkboard.bonds.Count,
-            "Panel controls changed the experiment.");
-        Debug.Log("SIGNAL SHADE PASS: bottom-right measurement paper stays visible and usable with documents open or closed; layout and experiment survive folding and JSON roundtrip.");
-    }
-
     [MenuItem("Senzora/Çift Kayıt/Geliştirici/Ölçüm Arşivini Doğrula")]
     public static void ValidateSolutions()
     {
         var experiment = SignalExperiment.Active; var board = ChalkboardManager.Instance;
         var workspace = NotebookWorkspaceController.Instance; var notebook = NotebookUI.Instance;
         Check(Application.isPlaying && experiment != null && board.isMachineActive, "Open the current experiment board first.");
-        var docs = board.EnsureDocuments(); docs.SetDocumentPanelOpen(false, true);
         var previous = PuzzleInformation.NotebookNotes(notebook).Find(SignalExperiment.IsMeasurementNote);
         Check(previous != null, "Collect one actual measurement first.");
         string snapshot = JsonUtility.ToJson(previous);
         experiment.Measure(Graph(4)); SignalTrialPlayChecks.CollectOutput();
-        Check(!docs.IsDocumentPanelOpen, "Taking a measurement or collecting output opened the document panel.");
         experiment.Measure(Graph(0)); SignalTrialPlayChecks.CollectOutput();
         Check(JsonUtility.ToJson(previous) == snapshot, "A new measurement overwrote an archived output.");
         var outputs = PuzzleInformation.NotebookNotes(notebook).FindAll(SignalExperiment.IsMeasurementNote);
@@ -401,22 +295,12 @@ public static class SignalTrialSetup
             if (index + 1 < (outputs.Count + 1) / 2) pager.transform.GetChild(1).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
         }
         Check(found.Count == outputs.Count, "Archived measurements are inaccessible.");
-        workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
-        foreach (var card in content.GetComponentsInChildren<NotebookDraggableBlock>())
-            Check(!SignalExperiment.IsMeasurementNote(card.Data), "A measurement remains mixed with book records.");
         var saved = new GameData(); notebook.SaveData(ref saved);
         notebook.LoadData(JsonUtility.FromJson<GameData>(JsonUtility.ToJson(saved)));
         Check(PuzzleInformation.NotebookNotes(notebook).FindAll(SignalExperiment.IsMeasurementNote).Count == outputs.Count,
             "Notebook reload lost archived measurements.");
         workspace.ShowSolutions();
         Debug.Log("SIGNAL SOLUTIONS PASS: direct board output, separate two-card archive, immutable distinct measurements, no book-clue mixing and notebook JSON roundtrip.");
-    }
-
-    [MenuItem("Senzora/Çift Kayıt/Canlı/Belge Panosunu Aç Kapat")]
-    public static void ToggleShade()
-    {
-        var docs = ChalkboardManager.Instance?.EnsureDocuments();
-        if (Application.isPlaying && docs != null) docs.SetDocumentPanelOpen(!docs.IsDocumentPanelOpen);
     }
 
     private static void Check(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
@@ -447,7 +331,7 @@ public static class SignalTrialSetup
         resetTurn.Invoke(workspace, null);
         var snapshot = new GameData(); NotebookUI.Instance.SaveData(ref snapshot);
         string before = JsonUtility.ToJson(snapshot);
-        foreach (string tab in new[] { "Parçalar", "Bilgiler", "Hedefler", "Ölçümler" })
+        foreach (string tab in new[] { "Parçalar", "Hedefler", "Ölçümler" })
         {
             window.Find(tab).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             resetTurn.Invoke(workspace, null);
@@ -510,7 +394,7 @@ public static class SignalTrialSetup
         try
         {
             checkRestored("Opening the notebook");
-            string info = ChalkboardTutorial.LessonRunning ? "Bilgiler" : "Ölçümler"; // Faz 3: Bilgiler yalnız derste, yoksa E onu atlar
+            string info = "Ölçümler"; // Faz 5: Bilgiler sekmesi yok; Parçalar'dan E Ölçümler'e geçer
             workspace.BrowseStandaloneNotebook(1, 0);
             Check(window.Find(info + "/Seçili Bölüm").gameObject.activeSelf, "E didn't advance to information.");
             stepTurn.Invoke(workspace, new object[] { .08f });
@@ -532,13 +416,15 @@ public static class SignalTrialSetup
             checkRestored("Finishing a rapid section change");
             Check(window.Find(info + "/Seçili Bölüm").gameObject.activeSelf, "A stale turn overwrote the latest section.");
 
+            // Sıra Hedefler → Parçalar → Ölçümler (Faz 5): Ölçümler'den üç Q başa sarar, E yeniden Hedefler'e sarar.
+            workspace.BrowseStandaloneNotebook(-1, 0);
             workspace.BrowseStandaloneNotebook(-1, 0);
             workspace.BrowseStandaloneNotebook(-1, 0);
             Check(window.Find("Ölçümler/Seçili Bölüm").gameObject.activeSelf
                 && (int)direction.GetValue(workspace) == -1, "Q didn't wrap backwards to measurements.");
             workspace.BrowseStandaloneNotebook(1, 0);
-            Check(window.Find("Parçalar/Seçili Bölüm").gameObject.activeSelf
-                && (int)direction.GetValue(workspace) == 1, "E didn't wrap forwards to parts.");
+            Check(window.Find("Hedefler/Seçili Bölüm").gameObject.activeSelf
+                && (int)direction.GetValue(workspace) == 1, "E didn't wrap forwards to targets.");
             workspace.GoToPage(0); resetTurn.Invoke(workspace, null);
             workspace.BrowseStandaloneNotebook(0, -1);
             Check((int)pageIndex.GetValue(workspace) == 0, "Wheel navigation passed the first page.");

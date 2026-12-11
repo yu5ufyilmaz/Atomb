@@ -147,10 +147,10 @@ public partial class NotebookWorkspaceController
         if (IsPaused || !notebookExpanded) return;
         if (sectionDelta != 0)
         {
-            var sections = new[] { NotebookView.Targets, NotebookView.Notes, NotebookView.Information, NotebookView.Solutions };
-            int current = System.Array.IndexOf(sections, currentNotebookView), step = sectionDelta > 0 ? 1 : 3, next = (current + step) % 4;
-            if (sections[next] == NotebookView.Information && !informationTab) next = (next + step) % 4; // sekme yoksa atlanır (Faz 3)
-            ShowNotebookView(sections[next]);
+            var sections = ArchiveTabOrder; // Faz 5: Bilgiler sekmesi yok
+            int current = System.Array.IndexOf(sections, currentNotebookView), step = sectionDelta > 0 ? 1 : sections.Length - 1;
+            ShowNotebookView(sections[(current + step) % sections.Length]);
+
         }
         else if (pageDelta != 0) ChangeArchivePage(pageDelta > 0 ? 1 : -1);
     }

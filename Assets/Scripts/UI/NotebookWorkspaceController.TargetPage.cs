@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // Araştırma defterinin Hedef sayfası: kaydırmasız kontrol listesi, kalemle tutulmuş not gibi.
 // Üstte hedef kartı ve hazırlık çubuğu; altında "Sıradaki: kitap · raf" satırı, GEREKENLER (numune çipleri),
 // NEREDE? (eksiği kalan her kitap · raf tek satır, oradaki her şey için bir kutu) ve TOPLANAN NOTLAR.
-// Ayrıntılar bu sayfada değil, Parçalar ve Bilgiler sekmelerindeki kartlarda kalır.
+// Ayrıntılar bu sayfada değil, Parçalar sekmesindeki kartlarda kalır.
 public partial class NotebookWorkspaceController
 {
     private static readonly Color PlaceholderFill = new Color(.09f, .11f, .095f, .05f), PlaceholderLine = new Color(.09f, .11f, .095f, .35f);
@@ -23,8 +23,8 @@ public partial class NotebookWorkspaceController
     private TargetSpot nextSpot; private TextMeshProUGUI nextSpotLabel;
 
     private sealed class TargetItem { public string title; public NotebookBlockData note; public string book; }
-    // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not, aygıt sırasıyla).
-    private sealed class TargetSpot { public string where; public int samples, notes, devices; public readonly List<bool> boxes = new List<bool>(); }
+    // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not sırasıyla).
+    private sealed class TargetSpot { public string where; public int samples, notes; public readonly List<bool> boxes = new List<bool>(); }
 
     private static PuzzleDefinition PuzzleOf(string questID)
         => ResearchPuzzleTrial.Active?.Puzzles.FirstOrDefault(p => p.id == questID);
@@ -117,23 +117,21 @@ public partial class NotebookWorkspaceController
         int total = notes.Count + samples.Count;
         int done = notes.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id));
 
-        // Yerler ilk göründükleri sırayla: numuneler, notlar, aygıtlar. Kaynak ve ölçer (girişsiz/çıkışsız parçalar)
-        // masa kitabında durur; numune sayılan sıvı iki kez yazılmasın. Her şeyi alınmış yer listede kalır, kutuları tikli.
+        // Yerler ilk göründükleri sırayla: numuneler, notlar. Faz 5: kaynak ve ölçer tahtanın sabitidir, kitapta aranmaz, satırı yok.
+        // Her şeyi alınmış yer listede kalır, kutuları tikli.
         var spots = new List<TargetSpot>();
         void Spot(string where, int kind, bool have)
         {
             where = string.IsNullOrWhiteSpace(where) ? "?" : where;
             var spot = spots.Find(s => s.where == where);
             if (spot == null) spots.Add(spot = new TargetSpot { where = where });
-            if (kind == 0) spot.samples++; else if (kind == 1) spot.notes++; else spot.devices++;
+            if (kind == 0) spot.samples++; else spot.notes++;
             spot.boxes.Add(have);
         }
         if (puzzle != null)
         {
             foreach (var sample in samples) Spot(PartBook(sample.id, target.questID), 0, archived.Exists(n => n.itemID == sample.id));
             foreach (var item in notes) Spot(item.book, 1, item.note != null);
-            foreach (var device in AllowedParts(puzzle).FindAll(p => (p.inputs == 0 || p.outputs == 0) && !IsSampleLike(p)))
-                Spot(PartBook(device.id, target.questID), 2, archived.Exists(n => n.itemID == device.id));
         }
         nextSpot = spots.Find(s => s.boxes.Contains(false)); nextSpotLabel = null;
         int ticked = spots.Sum(s => s.boxes.Count(b => b));
@@ -227,7 +225,6 @@ public partial class NotebookWorkspaceController
         var parts = new List<string>();
         if (spot.samples > 0) parts.Add(spot.samples + " numune");
         if (spot.notes > 0) parts.Add(spot.notes + " not");
-        if (spot.devices > 0) parts.Add(spot.devices + " aygıt");
         var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 20), Mathf.Min(13, 10 * scale));
         Top(summary.rectTransform, new Vector2(-91, -y - textHeight + 3 * scale)); summary.alignment = TextAlignmentOptions.Left;
         summary.fontStyle = FontStyles.Italic; summary.color = MissingInk;
@@ -334,7 +331,8 @@ public partial class NotebookWorkspaceController
     }
 
     private struct PartsPage { public string group; public List<NotebookBlockData> slots; }
-    private static readonly string[] PartGroups = { "BAŞLATICI", "NUMUNE", "İŞLEM", "SONLANDIRICI", "DİĞER" };
+    // Faz 5: BAŞLATICI ve SONLANDIRICI grubu yok; kaynak ve ölçer tahtanın sabitidir. Eski kayıttaki kartları hiçbir sayfaya düşmez.
+    private static readonly string[] PartGroups = { "NUMUNE", "İŞLEM", "DİĞER" };
 
     // Parçalar sekmesi role göre sayfalanır: oturumun izin verdiği her parça bir yuvadır; bulunmamışsa yuva boş (null) kalır.
     private List<PartsPage> PartsPages()

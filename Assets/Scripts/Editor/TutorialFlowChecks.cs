@@ -19,7 +19,8 @@ public static class TutorialFlowChecks
         var failures = new List<string>();
         try
         {
-        foreach (Action check in new Action[] { ClosedPanelReleasesBoard, DisabledBreakerCannotTrip, EarlyInteractionCannotCompleteStep, LessonRequiresCollectedCards, DoorIsReachableAfterBoard })
+        // Faz 5: pano kalktı; ClosedPanelReleasesBoard silindi.
+        foreach (Action check in new Action[] { DisabledBreakerCannotTrip, EarlyInteractionCannotCompleteStep, LessonRequiresCollectedCards, DoorIsReachableAfterBoard })
         {
             UnityEngine.SceneManagement.SceneManager.SetActiveScene(check == (Action)DoorIsReachableAfterBoard ? originalScene : fixtureScene);
             try { check(); Debug.Log("TUTORIAL CHECK PASS: " + check.Method.Name); }
@@ -29,43 +30,6 @@ public static class TutorialFlowChecks
         finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(fixtureScene,true);if(originalScene.IsValid())UnityEngine.SceneManagement.SceneManager.SetActiveScene(originalScene); }
         if (failures.Count > 0) throw new InvalidOperationException(string.Join("\n", failures));
         Debug.Log("TUTORIAL CORE PASS");
-    }
-
-    private static void ClosedPanelReleasesBoard()
-    {
-        var host = new GameObject("Document panel regression");
-        var previous = ChalkboardManager.Instance;
-        try
-        {
-            var board = host.AddComponent<ChalkboardManager>();
-            typeof(ChalkboardManager).GetProperty("Instance").SetValue(null, board);
-            board.boardTransform = new GameObject("Board").transform;
-            board.boardTransform.SetParent(host.transform);
-            var docs = host.AddComponent<ChalkboardDocuments>();
-            typeof(ChalkboardDocuments).GetField("board", Private).SetValue(docs, board);
-            Call(docs, "InitializeResearch");
-            docs.SetDocumentPanelOpen(true, true);
-            var back = board.boardTransform.GetComponentsInChildren<MeshRenderer>(true).First(r => r.name == "Belge Panosu Arkalığı");
-            var handle = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
-            // Faz 3: tutorial dersi dışında pano yok; açma isteği yok sayılır, hedef kartı tıklanmaz.
-            if (!ChalkboardTutorial.LessonRunning)
-            {
-                Require(!docs.IsDocumentPanelOpen && !back.gameObject.activeInHierarchy && !handle.GetComponent<Button>().enabled, "Ders dışında pano açıldı.");
-                return;
-            }
-            Require(back.gameObject.activeInHierarchy, "Açık panonun gövdesi görünmüyor.");
-            var surface = (RectTransform)handle.parent;
-            Require(surface.rect.Contains(handle.anchoredPosition + handle.rect.size / 2), "Kapatma tutamağı tahta sınırlarının dışında.");
-            handle.GetComponent<Button>().onClick.Invoke();
-            docs.SetDocumentPanelOpen(false, true);
-            Require(!back.gameObject.activeInHierarchy, "Kapalı panonun fiziksel arkalığı hâlâ parçaları örtüyor.");
-            Require(!docs.IsDocumentPanelOpen && handle.gameObject.activeInHierarchy, "Kapalı panonun açma kontrolü kayboldu.");
-        }
-        finally
-        {
-            Object.DestroyImmediate(host);
-            typeof(ChalkboardManager).GetProperty("Instance").SetValue(null, previous);
-        }
     }
 
     private static void DisabledBreakerCannotTrip()
@@ -121,14 +85,11 @@ public static class TutorialFlowChecks
             NotebookUI.Instance = notebook;
             var collected = type.GetMethod("HasCollectedCards");
             Require(!(bool)collected.Invoke(null, new object[] { notebook }), "Boş defter toplama dersini geçti.");
+            // Faz 5: topla adımı yalnız iki hedefi ister; aygıt kartı ve bağlantı notu yok.
             notebook.EnsureCollectedQuests().Add(new NotebookBlockData { blockType = NotebookBlockType.Quest, questID = puzzle.id });
-            foreach (var part in puzzle.solution.parts)
-                notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = part.itemID });
-            Require(!(bool)collected.Invoke(null, new object[] { notebook }), "İpucu toplanmadan ders geçildi.");
-            notebook.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.RuleClue,
-                questID = puzzle.id, itemID = "tutorial/ports" });
-            // 8 Dec: ders yalnız iki atım aygıtını ister; karışım aygıtları masa kitabının kendi sayfalarında kalır.
-            Require((bool)collected.Invoke(null, new object[] { notebook }), "Hedef 1, ipucu ve iki atım aygıtı toplandığında ders tamamlanmadı.");
+            Require(!(bool)collected.Invoke(null, new object[] { notebook }), "Hedef 2 toplanmadan ders geçildi.");
+            notebook.EnsureCollectedQuests().Add(new NotebookBlockData { blockType = NotebookBlockType.Quest, questID = stageTwo.id });
+            Require((bool)collected.Invoke(null, new object[] { notebook }), "İki hedef toplandığında ders tamamlanmadı.");
         }
         finally { Object.DestroyImmediate(host); NotebookUI.Instance = previous; }
     }

@@ -171,7 +171,6 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     private void Update()
     {
         if (!IsActive) return;
-        if (IsArchiveNotebook && informationTab != ChalkboardTutorial.LessonRunning) ShowNotebookView(currentNotebookView); // ders başlayınca/bitince Bilgiler sekmesi
         group.interactable = group.blocksRaycasts = !IsPaused && (!IsStandaloneOpen || standaloneUnlocksCursor);
         group.alpha = IsPaused ? 0f : 1f;
         if (IsPaused) ResetNotebookPageTurn();
@@ -371,12 +370,6 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         return true;
     }
 
-    public void ShowInformationNote(NotebookBlockData note)
-    {
-        informationArchivePage = Mathf.Max(0, InformationNotes().FindIndex(n => SameInformation(n, note))) / 2;
-        ShowInformation();
-    }
-
     // Parçalar sekmesinde grup başlığı: o grubun ilk sayfasına sayfa çevirerek gider.
     private void ShowPartsGroup(string partGroup)
     {
@@ -392,20 +385,16 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         if (delta == 0 || IsPaused) return;
         bool information = informationPanel.gameObject.activeSelf;
         bool targets = targetPanel.gameObject.activeSelf;
-        int previous = information ? showingSolutions ? solutionsArchivePage : informationArchivePage
-            : targets ? targetArchivePage : partsArchivePage;
-        int count = information ? InformationNotes(showingSolutions).Count
+        // Araştırma defterinde bilgi paneli yalnız Ölçümler'dir (Faz 5).
+        int previous = information ? solutionsArchivePage : targets ? targetArchivePage : partsArchivePage;
+        int count = information ? InformationNotes(true).Count
             : targets ? notebook.EnsureCollectedQuests().Count : PartsPages().Count;
         int perPage = information ? 2 : 1;
         int pages = Mathf.Max(1, (count + perPage - 1) / perPage);
         int next = Mathf.Clamp(previous + delta, 0, pages - 1);
         if (next == previous) return;
         ResetNotebookPageTurn();
-        if (information)
-        {
-            if (showingSolutions) solutionsArchivePage = next; else informationArchivePage = next;
-            RefreshInformation();
-        }
+        if (information) { solutionsArchivePage = next; RefreshInformation(); }
         else if (targets) { targetArchivePage = next; RefreshCollectedTargets(); }
         else { partsArchivePage = next; RefreshPartsArchive(); }
         BeginNotebookPageTurn(next - previous);
@@ -591,12 +580,10 @@ public partial class NotebookWorkspaceController : MonoBehaviour
                 return true;
             }
             ShowNotebookView(block.Data.blockType == NotebookBlockType.Quest ? NotebookView.Targets
-                : IsSolutionNote(block.Data) ? NotebookView.Solutions
-                : block.Data.blockType == NotebookBlockType.RuleClue ? NotebookView.Information : NotebookView.Notes);
+                : IsSolutionNote(block.Data) ? NotebookView.Solutions : NotebookView.Notes);
             if (block.Data.blockType == NotebookBlockType.PartClue) ShowCollectedPart(block.Data.itemID);
             if (IsSolutionNote(block.Data))
                 solutionsArchivePage = Mathf.Max(0, InformationNotes(true).FindIndex(n => SameInformation(n, block.Data))) / 2;
-            else if (block.Data.blockType == NotebookBlockType.RuleClue) ShowInformationNote(block.Data);
             if (block.Data.blockType == NotebookBlockType.Quest)
                 targetArchivePage = Mathf.Max(0, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == block.Data.questID));
             RefreshPage();

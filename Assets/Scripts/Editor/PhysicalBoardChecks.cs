@@ -42,7 +42,6 @@ public static class PhysicalBoardChecks
 
         var board = ChalkboardManager.Instance;
         var documents = board.EnsureDocuments();
-        documents.SetDocumentPanelOpen(true, true);
         NotebookWorkspaceController.Instance.ToggleNotebook();
         yield return new WaitForSecondsRealtime(.35f);
         ScreenCapture.CaptureScreenshot("Temp/physical-board-open.png"); yield return null;
@@ -53,12 +52,8 @@ public static class PhysicalBoardChecks
         try
         {
             Require(!board.isMachineActive && GameManager.Instance.activeInteraction == null, "Tahtadan çıkış tamamlanmadı.");
-            Require(documents.IsDocumentPanelOpen, "Tahtadan çıkınca açık belgeler kendiliğinden kapandı.");
-            var shade = Field<RectTransform>(documents, "shadeViewport");
-            Require(shade.gameObject.activeInHierarchy && shade.rect.height > 0, "Açık belge panosu dünyada görünmüyor.");
-            var snapshot = new SynthesisBoardSaveData(); documents.SaveLayout(snapshot);
-            Require(snapshot.documentShadeOpen, "Tahtadan sonra kayıt açık belge durumunu kaybetti.");
-            Require(!Field<CanvasGroup>(documents, "input").blocksRaycasts, "Uzaktaki belge panosu oyuncu girdisini yakalıyor.");
+            // Faz 5: pano yok; kapalı tahtanın belgeleri (hedef kartı) girdi almaz.
+            Require(!Field<CanvasGroup>(documents, "input").blocksRaycasts, "Uzaktaki tahta belgeleri oyuncu girdisini yakalıyor.");
             var meter = Field<CanvasGroup>(SignalExperiment.Active, "outputInput");
             Require(meter.gameObject.activeInHierarchy && meter.alpha == 1 && !meter.blocksRaycasts,
                 "Ölçüm cihazı çıkıştan sonra görünmeli, girdi almamalı.");
@@ -71,12 +66,11 @@ public static class PhysicalBoardChecks
         yield return null;
         try
         {
-            Require(documents.IsDocumentPanelOpen && Field<CanvasGroup>(documents, "input").blocksRaycasts,
-                "Tekrar giriş belgelerin açık halini ve etkileşimini korumadı.");
+            Require(Field<CanvasGroup>(documents, "input").blocksRaycasts, "Tekrar giriş belgelerin etkileşimini geri vermedi.");
         }
         catch (Exception error) { failures.Add("Reentry: " + error.GetBaseException().Message); }
         Require(failures.Count == 0, string.Join("\n", failures));
-        Debug.Log("PHYSICAL BOARD EXPERIENCE PASS: Tab/×, physical world controls, compact scrollable goals, visible open documents after real exit/reentry and saved open state.");
+        Debug.Log("PHYSICAL BOARD EXPERIENCE PASS: Tab/×, physical world controls, compact goals, documents inert after real exit and live again on reentry.");
     }
 
     private static void NotebookControls()
@@ -105,13 +99,10 @@ public static class PhysicalBoardChecks
         var documents = board.EnsureDocuments();
         var handle = Field<RectTransform>(documents, "targetArea");
         Require(handle.gameObject.activeInHierarchy && handle.GetComponentInParent<Canvas>().renderMode == RenderMode.WorldSpace,
-            "Belgeler gerçek tahtadaki tutamaktan açılmalı.");
-        bool open = documents.IsDocumentPanelOpen;
-        handle.GetComponent<Button>().onClick.Invoke();
-        Require(documents.IsDocumentPanelOpen != open, "Fiziksel belge tutamağı çalışmıyor.");
-        documents.SetDocumentPanelOpen(open, true);
-        Require(board.boardTransform.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.name == "Belge Panosu Arkalığı"),
-            "Belge panosunun fiziksel arkalığı yok.");
+            "Hedef kartı gerçek tahtada (dünya tuvalinde) olmalı.");
+        // Faz 5: pano ve fiziksel arkalığı kalktı.
+        Require(!board.boardTransform.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.name == "Belge Panosu Arkalığı"),
+            "Belge panosunun fiziksel arkalığı hâlâ tahtada.");
         var monitor = SignalExperiment.Active.Monitor;
         Require(monitor != null && monitor.transform.IsChildOf(board.boardTransform) && monitor.GetComponentInParent<Canvas>().renderMode == RenderMode.WorldSpace,
             "Analiz monitörü gerçek tahtada olmalı.");
@@ -131,14 +122,12 @@ public static class PhysicalBoardChecks
         var layout = new SynthesisBoardSaveData(); documents.SaveLayout(layout);
         try
         {
-            foreach (bool initiallyOpen in new[] { false, true })
             foreach (var puzzle in trial.Puzzles)
             {
-                documents.SetDocumentPanelOpen(initiallyOpen, true);
                 Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Gerçek hedef sabitlenemedi.");
                 var card = Field<RectTransform>(documents, "targetArea");
                 bool docked = card.parent == SignalExperiment.Active?.Device;
-                // Faz 3: büyük hedef formu yok; pano açık da kapalı da olsa monitör yuvasındaki kart yalnız başlıktır,
+                // Faz 3: büyük hedef formu yok; monitör yuvasındaki kart yalnız başlıktır,
                 // cihazsız tahtada başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür.
                 Canvas.ForceUpdateCanvases();
                 if (docked) Require(card.Find("Tahtadaki Gereklilikler") == null && card.rect.height <= 46, "Yuvadaki hedef kartı başlıktan büyük: " + puzzle.title);
@@ -185,39 +174,23 @@ public static class PhysicalBoardChecks
         Require(notebook.yMax <= Screen.height && notebook.xMax <= Screen.width, "Defter ekrana sığmıyor: " + notebook);
     }
 
-    // Görünen dolu alanların (hedef kartı, açık pano, ölçüm cihazı) üstüne bırakılan parça kenarlarına iner;
-    // kapalı panonun şeridi boş tahtadır, pano açılınca oradaki parça şeridin dışına kayar.
+    // Görünen dolu alanların (hedef kartı, ölçüm cihazı) üstüne bırakılan parça kenarlarına iner. Faz 5: pano şeridi yok.
     private static void WorkingArea()
     {
         var board = ChalkboardManager.Instance; var documents = board.EnsureDocuments();
-        bool open = documents.IsDocumentPanelOpen;
-        var strip = Field<RectTransform>(documents, "documentBoard");
         Vector3 Local(Vector3 world) => board.boardTransform.InverseTransformPoint(world);
         DraggableFormula Spawn(RectTransform rect) => board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts.First(p => board.CanPlace(p.itemID)),
             Camera.main.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
-        try
+        Canvas.ForceUpdateCanvases();
+        foreach (var rect in new[] { Field<RectTransform>(documents, "targetArea"), SignalExperiment.Active.Device })
         {
-            documents.SetDocumentPanelOpen(true, true); Canvas.ForceUpdateCanvases();
-            foreach (var rect in new[] { Field<RectTransform>(documents, "targetArea"), strip, SignalExperiment.Active.Device })
-            {
-                var part = Spawn(rect);
-                Require(part != null, rect.name + " üstüne parça bırakılamadı.");
-                Vector3 at = Local(part.transform.position);
-                board.RemoveFormula(part);
-                Require(!documents.BlockedAreas().Any(r => r.Overlaps(new Rect(at.x - .149f, at.y - .149f, .298f, .298f))),
-                    rect.name + " üstüne bırakılan parça dolu alanın altında kaldı: " + at.ToString("0.000"));
-            }
-            documents.SetDocumentPanelOpen(false, true); Canvas.ForceUpdateCanvases();
-            var free = Spawn(strip);
-            Require(free != null && Vector2.Distance(Local(free.transform.position), Local(strip.TransformPoint(strip.rect.center))) < .05f,
-                "Kapalı panonun şeridine parça konamadı.");
-            documents.SetDocumentPanelOpen(true, true); Canvas.ForceUpdateCanvases();
-            board.KeepFormulasInWorkingArea(true);
-            Vector3 slid = Local(free.targetPosition);
-            board.RemoveFormula(free);
-            Require(!documents.BlockedAreas().Any(r => r.Contains(slid)), "Pano açılınca şeritteki parça altında kaldı: " + slid.ToString("0.000"));
+            var part = Spawn(rect);
+            Require(part != null, rect.name + " üstüne parça bırakılamadı.");
+            Vector3 at = Local(part.transform.position);
+            board.RemoveFormula(part);
+            Require(!documents.BlockedAreas().Any(r => r.Overlaps(new Rect(at.x - .149f, at.y - .149f, .298f, .298f))),
+                rect.name + " üstüne bırakılan parça dolu alanın altında kaldı: " + at.ToString("0.000"));
         }
-        finally { documents.SetDocumentPanelOpen(open, true); }
     }
 
     private static T Field<T>(object target, string name) => (T)target.GetType().GetField(name, Private).GetValue(target);
