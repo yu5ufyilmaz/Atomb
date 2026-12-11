@@ -15,21 +15,25 @@ public partial class InteractableBook
         {
             var go = new GameObject("Book Reading Light", typeof(Light), typeof(HDAdditionalLightData));
             go.transform.SetParent(cameraTransform, false);
-            // Biraz yukarıdan, kamera yönünde: masa lambası gibi, göze doğrudan vurmaz.
-            go.transform.localPosition = new Vector3(0f, .15f, -.05f);
-            go.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
             readingLight = go.GetComponent<Light>();
-            readingLight.type = LightType.Spot;
-            readingLight.spotAngle = 75f;
-            readingLight.innerSpotAngle = 35f;
+            // Geniş dikdörtgen alan ışığı: ortada sıcak nokta bırakmadan iki sayfayı eşit, yumuşak aydınlatır.
+            readingLight.type = LightType.Rectangle;
+            readingLight.areaSize = new Vector2(.6f, .4f);
             readingLight.lightUnit = UnityEngine.Rendering.LightUnit.Lumen;
-            readingLight.range = 1.5f;
+            readingLight.range = 1.2f;
             readingLight.shadows = LightShadows.None;
-            readingLight.color = new Color(1f, .92f, .8f);
+            readingLight.color = new Color(1f, .93f, .82f);
             readingLight.intensity = 0f;
             readingLight.enabled = false;
         }
         if (readingLight == null) return;
+        if (on)
+        {
+            // Kamera ile kitabın açık duruşu arasında, hafif yukarıda; panel kitabın ortasına bakar.
+            Vector3 book = viewPositionOffset;
+            readingLight.transform.localPosition = book * .45f + Vector3.up * .08f;
+            readingLight.transform.localRotation = Quaternion.LookRotation(book - readingLight.transform.localPosition, Vector3.up);
+        }
         if (readingFade != null && readingFadeOwner != null) readingFadeOwner.StopCoroutine(readingFade);
         readingFadeOwner = this;
         readingFade = StartCoroutine(FadeReading(on ? readingLightLumen : 0f));

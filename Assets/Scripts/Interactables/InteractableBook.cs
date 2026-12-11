@@ -118,9 +118,9 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public float emissionIntensity = 10f;
 
     [Header("💡 Okuma Işığı")]
-    [Tooltip("Kitap açıkken kameradan sayfaya düşen hafif dolgu ışığı (lümen). 0 kapatır.")]
-    [Range(0f, 200f)]
-    public float readingLightLumen = 40f;
+    [Tooltip("Kitap açıkken sayfalara düşen yumuşak alan ışığı (lümen). 0 kapatır.")]
+    [Range(0f, 600f)]
+    public float readingLightLumen = 150f;
 
     // --- Runtime Değişkenler ---
     private class RendererHighlightData
