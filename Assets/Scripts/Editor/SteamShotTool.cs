@@ -240,7 +240,9 @@ public static class SteamShotTool
             var item = FormulaCatalog.Instance.ResolveFormula(id);
             if (item == null) continue;
             Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, at);
-            var part = board.SpawnFormula(item, Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f))));
+            // Faz 2: başlatıcı/bitirici tahtanın sabitidir; konmaz, tahtadaki kullanılır.
+            var part = board.boardTransform.GetComponentsInChildren<DraggableFormula>().FirstOrDefault(f => f.IsFixture && f.formulaData.itemID == id)
+                ?? board.SpawnFormula(item, Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f))));
             if (part != null) placed[id] = part;
         }
         var log = new List<string> { "yerleşen " + string.Join(",", placed.Keys) };

@@ -117,3 +117,16 @@ Her faz sonunda `Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)` koşar.
 - Parça simgeleri çizilmedi; simge dili ayrı bir görsel iş.
 - Reddedilenler, yeniden önerilmeyecek: ilk dokunuşu tahtaya almak; rengi tamamen atmak; rengi dalganın bir özelliği yapmak (B seçeneği, bedeli yüksek).
 - Önizleme alındı (2026-12-11, `Senzora/Puzzle Atölyesi/Hedef Önizleme/İlk Hedefi Yakala`, yeni menü, tek hedef ~1 dk): `outputs/target-preview/Birlestir-tahta.png` ve `-tahta-pano.png`. Kapalı kart monitörün üstünde okunuyor. Açık form önce yukarı uzuyordu ve açık defterin arkasında kalıyordu; artık cihazın soluna, tabanı hizalı açılıyor.
+
+### Faz 2 notları (2026-12-11)
+
+- `ChalkboardManager.EnsureFixtures`: hedef asılıyken tahtada o türün tek başlatıcısı ve hedef sayısı kadar bitiricisi durur (hedef asılınca, kayıt yüklenince, tahta açılınca, temizlenince). Tahtada uygun parça varsa sahiplenilir, yoksa üretilir; kayıt biçimi değişmedi.
+- `DraggableFormula.IsFixture`: sabit parça taşınmaz, silinmez, deftere dönmez; kabloları serbest. TAHTAYI TEMİZLE yalnız kablolarını söker.
+- Yer: başlatıcı sol kenarda ortada, bitirici(ler) ölçüm cihazının solunda alt alta.
+- `CanPlace`: oyuncu başlatıcı/bitirici koyamaz; hedef asılıyken öteki türün parçası da konmaz (ses: BondBreak, yazı yok). Defterin Parçalar sekmesinde bu kartlar soluk (.35).
+- Hedef türü değişince öteki türün parçaları tahtadan kalkar.
+- Tutorial rehberi artık yalnız numuneyi sürükletir.
+- Bu fazdan çıkanlar: tek Dağıtıcı/Birleştirici kartı Faz 4'e; "en fazla 2 kaynak" kuralı modelde kaldı (oyuncu ikinci kaynağı koyamıyor).
+- Ara durum: başlatıcı/bitirici kartları hâlâ kitaplardan toplanıyor ve tutorial'ın "kartları topla" koşulunda sayılıyor, ama işe yaramıyor (Faz 5).
+- Önizleme: `outputs/target-preview/Birlestir-tahta.png`. Görülen sorun: açık hedef formu cihazın soluna açıldığı için bitiriciyi örtüyor; Faz 3'te pano ve açık form yeniden ele alınırken çözülecek. Bitirici normal parça görünümünde, monitöre gömülü soket değil.
+- Bakılmadı: dalga hedefi, iki bitiricili hedef (`SeriIkiBitirici`), tür değişimi, kayıttan dönüş, tutorial akışı, soluk kartlar. Play kontrolleri güncellendi ama koşulmadı.

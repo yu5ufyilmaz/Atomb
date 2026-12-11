@@ -217,6 +217,9 @@ public static class FullRunPlayChecks
         for (int i = 0; i < puzzle.solution.parts.Count; i++)
         {
             string id = puzzle.solution.parts[i].itemID;
+            // Faz 2: başlatıcı/bitirici tahtanın sabitidir; defterden konmaz, sıradaki boş sabit kullanılır.
+            if (ChalkboardManager.IsSourceOrMeter(id))
+            { parts.Add(board.boardTransform.GetComponentsInChildren<DraggableFormula>().First(p => p.IsFixture && p.formulaData.itemID == id && !parts.Contains(p))); continue; }
             Require(workspace.ShowCollectedPart(id), "Parça defterde yok (kitaplardan toplanamadı): " + id + " / " + puzzle.title); Canvas.ForceUpdateCanvases();
             var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None).FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == id);
             Vector2 slot = new Vector2(.25f + i % 3 * .2f, .72f - i / 3 * .32f), pointer;

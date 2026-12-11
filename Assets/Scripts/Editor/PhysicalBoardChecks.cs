@@ -211,7 +211,7 @@ public static class PhysicalBoardChecks
         bool open = documents.IsDocumentPanelOpen;
         var strip = Field<RectTransform>(documents, "documentBoard");
         Vector3 Local(Vector3 world) => board.boardTransform.InverseTransformPoint(world);
-        DraggableFormula Spawn(RectTransform rect) => board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0],
+        DraggableFormula Spawn(RectTransform rect) => board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts.First(p => board.CanPlace(p.itemID)),
             Camera.main.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
         try
         {

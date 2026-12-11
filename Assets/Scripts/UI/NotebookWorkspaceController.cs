@@ -155,6 +155,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     private void OnQuestPinned(SynthesisQuestData quest)
     {
         RefreshPinnedQuest();
+        if (IsArchiveNotebook) RefreshPartsArchive(); // soluk kartlar hedefin türüne göre değişir
         if (!ResearchPuzzleTrial.IsResearch(ChalkboardManager.Instance)) return;
         quest = ChalkboardManager.Instance.PinnedQuest;
         foreach (var label in new[] { statusLabel, boardFeedback })
@@ -461,6 +462,10 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             var block = CreateBlock(current.slots[slot], false, partsContent);
             var rect = (RectTransform)block.transform; rect.sizeDelta = size;
             Top(rect, position); ApplyArchiveNotePose(rect, current.slots[slot]); pageBlocks.Add(block);
+            // Faz 2: asılı hedefle tahtanın kabul etmeyeceği parça (sabit başlatıcı/bitirici, öteki tür) soluk görünür.
+            var board = ChalkboardManager.Instance;
+            if (board != null && board.isMachineActive && board.PinnedQuest != null && !board.CanPlace(current.slots[slot].itemID))
+                block.GetComponent<CanvasGroup>().alpha = .35f;
             var description = block.transform.Find("Açıklama")?.GetComponent<TMP_Text>();
             if (description != null) { description.enableAutoSizing = true; description.fontSizeMin = 11; description.fontSizeMax = 14; description.overflowMode = TextOverflowModes.Ellipsis; description.GetComponent<LocalizedText>()?.RefreshBaseline(); }
             var title = block.transform.Find("Başlık")?.GetComponent<TMP_Text>();

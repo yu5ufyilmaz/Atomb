@@ -10,6 +10,8 @@ public class DraggableFormula : MonoBehaviour
     [Tooltip("İsteğe bağlı parça adı etiketi; atanmazsa parçanın kendi metni kullanılır")]
     public TMP_Text formulaLabel;
     public bool IsSynthesized { get; set; }
+    // Faz 2 (2026-12-11): araştırma tahtasının sabit başlatıcı/bitiricisi; taşınmaz, silinmez, kabloları serbest.
+    public bool IsFixture { get; set; }
     [Header("Taşıma Ayarları")]
     public float dragSpeed = 25f;
     public float surfaceOffset = 0.02f;
@@ -237,6 +239,7 @@ public class DraggableFormula : MonoBehaviour
                 if (hitBody != null) break;
             }
             if (hitBody != this) return;
+            if (IsFixture) return;
             if (GameInput.Pressed("Interact") && FormulaNode.activeDraggingNode == null && CanMoveOnBoard)
             {
                 DraggableFormula root = GetRootFormula();

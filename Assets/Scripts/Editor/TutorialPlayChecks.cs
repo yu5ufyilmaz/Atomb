@@ -211,8 +211,9 @@ public static class TutorialPlayChecks
         workspace.ShowInformation(); Canvas.ForceUpdateCanvases();
         DropAwayFromNotebook(workspace, ArchiveNote(n => n.itemID == "tutorial/ports"), handlePoint);
         yield return new WaitForSeconds(.35f);
-        yield return Place(SignalTrial.Source, 0, 2);
-        yield return Place(SignalTrial.Meter, 1, 2);
+        // Faz 2: başlatıcı ve sonlandırıcı hedef asılınca tahtanın sabiti olarak gelir; sürüklenmez.
+        foreach (string id in ChalkboardTutorial.LessonDevices)
+            placed[id] = board.boardTransform.GetComponentsInChildren<DraggableFormula>().Single(p => p.IsFixture && p.formulaData.itemID == id);
         yield return WaitFor(() => Field<RectTransform>(workspace, "ghostLine") != null, "Kademe 1 bağ rehberi");
         Connect(placed[SignalTrial.Source], placed[SignalTrial.Meter]);
         yield return new WaitForSeconds(.6f);

@@ -206,6 +206,9 @@ public static class SignalTrialSetup
             for (int i = 0; i < graph.parts.Count; i++)
             {
                 string id = graph.parts[i].itemID;
+                // Faz 2: başlatıcı/bitirici tahtanın sabitidir; defterden konmaz.
+                if (ChalkboardManager.IsSourceOrMeter(id))
+                { parts.Add(Array.Find(board.boardTransform.GetComponentsInChildren<DraggableFormula>(), p => p.IsFixture && p.formulaData.itemID == id)); continue; }
                 int index = notebook.workspacePages.FindIndex(p => p.blocks.Exists(b => b.blockType == NotebookBlockType.PartClue && b.itemID == id));
                 Check(index >= 0, "Collect actual atlas notes before this check.");
                 Check(workspace.ShowCollectedPart(id), "Collected part is missing from the archive."); Canvas.ForceUpdateCanvases();

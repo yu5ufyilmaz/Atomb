@@ -151,7 +151,7 @@ public static class UISoundPlayChecks
         yield return new WaitForSecondsRealtime(.4f);
 
         // Chalk bonds between two free compatible ports, then wiping a part off the board.
-        var parts = ResearchPuzzleTrial.Active.Content.Parts; Require(parts.Count > 0, "Research trial has no parts.");
+        var parts = ResearchPuzzleTrial.Active.Content.Parts.Where(p => board.CanPlace(p.itemID)).ToList(); Require(parts.Count > 0, "Research trial has no parts.");
         Vector2 center = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint((board.minBounds + board.maxBounds) * .5f));
         yield return Gap(); count = UISoundPlayer.PlayCount;
         var spawned = Enumerable.Range(0, 4).Select(i => board.SpawnFormula(parts[i % parts.Count], center)).Where(f => f != null).ToList();

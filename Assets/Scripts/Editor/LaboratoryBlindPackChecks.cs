@@ -194,6 +194,9 @@ public static class LaboratoryBlindPackChecks
             for (int i = 0; i < puzzle.solution.parts.Count; i++)
             {
                 string id = puzzle.solution.parts[i].itemID;
+                // Faz 2: başlatıcı/bitirici tahtanın sabitidir; defterden konmaz, sıradaki boş sabit kullanılır.
+                if (ChalkboardManager.IsSourceOrMeter(id))
+                { parts.Add(board.boardTransform.GetComponentsInChildren<DraggableFormula>().First(p => p.IsFixture && p.formulaData.itemID == id && !parts.Contains(p))); continue; }
                 Require(workspace.ShowCollectedPart(id), "A required part cannot be collected from the books."); Canvas.ForceUpdateCanvases();
                 var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
                     .FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == id);

@@ -110,6 +110,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         if (state) EnsureDocuments();
         else if (freehand != null && freehand.Drawer != null) freehand.Drawer.EndStroke();
         if (state) AdoptSceneFormulas();
+        if (state) EnsureFixtures();
         if (state) KeepFormulasInWorkingArea();
         if (NotebookUI.Instance != null) NotebookUI.Instance.SetWorkspaceMode(state);
     }
@@ -146,6 +147,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         PinnedQuest = quest;
         UISoundPlayer.Play(UISoundKind.Pin);
         EnsureDocuments()?.Refresh();
+        EnsureFixtures();
         QuestPinned?.Invoke(quest);
         return true;
     }
@@ -173,7 +175,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     public DraggableFormula SpawnFormula(FormulaItemSO data, Vector2 screenPosition)
     {
         if (!TryGetBoardPoint(screenPosition, out Vector3 point)) return null;
-        if (MeterLimitReached(data)) { UISoundPlayer.Play(UISoundKind.BondBreak); return null; }
+        if (!CanPlace(data != null ? data.itemID : null)) { UISoundPlayer.Play(UISoundKind.BondBreak); return null; }
         try
         {
             var formula = CreateFormula(data, point, false);
@@ -187,16 +189,105 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         }
     }
 
-    // 2026-12-10: tahtada hedef sayısından fazla Sonuç (ölçer) olmaz; tek hedefli deneyde ikinci Sonuç kafa karıştırıyordu.
-    private bool MeterLimitReached(FormulaItemSO data)
+    public static bool IsSourceOrMeter(string id) => id == SignalTrial.Source || id == SignalTrial.Meter
+        || id == ColorMixtureLibrary.Source || id == ColorMixtureLibrary.Meter;
+
+    // Faz 2 (2026-12-11): araştırma tahtasında başlatıcı ve bitirici tahtanın sabitidir, oyuncu koymaz; hedef asılıyken
+    // yalnız onun türünün parçaları konur. Defterin Parçalar sekmesi soluk kartları da buna bakar.
+    public bool CanPlace(string id)
     {
-        string id = data != null ? data.itemID : null;
-        if (id != SignalTrial.Meter && id != ColorMixtureLibrary.Meter) return false;
-        int limit = Mathf.Max(1, ResearchPuzzleTrial.Active?.CurrentPuzzle?.MeterTargets().Count ?? 1);
-        int placed = 0;
+        if (!ResearchPuzzleTrial.IsResearch(this)) return true;
+        if (IsSourceOrMeter(id)) return false;
+        var puzzle = PinnedPuzzle();
+        return puzzle == null || InKind(id, puzzle.kind);
+    }
+
+    private static bool InKind(string id, PuzzleKind kind)
+    {
+        foreach (var part in PuzzleParts.ForKind(kind)) if (part.id == id) return true;
+        return false;
+    }
+
+    // CurrentPuzzle QuestPinned dinleyicisinde güncellenir; sabitler ondan önce kurulduğu için bulmaca kimlikten bulunur.
+    private PuzzleDefinition PinnedPuzzle()
+    {
+        if (PinnedQuest == null || !ResearchPuzzleTrial.IsResearch(this)) return null;
+        foreach (var puzzle in ResearchPuzzleTrial.Active.Puzzles) if (puzzle.id == PinnedQuest.questID) return puzzle;
+        return null;
+    }
+
+    // Asılı hedefin türüne göre tahtada tek başlatıcı ve hedef sayısı kadar bitirici durur. Tahtada uygun parça varsa
+    // (eski kayıt, kayıttan dönüş) o sabitlenir, yoksa üretilir; fazlası ve öteki türün parçaları kalkar.
+    // Kayıt biçimi değişmez: sabitler sıradan parça olarak yazılır, yüklenince burada yeniden sahiplenilir.
+    public void EnsureFixtures()
+    {
+        var puzzle = PinnedPuzzle();
+        if (puzzle == null || boardTransform == null) return;
+        string source = PuzzleParts.Source(puzzle.kind), meter = PuzzleParts.Meter(puzzle.kind);
+        int meters = puzzle.MeterTargets().Count;
+        DraggableFormula sourcePart = null;
+        var meterParts = new List<DraggableFormula>(); var surplus = new List<DraggableFormula>();
         foreach (var part in boardTransform.GetComponentsInChildren<DraggableFormula>())
-            if (part.formulaData != null && part.formulaData.itemID == id) placed++;
-        return placed >= limit;
+        {
+            string id = part.formulaData != null ? part.formulaData.itemID : null;
+            if (id == source && sourcePart == null) sourcePart = part;
+            else if (id == meter && meterParts.Count < meters) meterParts.Add(part);
+            else if (id == source || id == meter || (PuzzleParts.Find(id) != null && !InKind(id, puzzle.kind))) surplus.Add(part);
+        }
+        foreach (var part in surplus) part.BreakAllBonds();
+        DestroyParts(surplus);
+        if (sourcePart == null) sourcePart = CreateFixture(source);
+        while (meterParts.Count < meters && CreateFixture(meter) is DraggableFormula added) meterParts.Add(added);
+        PlaceFixture(sourcePart, new Vector2(maxBounds.x - FixtureMargin - .1f, (minBounds.y + maxBounds.y) * .5f));
+        for (int i = 0; i < meterParts.Count; i++) PlaceFixture(meterParts[i], MeterSlot(i, meterParts.Count));
+    }
+
+    private const float FixtureMargin = .15f, FixtureSpacing = .32f;
+    private static readonly Vector3[] DeviceCorners = new Vector3[4];
+
+    private DraggableFormula CreateFixture(string id)
+    {
+        FormulaItemSO item = ResolveSavedFormula(id, FormulaCatalog.Instance, Array.Empty<DraggableFormula>());
+        var trial = ResearchPuzzleTrial.Active; var part = PuzzleParts.Find(id);
+        // Hedefin kuralları kaynağı/ölçeri oturum kataloğuna koymadıysa, oturum parçaları gibi şablondan üretilir (AddTutorial yolu).
+        if (item == null && trial.Content != null && part != null)
+        {
+            trial.Content.AddPart(trial.partTemplate, part.id, part.title, part.inputs + part.outputs, part.description);
+            item = trial.Content.Parts[trial.Content.Parts.Count - 1];
+            formulaCatalog.Add(item);
+            if (FormulaCatalog.Instance != null) FormulaCatalog.Instance.RegisterFormula(item);
+        }
+        return CreateFormula(item, boardTransform.position, false);
+    }
+
+    private void PlaceFixture(DraggableFormula part, Vector2 slot)
+    {
+        if (part == null) return;
+        part.IsFixture = true;
+        part.transform.SetParent(boardTransform, true);
+        part.transform.SetPositionAndRotation(boardTransform.TransformPoint(new Vector3(slot.x, slot.y, part.surfaceOffset)), boardTransform.rotation);
+        part.SyncMovementTarget();
+    }
+
+    // Bitiriciler ölçüm cihazının hemen solunda (yerel +X), cihazın ortasında alt alta: monitörün girişleri gibi okunur.
+    // Cihaz BlockedAreas gibi tahta düzlemine izdüşürülür; cihaz yoksa tahtanın sağ altı.
+    private Vector2 MeterSlot(int index, int count)
+    {
+        var device = SignalExperiment.Active != null ? SignalExperiment.Active.Device : null;
+        float right = minBounds.x + .6f, middle = minBounds.y + FixtureMargin;
+        if (device != null)
+        {
+            device.GetWorldCorners(DeviceCorners);
+            right = float.MinValue; float low = float.MaxValue, high = float.MinValue;
+            foreach (var corner in DeviceCorners)
+            {
+                Vector3 local = boardTransform.InverseTransformPoint(corner);
+                right = Mathf.Max(right, local.x); low = Mathf.Min(low, local.y); high = Mathf.Max(high, local.y);
+            }
+            middle = (low + high) * .5f;
+        }
+        float bottom = Mathf.Max(middle - (count - 1) * .5f * FixtureSpacing, minBounds.y + FixtureMargin);
+        return new Vector2(right + FixtureMargin + .05f, bottom + (count - 1 - index) * FixtureSpacing);
     }
 
     private DraggableFormula CreateFormula(FormulaItemSO data, Vector3 point, bool synthesized)
@@ -280,7 +371,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         foreach (var part in boardTransform.GetComponentsInChildren<DraggableFormula>())
         {
             if (part.GetRootFormula() != part) continue;
-            if (!part.CanMoveOnBoard) continue;
+            if (!part.CanMoveOnBoard || part.IsFixture) continue;
             if (slide)
             {
                 if (part.isDragged) continue;
@@ -557,6 +648,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         var loadedDocuments = EnsureDocuments();
         loadedDocuments?.LoadLayout(snapshot);
         loadedDocuments?.Refresh();
+        EnsureFixtures();
         if (isMachineActive) KeepFormulasInWorkingArea();
         if (synthesisZone != null) synthesisZone.RefreshItems();
         QuestPinned?.Invoke(PinnedQuest);
@@ -572,11 +664,18 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     }
 
     // Tahtadaki parçaları ve tebeşir izlerini siler; hedef ve mantar panodaki kayıtlar kalır.
+    // Sabit başlatıcı/bitirici yerinde kalır, yalnız kabloları sökülür.
     public void ClearChalkboard()
     {
-        if (boardTransform != null) DestroyParts(boardTransform.GetComponentsInChildren<DraggableFormula>(true));
+        if (boardTransform != null)
+        {
+            var parts = new List<DraggableFormula>(boardTransform.GetComponentsInChildren<DraggableFormula>(true));
+            foreach (var part in parts) if (part.IsFixture) part.BreakAllBonds();
+            DestroyParts(parts.FindAll(part => !part.IsFixture));
+        }
         if (freehand != null && freehand.Drawer != null) freehand.Drawer.Clear();
         if (synthesisZone != null) synthesisZone.currentItems.Clear();
+        EnsureFixtures();
     }
 
     // Mantar panoya takılı kayıtları siler; hedef kartı ve tahtadaki çalışma kalır.
@@ -588,8 +687,10 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
 
     public void ResetBoard()
     {
-        ClearChalkboard();
+        // Sıfırlamada hedef de kalkar; sabitler sıradan parça olur ve temizlikte gider.
         PinnedQuest = null;
+        if (boardTransform != null) foreach (var part in boardTransform.GetComponentsInChildren<DraggableFormula>(true)) part.IsFixture = false;
+        ClearChalkboard();
         LastSynthesisMessage = string.Empty;
         ClearPinnedInformation();
         QuestPinned?.Invoke(null);

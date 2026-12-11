@@ -379,7 +379,7 @@ public static class FlashlightHandSwayPlayChecks
             File.AppendAllText(Result, "board-charged HUD: " + HudState() + "\n");
 
             Vector2 spot = ToScreen(new Vector2(Mathf.Lerp(lo.x, hi.x, .65f), Mathf.Lerp(lo.y, hi.y, .5f)));
-            var formula = boardManager.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0], spot);
+            var formula = boardManager.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts.First(p => boardManager.CanPlace(p.itemID)), spot);
             Require(formula != null, "Formül tahtaya konmadı.");
             yield return new WaitForSeconds(1f);
             Vector2 on = Camera.main.WorldToScreenPoint(formula.GetComponentInChildren<Collider>().bounds.center);

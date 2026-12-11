@@ -46,7 +46,7 @@ public static class LaboratorySynthesisChecks
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         var calculate = typeof(DraggableFormula).GetMethod("CalculateDragPosition", flags);
         var center = (board.minBounds + board.maxBounds) * .5f;
-        var formula = board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts[0],
+        var formula = board.SpawnFormula(ResearchPuzzleTrial.Active.Content.Parts.First(p => board.CanPlace(p.itemID)),
             camera.WorldToScreenPoint(board.boardTransform.TransformPoint(center)));
         Check(formula != null, "Pointer test could not create a chalk part.");
         typeof(DraggableFormula).GetField("mainCam", flags).SetValue(formula, camera);

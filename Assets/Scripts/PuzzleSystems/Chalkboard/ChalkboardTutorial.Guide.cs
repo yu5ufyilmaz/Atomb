@@ -66,16 +66,16 @@ public sealed partial class ChalkboardTutorial
             Mark(workspace, wrong.transform.position, "YANLIŞ TÜR: SAĞ TIKLA KALDIR");
             return;
         }
-        // Numune önce iner (bulmacanın istediği numune Hedefler sayfasında yazar), sonra başlatıcı ve sonlandırıcı.
+        // Eksik parça yalnız numune olabilir (bulmacanın istediği numune Hedefler sayfasında yazar).
         foreach (int i in Enumerable.Range(0, chain.Length).OrderBy(i => chain[i] == SignalTrial.Narrow ? 0 : 1))
         {
             string id = chain[i];
-            if (parts.Any(p => p.formulaData?.itemID == id)) continue;
+            // Faz 2 (2026-12-11): başlatıcı ve sonlandırıcı hedef asılınca tahtanın sabiti olarak gelir; rehber onları sürükletmez.
+            if (id != SignalTrial.Narrow || parts.Any(p => p.formulaData?.itemID == id)) continue;
             // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
             Vector3 slot = BoardPoint(.62f - i * .34f / (chain.Length - 1), .62f);
             System.Predicate<NotebookBlockData> card = n => n.blockType == NotebookBlockType.PartClue && n.itemID == id;
-            if (id != SignalTrial.Narrow) workspace.GuideNote(card, "Parçalar", slot, id == SignalTrial.Source ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE");
-            else if (workspace.ShowsTarget(QuestID)) workspace.GuideNote(card, "Hedefler", slot, ToBoard); // GEREKENLER çipi
+            if (workspace.ShowsTarget(QuestID)) workspace.GuideNote(card, "Hedefler", slot, ToBoard); // GEREKENLER çipi
             else workspace.GuideTargets(QuestID);
             return;
         }
