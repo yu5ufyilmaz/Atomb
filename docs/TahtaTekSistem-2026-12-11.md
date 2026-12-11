@@ -151,3 +151,13 @@ Her faz sonunda `Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)` koşar.
 - Önizlemede görüldü (renk hedefi): pano yok, monitör büyük, defterde üç sekme, kitapta parça kartları açıklamasız. Görülen kusurlar: cihaz modelinin iki tutamağı kart başlığının üstüne biniyor; defterin sekme sütununda Bilgiler'in yeri boş; kitaptaki hedef formunun altındaki iki satırlık BİLGİ notu hâlâ duruyor (kapsam dışıydı).
 - Bakılmadı: tutorial'da pano adımları ve ders bitince kaybolma, basılı arşiv notu (Archive01), dalga hedefi. Play kontrolleri güncellendi, koşulmadı.
 - Bilinen sonuç: "aktarım" notu da gitti; kâğıdı Turing'e götürme yolunu tutorial dışında anlatan metin kalmadı.
+
+### Faz 4 notları (2026-12-11)
+
+- Her parça kartı (numune dahil) oturumda `itemID` başına tek paylaşılan girdidir; numune, oturum sırasında onu ilk isteyen bulmacanın dolabına konur. "Deney / Numune" başlığı ve deneye özgü numune kartı (2026-12-10) kalktı.
+- Numunesi kalmayan kitaba dolap eklenmez (`LockSamples` zaten atlıyordu).
+- Hedef sayfası sahipliğe bakar; NEREDE? satırları paylaşılan kopyanın durduğu kitabı gösterir.
+- Tek Dağıtıcı / Birleştirici kartı: `PuzzleParts.Card(id)` karışım kimliklerini (`mix-splitter`, `mix-mixer`) dalga kartına çevirir, `PuzzleParts.OnBoard(id, kind)` tahtaya konacak kimliği verir. `SpawnFormula` asılı hedefin türüne göre eşler.
+- `LabSequence` dağılımı: SeriIkiNumune dolabı N-08, N-12, N-21, N-34; AyirBirlestir dolapsız; SeriIkiBitirici dolabı N-46; Archive01 dolabı kırmızı, yeşil, mavi. Dört dalga numunesi tek dolapta toplanıyor; dengeli dağıtım kuralı yazılmadı.
+- Yapılmadı: monitörde gereken numune siluetleri (defterin Hedefler sayfası gösteriyor); "her hedef en az bir yeni numune" kuralı (hedefler serbest sırada, bulmacalar sabit).
+- Kontrol: `Tümü (Edit Mode)` temiz; iki yeni koşul (numune tek dolapta, yalnız tek Dağıtıcı/Birleştirici kartı). Önizleme tek bulmacalı oturumdur, paylaşımı göstermez. Play'de bakılmadı: karışım tahtasına Dağıtıcı bırakma, deftere geri alma, eski kayıt, dört bulmacalı gerçek oturum.

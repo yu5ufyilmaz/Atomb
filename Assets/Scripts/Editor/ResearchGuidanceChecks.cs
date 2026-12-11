@@ -159,7 +159,7 @@ public static class ResearchGuidanceChecks
                 Require(target.description.Contains(source.bookTitle), "Goal omits its source book.");
             }
             foreach (var part in PuzzleParts.ForKind(puzzle.kind).Where(p => puzzle.rules.Allows(p.id)))
-                Require(target.sourceReferences.Any(r => notes.Any(n => n.instanceID == r.noteID && n.blockType == NotebookBlockType.PartClue && n.itemID == part.id)), "Goal cannot find an allowed part through its sources.");
+                Require(target.sourceReferences.Any(r => notes.Any(n => n.instanceID == r.noteID && n.blockType == NotebookBlockType.PartClue && n.itemID == PuzzleParts.Card(part.id))), "Goal cannot find an allowed part through its sources.");
             var copy = JsonUtility.FromJson<NotebookPageSaveData>(JsonUtility.ToJson(new NotebookPageSaveData { blocks = new List<NotebookBlockData> { target } }));
             Require(JsonUtility.ToJson(copy.blocks[0]) == JsonUtility.ToJson(target), "Serialized source references changed.");
         }

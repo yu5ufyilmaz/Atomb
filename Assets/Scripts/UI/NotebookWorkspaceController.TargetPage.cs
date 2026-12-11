@@ -72,7 +72,8 @@ public partial class NotebookWorkspaceController
         return null;
     }
 
-    // Parça kartının kitabı; aynı parçanın birden çok kopyası varsa bu hedef için konmuş kopya (instanceID "hedef/...") önce gelir.
+    // Parça kartının kitabı. Faz 4: oturumda her numunenin tek kopyası var ve onu isteyen ilk hedefin kimliğini taşır; öteki hedefler
+    // de o kitabı gösterir (sahiplik kaynağa değil parçaya bakar). Hedefe konmuş kopya yalnız tutorial'ın kendi N-12'sinde kalır.
     private static string PartBook(string itemID, string questID)
         => BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID && b.instanceID != null && b.instanceID.StartsWith(questID + "/"))
             ?? BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID);
@@ -192,7 +193,7 @@ public partial class NotebookWorkspaceController
     private void RefreshTargetsFor(NotebookBlockData note)
     {
         var targets = notebook.EnsureCollectedQuests();
-        bool Uses(NotebookBlockData target) => note.blockType == NotebookBlockType.PartClue && AllowedParts(PuzzleOf(target.questID)).Exists(p => p.id == note.itemID);
+        bool Uses(NotebookBlockData target) => note.blockType == NotebookBlockType.PartClue && AllowedParts(PuzzleOf(target.questID)).Exists(p => PuzzleParts.Card(p.id) == note.itemID);
         int previous = targetArchivePage, owner = string.IsNullOrEmpty(note.questID) ? -1 : targets.FindIndex(t => t.questID == note.questID);
         if (owner < 0 && !(previous < targets.Count && Uses(targets[previous])))
         {
@@ -342,12 +343,13 @@ public partial class NotebookWorkspaceController
         var expected = new List<SignalPartLibrary.Part>();
         if (ResearchPuzzleTrial.Active != null)
             foreach (var puzzle in ResearchPuzzleTrial.Active.Puzzles)
-                foreach (var part in AllowedParts(puzzle)) if (!expected.Exists(p => p.id == part.id)) expected.Add(part);
+                foreach (var part in AllowedParts(puzzle).Select(p => PuzzleParts.Find(PuzzleParts.Card(p.id)))) if (!expected.Exists(p => p.id == part.id)) expected.Add(part);
+        // Faz 4: Dağıtıcı/Birleştirici iki tür için tek yuvadır; eski kayıttaki karışım kartı da o yuvaya oturur.
         foreach (string group in PartGroups)
         {
             var slots = new List<NotebookBlockData>();
-            foreach (var part in expected) if (PartGroupOf(part) == group) slots.Add(archived.Find(n => n.itemID == part.id));
-            foreach (var note in archived) if (PartGroup(note) == group && !expected.Exists(p => p.id == note.itemID)) slots.Add(note);
+            foreach (var part in expected) if (PartGroupOf(part) == group) slots.Add(archived.Find(n => PuzzleParts.Card(n.itemID) == part.id));
+            foreach (var note in archived) if (PartGroup(note) == group && !expected.Exists(p => p.id == PuzzleParts.Card(note.itemID))) slots.Add(note);
             for (int i = 0; i < slots.Count; i += PartsPerPage)
                 pages.Add(new PartsPage { group = group, slots = slots.GetRange(i, Mathf.Min(PartsPerPage, slots.Count - i)) });
         }

@@ -335,7 +335,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             return notebook.EnsureCollectedQuests().Exists(n => n.questID == note.questID);
         foreach (var saved in notebook.workspacePages)
             if (saved?.blocks != null && saved.blocks.Exists(n => n != null && n.blockType == note.blockType
-                && (note.blockType == NotebookBlockType.PartClue ? n.itemID == note.itemID : SameInformation(n, note)))) return true;
+                && (note.blockType == NotebookBlockType.PartClue ? PuzzleParts.Card(n.itemID) == PuzzleParts.Card(note.itemID) : SameInformation(n, note)))) return true;
         return false;
     }
 
@@ -355,13 +355,13 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         foreach (var saved in notebook.workspacePages)
             if (saved?.blocks != null)
                 foreach (var note in saved.blocks)
-                    if (note != null && note.blockType == NotebookBlockType.PartClue && seen.Add(note.itemID ?? note.title)) notes.Add(note);
+                    if (note != null && note.blockType == NotebookBlockType.PartClue && seen.Add(PuzzleParts.Card(note.itemID) ?? note.title)) notes.Add(note); // eski kayıttaki karışım dağıtıcısı/kabı da tek kart
         return notes;
     }
 
     public bool ShowCollectedPart(string itemID)
     {
-        int index = PartsPages().FindIndex(p => p.slots.Exists(n => n != null && n.itemID == itemID));
+        int index = PartsPages().FindIndex(p => p.slots.Exists(n => n != null && PuzzleParts.Card(n.itemID) == PuzzleParts.Card(itemID)));
         if (index < 0) return false;
         int previousPage = partsArchivePage;
         bool wasParts = currentNotebookView == NotebookView.Notes;
@@ -858,7 +858,12 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         bookContent.anchoredPosition = Vector2.zero;
     }
 
-    private static NotebookBlockData PartBlock(FormulaItemSO formula) => new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = formula.itemID, title = formula.itemName, description = "Modül / kapasite " + formula.connectionCapacity };
+    // Faz 4: tahtadan dönen karışım dağıtıcısı/kabı defterde tek Dağıtıcı/Birleştirici kartıdır (ikinci kart açılmaz).
+    private static NotebookBlockData PartBlock(FormulaItemSO formula)
+    {
+        formula = FormulaCatalog.Instance?.ResolveFormula(PuzzleParts.Card(formula.itemID)) ?? formula;
+        return new NotebookBlockData { blockType = NotebookBlockType.PartClue, itemID = formula.itemID, title = formula.itemName, description = "Modül / kapasite " + formula.connectionCapacity };
+    }
     public static SynthesisQuestData FindQuest(string id)
     {
         var practice = ChalkboardManager.Instance != null ? ChalkboardManager.Instance.FindPracticeQuest(id) : null;

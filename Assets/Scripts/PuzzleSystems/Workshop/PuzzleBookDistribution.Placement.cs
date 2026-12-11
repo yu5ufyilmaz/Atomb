@@ -68,15 +68,9 @@ public static partial class PuzzleBookDistribution
             foreach (var note in notes.Skip(1))
             {
                 if (note.instanceID == "rule/target") continue;
-                // Numune kartı deneye özgüdür: her hedefin dolabı kendi numunelerini taşır (aynı numune iki dolapta olabilir).
-                bool common = note.blockType == NotebookBlockType.PartClue && !IsSample(note);
-                if (note.blockType == NotebookBlockType.PartClue)
-                {
-                    var part = PuzzleParts.Find(note.itemID); var rule = puzzle.rules.Find(note.itemID);
-                    // Rol kartın başlık satırında yazar; açıklama 144 piksellik karta sığacak kadar kısa kalır.
-                    note.description = string.IsNullOrWhiteSpace(rule.explanation) ? part.description : rule.explanation;
-                }
-                AddEntry(note, puzzle, common, entries, shared);
+                // Faz 4 (2026-12-11): numune kalıcı alettir; her parça kartı (numune dahil) oturumda tek kopyadır ve onu isteyen
+                // bütün hedeflerin kaynakçasına girer. 2026-12-10'daki deneye özgü numune kartı ("Deney / Numune") geri alındı.
+                AddEntry(note, puzzle, note.blockType == NotebookBlockType.PartClue, entries, shared);
             }
             if (puzzle.notes != null) for (int p = 0; p < puzzle.notes.Count; p++)
                 if (puzzle.notes[p]?.blocks != null) for (int n = 0; n < puzzle.notes[p].blocks.Count; n++)
@@ -109,6 +103,7 @@ public static partial class PuzzleBookDistribution
         }
         // Her deneyin numuneleri tek kitapta, deney başına ayrı kitapta toplanır: hedef başına bir dolap (2026-12-10, kullanıcı isteği;
         // önceden ilk kitap dolana kadar bütün numuneler oraya düşüyordu). Yer yoksa normal dağıtım.
+        // Faz 4: numune, oturum sırasında onu isteyen ilk deneyin dolabına girer; yeni numunesi kalmayan deneyin dolabı yoktur.
         var sampleBooks = new HashSet<int>();
         foreach (var group in entries.Where(e => e.slot == null && (e.topic == PuzzleBookTopic.SignalSamples || e.topic == PuzzleBookTopic.ColorMaterials))
             .GroupBy(e => puzzles.First(p => e.quests.Contains(p.id)).id).ToList())
@@ -189,7 +184,8 @@ public static partial class PuzzleBookDistribution
 
     private static void AddEntry(NotebookBlockData note, PuzzleDefinition puzzle, bool common, List<Entry> entries, Dictionary<string, Entry> shared)
     {
-        string key = note.instanceID + "/" + note.description;
+        // Ortak kart parça kimliğiyle tekleşir: kartta açıklama yazmadığı için (Faz 3) hedefe özgü açıklama ikinci kopya açmaz.
+        string key = note.itemID;
         if (common && shared.TryGetValue(key, out var existing)) { existing.quests.Add(puzzle.id); return; }
         var entry = new Entry { note = note, topic = TopicFor(note, puzzle.kind) }; entry.quests.Add(puzzle.id);
         note.instanceID = puzzle.id + "/" + note.instanceID;

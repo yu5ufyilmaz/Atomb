@@ -175,6 +175,9 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
     public DraggableFormula SpawnFormula(FormulaItemSO data, Vector2 screenPosition)
     {
         if (!TryGetBoardPoint(screenPosition, out Vector3 point)) return null;
+        // Faz 4: tek Dağıtıcı/Birleştirici kartı; araştırma tahtası asılı hedefin türündeki eşini koyar (hedef yoksa dalga).
+        if (data != null && ResearchPuzzleTrial.IsResearch(this) && PuzzleParts.OnBoard(data.itemID, PinnedPuzzle()?.kind ?? PuzzleKind.Signal) is string id && id != data.itemID)
+            data = ResolveSavedFormula(id, FormulaCatalog.Instance, Array.Empty<DraggableFormula>());
         if (!CanPlace(data != null ? data.itemID : null)) { UISoundPlayer.Play(UISoundKind.BondBreak); return null; }
         try
         {
@@ -199,7 +202,7 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         if (!ResearchPuzzleTrial.IsResearch(this)) return true;
         if (IsSourceOrMeter(id)) return false;
         var puzzle = PinnedPuzzle();
-        return puzzle == null || InKind(id, puzzle.kind);
+        return puzzle == null || InKind(PuzzleParts.OnBoard(id, puzzle.kind), puzzle.kind); // tek Dağıtıcı/Birleştirici kartı iki türe de uyar
     }
 
     private static bool InKind(string id, PuzzleKind kind)

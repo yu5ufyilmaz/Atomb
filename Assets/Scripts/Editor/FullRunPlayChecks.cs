@@ -68,7 +68,9 @@ public static class FullRunPlayChecks
         for (int i = 0; i < trial.Puzzles.Count; i++) Note("Hedef " + (i + 1) + " " + trial.Puzzles[i].title + " → " + Where(targetBooks[i]) + (books.IndexOf(targetBooks[i]) == 0 ? " [masa kitabı]" : ""));
         Require(targetBooks.Distinct().Count() == 4, "Hedefler dört ayrı kitapta değil.");
         foreach (var b in lockBooks) Note("Dolap " + LockOf(b).Split('.')[0] + " (" + SpecimenLockBook.Rewards(LockOf(b)).Count + " numune: " + string.Join(", ", SpecimenLockBook.Rewards(LockOf(b)).Select(r => r.title)) + ") → " + Where(b));
-        Require(lockBooks.Count == trial.Puzzles.Count, "Numune dolabı hedef başına bir değil: " + lockBooks.Count);
+        // Faz 4: numune oturumda tek dolapta; yalnız yeni numune getiren hedefin dolabı var.
+        int bringing = trial.Puzzles.Where((p, i) => PuzzleParts.ForKind(p.kind).Any(s => s.sample && p.rules.Allows(s.id) && !trial.Puzzles.Take(i).Any(q => q.rules.Allows(s.id)))).Count();
+        Require(lockBooks.Count == bringing, "Numune dolabı yeni numune getiren hedef başına bir değil: " + lockBooks.Count + " / " + bringing);
         // Hedef kitaplarına giden bir işaret var mı (başka kitapta, defterde)?
         var pointed = books.SelectMany(b => b.synthesisPages).SelectMany(p => p.blocks).Where(n => n?.sourceReferences != null)
             .SelectMany(n => n.sourceReferences).Select(r => r.bookID).ToHashSet();

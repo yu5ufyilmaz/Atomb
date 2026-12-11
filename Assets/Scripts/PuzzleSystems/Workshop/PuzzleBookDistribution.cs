@@ -30,9 +30,11 @@ public static partial class PuzzleBookDistribution
         foreach (var part in PuzzleParts.ForKind(puzzle.kind))
         {
             var rule = puzzle.rules.Find(part.id);
+            // Faz 4: karışımın dağıtıcı/kabı da tek Dağıtıcı/Birleştirici kartı olarak dağıtılır (PuzzleParts.Card).
+            var card = PuzzleParts.Find(PuzzleParts.Card(part.id));
             if (puzzle.rules.Allows(part.id))
-                result.Add(new NotebookBlockData { instanceID = "part/" + part.id, blockType = NotebookBlockType.PartClue,
-                    itemID = part.id, title = part.title, description = string.IsNullOrWhiteSpace(rule.explanation) ? part.description : rule.explanation });
+                result.Add(new NotebookBlockData { instanceID = "part/" + card.id, blockType = NotebookBlockType.PartClue,
+                    itemID = card.id, title = card.title, description = string.IsNullOrWhiteSpace(rule.explanation) ? part.description : rule.explanation });
         }
         // Elle yazılmış araştırma notları kitapta basılı metin olarak kalır (IsPrinted): okunur, toplanmaz, sayılmaz.
         if (puzzle.notes != null) for (int i = 0; i < puzzle.notes.Count; i++)

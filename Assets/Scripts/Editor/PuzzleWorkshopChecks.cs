@@ -258,6 +258,16 @@ public static class PuzzleWorkshopChecks
                 }
             }
             Check(lockedBooks > 0, "Ordered set placed no specimen lock.");
+            // Faz 4: numune oturumda tek dolapta; Dağıtıcı/Birleştirici yalnız dalga kimliğiyle ve bir kez dağıtılır (karışım hedefi önce gelse de).
+            var mixtureSettings = new PuzzleDefinition { kind = PuzzleKind.ColorMixture, rules = PuzzleRules.ForKind(PuzzleKind.ColorMixture) };
+            Check(PuzzleGenerator.TryGenerate(mixtureSettings, 5, out var mixture, out string mixtureIssue), "Mixture generation failed: " + mixtureIssue);
+            var session = new List<PuzzleDefinition> { mixture, series, splitMerge, twoMeters };
+            // Masa düzeni: dört hedefe dört kitap (Default yalnız dört ayrı başlık üretir; sekiz kitap başlıkları yineler).
+            var cards = PuzzleBookDistribution.Build(session, 4, 11)
+                .SelectMany(b => b).SelectMany(p => p.blocks).Where(n => n.blockType == NotebookBlockType.PartClue).ToList();
+            Check(cards.Where(PuzzleBookDistribution.IsSample).GroupBy(n => n.itemID).All(g => g.Count() == 1), "A sample is in more than one cabinet.");
+            Check(!cards.Exists(n => n.itemID == ColorMixtureLibrary.Splitter || n.itemID == ColorMixtureLibrary.Mixer)
+                && cards.Count(n => n.itemID == SignalTrial.Splitter) == 1 && cards.Count(n => n.itemID == SignalTrial.Merger) == 1, "Splitter/merger is not one canonical card.");
         }
         finally { UnityEngine.Object.DestroyImmediate(pool); }
 

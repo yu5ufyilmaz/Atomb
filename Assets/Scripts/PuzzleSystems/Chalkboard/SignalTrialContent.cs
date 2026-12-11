@@ -22,8 +22,10 @@ public sealed class SignalTrialContent
         var added = new HashSet<string>();
         foreach (var puzzle in puzzles)
         {
-        foreach (var part in PuzzleParts.ForKind(puzzle.kind)) if (puzzle.rules.Allows(part.id))
-            if (added.Add(part.id)) content.AddPart(template, part.id, part.title, part.inputs + part.outputs, part.description);
+        // Faz 4: tek Dağıtıcı/Birleştirici kartı iki türün tahtasına da konur; kartın ve iki eşinin kimliği katalogda olmalı.
+        foreach (var allowed in PuzzleParts.ForKind(puzzle.kind)) if (puzzle.rules.Allows(allowed.id))
+            foreach (string id in new[] { allowed.id, PuzzleParts.Card(allowed.id), PuzzleParts.OnBoard(allowed.id, PuzzleKind.ColorMixture) })
+                if (added.Add(id) && PuzzleParts.Find(id) is SignalPartLibrary.Part part) content.AddPart(template, part.id, part.title, part.inputs + part.outputs, part.description);
         }
         foreach (var puzzle in puzzles)
         {
