@@ -37,7 +37,9 @@ public static class PlaytestNotebookBoardChecks
         Require(toggle.textInfo.lineCount <= 2 && WholeWords(toggle), code + " toggle '" + toggle.text + "' breaks mid-word.");
         // Gereklilikler satırlarındaki her yazı kendi alanına sığar (iki dilde); en küçük punto raporlanır.
         float smallest = float.MaxValue;
-        foreach (var label in Field<RectTransform>(documents, "targetArea").Find("Tahtadaki Gereklilikler").GetComponentsInChildren<TextMeshProUGUI>())
+        // Monitör yuvasındaki kapalı kartta Gereklilikler yoktur (ölçüleri monitör gösterir).
+        var rows = Field<RectTransform>(documents, "targetArea").Find("Tahtadaki Gereklilikler");
+        foreach (var label in rows != null ? rows.GetComponentsInChildren<TextMeshProUGUI>() : new TextMeshProUGUI[0])
         {
             label.ForceMeshUpdate(); if (label.text.Length == 0) continue;
             Require(label.textBounds.size.x <= label.rectTransform.rect.width + 1, code + " requirement '" + label.text + "' overflows: " + label.textBounds.size.x + " > " + label.rectTransform.rect.width);
@@ -152,16 +154,24 @@ public static class PlaytestNotebookBoardChecks
             yield return null; Canvas.ForceUpdateCanvases();
             // Pano kapalıyken başlığın altında Gereklilikler: karışımda iki ölçü satırı, sinyalde yalnız izin şekli (tepe kartları açık formda); şema ve ipucu metni gizli.
             var requirements = (RectTransform)card.Find("Tahtadaki Gereklilikler");
-            Require(requirements != null && !diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf, kind + " collapsed card must show the requirements, not the drawing or clue text.");
-            Require(card.rect.height <= 200, kind + " collapsed card too tall: " + card.rect.height);
-            var r = requirements; Vector2 lo = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.min)), hi = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.max));
-            Require(card.rect.Contains(lo) && card.rect.Contains(hi), kind + " requirements leave the collapsed card.");
-            if (kind == PuzzleKind.ColorMixture)
-                Require(requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.text.Contains("%")) >= 4, "Colour shares/density missing on the collapsed card.");
-            else Require(requirements.Find("Hedef Formu/Arşiv Kaydı")?.GetComponentInChildren<SignalTrialGraphic>() != null
-                && !requirements.GetComponentsInChildren<RectTransform>().Any(t => t.name.StartsWith("Tepe "))
-                && requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.color == new Color(.55f, .2f, .1f) && t.text.Length == 1) == PuzzleSimulation.Normalize(puzzle.target).Count,
-                "Collapsed signal card must show the trace with one number per peak and no peak cards.");
+            if (card.parent == SignalExperiment.Active?.Device)
+            {
+                // Monitör yuvası: kapalı kart yalnız başlık; ölçüleri monitördeki silüet gösterir.
+                Require(requirements == null && !diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf && card.rect.height <= 46, kind + " docked collapsed card must be a title tab.");
+            }
+            else
+            {
+                Require(requirements != null && !diagram.gameObject.activeInHierarchy && !directions.gameObject.activeSelf, kind + " collapsed card must show the requirements, not the drawing or clue text.");
+                Require(card.rect.height <= 200, kind + " collapsed card too tall: " + card.rect.height);
+                var r = requirements; Vector2 lo = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.min)), hi = (Vector2)card.InverseTransformPoint(r.TransformPoint(r.rect.max));
+                Require(card.rect.Contains(lo) && card.rect.Contains(hi), kind + " requirements leave the collapsed card.");
+                if (kind == PuzzleKind.ColorMixture)
+                    Require(requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.text.Contains("%")) >= 4, "Colour shares/density missing on the collapsed card.");
+                else Require(requirements.Find("Hedef Formu/Arşiv Kaydı")?.GetComponentInChildren<SignalTrialGraphic>() != null
+                    && !requirements.GetComponentsInChildren<RectTransform>().Any(t => t.name.StartsWith("Tepe "))
+                    && requirements.GetComponentsInChildren<TMP_Text>().Count(t => t.color == new Color(.55f, .2f, .1f) && t.text.Length == 1) == PuzzleSimulation.Normalize(puzzle.target).Count,
+                    "Collapsed signal card must show the trace with one number per peak and no peak cards.");
+            }
             Log("collapsed " + kind + " PASS: " + puzzle.title);
             // Başlık tek satır, düğme yalnız boşluktan bölünür, karışım değerleri iki sabit satır: iki dilde.
             string language = GameLocalization.CurrentCode;

@@ -63,6 +63,8 @@ public sealed class TargetPreviewWindow : EditorWindow
     public static void ResetSpawn() => Run("Sıfırla", ResetFlow());
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Tümünü Yakala")]
     public static void CaptureAll() => Capture(Keys());
+    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/İlk Hedefi Yakala")]
+    public static void CaptureFirst() => Capture(Keys().Take(1));
 
     public static void ShowSpot(int index) => Run("Kitap", BookFlow(index));
 

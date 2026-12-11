@@ -1,0 +1,119 @@
+# Tahta: tek sistem tasarımı — 11 Aralık 2026
+
+Önceki belge: `TahtaYenidenTasarim-2026-12-08.md`. Bu belge onun üstüne gelir; çelişen yerde bu geçerlidir.
+
+Durum: **karar verildi, kod yok.** Aşağıdaki "Açık" başlıkları uygulamadan önce kapatılacak.
+
+## Sorun
+
+Oyun testlerinden çıkan dört gözlem:
+
+1. Oyuncu ilk dakikada kitap ve defterde çok yazı görüyor, okumuyor, oyundan çekiniyor.
+2. Bilgi kartları hiç okunmuyor.
+3. Dalga ve renk hedefleri ayrı başlatıcı ve bitirici istiyor. Oyuncu bunu bilmiyor, çünkü bilgi yalnız okunmayan kartlarda.
+4. Aynı numune birden fazla hedefte ve birden fazla kitapta çıkıyor; oyuncu elindekini kullanıyor, ikinci kopya anlamsız kalıyor.
+
+Oyunu öğrenmiş oyuncunun keşif duygusu iyi; sorun ilk yakalamada.
+
+## Kararlar
+
+| # | Konu | Karar |
+|---|---|---|
+| 1 | Hedef kartı | Tahtaya asılmaz. Monitörün üstündeki yuvaya takılır; bilgi monitör ekranında gösterilir. |
+| 2 | Bilgi kartları | Defterden ve tahtadan kalkar. Yerine paragraf, açılır pencere ya da ipucu balonu konmaz. |
+| 3 | Dalga / renk | Tek sistem. Kaynak tahtada sabit ve tektir. Bitirici monitörün kendisidir. Hedef kartı monitörün modunu (dalga ya da renk) seçer. |
+| 4 | Numune | Kalıcı alettir. Bir kez bulunan numune her hedefte kullanılır; ikinci kopyası dağıtılmaz. |
+| 5 | İlk dokunuş | Kitapta kalır. Oyuncu gerekenleri kitaptan toplar, sonra tahtaya gider. |
+
+## Tahta yerleşimi
+
+- **Sol:** sabit kaynak. Kart değil, tahtanın parçası. Tek çıkış.
+- **Orta:** boş çalışma alanı. Hedef kartı ve bağlantı notu artık burada yer kaplamaz.
+- **Sağ alt:** monitör. Üstünde kart yuvası, solunda giriş soketleri (kanal A, kanal B), altında LED'ler ve BAS.
+- **Alt:** raf. Eldeki numuneler ve yardımcı parçalar.
+
+### Monitör
+
+- Kart takılınca kesikli hedef izi (renk modunda hedef renk kutusu) ekrana gelir. Bu görünüm bugün var.
+- Karttan yalnız isim etiketi yuvadan dışarı taşar.
+- Hedef değiştirmek: kartı çıkar, ötekini tak. Takılı olmayan kartlar defterde durur. `TryPinQuest` yolu yuvaya bağlanır.
+- Çözülmüş hedefin kartı yuvaya girmez (bugünkü "ÇÖZÜLDÜ" kilidi aynen).
+- İki bitiricili bulmaca: kanal A ve kanal B'nin ayrı hedefi olur ("Bitirici 1/2" bloklarının yerine).
+- **Kısıt şeridi:** hedefin parça sınırları (toplam adet, zorunlu parça, yasak parça) bugün yalnız hedef açıklamasında metin olarak yazıyor. Ekranın kenarında simge olarak gösterilir: parça simgesi + sayı, yasak parça üstü çizili. Faz 3'te, parça simgeleriyle birlikte.
+
+## Tek sistem: kodda ne demek
+
+Bugün iki aile aynı `SignalPartLibrary.Part` tipini ve `PuzzleKind` ayrımını kullanıyor; kaynak ve ölçer `PuzzleParts.Source(kind)` / `PuzzleParts.Meter(kind)` ile seçiliyor. Çift olan parçalar:
+
+| İş | Dalga | Renk | Yeni hali |
+|---|---|---|---|
+| Kaynak | `pulse-source` | `mix-source` | Tahtada sabit tek kaynak |
+| Bitirici | `pulse-meter` | `mix-meter` | Monitör girişi |
+| İkiye böl | `pulse-splitter` | `mix-splitter` | Tek "Dağıtıcı" |
+| Birleştir | `pulse-merger` | `mix-mixer` | Tek "Birleştirici" |
+
+Simülasyon ve kimlikler değişmez. Tahta, sabit kaynağı ve monitörü grafiğe yazarken takılı kartın türüne göre doğru kimliği koyar. `CircuitEvaluator`, `PuzzleSimulation`, `ColorMixtureSimulation` ve Atölye aynı kalır.
+
+Türe özgü kalanlar:
+
+- Numuneler: dalgada N-08, N-12, N-21, N-34, N-46; renkte kırmızı, yeşil, mavi pigment.
+- Yardımcılar: dalgada Geciktirici, Sönümleyici; renkte Çözücü, Yoğunlaştırıcı.
+
+Takılı kartın türüne uymayan parça rafta soluk görünür ve tahtaya konamaz. Kart takılı değilken hepsi soluktur. Oyuncu "hangi parça hangi hedefle çalışır" sorusunu hiç sormaz.
+
+### İki kaynak kuralı kalkar
+
+Önceki öneri sabit kaynağa iki çıkış soketi vermekti. Kod buna uymuyor: `CheckRules` her parçanın bütün çıkışlarının bağlı olmasını ister, boş kalan soket yapısal hata verir. Karar: kaynak her zaman tek çıkışlıdır, iki kol isteyen bulmaca Dağıtıcı kullanır. "En fazla 2 kaynak" kuralı (Faz 4a) kalkar. Bu, iki kaynakla iz yükseltme açığını da kapatır.
+
+## Bilgi kartları yerine
+
+- Parça kartı: isim + tek etki simgesi. Örnek: N-12 daralt, N-34 genişlet, N-08 daralt + alçalt, N-21 daralt + geciktir, N-46 çiftle.
+- `Part.description` metinleri oyunda gösterilmez (Atölye'de kalabilir).
+- Öğreten monitördür: parça zincire girince iz değişir.
+- Kural: ilk 5 dakikada hiçbir yüzeyde 6 kelimeden uzun metin yok.
+- Numune kilitlerinin sol sayfa kuralları bu kuralın dışındadır; orada okumak bulmacanın kendisi. Yine de uzunluk ayrıca gözden geçirilmeli.
+
+## Kalıcı numune
+
+- Numune deftere bir kez girer, rafta sürekli durur.
+- `PuzzleBookDistribution` oyuncunun zaten sahip olacağı numuneyi ikinci bir dolaba koymaz.
+- Her hedef en az bir yeni numune ister. Böylece her hedef kitaplığa bir gezi, yani düşmanla karşılaşma ihtimali demektir.
+- Monitör, hedefin gerektirdiği numuneleri siluet olarak gösterir; eldekiler dolu, eksikler boş.
+- "Deney / Numune" başlıklı deneye özgü numune kartı (2026-12-10) geri alınır.
+
+## Kitaptan ne toplanır
+
+Başlatıcı ve bitirici kartları kalkar; masa kitabındaki dört sabit kart silinir. Kitaptan toplananlar: hedef kartı, numuneler, yardımcı parçalar. Tutorial'ın ilk hedefi (Ham İz) yalnız hedef kartı ister: kart yuvaya, kaynaktan monitöre tek kablo.
+
+## Sıra
+
+| Faz | İş | Dokunduğu yerler |
+|---|---|---|
+| 1 | Monitör kart yuvası, panoya hedef asmanın kalkması | Kod bitti (2026-12-11), Play'de bakılmadı. `ChalkboardDocuments.Research.cs` |
+| 2 | Sabit kaynak, monitör-bitirici, tek Dağıtıcı/Birleştirici, uymayan parçanın soluk görünmesi | Tahta 3D katmanı, grafiğe yazma, `ValidateRules` (iki kaynak) |
+| 3 | Bilgi kartlarının kalkması, parça simgeleri | Defter sekmeleri, kart çizimi |
+| 4 | Kalıcı numune ve dağıtım | `PuzzleBookDistribution`, dolap sayfaları, kaynakça |
+| 5 | Tutorial, masa kitabı, replikler | `ChalkboardTutorial`, `TutorialSceneSetup`, `GameContent.xlsx`, seslendirme listesi |
+
+Her faz sonunda `Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)` koşar.
+
+### Faz 1 notları (2026-12-11)
+
+- Hedef kartı (`targetArea`) ölçüm cihazı varsa cihazın tuvaline taşınır ve üst kenarından yukarı çıkar (`Dock`, `DockScale` 1,15, `DockDepth` 30). Cihaz yoksa eski sol üst yerleşim aynen çalışır.
+- Kapalı kart yalnız başlık + pano düğmesidir (232 × 42); Gereklilikler satırları çizilmez, ölçüleri monitördeki silüet gösterir. Boş yuvada "HEDEFİ BURAYA BIRAK" yazar.
+- Karta tıklamak bugünkü gibi panoyu açar; açıkken tam hedef formu kartın içinde yukarı doğru uzar (330 genişlik). Pano şeridi ve düğmesi Faz 3'te bilgi kartlarıyla birlikte kalkacak.
+- Sol üstte boşalan sütun pano şeridine verildi (şerit tahtanın sol kenarından başlar).
+- Hedef bırakma, `TryPinQuest`, çözülmüş hedef kilidi ve tutorial rehberinin `TargetSlot` / `PanelButton` noktaları değişmedi; noktalar kartla birlikte taşınır.
+- Kısıt şeridi bu fazda yapılmadı: tahtadaki kart parça sınırlarını zaten göstermiyordu. Sınırlar hedef açıklamasında metin olarak duruyor (`PuzzleBookDistribution` "Toplam parça: …"). Simge şeridi Faz 3'e, parça simgeleriyle birlikte.
+- Play kontrolleri (`PhysicalBoardChecks`, `PlaytestNotebookBoardChecks`) yuvadaki kartı tanıyacak şekilde güncellendi, koşulmadı.
+- Bakılacak: kartın cihaz modelinin üstündeki konumu ve derinliği, başlık okunurluğu (cihaz tuvali tahta tuvalinin yarı ölçeğinde), açık formun tahtada kapladığı yer.
+
+## Açık
+
+- Kayıt: save sistemine dokunulmuyor. Kalıcı numunenin ve yuvadaki kartın kayıttan dönüşte nasıl davranacağı belirsiz.
+- `LabSequence`'teki 4 bulmacanın iki kaynak kullanıp kullanmadığına bakılmadı; kullanan varsa yeniden üretilecek.
+- Yardımcı parçaların (Geciktirici, Çözücü vb.) bugün oyuncuya nereden geldiğine bakılmadı; kalıcı alet kuralı onlara da uygulanmalı.
+- Tutorial replikleri başlatıcı ve bitirici kartlarından söz ediyorsa yeniden yazılır ve seslendirilir.
+- Parça simgeleri çizilmedi; simge dili ayrı bir görsel iş.
+- Reddedilenler, yeniden önerilmeyecek: ilk dokunuşu tahtaya almak; rengi tamamen atmak; rengi dalganın bir özelliği yapmak (B seçeneği, bedeli yüksek).
+- Önizleme alındı (2026-12-11, `Senzora/Puzzle Atölyesi/Hedef Önizleme/İlk Hedefi Yakala`, yeni menü, tek hedef ~1 dk): `outputs/target-preview/Birlestir-tahta.png` ve `-tahta-pano.png`. Kapalı kart monitörün üstünde okunuyor. Açık form önce yukarı uzuyordu ve açık defterin arkasında kalıyordu; artık cihazın soluna, tabanı hizalı açılıyor.
