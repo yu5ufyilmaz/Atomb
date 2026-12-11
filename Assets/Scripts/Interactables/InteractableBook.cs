@@ -117,6 +117,11 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     [Range(0f, 100f)]
     public float emissionIntensity = 10f;
 
+    [Header("💡 Okuma Işığı")]
+    [Tooltip("Kitap açıkken kameradan sayfaya düşen hafif dolgu ışığı (lümen). 0 kapatır.")]
+    [Range(0f, 200f)]
+    public float readingLightLumen = 40f;
+
     // --- Runtime Değişkenler ---
     private class RendererHighlightData
     {
@@ -627,6 +632,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             yield return SlideShelf(transform.position, exit, transform.rotation);
         }
         if (!BenchTrace.Skip("-noparentopen")) transform.SetParent(cameraTransform, true); // bisect:
+        FadeReadingLight(true);
         BenchTrace.Log($"OpenBook parent={(transform.parent ? transform.parent.name : "none")}"); // fence:
 
         pageIndexL = (startPageIndex % 2 == 0) ? startPageIndex : startPageIndex - 1;
@@ -712,6 +718,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     private IEnumerator CloseBook()
     {
         IsClosing = true;
+        FadeReadingLight(false);
         if (NotebookUI.Instance != null && !BenchTrace.Skip("-skipworkspaceclose")) NotebookUI.Instance.SetWorkspaceMode(false); // bisect:
         // --- COLLIDER FIX: Mesh'i Geri Al ve Colliderları Aç ---
         // Kitap kapanırken eski (kapalı) mesh'e dön
