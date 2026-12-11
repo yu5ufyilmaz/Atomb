@@ -23,21 +23,18 @@ public static partial class PuzzleBookDistribution
             new NotebookBlockData { instanceID = "target/" + puzzle.id, blockType = NotebookBlockType.Quest,
                 questID = puzzle.id, title = puzzle.title, description = puzzle.description,
                 itemID = puzzle.TargetVisual },
-            Note("target", "İSTENEN SONUÇ", puzzle.kind == PuzzleKind.ColorMixture ? "Rengi ve pigment yoğunluğunu hedefle karşılaştır." : "Zamanı, genişliği ve yüksekliği hedefle karşılaştır.", puzzle.TargetVisual),
-            Note("constraints", "DENEYİN KOŞULLARI", DescribeRules(puzzle.rules, puzzle.kind)),
-            Note("ports", "HATLARIN YÖNÜ", "Halka giriş, ok çıkıştır. Bir uçtan tek hat çıkar. Tek kaynak ve tek ölçer kullan. Bütün parçalar kaynaktan beslenip ölçere ulaşmalı."),
-            Note("coincident", puzzle.kind == PuzzleKind.ColorMixture ? "RENK VE YOĞUNLUK" : "EŞZAMANLI VARIŞ", puzzle.kind == PuzzleKind.ColorMixture ? "Renk pigment oranlarından oluşur. Yoğunluk, pigment / toplam miktardır. Aynı görünen rengin yoğunluğu farklı olabilir." : "Aynı anda, aynı genişlikte gelen izlerin yükseklikleri toplanır. Kayıtta tek görünür iz oluşur."),
-            Note("beforeafter", "İŞLEMLERİN SIRASI", puzzle.kind == PuzzleKind.ColorMixture ? "Dağıtıcı miktarları yarıya böler; karıştırıcı iki kolu toplar. Pigment ekleme, seyreltme ve yoğunlaştırmanın sırası sonucu değiştirebilir." : "Her numunenin ve işlem parçasının etkisi, içinden geçen her ize uygulanır. Sıra ve dallanma sonucu değiştirebilir."),
-            Note("transfer", "KAYDI TAŞIMAK", "Hedef tutunca tahtadaki monitör ölçüm kağıdını basar. Kağıdı deftere al; Turing'in sol klavyesindeki okuyucuya bırak. Kod hazır olunca Enter ile sına.")
+            Note("target", "İSTENEN SONUÇ", puzzle.kind == PuzzleKind.ColorMixture ? "Rengi ve pigment yoğunluğunu hedefle karşılaştır." : "Zamanı, genişliği ve yüksekliği hedefle karşılaştır.", puzzle.TargetVisual)
         };
+        // Faz 3 (2026-12-11): genel bilgi notları (koşullar, bağlantı, aktarım, yasak, ekipman) dağıtılmaz; oyuncu okumuyordu.
+        // Parça sınırları hiçbir yerde yazmaz, yalnız BAS kartındaki hata metninden öğrenilir.
         foreach (var part in PuzzleParts.ForKind(puzzle.kind))
         {
             var rule = puzzle.rules.Find(part.id);
             if (puzzle.rules.Allows(part.id))
                 result.Add(new NotebookBlockData { instanceID = "part/" + part.id, blockType = NotebookBlockType.PartClue,
                     itemID = part.id, title = part.title, description = string.IsNullOrWhiteSpace(rule.explanation) ? part.description : rule.explanation });
-            else result.Add(Note("ban/" + part.id, "KULLANIM YASAĞI", "Bu deneyde " + part.title + " kullanma."));
         }
+        // Elle yazılmış araştırma notları kitapta basılı metin olarak kalır (IsPrinted): okunur, toplanmaz, sayılmaz.
         if (puzzle.notes != null) for (int i = 0; i < puzzle.notes.Count; i++)
         {
             var page = puzzle.notes[i]; if (page == null) continue;
@@ -46,12 +43,7 @@ public static partial class PuzzleBookDistribution
         return result;
     }
 
-    public static string DescribeRules(PuzzleRules rules, PuzzleKind kind = PuzzleKind.Signal)
-    {
-        string result = $"Toplam parça: {rules.minParts}–{rules.maxParts}. Numune: {rules.minSamples}–{rules.maxSamples}. "
-            + $"En fazla hat derinliği: {rules.maxDepth}. " + (kind == PuzzleKind.Signal ? $"Hedef: {rules.traceCount} görünür iz. " : "Hedef: renk, yoğunluk ve miktar. ") + (rules.Find(PuzzleParts.Meter(kind))?.minimum > 1 ? "Tek kaynak, iki ölçer; tüm uçlar işler durumda olmalı." : "Tek kaynak, tek ölçer; tüm uçlar işler durumda olmalı.");
-        return result;
-    }
+    public static bool IsPrinted(NotebookBlockData note) => note != null && (note.itemID ?? "").StartsWith("puzzle-rule/custom/");
 
     private static NotebookBlockData Note(string id, string title, string text, string visual = null) => new NotebookBlockData {
         instanceID = "rule/" + id, blockType = NotebookBlockType.RuleClue, itemID = visual ?? "puzzle-rule/" + id,

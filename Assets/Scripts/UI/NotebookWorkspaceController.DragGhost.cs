@@ -47,7 +47,7 @@ public partial class NotebookWorkspaceController
         if (SpecimenLockBook.TryGuide(book, out var spot, out var label)) { var point = ScreenPoint(spot); GuideMark(point, point, label); return; }
         if (ghostCard != null && !IsArchived(ghostCard.Data) && !SpecimenLockBook.IsBlock(ghostCard.Data)) { GuideCardToNotebook(ghostCard); return; }
         foreach (var note in cards)
-            if (note.IsSource && !IsArchived(note.Data) && !SpecimenLockBook.IsBlock(note.Data)) { GuideCardToNotebook(note); return; }
+            if (note.IsSource && !IsArchived(note.Data) && !SpecimenLockBook.IsBlock(note.Data) && !PuzzleBookDistribution.IsPrinted(note.Data)) { GuideCardToNotebook(note); return; }
         ClearGuide();
     }
 

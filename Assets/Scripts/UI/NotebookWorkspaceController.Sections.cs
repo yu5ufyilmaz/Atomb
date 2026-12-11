@@ -13,6 +13,7 @@ public partial class NotebookWorkspaceController
     private List<NotebookSynthesisGuide.Entry> guideEntries = new List<NotebookSynthesisGuide.Entry>();
     private int guideIndex, targetArchivePage;
     private NotebookView currentNotebookView;
+    private bool informationTab = true;
 
     private void BuildNotebookSections(RectTransform window)
     {
@@ -81,6 +82,9 @@ public partial class NotebookWorkspaceController
     private void ShowNotebookView(NotebookView view)
     {
         if (targetPanel == null) return;
+        // Faz 3: Bilgiler sekmesi yalnız tutorial dersi sürerken var; yoksa (ya da ders o sekmedeyken bitince) Hedefler açılır.
+        informationTab = !IsArchiveNotebook || ChalkboardTutorial.LessonRunning;
+        if (view == NotebookView.Information && !informationTab) view = NotebookView.Targets;
         NotebookView previousView = currentNotebookView;
         ResetNotebookPageTurn();
         currentNotebookView = view;
@@ -101,6 +105,7 @@ public partial class NotebookWorkspaceController
                     || tab == "Hedefler" && view == NotebookView.Targets || tab == "Ölçümler" && showingSolutions;
                 if (button != null)
                 {
+                    button.gameObject.SetActive(tab != "Bilgiler" || informationTab); // kırmızı noktası da sekmenin çocuğu
                     button.GetComponent<Image>().color = UsesNotebookSkin ? Color.clear
                         : selected ? new Color(.81f, .72f, .43f) : new Color(.76f, .73f, .62f);
                     if (UsesNotebookSkin) StyleNotebookTab(button, selected);

@@ -130,3 +130,24 @@ Her faz sonunda `Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)` koşar.
 - Ara durum: başlatıcı/bitirici kartları hâlâ kitaplardan toplanıyor ve tutorial'ın "kartları topla" koşulunda sayılıyor, ama işe yaramıyor (Faz 5).
 - Önizleme: `outputs/target-preview/Birlestir-tahta.png`. Görülen sorun: açık hedef formu cihazın soluna açıldığı için bitiriciyi örtüyor; Faz 3'te pano ve açık form yeniden ele alınırken çözülecek. Bitirici normal parça görünümünde, monitöre gömülü soket değil.
 - Bakılmadı: dalga hedefi, iki bitiricili hedef (`SeriIkiBitirici`), tür değişimi, kayıttan dönüş, tutorial akışı, soluk kartlar. Play kontrolleri güncellendi ama koşulmadı.
+
+### Faz 3 kararları (2026-12-11, kullanıcı)
+
+- Parça sınırları (toplam parça, numune adedi, parça başına aralık) hiçbir yerde yazmaz; oyuncu yalnız hata anında, BAS kartındaki metinden öğrenir. Monitörde kısıt şeridi YOK (yukarıdaki "Kısıt şeridi" maddesi iptal).
+- Tahtada açılan büyük hedef formu tamamen kalkar. Hedef bilgisi yalnız monitörde; monitör biraz büyür. Kart yalnız isim etiketidir.
+- Pano şeridi ve defterin Bilgiler sekmesi laboratuvarda kalkar, yalnız tutorial dersi sürerken kalır; tutorial adımı Faz 5'te kalkacak.
+- Arşiv bulmacalarının elle yazılmış araştırma notları kitap sayfasında basılı metin olarak kalır; toplanmaz, deftere girmez.
+- Üretilen genel bilgi notları (koşullar, bağlantı, aktarım, donanım vb.) artık dağıtılmaz. Ölçüm ve şifre kartları aynı türdendir (`RuleClue`) ve kalır.
+- Parça kartlarında açıklama metni gösterilmez; isim + mevcut küçük iz/renk çizimi kalır.
+
+### Faz 3 notları (2026-12-11)
+
+- `PuzzleBookDistribution.Notes` yalnız hedefi, parça kartlarını ve elle yazılmış `custom/*` notlarını üretir; `custom/*` kitapta basılıdır (`IsPrinted`, kilit parçalarının `clickOnly` bayrağıyla), toplanmaz.
+- `ChalkboardTutorial.LessonRunning`: pano şeridi, PANOYU AÇ düğmesi, notu tahtaya asma ve defterin Bilgiler sekmesi yalnız bu doğruyken var. Tutorial kökü kapanınca (ders bitti ya da tutorial'sız oyun) hepsi kalkar.
+- Tahtadaki büyük hedef formu silindi; yuvadaki kart yalnız başlık.
+- Parça kartlarında (defter ve kitap) açıklama yok; isim, rol ve küçük çizim kalır.
+- Ölçüm cihazı ölçeği .65 → .8; 3B model artık sabit `BuiltScale` ile ölçeklenir (`MeasurementConsoleModel`).
+- Önizleme aracı: "Tahtada Göster (Pano Açık)", "Defterde Göster (Bilgiler)" ve `-tahta-pano.png` karesi kalktı.
+- Önizlemede görüldü (renk hedefi): pano yok, monitör büyük, defterde üç sekme, kitapta parça kartları açıklamasız. Görülen kusurlar: cihaz modelinin iki tutamağı kart başlığının üstüne biniyor; defterin sekme sütununda Bilgiler'in yeri boş; kitaptaki hedef formunun altındaki iki satırlık BİLGİ notu hâlâ duruyor (kapsam dışıydı).
+- Bakılmadı: tutorial'da pano adımları ve ders bitince kaybolma, basılı arşiv notu (Archive01), dalga hedefi. Play kontrolleri güncellendi, koşulmadı.
+- Bilinen sonuç: "aktarım" notu da gitti; kâğıdı Turing'e götürme yolunu tutorial dışında anlatan metin kalmadı.

@@ -171,6 +171,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     private void Update()
     {
         if (!IsActive) return;
+        if (IsArchiveNotebook && informationTab != ChalkboardTutorial.LessonRunning) ShowNotebookView(currentNotebookView); // ders başlayınca/bitince Bilgiler sekmesi
         group.interactable = group.blocksRaycasts = !IsPaused && (!IsStandaloneOpen || standaloneUnlocksCursor);
         group.alpha = IsPaused ? 0f : 1f;
         if (IsPaused) ResetNotebookPageTurn();

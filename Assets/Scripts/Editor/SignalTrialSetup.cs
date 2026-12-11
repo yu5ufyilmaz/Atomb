@@ -268,6 +268,7 @@ public static class SignalTrialSetup
     {
         var workspace = NotebookWorkspaceController.Instance; var board = ChalkboardManager.Instance;
         Check(Application.isPlaying && board != null && board.isMachineActive && board.PinnedQuest != null, "Collect a target and open its board first.");
+        Check(ChalkboardTutorial.LessonRunning, "The pano and book records exist only during the tutorial lesson (Faz 3).");
         var notebook = NotebookUI.Instance;
         var expected = new HashSet<string>();
         foreach (var note in PuzzleInformation.NotebookNotes(notebook))
@@ -327,6 +328,7 @@ public static class SignalTrialSetup
     {
         var board = ChalkboardManager.Instance;
         Check(Application.isPlaying && board != null && board.isMachineActive && board.PinnedQuest != null, "Open a board with collected documents.");
+        Check(ChalkboardTutorial.LessonRunning, "The pano exists only during the tutorial lesson (Faz 3).");
         var docs = board.EnsureDocuments();
         var viewport = (RectTransform)typeof(ChalkboardDocuments).GetField("shadeViewport", Private).GetValue(docs);
         var target = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(docs);
@@ -508,8 +510,9 @@ public static class SignalTrialSetup
         try
         {
             checkRestored("Opening the notebook");
+            string info = ChalkboardTutorial.LessonRunning ? "Bilgiler" : "Ölçümler"; // Faz 3: Bilgiler yalnız derste, yoksa E onu atlar
             workspace.BrowseStandaloneNotebook(1, 0);
-            Check(window.Find("Bilgiler/Seçili Bölüm").gameObject.activeSelf, "E didn't advance to information.");
+            Check(window.Find(info + "/Seçili Bölüm").gameObject.activeSelf, "E didn't advance to information.");
             stepTurn.Invoke(workspace, new object[] { .08f });
             Check((float)elapsed.GetValue(workspace) > 0, "Changing sections did not start a page turn.");
             workspace.BrowseStandaloneNotebook(-1, 0);
@@ -518,7 +521,7 @@ public static class SignalTrialSetup
                 "Rapid Q didn't immediately reverse and restart the page turn.");
             stepTurn.Invoke(workspace, new object[] { .08f });
             workspace.BrowseStandaloneNotebook(1, 0);
-            Check(window.Find("Bilgiler/Seçili Bölüm").gameObject.activeSelf
+            Check(window.Find(info + "/Seçili Bölüm").gameObject.activeSelf
                 && (float)elapsed.GetValue(workspace) == 0 && (int)direction.GetValue(workspace) == 1,
                 "Rapid E didn't replace the previous turn.");
             var turnLayer = (RectTransform)layerField.GetValue(workspace);
@@ -527,7 +530,7 @@ public static class SignalTrialSetup
                 Check(!graphic.raycastTarget, "A page-turn overlay blocks notebook or drag input.");
             stepTurn.Invoke(workspace, new object[] { 1f });
             checkRestored("Finishing a rapid section change");
-            Check(window.Find("Bilgiler/Seçili Bölüm").gameObject.activeSelf, "A stale turn overwrote the latest section.");
+            Check(window.Find(info + "/Seçili Bölüm").gameObject.activeSelf, "A stale turn overwrote the latest section.");
 
             workspace.BrowseStandaloneNotebook(-1, 0);
             workspace.BrowseStandaloneNotebook(-1, 0);

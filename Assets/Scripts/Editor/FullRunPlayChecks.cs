@@ -180,7 +180,7 @@ public static class FullRunPlayChecks
         var page = (RectTransform)typeof(NotebookWorkspaceController).GetField("page", Private).GetValue(workspace);
         var targetArea = (RectTransform)typeof(NotebookWorkspaceController).GetField("targetDropZone", Private).GetValue(workspace);
         foreach (var source in book.GetComponentsInChildren<NotebookDraggableBlock>().Where(n => n.IsSource && n.enabled && ResearchTrialBookChecks.Visible(n)
-            && !SpecimenLockBook.IsBlock(n.Data) && !(n.Data.itemID ?? "").StartsWith(SpecimenLockBook.Prefix)).ToList())
+            && !SpecimenLockBook.IsBlock(n.Data) && !(n.Data.itemID ?? "").StartsWith(SpecimenLockBook.Prefix) && !PuzzleBookDistribution.IsPrinted(n.Data)).ToList())
         {
             if (source.Data.blockType == NotebookBlockType.Quest ? notebook.EnsureCollectedQuests().Exists(q => q.questID == source.Data.questID)
                 : notebook.workspacePages.Where(p => p?.blocks != null).SelectMany(p => p.blocks).Any(n => n != null && n.instanceID == source.Data.instanceID)) continue;

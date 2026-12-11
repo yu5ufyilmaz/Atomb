@@ -32,9 +32,12 @@ public static class PlaytestNotebookBoardChecks
         // Kısa başlık tek satır; uzun başlık (eğitim: "İlk İz / Tahta Alıştırması") en çok iki satır, kesilmeden ve düğmeye taşmadan.
         Require(title.textInfo.lineCount <= (oneLine ? 1 : 2) && (oneLine || title.fontSize >= 10) && !Enumerable.Range(0, title.textInfo.characterCount).Any(i => title.textInfo.characterInfo[i].character == '…') && title.textBounds.size.x <= title.rectTransform.rect.width + 1,
             code + " title '" + title.text + "' wraps, truncates or overflows (" + title.textInfo.lineCount + " lines, " + title.textBounds.size.x + " > " + title.rectTransform.rect.width + ")");
-        Require(title.rectTransform.anchoredPosition.x + title.textBounds.max.x < toggle.rectTransform.anchoredPosition.x + toggle.textBounds.min.x,
+        // Faz 3: pano düğmesi yalnız tutorial dersi sürerken var.
+        bool panel = ChalkboardTutorial.LessonRunning;
+        Require(panel == toggle.gameObject.activeSelf, code + " pano toggle shown outside the lesson (or hidden in it).");
+        Require(!panel || title.rectTransform.anchoredPosition.x + title.textBounds.max.x < toggle.rectTransform.anchoredPosition.x + toggle.textBounds.min.x,
             code + " title runs under the toggle label.");
-        Require(toggle.textInfo.lineCount <= 2 && WholeWords(toggle), code + " toggle '" + toggle.text + "' breaks mid-word.");
+        Require(!panel || toggle.textInfo.lineCount <= 2 && WholeWords(toggle), code + " toggle '" + toggle.text + "' breaks mid-word.");
         // Gereklilikler satırlarındaki her yazı kendi alanına sığar (iki dilde); en küçük punto raporlanır.
         float smallest = float.MaxValue;
         // Monitör yuvasındaki kapalı kartta Gereklilikler yoktur (ölçüleri monitör gösterir).
@@ -195,9 +198,9 @@ public static class PlaytestNotebookBoardChecks
                 Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Could not re-pin " + puzzle.title);
             }
             GameLocalization.SetLanguage(language); yield return null;
+            // Faz 3: büyük form kalktı; laboratuvarda pano da açılmaz.
             documents.SetDocumentPanelOpen(true, true); yield return null;
-            Require(card.Find("Tahtadaki Hedef Formu") != null || Mathf.Approximately(card.rect.height, 246) && directions.gameObject.activeSelf, kind + " expanded card changed.");
-            yield return Shot("expanded-" + kind);
+            Require(documents.IsDocumentPanelOpen == ChalkboardTutorial.LessonRunning && card.Find("Tahtadaki Hedef Formu") == null, kind + " card opened a big form or a lab pano.");
             documents.SetDocumentPanelOpen(false, true);
         }
 

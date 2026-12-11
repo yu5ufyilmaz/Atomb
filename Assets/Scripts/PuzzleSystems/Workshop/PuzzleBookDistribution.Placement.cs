@@ -67,22 +67,17 @@ public static partial class PuzzleBookDistribution
             pages[targetBook][targetPage].blocks.Add(target); occupied[targetBook][targetPage * 2] = occupied[targetBook][targetPage * 2 + 1] = true;
             foreach (var note in notes.Skip(1))
             {
-                if (note.instanceID == "rule/target" || note.instanceID.StartsWith("rule/ban/")) continue;
+                if (note.instanceID == "rule/target") continue;
                 // Numune kartı deneye özgüdür: her hedefin dolabı kendi numunelerini taşır (aynı numune iki dolapta olabilir).
-                bool common = note.blockType == NotebookBlockType.PartClue && !IsSample(note) || note.instanceID == "rule/ports" || note.instanceID == "rule/transfer"
-                    || note.instanceID == "rule/coincident" || note.instanceID == "rule/beforeafter";
+                bool common = note.blockType == NotebookBlockType.PartClue && !IsSample(note);
                 if (note.blockType == NotebookBlockType.PartClue)
                 {
                     var part = PuzzleParts.Find(note.itemID); var rule = puzzle.rules.Find(note.itemID);
                     // Rol kartın başlık satırında yazar; açıklama 144 piksellik karta sığacak kadar kısa kalır.
                     note.description = string.IsNullOrWhiteSpace(rule.explanation) ? part.description : rule.explanation;
                 }
-                if (note.instanceID == "rule/constraints") note.description = DescribeRules(puzzle.rules, puzzle.kind);
                 AddEntry(note, puzzle, common, entries, shared);
             }
-            var equipment = PuzzleParts.ForKind(puzzle.kind).Where(p => puzzle.rules.Allows(p.id))
-                .Select(p => p.title + " (" + puzzle.rules.Find(p.id).minimum + "–" + puzzle.rules.Find(p.id).maximum + ")");
-            AddEntry(Note("equipment", "Kullanılabilir ekipman", string.Join(", ", equipment) + ". Aralıklar kullanılabilecek adetleri gösterir."), puzzle, false, entries, shared);
             if (puzzle.notes != null) for (int p = 0; p < puzzle.notes.Count; p++)
                 if (puzzle.notes[p]?.blocks != null) for (int n = 0; n < puzzle.notes[p].blocks.Count; n++)
                 {
@@ -156,7 +151,7 @@ public static partial class PuzzleBookDistribution
                 var first = g.First();
                 return "• " + first.bookTitle + " · " + first.location + " · s. " + string.Join(", ", g.Select(r => r.pageIndex + 1).Distinct().OrderBy(p => p));
             });
-            goal.description = puzzle.description + "\n\nARAŞTIRMA KAYNAKLARI\n" + string.Join("\n", directions);
+            goal.description = puzzle.description + (goal.sourceReferences.Count > 0 ? "\n\nARAŞTIRMA KAYNAKLARI\n" + string.Join("\n", directions) : "");
         }
         for (int book = 0; book < books.Count; book++)
         {
@@ -189,7 +184,6 @@ public static partial class PuzzleBookDistribution
             return kind == PuzzleKind.ColorMixture ? part.sample ? PuzzleBookTopic.ColorMaterials : PuzzleBookTopic.MixtureProcessing
                 : part.sample ? PuzzleBookTopic.SignalSamples : PuzzleBookTopic.SignalProcessing;
         }
-        if (note.itemID == "puzzle-rule/ports" || note.itemID == "puzzle-rule/transfer") return PuzzleBookTopic.Foundations;
         return kind == PuzzleKind.ColorMixture ? PuzzleBookTopic.MixtureProcessing : PuzzleBookTopic.SignalProcessing;
     }
 

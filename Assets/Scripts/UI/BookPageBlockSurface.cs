@@ -445,7 +445,9 @@ public partial class BookPageBlockSurface : MonoBehaviour
                     printed.RightPage = rightPage; printed.PageIndex = page.pageIndex;
                 }
                 RegisterInk(obj, page.pageIndex);
-                obj.AddComponent<BookPageSourceHighlight>();
+                // Arşiv notu sayfanın basılı metnidir: sürüklenmez, üstüne gelince kart çerçevesi çıkmaz (Faz 3).
+                if (PuzzleBookDistribution.IsPrinted(page.blocks[i])) block.clickOnly = true;
+                else obj.AddComponent<BookPageSourceHighlight>();
             }
             AddPageMarks(page, kind, rightPage);
             AddClueRegions(page.pageIndex);

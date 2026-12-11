@@ -53,12 +53,8 @@ public sealed class TargetPreviewWindow : EditorWindow
     public static void ShowNotebookTargets() => Run("Defter", NotebookFlow("Targets"));
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Defterde Göster (Parçalar)")]
     public static void ShowNotebookParts() => Run("Defter", NotebookFlow("Notes"));
-    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Defterde Göster (Bilgiler)")]
-    public static void ShowNotebookClues() => Run("Defter", NotebookFlow("Information"));
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Tahtada Göster")]
     public static void ShowBoard() => Run("Tahta", BoardFlow());
-    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Tahtada Göster (Pano Açık)")]
-    public static void ShowBoardPano() => Run("Tahta", BoardFlow(true));
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Sıfırla")]
     public static void ResetSpawn() => Run("Sıfırla", ResetFlow());
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Tümünü Yakala")]
@@ -242,8 +238,8 @@ public sealed class TargetPreviewWindow : EditorWindow
         yield return new WaitForSecondsRealtime(.9f);
     }
 
-    // Kapalı pano: başlık + Gereklilikler. Açık pano: solda tam form, üst şeritte en az bir kayıt. İkisinde de defter açık: pano onun altında kalmamalı.
-    private static IEnumerator BoardFlow(bool pano = false)
+    // Hedef kartı yuvada (cihaz yoksa başlık + Gereklilikler), defter açık. Faz 3: laboratuvarda pano ve büyük form yok, pano karesi çekilmez.
+    private static IEnumerator BoardFlow()
     {
         yield return Collect();
         var trial = ResearchPuzzleTrial.Active; var board = trial.Board;
@@ -256,13 +252,7 @@ public sealed class TargetPreviewWindow : EditorWindow
         }
         var quest = trial.Content.Quests.Find(q => q.questID == trial.CurrentPuzzle.id);
         Require(board.TryPinQuest(quest.CreateQuest()), "Hedef tahtaya asılamadı.");
-        if (pano && board.pinnedInformation.Count == 0)
-        {
-            var clue = PuzzleInformation.NotebookNotes(NotebookUI.Instance).FirstOrDefault(n => n.blockType == NotebookBlockType.RuleClue
-                && n.questID == trial.CurrentPuzzle.id && !SignalExperiment.IsMeasurementNote(n));
-            Require(clue != null && board.TryPinInformation(clue), "Panoya kayıt takılamadı.");
-        }
-        board.EnsureDocuments().SetDocumentPanelOpen(pano, true);
+        board.EnsureDocuments().SetDocumentPanelOpen(false, true);
         var workspace = NotebookWorkspaceController.Instance;
         if (!(bool)typeof(NotebookWorkspaceController).GetField("notebookExpanded", Private).GetValue(workspace)) workspace.ToggleNotebook();
         yield return new WaitForSecondsRealtime(.9f);
@@ -310,7 +300,6 @@ public sealed class TargetPreviewWindow : EditorWindow
         yield return BookFlow(0); yield return Shot(file + "-kitap.png");
         yield return NotebookFlow("Targets"); yield return Shot(file + "-defter.png");
         yield return BoardFlow(); yield return Shot(file + "-tahta.png");
-        yield return BoardFlow(true); yield return Shot(file + "-tahta-pano.png");
     }
 
     private static IEnumerator WaitFor(Func<bool> ready, string message, float seconds = 20)
@@ -366,7 +355,6 @@ public sealed class TargetPreviewWindow : EditorWindow
                         {
                             if (GUILayout.Button("Defter: Hedefler")) ShowNotebookTargets();
                             if (GUILayout.Button("Parçalar")) ShowNotebookParts();
-                            if (GUILayout.Button("Bilgiler")) ShowNotebookClues();
                         }
                     }
                     EditorGUILayout.Space();

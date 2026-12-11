@@ -243,7 +243,10 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         }
 
         if (!quest) SignalTrialGraphic.Decorate(this, descriptionText);
-        if (Data.blockType == NotebookBlockType.PartClue && PuzzleParts.Find(Data.itemID) != null)
+        bool puzzlePart = Data.blockType == NotebookBlockType.PartClue && PuzzleParts.Find(Data.itemID) != null;
+        // Faz 3: parça kartı isim + çizimdir; açıklama metni (veri olarak duruyor) gösterilmez.
+        descriptionText.gameObject.SetActive(!puzzlePart);
+        if (puzzlePart)
         {
             var drawing = GetComponentInChildren<SignalTrialGraphic>()?.rectTransform
                 ?? GetComponentInChildren<MixtureGraphic>()?.rectTransform;

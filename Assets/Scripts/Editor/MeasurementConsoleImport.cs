@@ -54,7 +54,7 @@ public static class MeasurementConsoleImport
                 root.localRotation = Quaternion.Euler(0, 190, 0);
             }
             root.localScale = Vector3.one * scale;
-            MeasurementConsoleModel.Attach(root, scale);
+            MeasurementConsoleModel.Attach(root);
             var monitor = ExperimentMonitorView.Create(root, new Vector2(0, 52), new Vector2(206, 140));
             Directory.CreateDirectory("Temp/MeasurementConsole");
             foreach (var (name, offset) in new[] { ("front", new Vector3(0, .02f, -.75f)), ("angle", new Vector3(.35f, .12f, -.6f)), ("close", new Vector3(.05f, .06f, -.38f)) })

@@ -10,7 +10,6 @@ using UnityEngine.UI;
 // Ayrıntılar bu sayfada değil, Parçalar ve Bilgiler sekmelerindeki kartlarda kalır.
 public partial class NotebookWorkspaceController
 {
-    private const string EquipmentTitle = "Kullanılabilir ekipman";
     private static readonly Color PlaceholderFill = new Color(.09f, .11f, .095f, .05f), PlaceholderLine = new Color(.09f, .11f, .095f, .35f);
     private static readonly Color DoneInk = new Color(.06f, .43f, .34f), MissingInk = new Color(.52f, .31f, .04f), PenInk = new Color(.10f, .16f, .20f);
     private static readonly Vector2[] PenArrow = { new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(.62f, .95f), new Vector2(1, .5f), new Vector2(.62f, .05f) };
@@ -78,8 +77,9 @@ public partial class NotebookWorkspaceController
         => BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID && b.instanceID != null && b.instanceID.StartsWith(questID + "/"))
             ?? BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID);
 
-    // hints=false: deney koşulu ve ekipman notu. hints=true: puzzle'a özel ek notlar.
-    private List<TargetItem> ExpectedItems(PuzzleDefinition puzzle, NotebookBlockData target, bool hints)
+    // Toplanacak notlar yalnız puzzle'a elle eklenmiş not bloklarıdır. Faz 3: koşul/ekipman notu dağıtılmaz,
+    // arşiv notlarının metni kitapta basılıdır (toplanmaz, sayılmaz).
+    private List<TargetItem> ExpectedItems(PuzzleDefinition puzzle, NotebookBlockData target)
     {
         var items = new List<TargetItem>();
         if (puzzle == null) return items;
@@ -89,14 +89,7 @@ public partial class NotebookWorkspaceController
             var note = collected.Find(n => n.title == title && !items.Exists(i => i.note == n));
             items.Add(new TargetItem { title = title, note = note, book = BookOf(b => b.title == title) });
         }
-        foreach (var note in PuzzleBookDistribution.Notes(puzzle))
-        {
-            if (note.blockType != NotebookBlockType.RuleClue) continue;
-            string id = note.instanceID ?? "";
-            if (hints ? id.StartsWith("rule/custom/") : id == "rule/constraints") Add(puzzle.title + " / " + note.title);
-        }
-        if (!hints) Add(puzzle.title + " / " + EquipmentTitle);
-        if (hints && puzzle.notes != null)
+        if (puzzle.notes != null)
             foreach (var page in puzzle.notes)
                 if (page?.blocks != null)
                     foreach (var block in page.blocks)
@@ -115,13 +108,11 @@ public partial class NotebookWorkspaceController
     {
         float y = 4;
         var puzzle = target != null ? PuzzleOf(target.questID) : null;
-        var required = ExpectedItems(puzzle, target, false);
-        var hints = ExpectedItems(puzzle, target, true);
+        var notes = ExpectedItems(puzzle, target);
         var archived = ArchivedParts();
         // Puzzle tanımı yoksa (eski kayıt, eğitim) en azından toplanmış numuneler görünsün.
         var samples = puzzle != null ? AllowedParts(puzzle).FindAll(IsSampleLike)
             : archived.Select(n => PuzzleParts.Find(n.itemID)).Where(IsSampleLike).ToList();
-        var notes = required.Concat(hints).ToList();
         int total = notes.Count + samples.Count;
         int done = notes.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id));
 
@@ -267,6 +258,7 @@ public partial class NotebookWorkspaceController
             GameLocalization.Set(progress, "ÇÖZÜLDÜ · tahtaya yeniden asılmaz");
             return;
         }
+        if (total == 0) return; // Faz 3: numunesiz, notsuz hedefte sayaç yok ("0 / 0" yazmaz)
         GameLocalization.SetFormat(progress, "Hazırlık {0} / {1}", done, total);
         // Çubuk da kalemle: soluk dalgalı çizgi, üstünde dolu kısım kalın yeşil çizgi.
         Stroke(NotebookPenStroke.Wavy(16), new Vector2(320, 4), new Vector2(50, -59), PlaceholderLine, 1f, .5f, 3, rect).name = "Hazırlık Çubuğu";

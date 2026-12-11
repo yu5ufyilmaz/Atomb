@@ -138,33 +138,15 @@ public static class PhysicalBoardChecks
                 Require(board.TryPinQuest(trial.Content.Quests.Find(q => q.questID == puzzle.id).CreateQuest()), "Gerçek hedef sabitlenemedi.");
                 var card = Field<RectTransform>(documents, "targetArea");
                 bool docked = card.parent == SignalExperiment.Active?.Device;
-                if (!initiallyOpen)
-                {
-                    // Kapalı panoda başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür; monitör yuvasındaki kart yalnız başlıktır.
-                    Canvas.ForceUpdateCanvases();
-                    if (docked) Require(card.Find("Tahtadaki Gereklilikler") == null && card.rect.height <= 46, "Yuvadaki kapalı hedef kartı başlıktan büyük: " + puzzle.title);
-                    else Require(card.Find("Tahtadaki Gereklilikler") != null || card.Find("Tahtadaki Hedef Şema").gameObject.activeSelf, "Kapalı hedefte gereklilikler yok: " + puzzle.title);
-                }
-                documents.SetDocumentPanelOpen(true, true);
+                // Faz 3: büyük hedef formu yok; pano açık da kapalı da olsa monitör yuvasındaki kart yalnız başlıktır,
+                // cihazsız tahtada başlık + Gereklilikler (çizilemeyen hedefte eski şema) görünür.
                 Canvas.ForceUpdateCanvases();
-                Require(card.rect.width <= (docked ? 330 : 290) && card.rect.height <= (docked ? 380 : 330), "Tahta hedefi dev defter kartı boyutunda: " + card.rect.size);
+                if (docked) Require(card.Find("Tahtadaki Gereklilikler") == null && card.rect.height <= 46, "Yuvadaki hedef kartı başlıktan büyük: " + puzzle.title);
+                else Require(card.Find("Tahtadaki Gereklilikler") != null || card.Find("Tahtadaki Hedef Şema").gameObject.activeSelf, "Hedefte gereklilikler yok: " + puzzle.title);
                 var bounds = ((RectTransform)card.parent).rect;
                 // Yuvadaki kart cihazın üstünden yukarı uzar; tahtada kalma koşulu yalnız asılı kart içindir.
                 Require(docked || bounds.Contains(card.anchoredPosition - card.rect.size / 2) && bounds.Contains(card.anchoredPosition + card.rect.size / 2),
                     "Hedef kartı tahtanın dışına taşıyor.");
-                if (card.Find("Tahtadaki Hedef Formu") != null) continue; // açık kart kitaptaki form; kaynakça defterin Hedefler sayfasında
-                var scroll = card.GetComponentInChildren<ScrollRect>(true);
-                Require(scroll != null && scroll.vertical && scroll.content != null, "Kompakt hedefte kaynak metni kaydırılamıyor.");
-                var hint = Field<TextMeshProUGUI>(documents, "hint"); hint.ForceMeshUpdate();
-                Require(hint.rectTransform.rect.height >= hint.preferredHeight - 1 && !hint.isTextTruncated,
-                    "Kompakt hedef kaynak yönlendirmelerini kaybetti.");
-                Require(scroll.content.rect.height >= hint.preferredHeight - 1, "Kaydırma içeriği bütün yönlendirmeleri kapsamıyor.");
-                if (scroll.content.rect.height > scroll.viewport.rect.height + 5)
-                {
-                    float before = scroll.content.anchoredPosition.y;
-                    scroll.OnScroll(new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -3) });
-                    Require(scroll.content.anchoredPosition.y > before + 1, "Hedefin uzun kaynak yönlendirmeleri tekerlek ile okunamıyor.");
-                }
             }
         }
         finally

@@ -166,9 +166,15 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
     public static bool HasSampleCard(NotebookUI notebook)
         => notebook != null && NotebookNotes(notebook).Exists(n => n.blockType == NotebookBlockType.PartClue && n.itemID == SignalTrial.Narrow);
 
+    // Ders sürüyor mu: ChalkboardTutorialCondition'ın baktığı durumun aynısı. Ders kökü kapanınca (CompleteTutorial ya da
+    // eğitimsiz oyun) false olur. Faz 3: pano ve defterin Bilgiler sekmesi yalnız bu true iken var.
+    private static ChalkboardTutorial running;
+    public static bool LessonRunning => running != null && running.isActiveAndEnabled && running.research?.Content != null;
+
     private void OnEnable()
     {
         if (research == null) return;
+        running = this;
         research.SessionStarted += PrepareLesson;
         experiment = research.GetComponent<SignalExperiment>();
         experiment.MeasurementAccepted += OnMeasurementAccepted;

@@ -28,7 +28,7 @@ public static class MeasurementConsoleChecks
             try
             {
                 root.transform.localScale = Vector3.one * unit;
-                Require(MeasurementConsoleModel.Attach((RectTransform)root.transform, unit), "Attach modeli kurmadı.");
+                Require(MeasurementConsoleModel.Attach((RectTransform)root.transform), "Attach modeli kurmadı.");
                 var model = root.GetComponentInChildren<MeshRenderer>();
                 Require(model != null && Mathf.Abs(model.bounds.size.x - 232 * unit) < .02f, "Model tuval ölçeğinde değil.");
             }

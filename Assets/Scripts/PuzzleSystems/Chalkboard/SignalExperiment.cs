@@ -85,7 +85,8 @@ public sealed class SignalExperiment : MonoBehaviour
         // Laboratuvar rafı tahtanın ~0,08 altında, rafla eşyalar tahtadan ~0,40 öne çıkar (2026-12-08 ölçümü).
         // 2026-12-08 oyun testi: ekranın kenarında perspektif bozuyordu, alt kontrol çubuğu altını örtüyordu, gövde çok kalındı.
         // Ekranın ortasına yakın, az dönük, ince ve rafın üstündeki kısa bir kaidede durur.
-        float scale = .7f / 300 * .65f;
+        // Faz 3 (2026-12-11): hedef bilgisi yalnız monitörde; cihaz .65'ten .8'e büyüdü (tabandan, aynı yerde).
+        float scale = .7f / 300 * .8f;
         const float Front = .40f, Depth = .10f, Yaw = 10, Plinth = .12f;
         rect.sizeDelta = new Vector2(232, 260);
         rect.localPosition = new Vector3(trial.Board.minBounds.x + .96f, trial.Board.minBounds.y - .08f + Plinth + rect.sizeDelta.y * .5f * scale, Front);
@@ -96,7 +97,7 @@ public sealed class SignalExperiment : MonoBehaviour
         outputInput = root.GetComponent<CanvasGroup>();
         device = rect;
         // 1940'lar panelli konsol modeli (tuşlar, çerçeve, yazıcı ağzı dahil); yoksa eski küp gövde.
-        bool model = MeasurementConsoleModel.Attach(rect, scale);
+        bool model = MeasurementConsoleModel.Attach(rect);
         if (!model) PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
         PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, Depth / scale * .5f + 2),
             new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, Depth / scale), new Color(.1f, .11f, .1f));
