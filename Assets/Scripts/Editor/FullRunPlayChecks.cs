@@ -222,7 +222,7 @@ public static class FullRunPlayChecks
             if (ChalkboardManager.IsSourceOrMeter(id))
             { parts.Add(board.boardTransform.GetComponentsInChildren<DraggableFormula>().First(p => p.IsFixture && p.formulaData.itemID == id && !parts.Contains(p))); continue; }
             Require(workspace.ShowCollectedPart(id), "Parça defterde yok (kitaplardan toplanamadı): " + id + " / " + puzzle.title); Canvas.ForceUpdateCanvases();
-            var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None).FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.itemID == id);
+            var note = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None).FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && PuzzleParts.Card(n.Data.itemID) == PuzzleParts.Card(id)); // Faz 4: karışım dağıtıcısı/kabı defterde tek kart
             Vector2 slot = new Vector2(.25f + i % 3 * .2f, .72f - i / 3 * .32f), pointer;
             while (true)
             {
@@ -269,7 +269,8 @@ public static class FullRunPlayChecks
         workspace.ShowCollectedTargets(); Canvas.ForceUpdateCanvases(); yield return null;
         var goal = UnityEngine.Object.FindObjectsByType<NotebookDraggableBlock>(FindObjectsSortMode.None)
             .FirstOrDefault(n => !n.IsSource && n.isActiveAndEnabled && n.Data.blockType == NotebookBlockType.Quest && n.Data.questID == puzzle.id);
-        Require(goal != null && goal.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.StartsWith("ÇÖZÜLDÜ")), "Defter hedef kartında ÇÖZÜLDÜ yok.");
+        // Damga oyun dilinde yazılır (İngilizcede "SOLVED"); kaynak metne bakılır.
+        Require(goal != null && goal.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => (t.GetComponent<LocalizedText>()?.source ?? t.text).StartsWith("ÇÖZÜLDÜ")), "Defter hedef kartında ÇÖZÜLDÜ yok.");
         ScreenCapture.CaptureScreenshot("Temp/run-solved-target.png"); yield return null; yield return null;
         var area = (RectTransform)typeof(ChalkboardDocuments).GetField("targetArea", Private).GetValue(board.EnsureDocuments());
         var window = (RectTransform)((RectTransform)typeof(NotebookWorkspaceController).GetField("page", Private).GetValue(workspace)).parent;
