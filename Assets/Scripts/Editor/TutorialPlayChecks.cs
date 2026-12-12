@@ -58,7 +58,27 @@ public static class TutorialPlayChecks
         if (EditorBuildSettings.TryGetConfigObject("com.unity.input.settings", out InputSettings projectInput)) InputSystem.settings = projectInput;
         speakers.Clear();
         ResearchPuzzleTrial.Active.StartCoroutine(WatchSpeakers());
+        ResearchPuzzleTrial.Active.StartCoroutine(ClosePopups());
         ResearchPuzzleTrial.Active.StartCoroutine(Flow());
+    }
+
+    // 2026-12-12: numune ve Lees popup'ları oyunu durdurur; otomatik akış onları görür, kaydeder ve TAMAM'a basar.
+    private static readonly List<string> popupsSeen = new List<string>();
+    private static IEnumerator ClosePopups()
+    {
+        popupsSeen.Clear();
+        while (true)
+        {
+            var popup = UnityEngine.Object.FindFirstObjectByType<TutorialPopup>();
+            if (popup != null)
+            {
+                yield return new WaitForSecondsRealtime(.8f);
+                string title = popup.GetComponentInChildren<TMPro.TMP_Text>()?.text;
+                popupsSeen.Add(title); Debug.Log("TUTORIAL POPUP SEEN: " + title);
+                popup.Close();
+            }
+            yield return null;
+        }
     }
 
     // Kanıt: hangi replik hangi altyazı satırında, hangi kanalla, ne zaman göründü (satır 0 megafon, 1 iç ses/anne).

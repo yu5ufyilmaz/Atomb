@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public partial class NotebookWorkspaceController
 {
     [SerializeField] private Sprite notebookDividerSprite;
-    private static readonly Color NotebookInk = new Color(.09f, .11f, .095f);
+    internal static readonly Color NotebookInk = new Color(.09f, .11f, .095f);
     private static readonly Color NotebookRule = new Color(.25f, .29f, .25f, .32f);
 
     private void ApplyNotebookSkin(RectTransform window)

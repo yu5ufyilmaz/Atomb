@@ -229,6 +229,7 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
         {
             sampleBook.OnLoseFocus(); sampleBook.emissionIntensity = 0; // malzemeler kurulumdan beri sönük
             sampleCollected.ReceiveSignal();
+            if (!HasCorrectReading) ShowSampleLesson();
         }
         if (!collectedStep.HasTriggered)
         {
@@ -290,6 +291,26 @@ public sealed partial class ChalkboardTutorial : MonoBehaviour
             EnsureStoredReading();
             if (HasStoredReading) boardPracticed.ReceiveSignal();
         }
+    }
+
+    // 2026-12-12: numune deftere geçince tahtaya sürüklemeden önce ne işe yaradığını gösteren popup (oturumda bir kez).
+    public const string SampleLessonLine = "Tahtada dalganın yoluna koyduğunda onu böyle değiştirir.";
+    private bool sampleLessonShown;
+    private void ShowSampleLesson()
+    {
+        if (sampleLessonShown) return;
+        sampleLessonShown = true;
+        TutorialPopup.Show(SignalPartLibrary.Find(SignalTrial.Narrow).title, FillSampleLesson);
+    }
+
+    public static void FillSampleLesson(RectTransform area)
+    {
+        var part = SignalPartLibrary.Find(SignalTrial.Narrow);
+        var font = NotebookWorkspaceController.Instance != null ? NotebookWorkspaceController.Instance.HandwritingFont : null;
+        var view = SpecimenWaveView.Create(area, SignalTrial.Narrow, new Vector2(660, 210), font);
+        ((RectTransform)view.transform).anchoredPosition = new Vector2(0, 45);
+        TutorialPopup.Text(area, part.description, new Vector2(0, -95), new Vector2(660, 40), 24, NotebookWorkspaceController.NotebookInk, font);
+        TutorialPopup.Text(area, SampleLessonLine, new Vector2(0, -135), new Vector2(660, 40), 24, NotebookWorkspaceController.NotebookInk, font).fontStyle = TMPro.FontStyles.Bold;
     }
 
     private void EnsureStoredReading()

@@ -27,9 +27,10 @@ public static partial class PuzzleBookDistribution
             || books.Select(b => b.bookID).Distinct().Count() != books.Count || books.Select(b => b.title).Distinct().Count() != books.Count)
             throw new ArgumentException("Kitap kimliği, benzersiz başlık veya sayfa kapasitesi geçersiz.");
         var random = new System.Random(seed);
-        var pages = books.Select(b => Enumerable.Range(0, b.pageCount).Select(i => new BookWorkspacePage {
+        // 2026-12-12: ilk sayfa İÇİNDEKİLER'e ayrılır (boş sayfa dizini basar); içerik kapasitesi korunsun diye kitap bir sayfa büyür.
+        var pages = books.Select(b => Enumerable.Range(0, Math.Min(64, b.pageCount + 1)).Select(i => new BookWorkspacePage {
             pageIndex = i, title = b.title, bookID = b.bookID, sourceLocation = b.location }).ToList()).ToArray();
-        var occupied = books.Select(b => new bool[b.pageCount * 2]).ToArray();
+        var occupied = pages.Select(p => { var used = new bool[p.Count * 2]; used[0] = used[1] = true; return used; }).ToArray();
         var targets = new Dictionary<string, NotebookBlockData>();
         var entries = new List<Entry>(); var shared = new Dictionary<string, Entry>();
         // Hedefler yalnız spiral defterlere girer (kullanıcı kararı 2026-12-11); defter işaretli kitap yoksa (eski profiller) hepsi uygundur.
@@ -37,7 +38,7 @@ public static partial class PuzzleBookDistribution
         var targetPool = Enumerable.Range(0, books.Count).Where(b => books[b].notebook).ToList();
         if (targetPool.Count == 0) targetPool = Enumerable.Range(0, books.Count).ToList();
         var targetBooks = targetPool.ToList(); Shuffle(targetBooks, random);
-        var targetBookOf = new Dictionary<string, int>(); var nextTargetPage = new int[books.Count];
+        var targetBookOf = new Dictionary<string, int>(); var nextTargetPage = Enumerable.Repeat(1, books.Count).ToArray();
         for (int index = 0; index < puzzles.Count; index++)
         {
             var puzzle = puzzles[index];
@@ -58,7 +59,7 @@ public static partial class PuzzleBookDistribution
             }
             int targetPage = nextTargetPage[targetBook]++;
             // Sıralı hedefler kitabın notlar için ayrılmış sayfalarını yemesin: her ek hedef kitaba bir sayfa ekler (fiziksel kitap içerikten büyür).
-            if (targetPage > 0)
+            if (targetPage > 1)
             {
                 if (pages[targetBook].Count >= 64) throw new ArgumentException("Sıralı hedefler için kitapta sayfa yetersiz: " + books[targetBook].title);
                 var book = books[targetBook];
@@ -95,15 +96,17 @@ public static partial class PuzzleBookDistribution
         // Her deneyin numuneleri tek kitapta, deney başına ayrı kitapta toplanır: hedef başına bir dolap (2026-12-10, kullanıcı isteği;
         // önceden ilk kitap dolana kadar bütün numuneler oraya düşüyordu). Yer yoksa normal dağıtım.
         // Faz 4: numune, oturum sırasında onu isteyen ilk deneyin dolabına girer; yeni numunesi kalmayan deneyin dolabı yoktur.
+        // 2026-12-12 (kullanıcı isteği): numuneler kitaplara tek tek dağılır, her numune ayrı kitabın dolabında. Önce konusu uyan,
+        // sonra hedef defteri olmayan herhangi bir kitap; boş kitap kalmazsa normal dağıtım (aynı kitapta birden çok numune olabilir).
         var sampleBooks = new HashSet<int>();
-        foreach (var group in entries.Where(e => e.slot == null && (e.topic == PuzzleBookTopic.SignalSamples || e.topic == PuzzleBookTopic.ColorMaterials))
-            .GroupBy(e => puzzles.First(p => e.quests.Contains(p.id)).id).ToList())
+        foreach (var entry in entries.Where(e => e.slot == null && (e.topic == PuzzleBookTopic.SignalSamples || e.topic == PuzzleBookTopic.ColorMaterials)).ToList())
         {
-            var topics = group.Aggregate((PuzzleBookTopic)0, (all, e) => all | e.topic);
-            var eligible = Enumerable.Range(0, books.Count).Where(b => !sampleBooks.Contains(b) && (books[b].topics & topics) == topics && available[b].Count >= group.Count()).ToList();
+            var free = Enumerable.Range(0, books.Count).Where(b => !sampleBooks.Contains(b) && !targetBookOf.ContainsValue(b) && available[b].Count > 0).ToList();
+            var eligible = free.Where(b => (books[b].topics & entry.topic) == entry.topic).ToList();
+            if (eligible.Count == 0) eligible = free;
             if (eligible.Count == 0) continue;
             int book = eligible[random.Next(eligible.Count)]; sampleBooks.Add(book);
-            foreach (var entry in group) { var slot = available[book][0]; available[book].RemoveAt(0); slot.owner = entry; entry.slot = slot; }
+            var slot = available[book][0]; available[book].RemoveAt(0); slot.owner = entry; entry.slot = slot;
         }
         foreach (var entry in entries)
         {

@@ -5931,6 +5931,41 @@
             "text": "ÇÖZÜLDÜ · tahtaya yeniden asılmaz"
         },
         {
+            "key": "tutorial.popup.ok",
+            "source": "TAMAM",
+            "text": "TAMAM"
+        },
+        {
+            "key": "tutorial.sample_lesson.line",
+            "source": "Tahtada dalganın yoluna koyduğunda onu böyle değiştirir.",
+            "text": "Tahtada dalganın yoluna koyduğunda onu böyle değiştirir."
+        },
+        {
+            "key": "lees.rule.title",
+            "source": "ARKANA BAKMA",
+            "text": "ARKANA BAKMA"
+        },
+        {
+            "key": "lees.rule.see",
+            "source": "Onu gör.",
+            "text": "Onu gör."
+        },
+        {
+            "key": "lees.rule.turn",
+            "source": "Arkanı dön. Kıpırdama.",
+            "text": "Arkanı dön. Kıpırdama."
+        },
+        {
+            "key": "lees.rule.pull",
+            "source": "Başın çekilince fareyi ters yöne çek.",
+            "text": "Başın çekilince fareyi ters yöne çek."
+        },
+        {
+            "key": "book.specimen.info",
+            "source": "NUMUNE NOTU",
+            "text": "NUMUNE NOTU"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

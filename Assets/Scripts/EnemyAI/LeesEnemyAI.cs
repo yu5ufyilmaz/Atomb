@@ -124,6 +124,7 @@ public class LeesEnemyAI : MonoBehaviour
     public LeesResistanceController resistance;
     private Vector3 resistanceApproachStart;
     private Vector3 resistanceApproachForward;
+    private bool ruleLessonShown;
     public bool IsPracticeEncounter => isSafeSpawn && TutorialManager.Instance != null && TutorialManager.Instance.IsRunning;
     private Coroutine shockRoutine;
     private float shockBaseFov;
@@ -230,6 +231,8 @@ public class LeesEnemyAI : MonoBehaviour
     {
         if (GameManager.Instance == null || !GameManager.Instance.isGameStarted)
             return;
+        // Kural popup'ı açıkken sayaçlar durur; Lees popup öncesi hâlinden sürer (oyuncu popup'ta kıpırdasa da ölmez).
+        if (TutorialPopup.IsOpen) return;
         if (GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies)
         {
             if (resistance != null && resistance.IsRunning) DespawnLees();
@@ -305,6 +308,12 @@ public class LeesEnemyAI : MonoBehaviour
                 if (useShockEffect)
                     shockRoutine = StartCoroutine(ShockRoutine());
                 Debug.Log("Lees: FARK EDİLDİ!");
+                // 2026-12-12: tutorial'da ilk görüşte kural popup'ı; geri sarmada aynı Lees kalır, bir daha açılmaz.
+                if (IsPracticeEncounter && !ruleLessonShown)
+                {
+                    ruleLessonShown = true;
+                    TutorialPopup.Show(LeesRulePopup.Title, LeesRulePopup.Fill);
+                }
             }
             else
             {

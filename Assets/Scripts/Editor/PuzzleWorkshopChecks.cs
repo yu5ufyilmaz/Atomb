@@ -66,9 +66,48 @@ public static class PuzzleWorkshopChecks
     [MenuItem("Senzora/Puzzle Atölyesi/Doğrulama/Tümü (Edit Mode)")]
     public static void All()
     {
-        Model(); Generation(); SessionModel(); VisualModel(); EditorModel(); EdgeCases(); ColorFamily(); CircuitTrace(); Assets(); DraftSafety();
+        Model(); Generation(); SessionModel(); VisualModel(); EditorModel(); EdgeCases(); ColorFamily(); CircuitTrace(); Assets(); DraftSafety(); SpecimenWaves();
         SignalTrialSetup.Validate();
         Debug.Log("PUZZLE WORKSHOP ALL EDIT CHECKS PASS.");
+    }
+
+    // Numune sayfası ve tutorial popup'ı: önce/sonra atımları değerlendiriciden gelir.
+    [MenuItem("Senzora/Puzzle Atölyesi/Doğrulama/Numune Dalgası")]
+    public static void SpecimenWaves()
+    {
+        var before = SpecimenWave.Before();
+        Check(before.Count == 1, "Normal wave should be one pulse: " + before.Count);
+        var narrow = SpecimenWave.After(SignalTrial.Narrow);
+        Check(narrow.Count == 1 && Mathf.Abs(narrow[0].width - .025f) < .0001f && Mathf.Abs(narrow[0].time - before[0].time) < .0001f
+            && Mathf.Abs(narrow[0].height - before[0].height) < .0001f, "N-12 after-wave wrong.");
+        Check(Mathf.Abs(SpecimenWave.After(SignalTrial.Wide)[0].width - .075f) < .0001f, "N-34 after-wave wrong.");
+        Check(SpecimenWave.After("pulse-n46").Count == 2, "N-46 should double the pulse.");
+        foreach (var part in SignalPartLibrary.All)
+            if (part.sample) Check(SpecimenWave.After(part.id).Count > 0 && !string.IsNullOrEmpty(part.description), "No wave for " + part.id);
+        Check(!SpecimenWave.Shows(SignalTrial.Splitter) && SpecimenWave.After(SignalTrial.Splitter).Count == 0, "Non-specimen shows a wave.");
+        // Tutorial N-12 kitabı: dolap + not sayfası yayılımı çift kalmalı (InsertPages şartı; tek kalınca rehberli oyun açılmıyordu).
+        for (int count = 1; count <= 4; count++)
+        {
+            var samples = Enumerable.Range(0, count).Select(i => new NotebookBlockData { blockType = NotebookBlockType.PartClue, instanceID = "s" + i, itemID = SignalTrial.Narrow, title = "N-12" }).ToList();
+            Check(SpecimenLockBook.Pages("check.1", DrawerLock.Generate(1), samples, "x", 0).Count % 2 == 0, "Specimen spread has an odd page count for " + count + " samples.");
+        }
+        // Lees kural kareleri: her kare kendi alanının içinde mürekkep geometri üretir.
+        var host = new GameObject("Lees Kare Kontrol", typeof(RectTransform), typeof(LeesRuleGraphic));
+        try
+        {
+            var graphic = host.GetComponent<LeesRuleGraphic>(); graphic.rectTransform.sizeDelta = new Vector2(200, 200);
+            var populate = typeof(LeesRuleGraphic).GetMethod("OnPopulateMesh", BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { typeof(UnityEngine.UI.VertexHelper) }, null);
+            for (int frame = 0; frame < 3; frame++)
+            {
+                graphic.frame = frame; var vh = new UnityEngine.UI.VertexHelper();
+                populate.Invoke(graphic, new object[] { vh });
+                var vertex = new UIVertex(); vh.PopulateUIVertex(ref vertex, 0);
+                Check(vh.currentVertCount > 40 && Mathf.Abs(vertex.position.x) <= 101 && Mathf.Abs(vertex.position.y) <= 101 && vertex.color.a == 255,
+                    "Lees frame " + frame + " draws nothing visible: " + vh.currentVertCount + " verts, first " + vertex.position + " " + vertex.color);
+            }
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+        Debug.Log("SPECIMEN WAVE CHECKS PASS.");
     }
 
     // Monitör ve inceleme parça başına ara çıktıyı okur; ölçerdeki değer ölçümle aynı olmalı.
@@ -234,8 +273,8 @@ public static class PuzzleWorkshopChecks
             var pages = PuzzleBookDistribution.Build(set, Enumerable.Range(0, 8).Select(i => PuzzleBookProfile.Default(i, "book/" + i, true)).ToList(), 7);
             var goals = new[] { series.id, splitMerge.id, twoMeters.id };
             for (int g = 0; g < goals.Length; g++)
-                Check(pages[0][g].blocks.Exists(n => n.blockType == NotebookBlockType.Quest && n.questID == goals[g] && n.sourceReferences.Count > 0),
-                    "Ordered target is not on page " + g + " of the first book with its references: " + goals[g]);
+                Check(pages[0][g + 1].blocks.Exists(n => n.blockType == NotebookBlockType.Quest && n.questID == goals[g] && n.sourceReferences.Count > 0),
+                    "Ordered target is not on page " + (g + 1) + " of the first book with its references: " + goals[g]); // sayfa 0 içindekiler
             Check(pages.SelectMany(b => b).SelectMany(p => p.blocks).Count(n => n.blockType == NotebookBlockType.Quest) == 3, "An ordered target is missing or duplicated.");
             // 2026-12-09: kitap başına tek numune dolabı; numuneler yalnız dolabın sağ sayfasında, kaynakça o sayfayı gösterir.
             var references = pages.SelectMany(b => b).SelectMany(p => p.blocks).Where(n => n.blockType == NotebookBlockType.Quest).SelectMany(n => n.sourceReferences).ToList();
@@ -248,7 +287,7 @@ public static class PuzzleWorkshopChecks
                 if (notes.Count == 0) continue;
                 lockedBooks++;
                 int left = notes[0].pageIndex;
-                Check(left % 2 == 0 && pages[b].IndexOf(notes[0]) == left && pages[b].Skip(left + 2).All(p => p.title == SpecimenLockBook.InsideTitle), "Specimen lock is not the last spread of book " + b);
+                Check(left % 2 == 0 && pages[b].IndexOf(notes[0]) == left && pages[b].Skip(left + 2).All(p => p.title == SpecimenLockBook.InsideTitle || p.title == SpecimenLockBook.InfoTitle), "Specimen lock is not the last spread of book " + b);
                 Check(pages[b][left + 1].blocks.Count(PuzzleBookDistribution.IsSample) == Math.Min(SpecimenLockBook.RewardsOnLock, samples.Count), "Lock page does not show the first samples.");
                 foreach (var (sampleNote, page) in samples)
                 {

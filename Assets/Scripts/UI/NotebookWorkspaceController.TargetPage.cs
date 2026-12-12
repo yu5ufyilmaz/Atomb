@@ -334,7 +334,8 @@ public partial class NotebookWorkspaceController
 
     private struct PartsPage { public string group; public List<NotebookBlockData> slots; }
     // Faz 5: BAŞLATICI ve SONLANDIRICI grubu yok; kaynak ve ölçer tahtanın sabitidir. Eski kayıttaki kartları hiçbir sayfaya düşmez.
-    private static readonly string[] PartGroups = { "NUMUNE", "İŞLEM", "DİĞER" };
+    private const string SpecimenGroup = "NUMUNE";
+    private static readonly string[] PartGroups = { SpecimenGroup, "İŞLEM", "DİĞER" };
 
     // Parçalar sekmesi role göre sayfalanır: oturumun izin verdiği her parça bir yuvadır; bulunmamışsa yuva boş (null) kalır.
     private List<PartsPage> PartsPages()
@@ -350,8 +351,10 @@ public partial class NotebookWorkspaceController
             var slots = new List<NotebookBlockData>();
             foreach (var part in expected) if (PartGroupOf(part) == group) slots.Add(archived.Find(n => PuzzleParts.Card(n.itemID) == part.id));
             foreach (var note in archived) if (PartGroup(note) == group && !expected.Exists(p => p.id == PuzzleParts.Card(note.itemID))) slots.Add(note);
-            for (int i = 0; i < slots.Count; i += PartsPerPage)
-                pages.Add(new PartsPage { group = group, slots = slots.GetRange(i, Mathf.Min(PartsPerPage, slots.Count - i)) });
+            // 2026-12-12: numune sayfası tek numune + önce/sonra dalgası; öteki gruplar 6'lı ızgara.
+            int perPage = group == SpecimenGroup ? 1 : PartsPerPage;
+            for (int i = 0; i < slots.Count; i += perPage)
+                pages.Add(new PartsPage { group = group, slots = slots.GetRange(i, Mathf.Min(perPage, slots.Count - i)) });
         }
         if (pages.Count == 0) pages.Add(new PartsPage { group = "", slots = new List<NotebookBlockData>() });
         return pages;

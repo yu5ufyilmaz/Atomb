@@ -5931,6 +5931,41 @@
             "text": "SOLVED · cannot be pinned again"
         },
         {
+            "key": "tutorial.popup.ok",
+            "source": "TAMAM",
+            "text": "OK"
+        },
+        {
+            "key": "tutorial.sample_lesson.line",
+            "source": "Tahtada dalganın yoluna koyduğunda onu böyle değiştirir.",
+            "text": "Put it in the wave's path on the board and it changes the wave like this."
+        },
+        {
+            "key": "lees.rule.title",
+            "source": "ARKANA BAKMA",
+            "text": "DON'T LOOK BACK"
+        },
+        {
+            "key": "lees.rule.see",
+            "source": "Onu gör.",
+            "text": "See him."
+        },
+        {
+            "key": "lees.rule.turn",
+            "source": "Arkanı dön. Kıpırdama.",
+            "text": "Turn your back. Don't move."
+        },
+        {
+            "key": "lees.rule.pull",
+            "source": "Başın çekilince fareyi ters yöne çek.",
+            "text": "When your head is pulled, drag the mouse the other way."
+        },
+        {
+            "key": "book.specimen.info",
+            "source": "NUMUNE NOTU",
+            "text": "SAMPLE NOTE"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

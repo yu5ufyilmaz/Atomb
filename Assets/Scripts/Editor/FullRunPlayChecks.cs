@@ -73,9 +73,10 @@ public static class FullRunPlayChecks
         Require(targetBooks.All(b => b.GetComponent<PuzzleBookIdentity>().IsNotebook), "Hedef defter olmayan bir kitapta.");
         Require(targetBooks.Distinct().Count() == Math.Min(trial.Puzzles.Count, notebookCount), "Boş defter varken hedefler aynı deftere düştü.");
         foreach (var b in lockBooks) Note("Dolap " + LockOf(b).Split('.')[0] + " (" + SpecimenLockBook.Rewards(LockOf(b)).Count + " numune: " + string.Join(", ", SpecimenLockBook.Rewards(LockOf(b)).Select(r => r.title)) + ") → " + Where(b));
-        // Faz 4: numune oturumda tek dolapta; yalnız yeni numune getiren hedefin dolabı var.
-        int bringing = trial.Puzzles.Where((p, i) => PuzzleParts.ForKind(p.kind).Any(s => s.sample && p.rules.Allows(s.id) && !trial.Puzzles.Take(i).Any(q => q.rules.Allows(s.id)))).Count();
-        Require(lockBooks.Count == bringing, "Numune dolabı yeni numune getiren hedef başına bir değil: " + lockBooks.Count + " / " + bringing);
+        // 2026-12-12: numuneler kitaplara tek tek dağılır; her dolapta bir numune, hiçbir numune iki dolapta değil.
+        var rewards = lockBooks.SelectMany(b => SpecimenLockBook.Rewards(LockOf(b))).Select(r => PuzzleParts.Card(r.itemID)).ToList();
+        Require(lockBooks.Count > 1 && lockBooks.All(b => SpecimenLockBook.Rewards(LockOf(b)).Count == 1) && rewards.Distinct().Count() == rewards.Count,
+            "Numuneler kitaplara tek tek dağılmadı: " + lockBooks.Count + " dolap, " + rewards.Count + " numune.");
         // Hedef kitaplarına giden bir işaret var mı (başka kitapta, defterde)?
         var pointed = books.SelectMany(b => b.synthesisPages).SelectMany(p => p.blocks).Where(n => n?.sourceReferences != null)
             .SelectMany(n => n.sourceReferences).Select(r => r.bookID).ToHashSet();

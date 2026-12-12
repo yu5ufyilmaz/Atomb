@@ -23,7 +23,7 @@ public static partial class PuzzleBookDistribution
             // Dolap sol sayfada başlar: sondaki boş sayfalar atılır, gerekirse bir boş sayfa eklenir.
             int first = Math.Max(1, pages[b].FindLastIndex(p => p.blocks.Count > 0) + 1);
             first += first % 2;
-            if (first + 2 + (samples.Count - 1) / 2 > 64) throw new ArgumentException("Numune dolabı için kitapta sayfa yetersiz: " + books[b].title);
+            if (first + 2 + (samples.Count - 1) / 2 + samples.Count > 64) throw new ArgumentException("Numune dolabı için kitapta sayfa yetersiz: " + books[b].title); // + numune not sayfaları
             if (pages[b].Count > first) pages[b].RemoveRange(first, pages[b].Count - first);
             while (pages[b].Count < first) pages[b].Add(new BookWorkspacePage { pageIndex = pages[b].Count, title = books[b].title });
             var kind = kinds[next++ % kinds.Count];

@@ -15,6 +15,11 @@ public static class SpecimenLockBook
     // İkiden fazla numune dolabın arkasındaki bu başlıklı sayfalara ikişer dizilir (dolap açılınca görünür).
     public const string InsideTitle = "DOLABIN İÇİ";
     public const int RewardsOnLock = 2;
+    public const string InfoTitle = "NUMUNE NOTU";
+    public static bool IsInfo(NotebookBlockData note) => note?.itemID != null && note.itemID.StartsWith("signal-note/" + SignalTrialGraphic.SpecimenPrefix);
+    public static NotebookBlockData Info(NotebookBlockData sample) => new NotebookBlockData {
+        blockType = NotebookBlockType.RuleClue, instanceID = "specimen-info/" + (sample.instanceID ?? sample.itemID), itemID = "signal-note/" + SignalTrialGraphic.SpecimenPrefix + sample.itemID,
+        title = sample.title, description = sample.description, bookRegion = new Rect(.09f, .25f, .805f, .5f) };
     // Yanlış deneme (kilit kimliği, toplam hata): ileride rastgele olaylar (ses, düşman) buna bağlanabilir.
     public static event Action<string, int> Mistake;
 
@@ -55,6 +60,11 @@ public static class SpecimenLockBook
             rewards[i].bookRegion = new Rect(.09f, (i - onLock) % 2 == 0 ? .53f : .11f, .805f, .32f); // dağıtımın yarım sayfa yuvaları
             pages[pages.Count - 1].blocks.Add(rewards[i]);
         }
+        // 2026-12-12: dolabın ardından her dalga numunesine bir not sayfası (önce/sonra çizimi + parçanın tek satırlık açıklaması).
+        foreach (var reward in rewards.Where(r => SpecimenWave.Shows(r.itemID)))
+            pages.Add(new BookWorkspacePage { pageIndex = firstPage + pages.Count, title = InfoTitle, blocks = new List<NotebookBlockData> { Info(reward) } });
+        // Kitap yayılımı çift sayfa ister (ResearchPuzzleTrial.InsertPages); tek kalırsa boş not sayfası eklenir.
+        if (pages.Count % 2 != 0) pages.Add(new BookWorkspacePage { pageIndex = firstPage + pages.Count, title = InfoTitle });
         return pages;
     }
 

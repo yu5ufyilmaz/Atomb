@@ -142,21 +142,25 @@ public static class ResearchGuidanceChecks
         if (notebooks > 0) Require(goalBooks.All(b => profiles[b].notebook), "A goal left the notebook-type books.");
         Require(goalBooks.Count == Math.Min(puzzles.Count, notebooks > 0 ? notebooks : profiles.Count), "Goals share a book while a free notebook remains.");
         int GoalsIn(int b) => pages[b].Sum(p => p.blocks.Count(n => n.blockType == NotebookBlockType.Quest));
-        if (puzzles[0].targetInFirstBook) Require(pages[0][0].blocks.Any(n => n.questID == puzzles[0].id), "First goal moved out of the starting book.");
+        if (puzzles[0].targetInFirstBook) Require(pages[0][1].blocks.Any(n => n.questID == puzzles[0].id), "First goal moved out of the starting book.");
+        // 2026-12-12: kitabın ilk sayfası İÇİNDEKİLER (boş, dizin basar).
+        for (int b = 0; b < pages.Length; b++) Require(pages[b][0].blocks.Count == 0 && pages[b][0].explanation.Contains("İÇİNDEKİLER"), "Table of contents is not the first page of book " + b);
         for (int b = 0; b < pages.Length; b++) foreach (var page in pages[b])
         {
             // Numune dolabı kitabın sonuna eklenen kendi yayılımıdır: sayfa sınırı, iki kart ve yuva düzeni ona uygulanmaz.
-            bool lockPage = page.blocks.Exists(SpecimenLockBook.IsBlock) || page.title == SpecimenLockBook.InsideTitle;
-            Require(lockPage || page.pageIndex < profiles[b].pageCount + Math.Max(0, GoalsIn(b) - 1) && page.blocks.Count <= 2, "Book capacity exceeded.");
+            bool lockPage = page.blocks.Exists(SpecimenLockBook.IsBlock) || page.title == SpecimenLockBook.InsideTitle || page.title == SpecimenLockBook.InfoTitle;
+            // Boş sayfa (dolabı sol sayfaya hizalayan dolgu) kapasite yemez.
+            Require(lockPage || page.blocks.Count == 0 || page.pageIndex < profiles[b].pageCount + 1 + Math.Max(0, GoalsIn(b) - 1) && page.blocks.Count <= 2, "Book capacity exceeded.");
             foreach (var note in page.blocks)
             {
                 if (SpecimenLockBook.IsBlock(note)) continue;
                 if (!lockPage) Require(note.bookRegion.xMin >= .08f && note.bookRegion.xMax <= .93f && note.bookRegion.yMin >= .1f && note.bookRegion.yMax <= .86f, "Card extends beyond safe page margin.");
                 if (!lockPage) foreach (var other in page.blocks) if (other != note) Require(!note.bookRegion.Overlaps(other.bookRegion), "Page slots overlap.");
-                if (note.blockType == NotebookBlockType.Quest) continue;
+                if (note.blockType == NotebookBlockType.Quest || SpecimenLockBook.IsInfo(note)) continue;
                 var owner = targets.First(t => t.sourceReferences.Any(r => r.noteID == note.instanceID));
                 var puzzle = puzzles.First(p => p.id == owner.questID);
-                Require((profiles[b].topics & PuzzleBookDistribution.TopicFor(note, puzzle.kind)) != 0, "Clue is in a book with the wrong subject.");
+                // Numune dolabı konu dışı kitaba da düşebilir (2026-12-12: numuneler kitaplara tek tek dağılır).
+                Require(lockPage || (profiles[b].topics & PuzzleBookDistribution.TopicFor(note, puzzle.kind)) != 0, "Clue is in a book with the wrong subject.");
             }
         }
         foreach (var target in targets)

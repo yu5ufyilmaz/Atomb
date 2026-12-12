@@ -39,6 +39,7 @@ public sealed class TargetPreviewWindow : EditorWindow
             if (pending.Length == 0) return;
             var lines = pending.Split('\n');
             if (lines[0] == "capture") Run("Tümünü yakala", CaptureFlow(lines.Skip(1).ToList()));
+            else if (lines[0] == "specimen") Run("Numune kareleri", SpecimenFlow());
             else Run("Spawn", SpawnFlow(lines[1]));
         };
     }
@@ -63,6 +64,51 @@ public sealed class TargetPreviewWindow : EditorWindow
     public static void CaptureFirst() => Capture(Keys().Take(1));
 
     public static void ShowSpot(int index) => Run("Kitap", BookFlow(index));
+
+    // 2026-12-12: defterin numune sayfası, kitabın numune notu ve iki tutorial popup'ı → outputs/specimen-pages-2026-12-12/.
+    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Numune Sayfaları ve Popup'lar")]
+    public static void CaptureSpecimens()
+    {
+        if (Application.isPlaying) Run("Numune kareleri", SpecimenFlow()); else EnterPlay("specimen");
+    }
+
+    private static IEnumerator SpecimenFlow()
+    {
+        Application.runInBackground = true;
+        string folder = Path.GetFullPath("outputs/specimen-pages-2026-12-12"); Directory.CreateDirectory(folder);
+        // Kitap notu yalnız dalga numunelerinde: dalga hedefi seçilir.
+        if (SpawnedKey == null) yield return SpawnFlow(Keys().First(k => Load(k).definition.kind == PuzzleKind.Signal));
+        var trial = ResearchPuzzleTrial.Active;
+        foreach (string id in new[] { SignalTrial.Narrow, SignalTrial.Wide, "pulse-n46" })
+            if (!NotebookUI.Instance.workspacePages.Any(p => p?.blocks != null && p.blocks.Exists(n => n.itemID == id)))
+            {
+                var part = SignalPartLibrary.Find(id);
+                NotebookUI.Instance.EnsureWorkspacePage().blocks.Add(new NotebookBlockData { blockType = NotebookBlockType.PartClue,
+                    instanceID = Guid.NewGuid().ToString("N"), itemID = id, title = part.title, description = part.description });
+            }
+        yield return CloseAll();
+        var workspace = NotebookWorkspaceController.Instance;
+        workspace.ToggleStandaloneNotebook();
+        yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı.");
+        Require(workspace.ShowCollectedPart(SignalTrial.Narrow), "N-12 Parçalar sekmesinde yok.");
+        yield return new WaitForSecondsRealtime(2.4f); yield return Shot(Path.Combine(folder, "defter-n12.png"));
+        Require(workspace.ShowCollectedPart("pulse-n46"), "N-46 Parçalar sekmesinde yok.");
+        yield return new WaitForSecondsRealtime(2.4f); yield return Shot(Path.Combine(folder, "defter-n46.png"));
+        int book = -1, page = -1;
+        for (int b = 0; b < trial.books.Length && book < 0; b++)
+            foreach (var p in trial.Content.Books[b]) if (p.blocks.Exists(SpecimenLockBook.IsInfo)) { book = b; page = p.pageIndex; break; }
+        Require(book >= 0, "Hiçbir kitapta numune notu yok.");
+        yield return OpenAt(book, page); yield return Shot(Path.Combine(folder, "kitap-not.png"));
+        yield return CloseAll();
+        TutorialPopup.Show(SignalPartLibrary.Find(SignalTrial.Narrow).title, ChalkboardTutorial.FillSampleLesson);
+        yield return new WaitForSecondsRealtime(2.4f); yield return Shot(Path.Combine(folder, "popup-numune.png"));
+        UnityEngine.Object.FindFirstObjectByType<TutorialPopup>().Close();
+        TutorialPopup.Show(LeesRulePopup.Title, LeesRulePopup.Fill);
+        yield return new WaitForSecondsRealtime(3.5f); yield return Shot(Path.Combine(folder, "popup-lees.png"));
+        UnityEngine.Object.FindFirstObjectByType<TutorialPopup>().Close();
+        Require(!TutorialPopup.IsOpen && Time.timeScale == 1, "Popup kapanınca zaman ölçeği geri gelmedi.");
+        Debug.Log("SPECIMEN CAPTURE DONE: " + folder);
+    }
 
     public static List<string> Keys() => AssetDatabase.FindAssets("t:PuzzleDefinitionSO").Select(AssetDatabase.GUIDToAssetPath)
         .OrderBy(p => p.Contains("/BlindLaboratory/")).ThenBy(p => p).Append(TutorialKey).ToList();

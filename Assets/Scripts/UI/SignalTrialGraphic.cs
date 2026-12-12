@@ -10,6 +10,8 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     private List<SignalTrial.Pulse> pulses;
     private Rect drawingRect;
     internal Color ink = new Color(.12f, .19f, .20f); // kitaptaki hedef kaydı izi kırmızı-kahve çizer
+    public const string SpecimenPrefix = "specimen/";
+    private List<SignalTrial.Pulse>[] specimen;
     private List<SignalTrial.Pulse> ghost; // monitörde canlı izin arkasındaki kesik çizgili hedef
     internal Color ghostInk = new Color(1, 1, 1, .45f);
     internal float ghostReveal = 1; // monitörde kart takılınca hedef izi soldan sağa çizilir (ExperimentMonitorView.Reveal)
@@ -23,6 +25,8 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         if (kind == "target") pulses = new List<SignalTrial.Pulse>(ResearchPuzzleTrial.Active?.CurrentPuzzle?.target ?? PuzzleDefinition.Legacy().target);
         else if (kind.StartsWith("signal-result") || kind.StartsWith("signal-target")) pulses = SignalTrial.Decode(kind);
         if (kind == "samples") { Label("N-12", new Vector2(.12f, .75f)); Label("N-34", new Vector2(.12f, .25f)); }
+        // Numune notu (kitap, 2026-12-12): soldaki normal atım, sağda numuneden geçmiş hâli.
+        if (kind.StartsWith(SpecimenPrefix)) specimen = new[] { SpecimenWave.Before(), SpecimenWave.After(kind.Substring(SpecimenPrefix.Length)) };
         SetVerticesDirty();
     }
 
@@ -88,6 +92,12 @@ public sealed class SignalTrialGraphic : MaskableGraphic
             Plot(vh, One(kind == "delay" ? .67f : .35f, kind == "delay" ? 1 : .5f, .035f), .60f, .98f, .10f, .82f, 1.2f); return;
         }
         if (kind == "split") { Part(vh, SignalTrial.Splitter); return; }
+        if (specimen != null)
+        {
+            Plot(vh, specimen[0], .02f, .40f, .10f, .82f, 1.2f);
+            Arrow(vh, new Vector2(.45f, .5f), new Vector2(.55f, .5f));
+            Plot(vh, specimen[1], .60f, .98f, .10f, .82f, 1.2f); return;
+        }
         Circle(vh, new Vector2(.15f, .5f), .12f);
         Arrow(vh, new Vector2(.33f, .5f), new Vector2(.82f, .5f));
     }

@@ -13,6 +13,7 @@ public sealed partial class ChalkboardTutorial
     {
         var workspace = NotebookWorkspaceController.Instance;
         if (workspace == null) return;
+        if (TutorialPopup.IsOpen) { workspace.ClearGuide(); return; }
         var interaction = GameManager.Instance.activeInteraction;
         // Hedefler adımı önce: kitap bu adımda da kilitli, GuideBook ise kart kalmayınca rehberi siler.
         if (collectedStep.HasTriggered && !notebookStep.HasTriggered)

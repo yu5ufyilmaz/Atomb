@@ -37,6 +37,8 @@ public class PauseManager : MonoBehaviour
     private void Update()
     {
         if (SettingsMenuView.Open != null || Time.frameCount <= SettingsMenuView.LastClosedFrame) { if (playerInputs != null) playerInputs.pause = false; return; }
+        // Tutorial popup'ı açıkken Esc yutulur: menü zaman ölçeğini 1'e çekip popup'ın durdurduğu oyunu sürdürürdü.
+        if (TutorialPopup.IsOpen) { if (playerInputs != null) playerInputs.pause = false; return; }
         // Oyun henüz başlamadıysa menü tuşunu yok say
         if (GameManager.Instance != null && !GameManager.Instance.isGameStarted)
             return;

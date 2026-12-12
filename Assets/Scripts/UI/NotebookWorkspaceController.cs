@@ -16,6 +16,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     [SerializeField] private TMP_FontAsset notebookHeadingFont;
     [SerializeField] private TMP_FontAsset notebookBodyFont;
     [SerializeField] private TMP_FontAsset notebookHandwritingFont;
+    internal TMP_FontAsset HandwritingFont => notebookHandwritingFont;
     private bool UsesNotebookSkin => IsArchiveNotebook && notebookSprite != null;
     public Canvas DragCanvas => root != null ? root.GetComponent<Canvas>() : null;
     public bool IsActive => root != null && root.activeSelf;
@@ -445,13 +446,21 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         }
         for (int slot = 0; slot < current.slots.Count; slot++)
         {
-            // 3 sütun x 2 sıra küçük kart: sayfa başına 6 parça.
-            var position = new Vector2(-152 + slot % 3 * 152, -top - slot / 3 * 184);
-            var size = new Vector2(144, 176);
+            // 3 sütun x 2 sıra küçük kart: sayfa başına 6 parça. Numune sayfası tek geniş kart + altında önce/sonra dalgası.
+            bool specimen = current.group == SpecimenGroup;
+            var position = specimen ? new Vector2(0, -top) : new Vector2(-152 + slot % 3 * 152, -top - slot / 3 * 184);
+            var size = specimen ? new Vector2(440, 130) : new Vector2(144, 176);
             if (current.slots[slot] == null) { Placeholder(partsContent, "Henüz bulunmadı", size, position); continue; }
             var block = CreateBlock(current.slots[slot], false, partsContent);
             var rect = (RectTransform)block.transform; rect.sizeDelta = size;
             Top(rect, position); ApplyArchiveNotePose(rect, current.slots[slot]); pageBlocks.Add(block);
+            if (specimen && SpecimenWave.Shows(current.slots[slot].itemID))
+            {
+                // Kart bilgi yazısı göstermez (2026-12-11); numune sayfasında tek satırlık etki dalganın altında durur.
+                Top((RectTransform)SpecimenWaveView.Create(partsContent, current.slots[slot].itemID, new Vector2(440, 150), notebookHandwritingFont).transform, new Vector2(0, -top - 140));
+                var effect = Label(partsContent, current.slots[slot].description, Vector2.zero, new Vector2(440, 50), 17);
+                Top(effect.rectTransform, new Vector2(0, -top - 296));
+            }
             // Faz 2: asılı hedefle tahtanın kabul etmeyeceği parça (sabit başlatıcı/bitirici, öteki tür) soluk görünür.
             var board = ChalkboardManager.Instance;
             if (board != null && board.isMachineActive && board.PinnedQuest != null && !board.CanPlace(current.slots[slot].itemID))
