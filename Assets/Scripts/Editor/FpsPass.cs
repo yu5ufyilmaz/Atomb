@@ -223,7 +223,11 @@ public static class FpsPass
     [MenuItem("Senzora/FPS/Build Dev Bench (GC Incremental Off)")]
     private static void BuildDevBenchGcOff() => BuildDevBench("Builds/DevBench-GCOff/Senzora.exe", false);
 
-    private static void BuildDevBench(string location, bool incrementalGc)
+    // Yalnız kod değiştiyse: veriler önceki Dev Bench build'inden kalır, birkaç dakikada biter.
+    [MenuItem("Senzora/FPS/Build Dev Bench (Scripts Only)")]
+    private static void BuildDevBenchScripts() => BuildDevBench("Builds/DevBench/Senzora.exe", true, BuildOptions.BuildScriptsOnly);
+
+    private static void BuildDevBench(string location, bool incrementalGc, BuildOptions extra = BuildOptions.None)
     {
         bool timing = PlayerSettings.enableFrameTimingStats;
         bool gc = PlayerSettings.gcIncremental;
@@ -236,7 +240,7 @@ public static class FpsPass
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = location,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development,
+                options = BuildOptions.Development | extra,
             });
             File.WriteAllText("Temp/devbench-build.txt", $"{location} gcIncremental={incrementalGc} {report.summary.result} {report.summary.totalTime} errors={report.summary.totalErrors} size={report.summary.totalSize / 1048576} MB");
             Debug.Log($"DEV BENCH BUILD: {report.summary.result} in {report.summary.totalTime}");

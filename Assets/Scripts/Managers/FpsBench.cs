@@ -27,7 +27,7 @@ public class FpsBench : MonoBehaviour
     static void Boot()
     {
         var args = System.Environment.GetCommandLineArgs();
-        if (Application.isEditor || !(args.Contains("-fpsbench") || args.Contains("-chalkboardloop"))) return;
+        if (Application.isEditor || !(args.Contains("-fpsbench") || args.Contains("-chalkboardloop") || args.Contains("-perfprofile"))) return;
         var host = new GameObject("FpsBench").AddComponent<FpsBench>();
         DontDestroyOnLoad(host.gameObject);
     }
@@ -51,13 +51,14 @@ public class FpsBench : MonoBehaviour
         int loops = LoopCount();
         bool tutorial = System.Environment.GetCommandLineArgs().Contains("-tutorial");
         // Tahta döngüsünde tutorial tahtayı kilitlemesin; "-tutorial" ile oyuncunun çöktüğü tutorial yolu denenir.
-        yield return NewGame(loops == 0 || tutorial);
+        yield return NewGame((loops == 0 && !System.Environment.GetCommandLineArgs().Contains("-perfprofile")) || tutorial);
         var game = GameManager.Instance;
         lines.Add($"Game start after menu: {Time.realtimeSinceStartup - loadStart:0.0}s, started={game != null && game.isGameStarted}");
         if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = true;
         if (PressureSystemManager.Instance != null) PressureSystemManager.Instance.isSystemActive = false;
         QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
         lines.Add($"Resolution {Screen.width}x{Screen.height} {Screen.fullScreenMode}, quality {QualitySettings.names[QualitySettings.GetQualityLevel()]}, GPU {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsMemorySize} MB, CPU {SystemInfo.processorType}");
+        if (System.Environment.GetCommandLineArgs().Contains("-perfprofile")) { yield return PerfBench.Run(lines); Application.Quit(); yield break; }
         if (loops > 0 && BenchTrace.Skip("-bookloop")) { yield return BookLoop(loops); Application.Quit(); yield break; } // bisect:
         if (loops > 0) { yield return tutorial ? TutorialLoop(loops, lines) : ChalkboardLoop(loops, lines); Application.Quit(); yield break; }
         // Aynı build'de occlusion culling kazancını ölçmek için "-noocclusion"; "-benchshots" her görüntüyü diske yazar.
