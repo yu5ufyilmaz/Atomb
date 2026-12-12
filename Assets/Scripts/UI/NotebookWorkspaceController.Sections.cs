@@ -167,7 +167,7 @@ public partial class NotebookWorkspaceController
         GameLocalization.SetFormat(targetCount, "TOPLANAN HEDEFLER ({0})", targets.Count);
         if (IsArchiveNotebook)
         {
-            int pages = Mathf.Max(1, targets.Count);
+            int pages = TargetPageCount();
             targetArchivePage = Mathf.Clamp(targetArchivePage, 0, pages - 1);
             if (targetPanel.gameObject.activeSelf)
             {

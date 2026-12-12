@@ -93,6 +93,17 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public BookClueData clueData;
 
     public int LeftPageIndex => pageIndexL;
+    // 2026-12-12: tutorial bitince masa kitabı çözülmüş ders sayfalarında değil araştırma hedefinin yayılımında açılır.
+    // Tutorial sürerken ve hedefsiz kitaplarda startPageIndex olduğu gibi kalır.
+    private int OpeningPage()
+    {
+        if (TutorialManager.Instance != null && TutorialManager.Instance.IsRunning) return startPageIndex;
+        var target = synthesisPages.Find(p => p?.blocks != null && p.blocks.Exists(n => n != null && n.blockType == NotebookBlockType.Quest
+            && n.questID != ChalkboardTutorial.QuestID && n.questID != ChalkboardTutorial.RawQuestID));
+        bool lessonOpen = synthesisPages.Exists(p => p != null && p.pageIndex / 2 == startPageIndex / 2 && p.blocks != null
+            && p.blocks.Exists(n => n?.questID == ChalkboardTutorial.QuestID || n?.questID == ChalkboardTutorial.RawQuestID));
+        return lessonOpen && target != null ? target.pageIndex : startPageIndex;
+    }
     public int RightPageIndex => pageIndexR;
 
     [Header("Gizmos Settings")]
@@ -637,9 +648,10 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         FadeReadingLight(true);
         BenchTrace.Log($"OpenBook parent={(transform.parent ? transform.parent.name : "none")}"); // fence:
 
-        pageIndexL = (startPageIndex % 2 == 0) ? startPageIndex : startPageIndex - 1;
+        int openPage = OpeningPage();
+        pageIndexL = (openPage % 2 == 0) ? openPage : openPage - 1;
         pageIndexR = pageIndexL + 1;
-        currentPage = startPageIndex;
+        currentPage = openPage;
         UpdateBookPagesMaterial();
         float duration = Mathf.Max(.3f, moveDuration + .32f);
         Vector3 startLocalPos = transform.localPosition;
@@ -679,9 +691,10 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         transform.localRotation = targetLocalRot;
         EndCoverMotion(true);
         // Kitap açıldığında belirlediğin sayfadan başlasın
-        pageIndexL = (startPageIndex % 2 == 0) ? startPageIndex : startPageIndex - 1;
+        openPage = OpeningPage();
+        pageIndexL = (openPage % 2 == 0) ? openPage : openPage - 1;
         pageIndexR = pageIndexL + 1;
-        currentPage = startPageIndex;
+        currentPage = openPage;
 
         UpdateBookPagesMaterial();
         if (bookUI != null)

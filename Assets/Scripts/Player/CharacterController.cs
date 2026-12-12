@@ -765,6 +765,15 @@ namespace StarterAssets
 
                 _speed = 0f;
                 _animationBlend = 0f;
+                // Makineler (osiloskop, Turing) dondurduğu karede bu betiği kapatır; Move() bir daha koşmaz ve animatör yürüme
+                // değerlerinde kalırdı: yürüyüş animasyonu ve ona bağlı adım sesi sürüyordu (2026-12-12). Değerler burada sıfırlanır.
+                if (_hasAnimator)
+                {
+                    _animator.SetFloat(_animIDSpeed, 0f);
+                    _animator.SetFloat(_animIDMotionSpeed, 0f);
+                    _animator.SetFloat(_animIDVelocityX, 0f);
+                    _animator.SetFloat(_animIDVelocityZ, 0f);
+                }
                 // Donunca (makine, kitap, defter) havadaki adım/kumaş sesi de kesilir; yalnız kapatmada kesiliyordu.
                 if (_bodyAudio != null) _bodyAudio.StopSteps();
 

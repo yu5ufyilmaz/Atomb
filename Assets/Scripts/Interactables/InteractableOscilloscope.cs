@@ -199,7 +199,8 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         // 1. İNPUTLARI VE KAMERA KONTROLÜNÜ DONDUR
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
         {
             saController.SetFrozen(true, lockCameraInput: true, restrictRotation: false);
@@ -316,7 +317,8 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         // 2. HAREKET KİLİDİNİ ÇÖZ
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
         {
             saController.SetFrozen(false, lockCameraInput: false, restrictRotation: false);

@@ -136,7 +136,8 @@ public class InteractableRetroOscilloscope : MonoBehaviour, IInteractable, IForc
         inMachineMode = false;
 
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
             saController.SetFrozen(true, lockCameraInput: true, restrictRotation: false);
 
@@ -238,7 +239,8 @@ public class InteractableRetroOscilloscope : MonoBehaviour, IInteractable, IForc
             playerMovementScript.enabled = true;
 
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
             saController.SetFrozen(false, lockCameraInput: false, restrictRotation: false);
 

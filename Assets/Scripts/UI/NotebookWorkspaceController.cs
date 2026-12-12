@@ -389,7 +389,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         // Araştırma defterinde bilgi paneli yalnız Ölçümler'dir (Faz 5).
         int previous = information ? solutionsArchivePage : targets ? targetArchivePage : partsArchivePage;
         int count = information ? InformationNotes(true).Count
-            : targets ? notebook.EnsureCollectedQuests().Count : PartsPages().Count;
+            : targets ? TargetPageCount() : PartsPages().Count;
         int perPage = information ? 2 : 1;
         int pages = Mathf.Max(1, (count + perPage - 1) / perPage);
         int next = Mathf.Clamp(previous + delta, 0, pages - 1);

@@ -299,8 +299,14 @@ public static class FullRunPlayChecks
         Require(scope != null, "Osiloskop yok.");
         var type = typeof(InteractableRetroOscilloscope);
         bool InMachine() => (bool)type.GetField("inMachineMode", Private).GetValue(scope);
+        // 2026-12-12 oyun testi: yürürken girince yürüme animasyonu ve adım sesi sürüyordu. Yürüyen animatörle girilir.
+        var animator = UnityEngine.Object.FindFirstObjectByType<StarterAssets.CharacterController>().GetComponent<Animator>();
+        animator.SetFloat("Speed", 4); animator.SetFloat("MotionSpeed", 1); animator.SetFloat("VelocityZ", 4);
+        var inputs = animator.GetComponent<StarterAssets.StarterAssetsInputs>(); inputs.move = Vector2.up; // ileri tuşu basılı
         scope.Interact();
         yield return WaitFor(InMachine, "Osiloskop açılışı");
+        Require(animator.GetFloat("Speed") == 0 && animator.GetFloat("VelocityZ") == 0, "Osiloskopta karakter hâlâ yürüme animasyonunda.");
+        Note("Osiloskop girişi: yürüme animasyonu durdu.");
         float begin = Time.realtimeSinceStartup, reaction = 0; int lostLives = 0, breakdowns = 0, serves = 0, lastLives = -1;
         Vector2 lastVelocity = Vector2.zero;
         while (!scope.IsSolved && Time.realtimeSinceStartup - begin < 480)

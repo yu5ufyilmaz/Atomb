@@ -5966,6 +5966,16 @@
             "text": "NUMUNE NOTU"
         },
         {
+            "key": "notebook.target.spots.title",
+            "source": "BULUNACAK HEDEFLER",
+            "text": "BULUNACAK HEDEFLER"
+        },
+        {
+            "key": "notebook.target.spots.intro",
+            "source": "Hedef kayıtları bu defterlerde. Bul ve deftere bırak.",
+            "text": "Hedef kayıtları bu defterlerde. Bul ve deftere bırak."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

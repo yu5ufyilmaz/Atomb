@@ -65,6 +65,48 @@ public sealed class TargetPreviewWindow : EditorWindow
 
     public static void ShowSpot(int index) => Run("Kitap", BookFlow(index));
 
+    // 2026-12-12 teşhis: o anki oturumun hedefleri hangi kitapta, hangi sayfada; her birini açıp kare alır (tutorial sonrası durum için).
+    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Oturumdaki Hedefleri Bul (Play)")]
+    public static void FindLiveTargets() => Run("Hedef bul", LiveTargetsFlow());
+
+    private static IEnumerator LiveTargetsFlow()
+    {
+        Application.runInBackground = true;
+        var trial = ResearchPuzzleTrial.Active;
+        string folder = Path.GetFullPath("outputs/live-targets"); Directory.CreateDirectory(folder);
+        var lines = new List<string> { "Puzzles: " + string.Join(", ", trial.Puzzles.Select(p => p.id + " " + p.title)) };
+        for (int b = 0; b < trial.books.Length; b++)
+        {
+            var book = trial.books[b];
+            foreach (var page in book.synthesisPages)
+                foreach (var note in page.blocks.Where(n => n != null && n.blockType == NotebookBlockType.Quest))
+                    lines.Add("book " + b + " " + BookName(trial, b) + " active=" + book.gameObject.activeInHierarchy + " page " + page.pageIndex + "/" + book.synthesisPages.Count + " quest " + note.questID + " " + note.title);
+        }
+        lines.Add("Notebook collected: " + string.Join(", ", NotebookUI.Instance.EnsureCollectedQuests().Select(q => q.questID)));
+        File.WriteAllText(Path.Combine(folder, "targets.txt"), string.Join(Environment.NewLine, lines));
+        Debug.Log("LIVE TARGETS: " + string.Join(Environment.NewLine, lines));
+        // Masa kitabı oyuncunun açtığı gibi (startPageIndex yolu) ve defterin BULUNACAK HEDEFLER sayfası.
+        yield return CloseAll();
+        var desk = trial.books[0]; desk.Interact();
+        yield return WaitFor(() => desk.isOpen && !desk.isAnimating, "Masa kitabı açılmadı.");
+        yield return new WaitForSecondsRealtime(.6f); yield return Shot(Path.Combine(folder, "desk-open.png"));
+        Debug.Log("LIVE TARGETS desk opened at left page " + desk.LeftPageIndex);
+        yield return CloseAll();
+        var workspace = NotebookWorkspaceController.Instance;
+        workspace.ToggleStandaloneNotebook();
+        yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı.");
+        typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, NotebookUI.Instance.EnsureCollectedQuests().Count);
+        var show = typeof(NotebookWorkspaceController).GetMethod("ShowNotebookView", Private);
+        show.Invoke(workspace, new[] { Enum.Parse(show.GetParameters()[0].ParameterType, "Targets") });
+        yield return new WaitForSecondsRealtime(.9f); yield return Shot(Path.Combine(folder, "notebook-spots.png"));
+        int shot = 0;
+        for (int b = 0; b < trial.books.Length; b++)
+            foreach (var page in trial.books[b].synthesisPages.Where(p => p.blocks.Exists(n => n != null && n.blockType == NotebookBlockType.Quest)).ToList())
+            { yield return OpenAt(b, page.pageIndex); yield return Shot(Path.Combine(folder, "target-" + (shot++) + ".png")); }
+        yield return CloseAll();
+        Debug.Log("LIVE TARGETS DONE");
+    }
+
     // 2026-12-12: defterin numune sayfası, kitabın numune notu ve iki tutorial popup'ı → outputs/specimen-pages-2026-12-12/.
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Numune Sayfaları ve Popup'lar")]
     public static void CaptureSpecimens()

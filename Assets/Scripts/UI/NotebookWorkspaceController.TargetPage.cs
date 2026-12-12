@@ -145,6 +145,7 @@ public partial class NotebookWorkspaceController
             Top(rect, new Vector2(0, -y)); rect.localRotation = Quaternion.identity;
             CompactTargetCard(block, done, total);
         }
+        else if (TargetSpots().Count > 0) { BuildTargetSpotsPage(y); return; }
         else
         {
             var empty = Placeholder(targetContent, "HEDEF YOK", new Vector2(440, 70), new Vector2(0, -y));
@@ -309,6 +310,41 @@ public partial class NotebookWorkspaceController
         foreach (var text in block.GetComponentsInChildren<TextMeshProUGUI>(true))
             if (text.name == "Karışım Değerleri") { text.textWrappingMode = TextWrappingModes.NoWrap; text.fontSizeMax = 16; }
         block.onClick = () => ShowCollectedPart(note.itemID);
+    }
+
+    // 2026-12-12 oyun testi: tutorial sonrası oyuncu hedeflerin hangi defterde olduğunu bilmiyordu. Toplanmamış her hedefin
+    // kitabı · yeri Hedefler'in son sayfasında yazılır (hiç hedef yoksa tek sayfa budur); tutorial sürerken gösterilmez.
+    private List<string> TargetSpots()
+    {
+        var spots = new List<string>(); var trial = ResearchPuzzleTrial.Active;
+        if (trial == null || trial.books == null || TutorialManager.Instance != null && TutorialManager.Instance.IsRunning) return spots;
+        var collected = notebook.EnsureCollectedQuests();
+        foreach (var book in trial.books)
+        {
+            if (book == null) continue;
+            var identity = book.GetComponent<PuzzleBookIdentity>();
+            foreach (var page in book.synthesisPages)
+                if (page?.blocks != null && page.blocks.Exists(n => n != null && n.blockType == NotebookBlockType.Quest && n.questID != ChalkboardTutorial.QuestID
+                    && n.questID != ChalkboardTutorial.RawQuestID && !ResearchPuzzleTrial.IsSolved(n.questID) && !collected.Exists(q => q.questID == n.questID)))
+                    spots.Add(identity != null ? identity.title + " · " + identity.location : book.name);
+        }
+        return spots.Distinct().ToList();
+    }
+
+    private int TargetPageCount() => Mathf.Max(1, notebook.EnsureCollectedQuests().Count + (TargetSpots().Count > 0 ? 1 : 0));
+
+    private void BuildTargetSpotsPage(float y)
+    {
+        y += Heading("BULUNACAK HEDEFLER", y); y += 6;
+        var intro = Label(targetContent, "Hedef kayıtları bu defterlerde. Bul ve deftere bırak.", Vector2.zero, new Vector2(420, 40), 16);
+        Top(intro.rectTransform, new Vector2(0, -y)); intro.alignment = TextAlignmentOptions.Left; Handwrite(intro, 13, 18); y += 46;
+        foreach (string spot in TargetSpots())
+        {
+            Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 8), PenInk, 1.4f, .4f, 3);
+            var line = Label(targetContent, spot, Vector2.zero, new Vector2(400, 30), 20);
+            Top(line.rectTransform, new Vector2(16, -y)); line.alignment = TextAlignmentOptions.Left; Handwrite(line, 15, 22);
+            y += 36;
+        }
     }
 
     private float Heading(string text, float y)

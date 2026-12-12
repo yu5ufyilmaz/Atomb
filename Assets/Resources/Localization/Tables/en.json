@@ -5966,6 +5966,16 @@
             "text": "SAMPLE NOTE"
         },
         {
+            "key": "notebook.target.spots.title",
+            "source": "BULUNACAK HEDEFLER",
+            "text": "TARGETS TO FIND"
+        },
+        {
+            "key": "notebook.target.spots.intro",
+            "source": "Hedef kayıtları bu defterlerde. Bul ve deftere bırak.",
+            "text": "The target records are in these notebooks. Find them and drop them in your notebook."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
