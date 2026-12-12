@@ -31,9 +31,17 @@ public sealed class SignalExperiment : MonoBehaviour
     public DraggableFormula InspectOverride { get; set; }
     private float nextPoll, printStarted = -1;
     private string targetSignature; // canlı düzen hedefi tutuyorsa ölçüm imzası; BAS ışığı buna bakar
-    private Image printLight;
+    private Image printLight, slotLamp;
+    private float lampOnAt; // kart yuvaya oturana kadar lamba sönük (ChalkboardDocuments takma hareketi)
+    private int printTicks;
     public Transform PrintKey { get; private set; }
-    private const float PollInterval = .25f, PrintDuration = .8f;
+    private const float PollInterval = .25f;
+    // Baskı satır satır: PrintSteps kısa sarsıntı (her biri PrintJerk payında), arada duraklama; Play kontrolleri bekleme için okur.
+    public const float PrintDuration = 1.2f;
+    private const int PrintSteps = 8; private const float PrintJerk = .35f;
+    // Tuval yerleşimi (birim; tools/blender/measurement-console/build_console.py aynı sayılarla kurar).
+    public static readonly Vector2 ScreenCenter = new Vector2(0, 50), ScreenSize = new Vector2(212, 144), PaperSize = new Vector2(218, 156);
+    public const float PaperScale = .52f, DeskAngle = 35, DeskDepth = 56, BodyDepth = 54, Front = .28f;
     private readonly Dictionary<string, Reading> readings = new Dictionary<string, Reading>();
     public int CompletedCount => trial != null ? trial.Completed.Count : 0;
     public string TerminalMessage { get; internal set; } = "Ölçümler'deki ölçüm kağıdını okuyucuya bırak veya kodu elle gir.";
@@ -86,10 +94,13 @@ public sealed class SignalExperiment : MonoBehaviour
         // 2026-12-08 oyun testi: ekranın kenarında perspektif bozuyordu, alt kontrol çubuğu altını örtüyordu, gövde çok kalındı.
         // Ekranın ortasına yakın, az dönük, ince ve rafın üstündeki kısa bir kaidede durur.
         // Faz 3 (2026-12-11): hedef bilgisi yalnız monitörde; cihaz .65'ten .8'e büyüdü (tabandan, aynı yerde).
-        float scale = .7f / 300 * .8f;
-        const float Front = .40f, Depth = .10f, Yaw = 10, Plinth = .12f;
+        // "Makine ve his" (2026-12-11): %25 daha büyük (ölçek .8 → 1 = model BuiltScale, model ve tuval birebir); sol kenarı yerinde
+        // (eski merkez .96 + yarı genişlik .217 = 1,177), büyüme oyuncunun sağına. Masa tuvalin 56 birim önüne çıktığı için yüz geri çekildi,
+        // masanın ön dudağı eskisi gibi tahtadan ~,40 önde.
+        float scale = MeasurementConsoleModel.BuiltScale;
+        const float Yaw = 10, Plinth = .12f;
         rect.sizeDelta = new Vector2(232, 260);
-        rect.localPosition = new Vector3(trial.Board.minBounds.x + .96f, trial.Board.minBounds.y - .08f + Plinth + rect.sizeDelta.y * .5f * scale, Front);
+        rect.localPosition = new Vector3(trial.Board.minBounds.x + 1.177f - rect.sizeDelta.x * .5f * scale, trial.Board.minBounds.y - .08f + Plinth + rect.sizeDelta.y * .5f * scale, Front);
         rect.localRotation = Quaternion.Euler(0, 180 + Yaw, 0);
         rect.localScale = Vector3.one * scale;
         var canvas = root.GetComponent<Canvas>();
@@ -98,29 +109,40 @@ public sealed class SignalExperiment : MonoBehaviour
         device = rect;
         // 1940'lar panelli konsol modeli (tuşlar, çerçeve, yazıcı ağzı dahil); yoksa eski küp gövde.
         bool model = MeasurementConsoleModel.Attach(rect);
-        if (!model) PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), Depth / scale);
-        PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, Depth / scale * .5f + 2),
-            new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, Depth / scale), new Color(.1f, .11f, .1f));
-        monitor = ExperimentMonitorView.Create(rect, new Vector2(0, 52), new Vector2(206, 140));
+        if (!model) PhysicalBoardFixture.Attach(rect, "Ölçüm Cihazı", Vector2.zero, rect.sizeDelta, new Color(.14f, .18f, .16f), BodyDepth);
+        // Kaide masanın önünden gövdenin arkasına kadar (tuval z -56..56).
+        PhysicalBoardFixture.Block(rect, "Makine Kaidesi", new Vector3(0, -rect.sizeDelta.y * .5f - Plinth / scale * .5f, 0),
+            new Vector3(rect.sizeDelta.x * .7f, Plinth / scale, DeskDepth + BodyDepth + 4), new Color(.1f, .11f, .1f));
+        monitor = ExperimentMonitorView.Create(rect, ScreenCenter, ScreenSize);
         // Sigorta atınca monitör söner: kendi canvas'ı PoweredDevice ile kapanır, tuşlar ve kart yerinde kalır.
         monitor.gameObject.AddComponent<Canvas>(); monitor.gameObject.AddComponent<PoweredDevice>();
-        // Alt panel: solda yazıcı ağzı, kart fiş gibi ağızdan ön yüzün üstüne sarkar; sağda değer girilen tuş takımı.
+        // "Kart takılı" lambası: okuyucunun ön yüzündeki camın önünde (model: build_console.py), yalnız hedef yuvadayken yanar.
+        slotLamp = new GameObject("Kart Lambası", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        slotLamp.transform.SetParent(rect, false); slotLamp.raycastTarget = false;
+        slotLamp.rectTransform.sizeDelta = new Vector2(5, 5); slotLamp.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+        slotLamp.rectTransform.anchoredPosition3D = new Vector3(100, rect.sizeDelta.y * .5f + 8, 5.5f);
+        // Ekranın altındaki eğik masa: menteşe y=-30, 80 aşağı inerken 56 öne (35°). Masa yüksekliği 0: çocuklar menteşeden ölçülür (y aşağı eksi).
+        var desk = new GameObject("Masa", typeof(RectTransform)).GetComponent<RectTransform>();
+        desk.SetParent(rect, false); desk.sizeDelta = new Vector2(rect.sizeDelta.x, 0);
+        desk.anchoredPosition = new Vector2(0, -30); desk.localRotation = Quaternion.Euler(DeskAngle, 0, 0);
+        // Masada: solda yazıcı ağzı ve tırtıklı yırtma çubuğu, kâğıt çubuğun altından masaya serilir; sağda iki tuş.
         var mouth = new GameObject("Yazıcı Ağzı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        mouth.transform.SetParent(rect, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
-        mouth.rectTransform.sizeDelta = new Vector2(136, 6); mouth.rectTransform.anchoredPosition = new Vector2(-46, -30);
-        stub = TornStub(rect, new Vector2(-46, -36), 128);
+        mouth.transform.SetParent(desk, false); mouth.color = new Color(.04f, .05f, .05f); mouth.raycastTarget = false;
+        mouth.rectTransform.sizeDelta = new Vector2(124, 6); mouth.rectTransform.anchoredPosition = new Vector2(-48, -12);
+        stub = TornStub(desk, new Vector2(-48, -21), PaperSize.x * PaperScale - 4);
         // 2026-12-08 oyun testi: dokuz tuş süstü. İki tuş (2026-12-09 İPUCU kalktı, monitörde yazı yok): HEDEF silüeti açar/kapar, BAS kartı basar.
         // Tahtadan bakınca okunsun diye geniş ve alt alta: yazıcı ağzının sağında.
-        if (!model) PhysicalBoardFixture.Keys(rect, "Tuş Takımı", new Vector2(66, -48), 1, 2, new Vector2(0, 30), new Vector3(88, 24, 7), new Color(.62f, .57f, .46f));
-        MachineKey.Create(rect, "HEDEF", new Vector2(66, -48), () => { monitor.ShowGhost = !monitor.ShowGhost; liveSignature = null; });
-        PrintKey = MachineKey.Create(rect, "BAS", new Vector2(66, -78), PressPrint);
+        if (!model) PhysicalBoardFixture.Keys(desk, "Tuş Takımı", new Vector2(66, -28), 1, 2, new Vector2(0, 34), new Vector3(88, 24, 7), new Color(.62f, .57f, .46f));
+        MachineKey.Create(desk, "HEDEF", new Vector2(66, -28), () => { monitor.ShowGhost = !monitor.ShowGhost; liveSignature = null; });
+        PrintKey = MachineKey.Create(desk, "BAS", new Vector2(66, -62), PressPrint);
         printLight = new GameObject("BAS Işığı", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         printLight.transform.SetParent(PrintKey, false); printLight.raycastTarget = false;
         printLight.rectTransform.sizeDelta = new Vector2(8, 8); printLight.rectTransform.anchoredPosition = new Vector2(-34, 0);
         outputSlot = new GameObject("Ölçüm Kağıdı Yuvası", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
-        // Kart eski boyunda dizilir (yazılar sığsın), yuva ölçeğiyle küçük görünür: 218x156 → ~131x94.
-        outputSlot.SetParent(rect, false); outputSlot.sizeDelta = new Vector2(218, 156); outputSlot.localScale = Vector3.one * .6f;
-        outputSlot.anchoredPosition = new Vector2(-46, -33 - 156 * .6f / 2);
+        // Kart eski boyunda dizilir (yazılar sığsın), yuva ölçeğiyle küçük görünür: 218x156 → ~113x81.
+        // Maske yalnız ağzın üstünü keser (basılırken kâğıt ağızdan çıkar); altı ve yanları geniş: çekilen kâğıt esneyip dönebilsin.
+        outputSlot.SetParent(desk, false); outputSlot.pivot = new Vector2(.5f, 1); outputSlot.sizeDelta = PaperSize * 2;
+        outputSlot.localScale = Vector3.one * PaperScale; outputSlot.anchoredPosition = new Vector2(-48, -15);
         var paper = new GameObject("Ölçüm Kağıdı", typeof(RectTransform), typeof(CanvasGroup), typeof(NotebookDraggableBlock));
         paper.transform.SetParent(outputSlot, false);
         output = paper.GetComponent<NotebookDraggableBlock>();
@@ -244,7 +266,7 @@ public sealed class SignalExperiment : MonoBehaviour
         LastReading = reading;
         if (LastReading.Measurable) readings[LastReading.Code] = LastReading;
         // Hedefi tutmayan ölçüm yuvadaki kartı silmez (oyun testi: yırtılmayı bekleyen kart kayboluyordu).
-        if (LastReading.MeetsTarget) { printedSignature = signature; ShowOutput(LastReading); printStarted = Time.unscaledTime; UISoundPlayer.Play(UISoundKind.PaperTap); }
+        if (LastReading.MeetsTarget) { printedSignature = signature; ShowOutput(LastReading); printStarted = Time.unscaledTime; printTicks = 0; }
         Debug.Log($"SIGNAL TRIAL MEASUREMENT: main={LastReading.main:F2}, echo={LastReading.echo:F2}, code={(LastReading.Measurable ? LastReading.Code : LastReading.problem)}");
     }
 
@@ -258,13 +280,14 @@ public sealed class SignalExperiment : MonoBehaviour
         card.transform.SetParent(parent, false);
         output = card.GetComponent<NotebookDraggableBlock>();
         output.Initialize(data, true);
-        ((RectTransform)output.transform).sizeDelta = ((RectTransform)parent).sizeDelta;
+        // Üst kenar yırtma çubuğunda: kâğıt çekilince bu kenardan asılı kalıp döner ve uzar (NotebookDraggableBlock).
+        var paper = (RectTransform)output.transform;
+        paper.anchorMin = paper.anchorMax = paper.pivot = new Vector2(.5f, 1); paper.sizeDelta = PaperSize; paper.anchoredPosition = Vector2.zero;
         printStarted = -1;
-        // Kâğıt makineye bağlıdır: çekince direnir, yırtılınca kopar; ağızda yırtık şerit kalır.
+        // Kâğıt makineye bağlıdır: çekince direnir, yırtılınca kopar; çubukta yırtık şerit bir sonraki baskıya kadar kalır.
         if (stub != null) stub.gameObject.SetActive(false);
         output.needsTear = true;
-        output.onTorn = () => { if (stub != null) stub.gameObject.SetActive(true); UISoundPlayer.Play(UISoundKind.PaperTap); };
-        output.onTearStart = () => { printStarted = -1; ((RectTransform)output.transform).anchoredPosition = Vector2.zero; };
+        output.onTorn = () => { if (stub != null) stub.gameObject.SetActive(true); UISoundPlayer.Play(UISoundKind.PaperTear); };
     }
 
     private void ShowOutput(Reading result)
@@ -355,18 +378,33 @@ public sealed class SignalExperiment : MonoBehaviour
         }
         // Deftere alınan kâğıt yuvada durmaz; tahtadan çıkınca kendiliğinden kaydedilen (koparılmamış) kart da.
         if (output != null && output.gameObject.activeSelf && output.Data != null && Archived(output.Data)) output.gameObject.SetActive(false);
+        // Kart lambası: hedef yuvada ve kart oturmuşsa yanar (takılırken sönük, InsertCard).
+        if (slotLamp != null) slotLamp.color = trial.Board.PinnedQuest != null && Time.unscaledTime >= lampOnAt ? new Color(1, .62f, .2f) : new Color(.22f, .12f, .07f);
         if (printStarted < 0 || output == null || output.transform.parent != outputSlot) return;
-        float t = Mathf.Clamp01((Time.unscaledTime - printStarted) / PrintDuration);
-        // Kart basılırken de tutulabilir; tutulunca yuvadan çıktığı için animasyon kendiliğinden durur.
-        ((RectTransform)output.transform).anchoredPosition = new Vector2(0, outputSlot.sizeDelta.y * (1 - Mathf.SmoothStep(0, 1, t)));
+        // Kâğıt basılırken de tutulabilir: tutulduğu sürece baskı zamanı ilerlemez (sıçramaz), bırakılınca kaldığı yerden sürer.
+        if (output.Tearing) { printStarted += Time.unscaledDeltaTime; return; }
+        float t = Mathf.Clamp01((Time.unscaledTime - printStarted) / PrintDuration), u = t * PrintSteps;
+        // Satır besleme: her adımın başında kısa bir sarsıntı ve tıkırtı, kalan sürede kâğıt durur.
+        int step = Mathf.Min((int)u, PrintSteps - 1);
+        if (step >= printTicks) { printTicks = step + 1; UISoundPlayer.Play(UISoundKind.PrinterTick); }
+        float fed = t >= 1 ? 1 : (step + Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - step) / PrintJerk))) / PrintSteps;
+        ((RectTransform)output.transform).anchoredPosition = new Vector2(0, PaperSize.y * (1 - fed));
         if (t >= 1) printStarted = -1;
+    }
+
+    // Hedef kartı yuvaya takılıyor (ChalkboardDocuments): kart oturana kadar lamba sönük, oturunca ekran titrer ve hedef soldan sağa çizilir.
+    public void InsertCard(float landsIn)
+    {
+        lampOnAt = Time.unscaledTime + landsIn;
+        if (monitor != null) monitor.Reveal(landsIn);
     }
 
     // Kâğıt rengi şerit ve alt kenarında tırtıklar: yırtılan kısım.
     private static RectTransform TornStub(RectTransform parent, Vector2 position, float width)
     {
         var strip = new GameObject("Yırtık Şerit", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        strip.transform.SetParent(parent, false); strip.color = new Color(.93f, .9f, .8f); strip.raycastTarget = false;
+        // Yuvadaki hedef kartıyla aynı krem, biraz koyu: aydınlatmasız UI'da açık beyaz parlıyordu. Yalnız kâğıt koparılınca görünür.
+        strip.transform.SetParent(parent, false); strip.color = new Color(.78f, .72f, .55f); strip.raycastTarget = false;
         strip.rectTransform.sizeDelta = new Vector2(width, 5); strip.rectTransform.anchoredPosition = position;
         for (int i = 0; i < 9; i++)
         {
@@ -403,7 +441,7 @@ public sealed class SignalExperiment : MonoBehaviour
         {
             var face = new GameObject("Tuş / " + label, typeof(RectTransform), typeof(Image), typeof(MachineKey)).GetComponent<Image>();
             face.transform.SetParent(parent, false); face.color = Color.clear;
-            face.rectTransform.sizeDelta = new Vector2(88, 24); face.rectTransform.anchoredPosition3D = new Vector3(position.x, position.y, -7.6f);
+            face.rectTransform.sizeDelta = new Vector2(88, 24); face.rectTransform.anchoredPosition3D = new Vector3(position.x, position.y, -6); // masa düzlemi modelin 1,6 önünde; tuş yüzü 7 yüksek
             face.GetComponent<MachineKey>().press = press;
             var text = new GameObject("Etiket", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             text.transform.SetParent(face.transform, false); text.raycastTarget = false;

@@ -20,6 +20,9 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     public bool[] Leds { get; private set; } = new bool[0];
     // HEDEF tuşu: hedefin silüeti (osiloskopta silik iz, analizörde hedef renk ve yoğunluk çizgisi) açılıp kapanır.
     public bool ShowGhost { get; set; } = true;
+    private Image screenFill;
+    private float revealStarted = -1;
+    private const float RevealTime = .4f, FlickerTime = .16f;
 
     public static ExperimentMonitorView Create(RectTransform parent, Vector2 position, Vector2 size, bool paper = false)
     {
@@ -35,7 +38,8 @@ public sealed class ExperimentMonitorView : MonoBehaviour
     private void Build(RectTransform root, Vector2 size)
     {
         float screenHeight = size.y;
-        ScreenRect = Box(root, "Ekran", Vector2.zero, size, Screen).rectTransform;
+        screenFill = Box(root, "Ekran", Vector2.zero, size, Screen);
+        ScreenRect = screenFill.rectTransform;
         bool crt = Screen.a > 0; // kitap (paper) ekranı CRT değil
         if (crt) Graticule(ScreenRect, size);
         wave = new GameObject("Osiloskop", typeof(RectTransform), typeof(SignalTrialGraphic)).GetComponent<SignalTrialGraphic>();
@@ -44,7 +48,9 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         mixturePanel = new GameObject("Renk Analizörü", typeof(RectTransform)).GetComponent<RectTransform>();
         mixturePanel.SetParent(ScreenRect, false); Stretch(mixturePanel, 6);
         float w = size.x - 12, h = screenHeight - 12;
-        targetSwatch = Box(mixturePanel, "Hedef Renk", new Vector2(-w * .27f, 0), new Vector2(w * .38f, h * .8f), Color.white);
+        // Sol kenardan ölçeklenir: kart takılınca hedef renk soldan sağa açılır (Reveal).
+        targetSwatch = Box(mixturePanel, "Hedef Renk", new Vector2(-w * .46f, 0), new Vector2(w * .38f, h * .8f), Color.white);
+        targetSwatch.rectTransform.pivot = new Vector2(0, .5f);
         liveSwatch = Box(mixturePanel, "Canlı Renk", new Vector2(w * .13f, 0), new Vector2(w * .38f, h * .8f), Color.white);
         var bar = Box(mixturePanel, "Yoğunluk", new Vector2(w * .42f, 0), new Vector2(w * .08f, h * .9f), new Color(.15f, .2f, .17f)).rectTransform;
         // Oyun testi 2026-12-10: yalnız renk yetmedi; her kutunun altında pigment payları ve yoğunluk yazar.
@@ -62,6 +68,25 @@ public sealed class ExperimentMonitorView : MonoBehaviour
         status = Label(ScreenRect, "", Vector2.zero, ScreenRect.sizeDelta - new Vector2(12, 12), 14, Phosphor);
         if (crt) Glass(ScreenRect);
         ShowNoTarget();
+    }
+
+    // Hedef kartı yuvaya takıldı (2026-12-11): delay sonra (kart oturunca) ekran kısa titrer, hedef izi / hedef renk soldan sağa
+    // RevealTime içinde açılır. Beklerken hedef gizli kalır; yalnız CRT ekranında çağrılır.
+    public void Reveal(float delay)
+    {
+        revealStarted = Time.unscaledTime + delay;
+        Update();
+    }
+
+    private void Update()
+    {
+        if (revealStarted < 0) return;
+        float t = Time.unscaledTime - revealStarted, k = Mathf.Clamp01(t / RevealTime);
+        bool flash = t >= 0 && t < FlickerTime && Mathf.Repeat(t * 40, 1) < .5f;
+        screenFill.color = flash ? Color.Lerp(Screen, Phosphor, .22f) : Screen;
+        wave.ghostReveal = k; wave.SetVerticesDirty();
+        targetSwatch.rectTransform.localScale = new Vector3(Mathf.SmoothStep(0, 1, k), 1, 1);
+        if (k >= 1) revealStarted = -1;
     }
 
     public void ShowNoTarget()

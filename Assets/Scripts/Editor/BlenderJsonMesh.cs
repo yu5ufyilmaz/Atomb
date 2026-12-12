@@ -43,14 +43,17 @@ public static class BlenderJsonMesh
             }
             sub[d.materials[t]].AddRange(new[] { start, start + 2, start + 1 });
         }
-        var mesh = new Mesh { name = meshName, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        // Var olan varlık Mesh API'siyle yeniden doldurulur (guid ve prefab bağı aynı kalır). 2026-12-11: CopySerialized
+        // bellekteki mesh'in seri verisini (sınırlar dahil) değiştiriyor ama GPU tamponunu yenilemiyordu; oyunda eski geometri çiziliyordu.
+        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+        var mesh = existing != null ? existing : new Mesh();
+        mesh.Clear(); mesh.name = meshName; mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         mesh.SetVertices(positions); mesh.SetNormals(normals); mesh.SetUVs(0, uv);
         mesh.subMeshCount = submeshes;
         for (int s = 0; s < submeshes; s++) mesh.SetTriangles(sub[s], s);
         mesh.RecalculateTangents(); mesh.RecalculateBounds();
-        var existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
-        if (existing != null) { EditorUtility.CopySerialized(mesh, existing); return existing; }
-        AssetDatabase.CreateAsset(mesh, assetPath);
+        if (existing != null) EditorUtility.SetDirty(mesh);
+        else AssetDatabase.CreateAsset(mesh, assetPath);
         return mesh;
     }
 }

@@ -356,15 +356,20 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         return pixels / Mathf.Max(1, source.rect.width * canvas.rootCanvas.scaleFactor);
     }
 
-    // Makineden çıkan kâğıt: sürükleme önce yırtma; kart çekilen yöne esner, TearDistance aşılınca kopar (onTorn) ve taşınır.
+    // Makineden çıkan kâğıt: sürükleme önce yırtma; kopunca (onTorn) taşınır.
+    // 2026-12-11 "his": kâğıt üst kenarından (pivot, yırtma çubuğu) asılı kalır, çekilen yöne döner ve uzar; direnç çekiş arttıkça büyür.
+    // Eşik ekran yüksekliğine göre (1080p'de ~70 px). Eşikten önce bırakılırsa yumuşakça yerine döner.
     [System.NonSerialized] public bool needsTear;
     [System.NonSerialized] public bool clickOnly; // kitap düğmesi (ör. numune kilidi): tıklanır, sürüklenmez
     [System.NonSerialized] public System.Action onTorn;
-    [System.NonSerialized] public System.Action onTearStart; // makine baskı animasyonunu bitirir: kâğıt çekilirken kaymasın
-    private const float TearDistance = 70, TearStretch = 16;
-    private bool tearing;
-    private Vector2 tearStart;
-    private Vector3 tearRest;
+    public const float TearFraction = .065f;
+    private const float TearStretch = .12f, TearSwing = 12, SettleTime = .15f, GrowFraction = .15f;
+    private bool tearing, growing;
+    private Vector2 tearStart, tornAt;
+    private Vector3 tearRest, growOffset, settleScale;
+    private Quaternion settleRotation;
+    private float settleStart = -1, growFrom, growTo;
+    public bool Tearing => tearing;
 
     public void OnBeginDrag(PointerEventData eventData)
     {
@@ -375,8 +380,9 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         if (clickOnly) return;
         if (needsTear)
         {
-            onTearStart?.Invoke();
+            // Basılırken tutulursa kâğıt olduğu yerde kalır (SignalExperiment baskıyı bekletir); sıçramaz.
             tearing = dragging = true; tearStart = eventData.position; tearRest = transform.localPosition;
+            settleStart = -1; transform.localRotation = Quaternion.identity; transform.localScale = Vector3.one;
             return;
         }
         BeginFloating(eventData);
@@ -415,15 +421,17 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         if (tearing)
         {
             Vector2 pull = eventData.position - tearStart;
-            float distance = pull.magnitude;
-            // Esneme: çekişin küçük bir kısmı kadar kayar ve hafifçe döner; yırtılana kadar makineye bağlı kalır.
-            transform.localPosition = tearRest + (Vector3)(pull.normalized * Mathf.Min(distance * .25f, TearStretch));
-            transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(-pull.x * .04f, -5, 5));
-            if (distance < TearDistance) return;
+            float k = Mathf.Clamp01(pull.magnitude / (Screen.height * TearFraction)), give = 1 - (1 - k) * (1 - k);
+            // Esneme: çubuktan asılı kâğıt çekilen yana döner ve boyuna uzar; eşiğe yaklaştıkça az uzar (direnç artar).
+            float side = Mathf.Atan2(pull.x, Mathf.Max(-pull.y, 1)) * Mathf.Rad2Deg;
+            transform.localScale = new Vector3(1, 1 + TearStretch * give, 1);
+            transform.localRotation = Quaternion.Euler(0, 0, Mathf.Clamp(side, -TearSwing, TearSwing) * give);
+            if (k < 1) return;
             tearing = needsTear = false;
-            transform.localPosition = tearRest; transform.localRotation = Quaternion.identity;
+            transform.localPosition = tearRest; transform.localRotation = Quaternion.identity; transform.localScale = Vector3.one;
             onTorn?.Invoke();
             BeginFloating(eventData);
+            StartGrow(eventData.position);
             if (canvasGroup != null) canvasGroup.alpha = 0; // koparılan kâğıt elde; yuvada ikinci bir kopya görünmez (bırakılamazsa geri döner)
         }
         if (!dragging || floatingRect == null)
@@ -436,9 +444,34 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         }
         Canvas canvas = floatingRect.GetComponentInParent<Canvas>();
         Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        if (growing)
+        {
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((eventData.position - tornAt).magnitude / (Screen.height * GrowFraction)));
+            floatingRect.localScale = Vector3.one * Mathf.Lerp(growFrom, growTo, t);
+            pointerOffset = Vector3.Lerp(growOffset, Vector3.zero, t);
+            growing = t < 1;
+        }
         if (RectTransformUtility.ScreenPointToWorldPointInRectangle((RectTransform)canvas.transform,
             eventData.position, camera, out var point))
             floatingRect.position = point + pointerOffset;
+    }
+
+    // Kopma anında sürüklenen kart kâğıdın ekrandaki yerinde ve boyunda başlar (sıçrama yok), elden uzaklaştıkça
+    // normal sürükleme boyuna (300 genişlik) büyür ve imlecin altına kayar. Kart kâğıdın kendi oranını korur.
+    private void StartGrow(Vector2 pointer)
+    {
+        if (floatingRect == null || Camera.main == null) return;
+        var source = (RectTransform)transform;
+        var canvas = floatingRect.GetComponentInParent<Canvas>().rootCanvas;
+        var canvasRect = (RectTransform)canvas.transform;
+        Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        floatingRect.sizeDelta = source.rect.size;
+        growFrom = ScreenScale(source, canvas); growTo = 300 / Mathf.Max(1, source.rect.width);
+        floatingRect.localScale = Vector3.one * growFrom;
+        Vector2 center = Camera.main.WorldToScreenPoint(source.TransformPoint(source.rect.center));
+        if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(canvasRect, center, camera, out var at)
+            || !RectTransformUtility.ScreenPointToWorldPointInRectangle(canvasRect, pointer, camera, out var hand)) return;
+        pointerOffset = growOffset = at - hand; tornAt = pointer; growing = true;
     }
 
     public void OnEndDrag(PointerEventData eventData)
@@ -473,11 +506,23 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         var workspace = NotebookWorkspaceController.Instance;
         if (dragging && (workspace == null || workspace.IsPaused || !workspace.CanMoveBlocks))
             CancelDrag();
+        if (settleStart < 0) return;
+        float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01((Time.unscaledTime - settleStart) / SettleTime));
+        transform.localRotation = Quaternion.Slerp(settleRotation, Quaternion.identity, t);
+        transform.localScale = Vector3.Lerp(settleScale, Vector3.one, t);
+        if (t >= 1) settleStart = -1;
     }
 
     private void CancelDrag()
     {
-        if (tearing) { tearing = false; transform.localPosition = tearRest; transform.localRotation = Quaternion.identity; } // yırtılmadan bırakıldı
+        // Yırtılmadan bırakıldı: esneme Update'te yumuşakça geri gelir (kapanırken anında).
+        if (tearing)
+        {
+            tearing = false; transform.localPosition = tearRest;
+            settleRotation = transform.localRotation; settleScale = transform.localScale; settleStart = Time.unscaledTime;
+            if (!isActiveAndEnabled) { transform.localRotation = Quaternion.identity; transform.localScale = Vector3.one; settleStart = -1; }
+        }
+        growing = false;
         if (!dragging)
             return;
         dragging = false;

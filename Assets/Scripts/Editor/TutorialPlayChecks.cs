@@ -227,21 +227,23 @@ public static class TutorialPlayChecks
         experiment.PressPrint(); yield return null; // aynı düzende ikinci basış yuvadaki kartı değiştirmez
         Require(experiment.OutputCard.Data.measurementCode == firstCode && experiment.OutputCard.gameObject.activeSelf, "İkinci BAS yuvadaki kartı değiştirdi.");
         yield return WaitFor(() => Field<NotebookDraggableBlock>(workspace, "ghostCard") == experiment.OutputCard, "Kademe 1 ölçüm kartı rehberi");
-        // Yırtma, gerçek sürükleme olaylarıyla: basılırken tutup az çekince kâğıt yuvaya döner; sonra koparılıp deftere bırakılır.
+        // Yırtma, gerçek sürükleme olaylarıyla: tutup az çekince kâğıt yuvaya döner; sonra koparılıp deftere bırakılır.
         var torn = experiment.OutputCard; var cardRect = (RectTransform)torn.transform;
+        yield return new WaitForSecondsRealtime(SignalExperiment.PrintDuration); // satır satır baskı bitsin (2026-12-11: 1,2 s)
+        float tear = Screen.height * NotebookDraggableBlock.TearFraction; // yırtma eşiği ekran yüksekliğine göre
         Vector2 cardPoint = NotebookWorkspaceController.ScreenPoint(cardRect.position);
         PointerEventData TearPointer(Vector2 at) => new PointerEventData(EventSystem.current) { position = at, button = PointerEventData.InputButton.Left, pointerDrag = torn.gameObject };
         experiment.PressPrint(); // aynı düzen: yeniden basmaz, kâğıt yuvada
         ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint), ExecuteEvents.beginDragHandler);
-        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 30), ExecuteEvents.dragHandler); yield return null;
-        Require(torn.needsTear && cardRect.anchoredPosition.magnitude > 1, "Kâğıt çekilince esnemedi.");
-        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 30), ExecuteEvents.endDragHandler); yield return null;
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * tear * .4f), ExecuteEvents.dragHandler); yield return null;
+        Require(torn.needsTear && cardRect.localScale.y > 1.01f, "Kâğıt çekilince esnemedi.");
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * tear * .4f), ExecuteEvents.endDragHandler); yield return null;
         Require(torn.needsTear && torn.gameObject.activeSelf && cardRect.anchoredPosition.magnitude < .5f && torn.GetComponent<CanvasGroup>().alpha > .99f,
             "Yırtılmadan bırakılan kâğıt yuvasına dönmedi (görünmez/tıklanamaz kaldı).");
         workspace.GoToPage(NotebookUI.Instance.workspacePages.Count); Canvas.ForceUpdateCanvases();
         Vector2 pagePoint = RectTransformUtility.WorldToScreenPoint(null, Field<RectTransform>(workspace, "page").position);
         ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint), ExecuteEvents.beginDragHandler);
-        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * 120), ExecuteEvents.dragHandler); yield return null;
+        ExecuteEvents.Execute(torn.gameObject, TearPointer(cardPoint + Vector2.down * tear * 1.7f), ExecuteEvents.dragHandler); yield return null;
         Require(!torn.needsTear && torn.GetComponent<CanvasGroup>().alpha < .01f, "Koparılan kâğıt yuvada da görünüyor.");
         ExecuteEvents.Execute(torn.gameObject, TearPointer(pagePoint), ExecuteEvents.dragHandler);
         ExecuteEvents.Execute(torn.gameObject, TearPointer(pagePoint), ExecuteEvents.endDragHandler); yield return null;

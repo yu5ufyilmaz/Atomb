@@ -165,9 +165,9 @@ public static class UISoundPlayChecks
         yield return Gap(); count = UISoundPlayer.PlayCount; pair.x.Disconnect(); Heard(count, 1, UISoundKind.BondBreak, "bond break");
         yield return Gap(); count = UISoundPlayer.PlayCount; board.RemoveFormula(spawned[0]); Heard(count, 1, UISoundKind.BondBreak, "part removal");
         foreach (var part in spawned.Skip(1)) board.RemoveFormula(part);
-        // Target card pinned to the cork board: pushpin thunk.
+        // Target card into the measurement console's reader: card-slot sound (falls back to the pin thunk until recorded).
         var quest = ResearchPuzzleTrial.Active.Content.Quests.FirstOrDefault(); Require(quest != null, "Research trial has no target."); var previousQuest = board.PinnedQuest;
-        yield return Gap(); count = UISoundPlayer.PlayCount; Require(board.TryPinQuest(quest.CreateQuest()), "Target did not pin."); Heard(count, 1, UISoundKind.Pin, "target pin");
+        yield return Gap(); count = UISoundPlayer.PlayCount; Require(board.TryPinQuest(quest.CreateQuest()), "Target did not pin."); Heard(count, 1, UISoundKind.CardSlot, "target card slot");
         if (previousQuest != null) board.TryPinQuest(previousQuest);
 
         // Chalk scribble loop runs only while the stroke moves.

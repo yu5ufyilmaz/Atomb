@@ -12,6 +12,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
     internal Color ink = new Color(.12f, .19f, .20f); // kitaptaki hedef kaydı izi kırmızı-kahve çizer
     private List<SignalTrial.Pulse> ghost; // monitörde canlı izin arkasındaki kesik çizgili hedef
     internal Color ghostInk = new Color(1, 1, 1, .45f);
+    internal float ghostReveal = 1; // monitörde kart takılınca hedef izi soldan sağa çizilir (ExperimentMonitorView.Reveal)
     public static bool IsNote(NotebookBlockData note) => note != null && (MixtureGraphic.IsNote(note) || SignalTrial.IsPart(note.itemID)
         || (note.itemID ?? "").StartsWith("signal-result") || (note.itemID ?? "").StartsWith("signal-target")
         || ((note.itemID ?? "").StartsWith("signal-note/") && note.itemID != "signal-note/"));
@@ -144,6 +145,7 @@ public sealed class SignalTrialGraphic : MaskableGraphic
         for (int i = 1; i <= 160; i++)
         {
             float time = i / 160f, y = 0;
+            if (trace != null && time > ghostReveal) break;
             foreach (var p in values) y += p.height * Mathf.Exp(-Mathf.Pow((time - p.time) / Mathf.Max(.01f, p.width), 2));
             var point = new Vector2(Mathf.Lerp(left, right, time), bottom + y / max * height);
             // Hedef izi (trace verilen) kesik çizgi: 4 segment çiz, 3 atla.

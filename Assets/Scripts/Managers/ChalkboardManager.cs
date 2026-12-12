@@ -145,7 +145,8 @@ public class ChalkboardManager : MonoBehaviour, ISaveable
         if (practiceQuest != null && practice == null) return false;
         if (practice != null) practiceQuest = practice;
         PinnedQuest = quest;
-        UISoundPlayer.Play(UISoundKind.Pin);
+        // Ölçüm cihazı varsa kart monitörün okuyucusuna takılır (yuva sesi); cihazsız alıştırma tahtasında raptiye.
+        UISoundPlayer.Play(SignalExperiment.Active != null && SignalExperiment.Active.Device != null ? UISoundKind.CardSlot : UISoundKind.Pin);
         EnsureDocuments()?.Refresh();
         EnsureFixtures();
         QuestPinned?.Invoke(quest);

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public enum UISoundKind { Hover, Click, Tab, PageFlip, NotebookOpen, NotebookClose, NoteAdd, NoteRemove, BondConnect, BondBreak, Hint, ChalkPlace, Pin, PaperTap, PencilTick }
+public enum UISoundKind { Hover, Click, Tab, PageFlip, NotebookOpen, NotebookClose, NoteAdd, NoteRemove, BondConnect, BondBreak, Hint, ChalkPlace, Pin, PaperTap, PencilTick, CardSlot, PrinterTick, PaperTear }
 
 // 6 Nov: tiny mechanical ticks for menus, tabs and panels. The clips are generated at start (nothing to import),
 // play through the SFX mixer group, and every Selectable in the game gets the pointer hook automatically.
@@ -15,7 +15,7 @@ public sealed class UISoundPlayer : MonoBehaviour
     public bool ScribbleActive => scribbleSource != null && scribbleSource.isPlaying;
     const float MinGap = .04f, RescanEvery = .2f;
     static readonly int KindCount = System.Enum.GetValues(typeof(UISoundKind)).Length;
-    static readonly float[] Volumes = { .3f, .55f, .5f, .35f, .3f, .3f, .3f, .3f, .35f, .35f, .15f, .35f, .45f, .25f, .22f };
+    static readonly float[] Volumes = { .3f, .55f, .5f, .35f, .3f, .3f, .3f, .3f, .35f, .35f, .15f, .35f, .45f, .25f, .22f, .4f, .16f, .4f };
     // Root canvases of the in-game paper UI: the notebook workspace and the board documents (classic and research layouts).
     static readonly string[] PaperCanvases = { "Senzora Workspace", "Tahtaya Takılı Belgeler", "Raptiyeli Araştırma Kartları" };
     readonly AudioClip[] clips = new AudioClip[KindCount];
@@ -64,6 +64,9 @@ public sealed class UISoundPlayer : MonoBehaviour
         clips[13] = Scratch("UI Paper Tap", .05f, 400, 2500, 0, .001f, .03f);
         // Onay kutusuna kalemle tik: tek, kısa bir çizik (110 ms); yazma sesinden (NoteAdd) ayrı duyulur.
         clips[14] = Scratch("UI Pencil Tick", .11f, 900, 4200, 9, .002f, .02f);
+        // Ölçüm cihazı (2026-12-11): kart yuvaya oturur, yazıcı satır besler, kâğıt yırtılır. Kayıt gelene kadar (UISoundBank) var olan
+        // diegetik seslerle çalar: raptiye tok sesi, kâğıt tıkı, buruşturma. Sentetik tık/ping değil.
+        clips[15] = clips[12]; clips[16] = clips[13]; clips[17] = clips[7];
     }
     AudioSource NewSource()
     {
@@ -87,6 +90,8 @@ public sealed class UISoundPlayer : MonoBehaviour
         UISoundKind.NotebookOpen => bank.notebookOpen, UISoundKind.NotebookClose => bank.notebookClose,
         UISoundKind.NoteAdd => bank.pencilWrite, UISoundKind.NoteRemove => bank.crumple, UISoundKind.BondConnect => bank.chalkTap,
         UISoundKind.BondBreak => bank.chalkDrag, UISoundKind.ChalkPlace => bank.chalkPlace, UISoundKind.Pin => bank.pin, UISoundKind.PaperTap => bank.paperTap,
+        UISoundKind.CardSlot => bank.cardSlot != null ? bank.cardSlot : bank.pin, UISoundKind.PrinterTick => bank.printerTick != null ? bank.printerTick : bank.paperTap,
+        UISoundKind.PaperTear => bank.paperTear != null ? bank.paperTear : bank.crumple,
         _ => null
     };
 

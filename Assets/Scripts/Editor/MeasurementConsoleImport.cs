@@ -38,7 +38,7 @@ public static class MeasurementConsoleImport
     {
         var board = UnityEngine.Object.FindFirstObjectByType<ChalkboardManager>();
         var camera = Camera.main;
-        float scale = .7f / 300 * .65f;
+        float scale = MeasurementConsoleModel.BuiltScale; // SignalExperiment.Initialize ile aynı yer ve ölçek
         var root = new GameObject("Konsol Önizleme", typeof(RectTransform), typeof(Canvas)).GetComponent<RectTransform>();
         var render = new RenderTexture(1280, 900, 24);
         var pixels = new Texture2D(1280, 900, TextureFormat.RGB24, false);
@@ -50,12 +50,12 @@ public static class MeasurementConsoleImport
             if (board != null && board.boardTransform != null)
             {
                 root.SetParent(board.boardTransform, false);
-                root.localPosition = new Vector3(board.minBounds.x + .96f, board.minBounds.y - .08f + .12f + 130 * scale, .40f);
+                root.localPosition = new Vector3(board.minBounds.x + 1.177f - 116 * scale, board.minBounds.y - .08f + .12f + 130 * scale, SignalExperiment.Front);
                 root.localRotation = Quaternion.Euler(0, 190, 0);
             }
             root.localScale = Vector3.one * scale;
             MeasurementConsoleModel.Attach(root);
-            var monitor = ExperimentMonitorView.Create(root, new Vector2(0, 52), new Vector2(206, 140));
+            var monitor = ExperimentMonitorView.Create(root, SignalExperiment.ScreenCenter, SignalExperiment.ScreenSize);
             Directory.CreateDirectory("Temp/MeasurementConsole");
             foreach (var (name, offset) in new[] { ("front", new Vector3(0, .02f, -.75f)), ("angle", new Vector3(.35f, .12f, -.6f)), ("close", new Vector3(.05f, .06f, -.38f)) })
             {

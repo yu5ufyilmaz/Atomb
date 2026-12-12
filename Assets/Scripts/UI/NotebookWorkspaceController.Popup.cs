@@ -63,20 +63,34 @@ public partial class NotebookWorkspaceController
         notebookWindow.localScale = Vector3.one * NotebookScale;
     }
 
-    // Tahtada defter ölçüm cihazıyla aynı sütunda, hemen üstünde başlar; dar ekranda cihaza binmek yerine küçülür.
+    // Tahtada defter hep sağ üst köşededir (2026-12-11, kullanıcı: "defter biraz daha sağ köşeye gelsin"): sekmeler ekranın sağ
+    // kenarından 24 px içeride (1080p'ye göre, yükseklikle ölçeklenir), üst kenar ekran üstünün 6 birim altında (tahtanın üst
+    // çerçevesine binebilir), alt kenar yuvadaki kartın (yoksa cihazın) 14 birim üstünde. Ölçek bu yüksekliğe sığan değer, [.5, .6];
+    // .5 de sığmazsa alt kenar karta biner, defter yana kaymaz.
     // shortcut: yalnız tahtaya girişte hesaplanır, tahtadayken çözünürlük değişirse yeniden girişte düzelir.
     private bool TryPlaceAboveMeasurement()
     {
         var board = ChalkboardManager.Instance;
         if (board == null || !board.isMachineActive || SignalExperiment.Active == null) return false;
+        var device = SignalExperiment.Active.Device; var card = board.EnsureDocuments()?.TargetCard;
         var corners = new Vector3[4];
-        SignalExperiment.Active.Device.GetWorldCorners(corners);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(bounds, Camera.main.WorldToScreenPoint(corners[1]), null, out var deviceTopLeft);
+        float machineTop = float.MinValue;
+        foreach (var rect in new[] { device, card != null && card.IsChildOf(device) ? card : null })
+        {
+            if (rect == null) continue;
+            rect.GetWorldCorners(corners);
+            foreach (var corner in corners)
+            {
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(bounds, Camera.main.WorldToScreenPoint(corner), null, out var local);
+                machineTop = Mathf.Max(machineTop, local.y);
+            }
+        }
         Vector2 size = notebookWindow.sizeDelta;
-        boardNotebookScale = Mathf.Min(.6f, (bounds.rect.yMax - deviceTopLeft.y - 30) / size.y);
-        float tabRight = (size.x * .5f + 52) * boardNotebookScale;
-        notebookOpenPosition = new Vector2(Mathf.Min(deviceTopLeft.x + size.x * boardNotebookScale * .5f, bounds.rect.xMax - tabRight) - bounds.rect.xMax,
-            deviceTopLeft.y + 14 + size.y * boardNotebookScale * .5f - bounds.rect.center.y);
+        float top = bounds.rect.yMax - 6, margin = 24 * bounds.rect.height / 1080;
+        boardNotebookScale = Mathf.Clamp((top - machineTop - 14) / size.y, .5f, .6f);
+        // Pencere merkezi bounds'un sağ kenarına, y ortasına göre; sekmeler pencerenin 52 (ölçekli) sağında.
+        notebookOpenPosition = new Vector2(-(size.x * .5f + 52) * boardNotebookScale - margin,
+            top - size.y * boardNotebookScale * .5f - bounds.rect.center.y);
         return true;
     }
 

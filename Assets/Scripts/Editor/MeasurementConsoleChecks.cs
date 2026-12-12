@@ -17,12 +17,14 @@ public static class MeasurementConsoleChecks
             var renderer = prefab.GetComponent<MeshRenderer>();
             Require(mesh.subMeshCount == 5 && renderer.sharedMaterials.Length == 5, "5 malzeme (boya, bakalit, krom, fildişi, plaka) bekleniyordu.");
             Require(Array.TrueForAll(renderer.sharedMaterials, m => m != null), "Boş malzeme slotu var.");
-            // Gövde eski tuvalle aynı: 232x260 birim; kol ve ayaklar hariç genişlik/yükseklik bu boyda.
-            float unit = .7f / 300 * .65f;
+            // Gövde tuvalle aynı: 232x260 birim; okuyucu (16) ve ayaklar hariç genişlik/yükseklik bu boyda (2026-12-11: birim = BuiltScale).
+            float unit = MeasurementConsoleModel.BuiltScale;
             Require(Mathf.Abs(mesh.bounds.size.x - 232 * unit) < .02f, "Genişlik tuvale uymuyor: " + mesh.bounds.size.x);
-            Require(mesh.bounds.size.y > 260 * unit && mesh.bounds.size.y < 260 * unit + .06f, "Yükseklik tuvale uymuyor: " + mesh.bounds.size.y);
-            // Ön yüz tuvale yakın (UI z=0), gövde tahtaya doğru +z.
-            Require(mesh.bounds.min.z > -.02f && mesh.bounds.max.z > .09f, "Derinlik yönü yanlış: " + mesh.bounds);
+            Require(mesh.bounds.size.y > 276 * unit && mesh.bounds.size.y < 296 * unit, "Yükseklik tuvale uymuyor (gövde + okuyucu + ayak): " + mesh.bounds.size.y);
+            // Eğik masa tuvalin önüne (-z, SignalExperiment.DeskDepth; dudaktaki düğmeler biraz taşar) çıkar, gövde tahtaya doğru +z (BodyDepth).
+            Require(mesh.bounds.min.z < -(SignalExperiment.DeskDepth - 4) * unit && mesh.bounds.min.z > -(SignalExperiment.DeskDepth + 6) * unit
+                && mesh.bounds.max.z > (SignalExperiment.BodyDepth - 4) * unit,
+                "Derinlik yönü yanlış: " + mesh.bounds);
 
             var root = new GameObject("Konsol Test", typeof(RectTransform));
             try
