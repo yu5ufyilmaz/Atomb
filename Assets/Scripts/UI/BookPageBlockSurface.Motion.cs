@@ -223,10 +223,11 @@ public partial class BookPageBlockSurface
         var point = new InkPoint { triangle = -1, rest = new Vector3(uv.x * 500 + (rightPage ? 0 : -500), uv.y * 700 - 350, 0) };
         uv = new Vector2(Mathf.Clamp01(uv.x), Mathf.Clamp01(uv.y));
         float nearest = float.PositiveInfinity;
-        for (int i = 0; i < pageTriangles.Count; i++)
+        if (uvGridCount != pageTriangles.Count) BuildUVGrid();
+        foreach (int i in UVCandidates(uv, rightPage))
         {
             var triangle = pageTriangles[i];
-            if (triangle.right != rightPage || !triangle.TryBind(uv, out Vector3 rest, out float v, out float w)) continue;
+            if (!triangle.TryBind(uv, out Vector3 rest, out float v, out float w)) continue;
             float distance = mapHasCamera ? (mapToWorld.MultiplyPoint3x4(rest) - mapCameraPosition).sqrMagnitude : rest.z;
             if (distance >= nearest) continue;
             nearest = distance; point.triangle = i; point.rest = rest;

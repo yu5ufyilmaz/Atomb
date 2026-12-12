@@ -788,9 +788,9 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             transform.position = Vector3.Lerp(startWorldPos, targetWorldPosition, smoothT) + Vector3.up * (.025f * arc);
             transform.rotation = Quaternion.Slerp(startWorldRot, targetWorldRotation,
                 Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.04f, 1, t)));
-            BenchTrace.Probe($"CloseBook pre-cover t={t:0.000}"); // fence:
+            if (BenchTrace.On) BenchTrace.Probe($"CloseBook pre-cover t={t:0.000}"); // fence:
             if (!BenchTrace.Skip("-skipcover")) UpdateCoverMotion(Mathf.InverseLerp(0, .8f, t)); // bisect:
-            BenchTrace.Probe($"CloseBook post-cover t={t:0.000}"); // fence:
+            if (BenchTrace.On) BenchTrace.Probe($"CloseBook post-cover t={t:0.000}"); // fence:
             if (!coverSoundPlayed && t >= .72f) { PlaySound(bookCloseSound); coverSoundPlayed = true; }
             yield return null;
         }

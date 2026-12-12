@@ -191,11 +191,11 @@ public class LookAction : ActionBase
                     // Yaw and pitch ease separately: a quaternion slerp adds roll the yaw/pitch camera drops.
                     Vector3 target = GetTargetRotation().eulerAngles;
                     float turn = yawTurn + Mathf.DeltaAngle(firstTargetYaw, target.y);
-                    BenchTrace.Probe($"LookAction turn pre-force t={t:0.000}"); // fence:
+                    if (BenchTrace.On) BenchTrace.Probe($"LookAction turn pre-force t={t:0.000}"); // fence:
                     if (!BenchTrace.Skip("-skiplookturn")) // bisect:
                     playerMoveScript.ForceCameraRotation(startYaw + turn * smoothT,
                         Mathf.LerpAngle(startPitch, target.x, smoothT));
-                    BenchTrace.Probe($"LookAction turn post-force t={t:0.000}"); // fence:
+                    if (BenchTrace.On) BenchTrace.Probe($"LookAction turn post-force t={t:0.000}"); // fence:
                     yield return null;
                 }
             }

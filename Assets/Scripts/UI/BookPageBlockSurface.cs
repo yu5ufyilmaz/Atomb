@@ -149,6 +149,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
     private void BuildPageMaps(SkinnedMeshRenderer mesh, RectTransform rect)
     {
         pageTriangles.Clear();
+        uvHitFrame[0] = uvHitFrame[1] = -1;
         if (bakedPages == null || bakedPages.vertexCount == 0) return;
         var uvs = mappedUVs;
         bakedPages.GetUVs(0, uvs);
@@ -215,16 +216,48 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 pageTriangles.Add(triangle);
             }
         }
+        // UV düzeni yalnız mesh değişince değişir; açılış/kapanışta her kare yalnız 3B noktalar yenilenir, ızgara kalır.
+        if (selectFaces || uvGridCount != pageTriangles.Count) BuildUVGrid();
     }
+
+    // MapPagePoint/BindInk her nokta için bütün üçgenleri tarıyordu; açılış/kapanışta bölge mürekkebi bunu
+    // üçgen × üçgen kez yapıyordu (2026-12-12 optimizasyon taraması). Izgara aday üçgenleri sırasıyla verir.
+    private const int UVGridSize = 16;
+    private List<int>[] uvGrid;
+    private int uvGridCount = -1;
+
+    private void BuildUVGrid()
+    {
+        uvGrid ??= new List<int>[2 * UVGridSize * UVGridSize];
+        for (int i = 0; i < uvGrid.Length; i++) { if (uvGrid[i] == null) uvGrid[i] = new List<int>(); else uvGrid[i].Clear(); }
+        for (int t = 0; t < pageTriangles.Count; t++)
+        {
+            var triangle = pageTriangles[t];
+            const float pad = .001f; // TryBind kenar toleransı bbox dışına taşmasın
+            int x0 = UVCell(Mathf.Min(triangle.a.x, triangle.b.x, triangle.c.x) - pad), x1 = UVCell(Mathf.Max(triangle.a.x, triangle.b.x, triangle.c.x) + pad);
+            int y0 = UVCell(Mathf.Min(triangle.a.y, triangle.b.y, triangle.c.y) - pad), y1 = UVCell(Mathf.Max(triangle.a.y, triangle.b.y, triangle.c.y) + pad);
+            int side = triangle.right ? UVGridSize * UVGridSize : 0;
+            for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) uvGrid[side + y * UVGridSize + x].Add(t);
+        }
+        uvGridCount = pageTriangles.Count;
+    }
+
+    private static int UVCell(float value) => Mathf.Clamp((int)(value * UVGridSize), 0, UVGridSize - 1);
+
+    // uv önceden [0,1]'e kıstırılmış olmalı.
+    private List<int> UVCandidates(Vector2 uv, bool rightPage) =>
+        uvGrid[(rightPage ? UVGridSize * UVGridSize : 0) + UVCell(uv.y) * UVGridSize + UVCell(uv.x)];
 
     internal Vector3 MapPagePoint(Vector2 uv, bool rightPage)
     {
         uv = new Vector2(Mathf.Clamp01(uv.x), Mathf.Clamp01(uv.y));
         Vector3 result = new Vector3(uv.x * 500 + (rightPage ? 0 : -500), uv.y * 700 - 350, 0);
         float nearest = float.PositiveInfinity;
-        foreach (var triangle in pageTriangles)
+        if (uvGridCount != pageTriangles.Count) BuildUVGrid();
+        foreach (int index in UVCandidates(uv, rightPage))
         {
-            if (triangle.right != rightPage || !triangle.TryBind(uv, out Vector3 point, out _, out _)) continue;
+            var triangle = pageTriangles[index];
+            if (!triangle.TryBind(uv, out Vector3 point, out _, out _)) continue;
             float distance = mapHasCamera ? (mapToWorld.MultiplyPoint3x4(point) - mapCameraPosition).sqrMagnitude : point.z;
             if (distance >= nearest) continue;
             nearest = distance; result = point;
@@ -276,7 +309,28 @@ public partial class BookPageBlockSurface : MonoBehaviour
         return TryGetPageUV(screenPoint, camera, rightPage, out Vector2 uv) && region.Contains(uv);
     }
 
+    // EventSystem her kare aynı imleç noktası için birkaç filtre çağırır (mürekkep, çizim alanı, tutamak); üçgen taraması
+    // kare + sayfa başına bir kez yapılır. BuildPageMaps önbelleği bozar.
+    private readonly int[] uvHitFrame = { -1, -1 };
+    private readonly Vector2[] uvHitPoint = new Vector2[2], uvHitResult = new Vector2[2];
+    private readonly bool[] uvHitFound = new bool[2];
+    private readonly Camera[] uvHitCamera = new Camera[2];
+
     internal bool TryGetPageUV(Vector2 screenPoint, Camera camera, bool rightPage, out Vector2 uv)
+    {
+        int side = rightPage ? 1 : 0;
+        if (uvHitFrame[side] == Time.frameCount && uvHitPoint[side] == screenPoint && uvHitCamera[side] == camera)
+        {
+            uv = uvHitResult[side];
+            return uvHitFound[side];
+        }
+        bool found = FindPageUV(screenPoint, camera, rightPage, out uv);
+        uvHitFrame[side] = Time.frameCount; uvHitPoint[side] = screenPoint; uvHitCamera[side] = camera;
+        uvHitResult[side] = uv; uvHitFound[side] = found;
+        return found;
+    }
+
+    private bool FindPageUV(Vector2 screenPoint, Camera camera, bool rightPage, out Vector2 uv)
     {
         uv = Vector2.zero;
         if (camera == null) return false;
