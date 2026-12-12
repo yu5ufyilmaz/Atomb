@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// Sadece Editörde ve Geliştirici Sürümünde derlenir.
+// Sadece Editörde, Geliştirici Sürümünde ve Steam kapalı test build'inde (STEAM_PLAYTEST) derlenir.
 // Nihai oyunda performansı etkilemez.
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || STEAM_PLAYTEST
 
 public class DebugMenuManager : MonoBehaviour
 {

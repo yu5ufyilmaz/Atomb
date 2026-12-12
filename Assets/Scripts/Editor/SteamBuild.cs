@@ -7,6 +7,8 @@ using UnityEngine;
 public static class SteamBuild
 {
     private const string Folder = "Builds/Steam";
+    // Kapalı test sürüyor: Alt+Q geliştirici menüsü build'de açık. Gerçek release'ten önce false yap.
+    private const bool ClosedTest = true;
 
     [MenuItem("Senzora/Steam/Build Release")]
     private static void BuildRelease()
@@ -23,6 +25,7 @@ public static class SteamBuild
             locationPathName = Folder + "/Senzora.exe",
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None,
+            extraScriptingDefines = ClosedTest ? new[] { "STEAM_PLAYTEST" } : null,
         });
         // Burst/IL2CPP hata ayıklama klasörleri oyuncuya gitmez.
         foreach (var dir in Directory.GetDirectories(Folder, "*DoNotShip"))

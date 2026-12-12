@@ -32,6 +32,14 @@ Bu dosyada üç şey var: testçiye gidecek mesaj, Discord düzeni ve oturum son
 
 Sunucu kuruldu (2026-12-10): **Senzora**, davet linki `https://discord.gg/9jMJ7fVWhv`. Linkin süresi dolmaz ve oyunda *Ayarlar > Destek > Discord'a katıl* düğmesinde kullanılıyor. Herkese açık kanal `#welcome`. `CLOSED TEST` kategorisi özel, yalnız `Tester` ve `Team` rolleri görebilir. Key sahibine `Tester` rolünü elle ver.
 
+Key isteme akışı (2026-12-10):
+- Sunucuya giren herkes Carl-bot'tan otomatik `Applicant` rolü alır (`/autorole add`). Bu rol hiçbir kanal açmaz, yalnız etiket.
+- `#request-a-key` salt okunur. İçinde Ticket Tool'un **Request a Playtest Key** paneli ve *Create ticket* düğmesi var.
+- Düğme `TICKETS` kategorisinde `ticket-0001` gibi özel bir kanal açar. Kanalı yalnız açan kişi, `Team` ve bot görür. Konuşma kaydı (transcript) kapalı, key'ler bir yerde birikmez.
+- Key'i ticket'a yaz, kişiye `Tester` rolünü ver, sonra ticket'ı *Close* ya da `/delete` ile kapat.
+- `carl-bot` ve `Ticket Tool` rolleri, rol listesinde `Tester` ve `Applicant`'ın üstünde durmalı. Yoksa rol veremezler.
+- Panel ayarı `/setup` > *Edit & Manage Panels* menüsünden değişir.
+
 | Kanal | Amaç |
 |---|---|
 | `#announcements` | Yalnız biz yazarız: yeni build, bilinen sorunlar, anket linki |
