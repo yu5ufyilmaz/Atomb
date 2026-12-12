@@ -1,4 +1,9 @@
-RUNNING 2026-12-09T06:25:05.8677584Z
+RUNNING 2026-12-10T19:37:53.1111435Z
+spawn: root=0.136 floor=0.096 SM_ScienceInstitute footBone=0.168
+first: state=Active spotted=True struggle=True stopped=False body=True mover=True frozen=False inputs=True look=True interaction= resistanceOn=True
+struggle paused=False phase=Approaching
 facing=1.00
+respawn: root=0.136 floor=0.096 SM_ScienceInstitute footBone=0.197
+retry: state=Active spotted=True struggle=True stopped=False body=True mover=True frozen=False inputs=True look=True interaction= resistanceOn=True
 state=Active over=False panel=False timeScale=1 body=True mover=True frozen=False inputs=True brain=True safe=True
 PASS lees tutorial rewind
