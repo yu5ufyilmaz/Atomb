@@ -25,6 +25,8 @@ public partial class InteractableBook
             readingLight.color = new Color(1f, .93f, .82f);
             readingLight.intensity = 0f;
             readingLight.enabled = false;
+            // Panel kamera ile kitap arasında: speküler yansıması sayfaya beyaz bir parlama basıp renk örneklerini siliyordu.
+            go.GetComponent<HDAdditionalLightData>().affectSpecular = false;
         }
         if (readingLight == null) return;
         if (on)
@@ -36,7 +38,7 @@ public partial class InteractableBook
         }
         if (readingFade != null && readingFadeOwner != null) readingFadeOwner.StopCoroutine(readingFade);
         readingFadeOwner = this;
-        readingFade = StartCoroutine(FadeReading(on ? readingLightLumen : 0f));
+        readingFade = StartCoroutine(FadeReading(on ? readingLightLm : 0f));
     }
 
     IEnumerator FadeReading(float target)

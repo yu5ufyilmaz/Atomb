@@ -101,6 +101,13 @@ public static class ResearchGuidanceChecks
             var single = new List<PuzzleDefinition> { generated };
             CheckPlacement(single, profiles, PuzzleBookDistribution.Build(single, profiles, seed));
         }
+        // Yalnız defterler hedef alır; sahnedeki gibi tek defterde üç hedef ek sayfalarla sığar.
+        foreach (int notebookCount in new[] { 1, 2, 5 }) for (int seed = 0; seed < 12; seed++)
+        {
+            var marked = profiles.Select((p, i) => new PuzzleBookProfile { bookID = p.bookID, title = p.title, location = p.location, topics = p.topics,
+                pageCount = p.pageCount, notebook = i % 9 == 0 && i / 9 < notebookCount }).ToList();
+            CheckPlacement(puzzles, marked, PuzzleBookDistribution.Build(puzzles, marked, seed));
+        }
         bool rejected = false;
         try { PuzzleBookDistribution.Build(puzzles, profiles.Take(3).Select(p => new PuzzleBookProfile { bookID = p.bookID, title = p.title, topics = PuzzleBookTopic.Foundations }).ToList(), 1); }
         catch (InvalidOperationException) { rejected = true; }
@@ -129,13 +136,18 @@ public static class ResearchGuidanceChecks
         Require(!notes.Any(n => n.instanceID.Contains("/copy/")), "Irrelevant books received duplicate filler clues.");
         var targets = notes.Where(n => n.blockType == NotebookBlockType.Quest).ToList();
         Require(targets.Count == puzzles.Count, "Goal was lost or duplicated.");
-        Require(pages.Count(b => b.Any(p => p.blocks.Any(n => n.blockType == NotebookBlockType.Quest))) == puzzles.Count, "Goals share a book.");
+        // 2026-12-11: hedef yalnız defter türü kitaba; defter hedeften azsa hedefler defterleri paylaşır (ek sayfayla).
+        var goalBooks = Enumerable.Range(0, pages.Length).Where(b => pages[b].Any(p => p.blocks.Any(n => n.blockType == NotebookBlockType.Quest))).ToList();
+        int notebooks = profiles.Count(p => p.notebook);
+        if (notebooks > 0) Require(goalBooks.All(b => profiles[b].notebook), "A goal left the notebook-type books.");
+        Require(goalBooks.Count == Math.Min(puzzles.Count, notebooks > 0 ? notebooks : profiles.Count), "Goals share a book while a free notebook remains.");
+        int GoalsIn(int b) => pages[b].Sum(p => p.blocks.Count(n => n.blockType == NotebookBlockType.Quest));
         if (puzzles[0].targetInFirstBook) Require(pages[0][0].blocks.Any(n => n.questID == puzzles[0].id), "First goal moved out of the starting book.");
         for (int b = 0; b < pages.Length; b++) foreach (var page in pages[b])
         {
             // Numune dolabı kitabın sonuna eklenen kendi yayılımıdır: sayfa sınırı, iki kart ve yuva düzeni ona uygulanmaz.
             bool lockPage = page.blocks.Exists(SpecimenLockBook.IsBlock) || page.title == SpecimenLockBook.InsideTitle;
-            Require(lockPage || page.pageIndex < profiles[b].pageCount && page.blocks.Count <= 2, "Book capacity exceeded.");
+            Require(lockPage || page.pageIndex < profiles[b].pageCount + Math.Max(0, GoalsIn(b) - 1) && page.blocks.Count <= 2, "Book capacity exceeded.");
             foreach (var note in page.blocks)
             {
                 if (SpecimenLockBook.IsBlock(note)) continue;

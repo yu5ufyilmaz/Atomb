@@ -55,12 +55,36 @@ public class DynomaFlashLight : MonoBehaviour
     [SerializeField]
     private float machineIntensityScale = 0.4f;
 
+    // Oyun testi 2026-12-11: yakın iyi, uzak işe yaramıyordu (ters kare düşüş: 2 m'ye göre 10 m 25 kat sönük).
+    // Işın merkezindeki yüzey uzaklaştıkça şiddet artar; artış (d/yakın)² altında kaldığı için uzaktaki yüzey yakından hiç parlak olmaz.
+    [Tooltip("Işın merkezi en uzak mesafeye vurunca şiddet çarpanı (yürürken; okuma/makinede uygulanmaz)")]
+    [SerializeField]
+    private float farIntensityScale = 6f;
+
+    [Tooltip("Bu mesafeye kadar (m) çarpan 1: yakın yüzey bugünkü gibi")]
+    [SerializeField]
+    private float nearBoostDistance = 2f;
+
+    [Tooltip("Bu mesafede ve ötesinde (m) çarpan farIntensityScale olur; ışığın Range değerinin (20) altında kalmalı")]
+    [SerializeField]
+    private float farBoostDistance = 12f;
+
+    private float throwScale = 1f;
+
     [Tooltip("Açık fenerde sağ tık bu kadar saniye basılı tutulunca fener kapanır")]
     [SerializeField]
     private float holdToOffSeconds = 1.6f;
 
+    [Tooltip("Basılı tutma göstergesi bu kadar saniyeden sonra belirir; kısa şarj tıkları halkayı yakıp söndürmesin")]
+    [SerializeField]
+    private float holdIndicatorDelay = 0.2f;
+
     private FlashlightHand hand;
     private float holdTime = -1f; // < 0: bu basış sayılmıyor (silme tıkı ya da zaten kapattı)
+    private Image holdRing;
+
+    // Kapatma ilerlemesi 0..1: kısa tıkta 0, basılı tuttukça dolar.
+    private float HoldProgress => holdTime < 0f ? 0f : Mathf.InverseLerp(holdIndicatorDelay, holdToOffSeconds, holdTime);
 
     /// <summary>Fener kullanılamaz: oyun başlamadı (giriş sinematiği) ya da ölüm/final sinematiği sürüyor
     /// (GameManager.BeginEnding; eğitim geri sarması CancelDeath ile açar). Işık kapalı, enerji donar, el feneri gizler.</summary>
@@ -92,8 +116,11 @@ public class DynomaFlashLight : MonoBehaviour
             HandleInput();
             HandleDrain();
         }
+        else
+            holdTime = -1f;
         UpdateLight();
         UpdateUI(); // Her karede barı güncelle
+        UpdateHoldRing();
     }
 
     private void HandleInput()
@@ -177,13 +204,76 @@ public class DynomaFlashLight : MonoBehaviour
         // Enerji azaldıkça ışık kısılacak
         // Son %2'ye kadar tam parlak kalır, yalnızca orada söner (drainRate 3 ile ~0.67 sn).
         targetLight.intensity = Mathf.Lerp(minIntensity, maxIntensity, percentage / 0.02f);
+        // Oyun testi 2026-12-11: kapatmak için basılı tutarken ışık kısılır, sona doğru titrer; ne olacağı belli olsun.
+        float hold = HoldProgress;
+        if (hold > 0f)
+            targetLight.intensity *= Mathf.Lerp(1f, 0.3f, hold) * (hold > 0.6f && Random.value < 0.2f ? 0.5f : 1f);
         if (NotebookUI.Instance != null && NotebookUI.Instance.IsReading)
             targetLight.intensity *= readingIntensityScale;
         else if (FlashlightHandSway.Engaged())
             targetLight.intensity *= machineIntensityScale;
+        else
+        {
+            var beam = targetLight.transform;
+            float distance = Physics.Raycast(beam.position, beam.forward, out var hit, farBoostDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? hit.distance : farBoostDistance;
+            float wanted = Mathf.Lerp(1f, farIntensityScale, Mathf.InverseLerp(nearBoostDistance, farBoostDistance, distance));
+            // Yakına dönünce hemen iner (yakın yüzey bir an bile patlamasın), uzağa yumuşak çıkar (raf kenarında pırpır etmesin).
+            throwScale = wanted < throwScale ? wanted : Mathf.MoveTowards(throwScale, wanted, farIntensityScale * Time.deltaTime);
+            targetLight.intensity *= throwScale;
+        }
 
         // Hiç enerji yoksa ışığı tamamen kapat (Performans için)
         targetLight.enabled = currentEnergy > 0 && !Suspended;
+    }
+
+    // Nişangahın çevresinde dolan halka: basılı tutma kapatmaya ne kadar kaldığını gösterir. Sahnede kurulu değil, ilk gerektiğinde yapılır.
+    private void UpdateHoldRing()
+    {
+        float hold = HoldProgress;
+        if (holdRing == null)
+        {
+            if (hold <= 0f) return;
+            holdRing = CreateHoldRing();
+        }
+        holdRing.enabled = hold > 0f;
+        holdRing.fillAmount = hold;
+    }
+
+    private static Image CreateHoldRing()
+    {
+        const int size = 64;
+        const float outer = size / 2f - 1f, inner = outer - 5f;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float r = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size / 2f, size / 2f));
+                float alpha = Mathf.Clamp01(outer - r + 0.5f) * Mathf.Clamp01(r - inner + 0.5f); // yumuşak kenarlı halka
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255));
+            }
+        texture.SetPixels32(pixels);
+        texture.Apply();
+
+        var canvasObject = new GameObject("Flashlight Hold Ring", typeof(Canvas));
+        var canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 50;
+        var ringObject = new GameObject("Ring", typeof(RectTransform), typeof(Image));
+        ringObject.transform.SetParent(canvasObject.transform, false);
+        var rect = (RectTransform)ringObject.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(40f, 40f);
+        var ring = ringObject.GetComponent<Image>();
+        ring.sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        ring.type = Image.Type.Filled;
+        ring.fillMethod = Image.FillMethod.Radial360;
+        ring.fillOrigin = (int)Image.Origin360.Top;
+        ring.fillClockwise = true;
+        ring.color = new Color(1f, 0.92f, 0.75f, 0.8f);
+        ring.raycastTarget = false;
+        return ring;
     }
 
     // --- YENİ EKLENEN KISIM: UI GÜNCELLEME ---

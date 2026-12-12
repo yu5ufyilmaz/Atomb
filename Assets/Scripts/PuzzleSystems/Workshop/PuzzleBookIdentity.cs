@@ -20,6 +20,18 @@ public sealed class PuzzleBookIdentity : MonoBehaviour
         return new PuzzleBookProfile { bookID = bookID,
             title = string.IsNullOrWhiteSpace(title) ? fallback.title : title,
             location = string.IsNullOrWhiteSpace(location) ? fallback.location : location,
-            topics = topics, pageCount = pageCount };
+            topics = topics, pageCount = pageCount, notebook = IsNotebook };
+    }
+
+    // Tür modelden okunur: BookTypeBuild.KindFor raf dışı kitaba DM_Book_Notebook basar; gizli dosyalar oturumda yer değiştirdiği
+    // için ebeveyn adına (RAF*) bakmak çalışma anında güvenilir değil, mesh adı build'de de korunur.
+    public bool IsNotebook
+    {
+        get
+        {
+            var book = GetComponent<InteractableBook>();
+            var mesh = book != null && book.bookSkinnedMeshRenderer != null ? book.bookSkinnedMeshRenderer.sharedMesh : null;
+            return mesh != null && mesh.name == "DM_Book_Notebook";
+        }
     }
 }

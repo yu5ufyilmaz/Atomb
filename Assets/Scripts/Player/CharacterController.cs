@@ -765,6 +765,8 @@ namespace StarterAssets
 
                 _speed = 0f;
                 _animationBlend = 0f;
+                // Donunca (makine, kitap, defter) havadaki adım/kumaş sesi de kesilir; yalnız kapatmada kesiliyordu.
+                if (_bodyAudio != null) _bodyAudio.StopSteps();
 
                 // Eğer kısıtlı görüş istiyorsak, şu an nereye bakıyorsak orayı "MERKEZ" kabul et
                 if (restrictRotation)
@@ -928,9 +930,11 @@ namespace StarterAssets
 
         private void OnLand(AnimationEvent animationEvent) { Landed(animationEvent.animatorClipInfo.weight); }
 
+        // Unity delivers animation events to disabled components too, so a walk cycle still blending out (or held by another
+        // script) after the player sits at a machine kept firing steps. Frozen or disabled means no steps.
         internal void Footstep(float weight)
         {
-            if (weight > 0.5f && _bodyAudio != null) _bodyAudio.Step();
+            if (weight > 0.5f && _bodyAudio != null && isActiveAndEnabled && !_isFrozen) _bodyAudio.Step();
         }
 
         internal void Landed(float weight)

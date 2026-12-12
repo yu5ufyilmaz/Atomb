@@ -200,10 +200,12 @@ public static class PuzzleWorkshopSetup
         sequence.ordered = true;
         sequence.puzzles = new List<PuzzleDefinitionSO> { Save(SeriesSample(), "SeriIkiNumune"), Save(SplitMergeSample(), "AyirBirlestir"),
             Save(TwoMetersSample(), "SeriIkiBitirici") };
+        // İki Bitirici bozuk (2026-12-11 oyun testi): veri kalır, seride oynanmaz; düzelince bu satırı sil.
+        sequence.puzzles[2].includeInPool = false;
         sequence.puzzles.AddRange(archive.puzzles);
         EditorUtility.SetDirty(sequence); AssetDatabase.SaveAssets();
         var playable = sequence.Playable(out string error);
-        if (error != null || playable.Count != sequence.puzzles.Count) throw new InvalidOperationException(error ?? "Sıralı serinin bütün hedefleri oynanabilir olmalı.");
+        if (error != null || playable.Count != sequence.puzzles.Count(p => p.includeInPool)) throw new InvalidOperationException(error ?? "Sıralı serinin bütün hedefleri oynanabilir olmalı.");
         var scene = EditorSceneManager.OpenScene(LabPath);
         var trial = FindTrial(scene);
         if (trial == null) throw new InvalidOperationException("Laboratuvar araştırma sistemi eksik.");

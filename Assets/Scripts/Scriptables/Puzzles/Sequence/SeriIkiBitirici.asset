@@ -173,4 +173,4 @@ MonoBehaviour:
     targetInFirstBook: 1
     unlockAfter: 
     seed: 0
-  includeInPool: 1
+  includeInPool: 0

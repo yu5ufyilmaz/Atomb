@@ -21,8 +21,8 @@ public static partial class PuzzleBookDistribution
     public static List<BookWorkspacePage>[] Build(List<PuzzleDefinition> puzzles, List<PuzzleBookProfile> books, int seed)
     {
         bool Held(PuzzleDefinition p) => !string.IsNullOrEmpty(p?.unlockAfter) && puzzles.Exists(q => q != null && q.id == p.unlockAfter);
-        if (puzzles == null || puzzles.Count == 0 || books == null || books.Count < puzzles.Count(p => !Held(p)))
-            throw new ArgumentException("Her hedef için ayrı bir erişilebilir kitap gerekli.");
+        if (puzzles == null || puzzles.Count == 0 || books == null || books.Count == 0)
+            throw new ArgumentException("Hedef ve en az bir erişilebilir kitap gerekli.");
         if (books.Any(b => b == null || string.IsNullOrWhiteSpace(b.bookID) || string.IsNullOrWhiteSpace(b.title) || b.pageCount < 2 || b.pageCount > 64)
             || books.Select(b => b.bookID).Distinct().Count() != books.Count || books.Select(b => b.title).Distinct().Count() != books.Count)
             throw new ArgumentException("Kitap kimliği, benzersiz başlık veya sayfa kapasitesi geçersiz.");
@@ -32,7 +32,11 @@ public static partial class PuzzleBookDistribution
         var occupied = books.Select(b => new bool[b.pageCount * 2]).ToArray();
         var targets = new Dictionary<string, NotebookBlockData>();
         var entries = new List<Entry>(); var shared = new Dictionary<string, Entry>();
-        var targetBooks = Enumerable.Range(0, books.Count).ToList(); Shuffle(targetBooks, random);
+        // Hedefler yalnız spiral defterlere girer (kullanıcı kararı 2026-12-11); defter işaretli kitap yoksa (eski profiller) hepsi uygundur.
+        // Defter hedeften azsa hedef en az hedefli deftere ek sayfa olarak girer; kitap yetmedi diye oturum düşmez.
+        var targetPool = Enumerable.Range(0, books.Count).Where(b => books[b].notebook).ToList();
+        if (targetPool.Count == 0) targetPool = Enumerable.Range(0, books.Count).ToList();
+        var targetBooks = targetPool.ToList(); Shuffle(targetBooks, random);
         var targetBookOf = new Dictionary<string, int>(); var nextTargetPage = new int[books.Count];
         for (int index = 0; index < puzzles.Count; index++)
         {
@@ -48,7 +52,8 @@ public static partial class PuzzleBookDistribution
             }
             else
             {
-                targetBook = index == 0 && puzzle.targetInFirstBook ? 0 : targetBooks[0];
+                targetBook = index == 0 && puzzle.targetInFirstBook && targetPool.Contains(0) ? 0
+                    : targetBooks.Count > 0 ? targetBooks[0] : targetPool.OrderBy(b => nextTargetPage[b]).First();
                 targetBooks.Remove(targetBook);
             }
             int targetPage = nextTargetPage[targetBook]++;
@@ -138,8 +143,12 @@ public static partial class PuzzleBookDistribution
         {
             int last = pages[book].FindLastIndex(p => p.blocks.Count > 0);
             pages[book].RemoveRange(Math.Max(1, last + 1), pages[book].Count - Math.Max(1, last + 1));
-            string contents = string.Join("\n", pages[book].Where(p => p.blocks.Count > 0).Select(p => "s. " + (p.pageIndex + 1) + " · " + string.Join(", ", p.blocks.Select(n => SpecimenLockBook.IsBlock(n) ? "NUMUNE DOLABI" : n.title).Distinct())));
-            foreach (var page in pages[book]) page.explanation = "İÇİNDEKİLER\n" + (contents.Length > 0 ? contents : "Bu ciltteki konular için hedef kaydının kaynakçasını takip et.");
+            // Dizin sayfası: ortalı altı çizili başlık, solda kalın sayfa sütunu, konu girintili (taşan satır da hizada kalır).
+            // Etiketleri GameLocalization ayırır; aradaki metinler mevcut çeviri satırlarıdır.
+            string contents = string.Join("\n", pages[book].Where(p => p.blocks.Count > 0).Select(p => "<b>s. " + (p.pageIndex + 1) + "</b><indent=16%>"
+                + string.Join(", ", p.blocks.Select(n => SpecimenLockBook.IsBlock(n) ? "NUMUNE DOLABI" : n.title).Distinct()) + "</indent>"));
+            foreach (var page in pages[book]) page.explanation = "<align=center><size=135%><b><u>İÇİNDEKİLER</u></b></size></align>\n\n<line-height=135%>"
+                + (contents.Length > 0 ? contents : "<i>Bu ciltteki konular için hedef kaydının kaynakçasını takip et.</i>") + "</line-height>";
         }
         return pages;
     }

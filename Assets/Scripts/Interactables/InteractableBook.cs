@@ -118,9 +118,11 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public float emissionIntensity = 10f;
 
     [Header("💡 Okuma Işığı")]
-    [Tooltip("Kitap açıkken sayfalara düşen yumuşak alan ışığı (lümen). 0 kapatır.")]
-    [Range(0f, 600f)]
-    public float readingLightLumen = 150f;
+    // Sahne sabit pozlaması EV 3 (4, telafi +1): beyaz kağıt ~35 lux'ta doyar. 150 lm panel 28 cm'de ~300 lux veriyordu,
+    // sayfa ve renk örnekleri beyaza kesiliyordu. 10 lm ≈ 20 lux ekler. Ad değişti ki açık sahnedeki eski 150 değeri taşınmasın.
+    [Tooltip("Kitap açıkken sayfalara düşen yumuşak alan ışığı (lümen). 0 kapatır; 20 üstü renkleri soldurur.")]
+    [Range(0f, 60f)]
+    public float readingLightLm = 10f;
 
     // --- Runtime Değişkenler ---
     private class RendererHighlightData

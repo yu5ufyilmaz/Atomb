@@ -27,6 +27,8 @@ public class MainMenuManager : MonoBehaviour
     private TutorialChoicePrompt tutorialChoice;
     private bool awaitingTutorialChoice, startingGame;
     public bool IsTutorialChoiceOpen => awaitingTutorialChoice;
+    // Final sinematiğinden sonra menü jenerikle açılır (EndGameButton).
+    public static bool ShowCreditsOnLoad;
 
     private void Start()
     {
@@ -220,6 +222,7 @@ public class MainMenuManager : MonoBehaviour
         if (mainMenuPanel != null)
             mainMenuPanel.SetActive(true);
         view?.RestoreFocusTo(mainMenuPanel);
+        if (ShowCreditsOnLoad) { ShowCreditsOnLoad = false; OpenCredits(); }
     }
 
     public void OpenCredits()

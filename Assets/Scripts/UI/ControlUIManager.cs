@@ -206,7 +206,6 @@ public class ControlsUIManager : MonoBehaviour
         oscilloscopeRowsFitted = true;
         RemoveRow(w);
         GameLocalization.Set(d.GetComponentInChildren<TMP_Text>(true), "Move Paddle");
-        ((RectTransform)s).sizeDelta = new Vector2(((RectTransform)s).sizeDelta.y, ((RectTransform)s).sizeDelta.y);
         SetControlIcon(s, "MouseLeftButton", "Interact", "<Mouse>/leftButton");
         GameLocalization.Set(s.GetComponentInChildren<TMP_Text>(true), "Interaction");
     }
@@ -311,7 +310,15 @@ public class ControlsUIManager : MonoBehaviour
 
     private static void SetControlIcon(Transform row, string sprite, string action, string control)
     {
-        row.GetComponent<Image>().sprite = Resources.Load<Sprite>("ControlIcons/" + sprite);
+        var image = row.GetComponent<Image>();
+        image.sprite = Resources.Load<Sprite>("ControlIcons/" + sprite);
+        // Mouse pictures are tall (25x36): the row keeps its height and takes the picture's width, so it is not stretched.
+        if (image.sprite != null)
+        {
+            var rect = (RectTransform)row;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.y * image.sprite.rect.width / image.sprite.rect.height, rect.sizeDelta.y);
+            image.preserveAspect = true;
+        }
         var icon = row.GetComponent<InputBindingIcon>();
         if (icon == null) icon = row.gameObject.AddComponent<InputBindingIcon>();
         icon.bindingID = GameInput.Action(action).bindings.FirstOrDefault(b => b.path == control).id.ToString();

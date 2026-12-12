@@ -169,14 +169,16 @@ public partial class NotebookWorkspaceController
         y += Heading("GEREKENLER", y); y += 4;
         int count = samples.Count == 0 ? 3 : samples.Count;
         int columns = count > 4 ? 5 : 4; float pitch = columns > 4 ? 88 : 112, chipWidth = columns > 4 ? 84 : 100;
+        // Oyun testi 2026-12-11: tahtada defter .5-.6 ölçekte, 48 px çip okunmuyordu; tek satırda 80, iki satırda 64 px.
+        int rows = (count + columns - 1) / columns; float chipHeight = rows > 1 ? 64 : 80, rowPitch = chipHeight + 6;
         for (int i = 0; i < count; i++)
         {
-            var position = new Vector2(-pitch * (columns - 1) / 2 + i % columns * pitch, -y - i / columns * 52);
+            var position = new Vector2(-pitch * (columns - 1) / 2 + i % columns * pitch, -y - i / columns * rowPitch);
             var note = i < samples.Count ? archived.Find(n => n.itemID == samples[i].id) : null;
-            if (note != null) SampleChip(note, position, chipWidth);
-            else Placeholder(targetContent, "?", new Vector2(chipWidth, 48), position);
+            if (note != null) SampleChip(note, position, new Vector2(chipWidth, chipHeight));
+            else Placeholder(targetContent, "?", new Vector2(chipWidth, chipHeight), position);
         }
-        y += (count + columns - 1) / columns * 52;
+        y += rows * rowPitch;
 
         // NEREDE?: her kitap · raf bir satır. Satırlar sayfanın kalanını paylaşır: az yer varsa büyür (en çok 44), çok yer varsa 28'e iner.
         if (spots.Count > 0) y += Heading("NEREDE?", y);
@@ -296,16 +298,16 @@ public partial class NotebookWorkspaceController
     }
 
     // Numune çipi: yalnız çizim (sembol adıyla birlikte); sürüklenebilir.
-    private void SampleChip(NotebookBlockData note, Vector2 position, float width)
+    private void SampleChip(NotebookBlockData note, Vector2 position, Vector2 size)
     {
         var block = CreateBlock(note, false, targetContent);
-        var rect = (RectTransform)block.transform; rect.sizeDelta = new Vector2(width, 48);
+        var rect = (RectTransform)block.transform; rect.sizeDelta = size;
         Top(rect, position); rect.localRotation = Quaternion.identity;
         foreach (string child in new[] { "Başlık", "Açıklama", "Bulmaca Etiketi" }) { var t = block.transform.Find(child); if (t != null) t.gameObject.SetActive(false); }
         var drawing = block.GetComponentInChildren<SignalTrialGraphic>()?.rectTransform ?? block.GetComponentInChildren<MixtureGraphic>()?.rectTransform;
         if (drawing != null) { drawing.anchorMin = new Vector2(.08f, .1f); drawing.anchorMax = new Vector2(.92f, .9f); drawing.offsetMin = drawing.offsetMax = Vector2.zero; }
         foreach (var text in block.GetComponentsInChildren<TextMeshProUGUI>(true))
-            if (text.name == "Karışım Değerleri") { text.textWrappingMode = TextWrappingModes.NoWrap; text.fontSizeMax = 12; }
+            if (text.name == "Karışım Değerleri") { text.textWrappingMode = TextWrappingModes.NoWrap; text.fontSizeMax = 16; }
         block.onClick = () => ShowCollectedPart(note.itemID);
     }
 

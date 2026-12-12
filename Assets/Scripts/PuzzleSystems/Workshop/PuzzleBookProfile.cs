@@ -15,6 +15,8 @@ public sealed class PuzzleBookProfile
     public string location;
     public PuzzleBookTopic topics = PuzzleBookTopic.All;
     public int pageCount = 8;
+    // Spiral defter türü (DM_Book_Notebook): oyuncu hedefleri yalnız bunlardan alır (kullanıcı kararı 2026-12-11).
+    public bool notebook;
 
     public static PuzzleBookProfile Default(int index, string id, bool library = false)
     {

@@ -52,9 +52,10 @@ public static class FullRunPlayChecks
         var notebook = NotebookUI.Instance;
         // Script düşmandan kaçamaz; koşu bulmaca akışını sınar.
         if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = true;
-        Require(passwords != null && passwords.GetTotalRequiredCount() == 5, "Gereken şifre 5 değil: " + passwords?.GetTotalRequiredCount());
+        // İki Bitirici (signal-two-meters) 2026-12-11'de bozuk diye seriden çıkarıldı: 3 deney + osiloskop = 4 şifre.
+        Require(passwords != null && passwords.GetTotalRequiredCount() == 4, "Gereken şifre 4 değil: " + passwords?.GetTotalRequiredCount());
         Require(!UnityEngine.Object.FindObjectsByType<InteractableMassSpectrometer>(FindObjectsSortMode.None).Any(s => s.enabled), "Kütle spektrometresi hâlâ etkin.");
-        Require(trial.Puzzles.Count == 4, "Araştırma kümesi 4 deney değil: " + trial.Puzzles.Count);
+        Require(trial.Puzzles.Count == 3 && trial.Puzzles.All(p => p.id != "signal-two-meters"), "Araştırma kümesi 3 deney değil (İki Bitirici kapalı olmalı): " + trial.Puzzles.Count);
         Note("Deneyler: " + string.Join(", ", trial.Puzzles.Select(p => p.title + " (" + p.solution.parts.Count + " parça, " + p.solution.bonds.Count + " bağ)")));
         Note("Şifreler: " + string.Join(", ", passwords.currentSessionPasswords.Select(p => p.objectName + "=" + p.password)));
 
@@ -66,7 +67,11 @@ public static class FullRunPlayChecks
         string Where(InteractableBook b) { var id = b.GetComponent<PuzzleBookIdentity>(); return "\"" + id.title + "\" · " + id.location + (id.variablePlacement ? " (gizli dosya)" : ""); }
         string LockOf(InteractableBook b) => b.synthesisPages.SelectMany(p => p.blocks).Where(SpecimenLockBook.IsBlock).Select(n => n.itemID.Substring(SpecimenLockBook.Prefix.Length).Split('/')[0]).First();
         for (int i = 0; i < trial.Puzzles.Count; i++) Note("Hedef " + (i + 1) + " " + trial.Puzzles[i].title + " → " + Where(targetBooks[i]) + (books.IndexOf(targetBooks[i]) == 0 ? " [masa kitabı]" : ""));
-        Require(targetBooks.Distinct().Count() == 4, "Hedefler dört ayrı kitapta değil.");
+        // 2026-12-11: hedefler yalnız spiral defterlerde; defter azsa aynı deftere ek sayfayla girer.
+        int notebookCount = books.Count(b => b.GetComponent<PuzzleBookIdentity>().IsNotebook);
+        Note("Defter türü kitap: " + notebookCount + " / " + books.Count);
+        Require(targetBooks.All(b => b.GetComponent<PuzzleBookIdentity>().IsNotebook), "Hedef defter olmayan bir kitapta.");
+        Require(targetBooks.Distinct().Count() == Math.Min(trial.Puzzles.Count, notebookCount), "Boş defter varken hedefler aynı deftere düştü.");
         foreach (var b in lockBooks) Note("Dolap " + LockOf(b).Split('.')[0] + " (" + SpecimenLockBook.Rewards(LockOf(b)).Count + " numune: " + string.Join(", ", SpecimenLockBook.Rewards(LockOf(b)).Select(r => r.title)) + ") → " + Where(b));
         // Faz 4: numune oturumda tek dolapta; yalnız yeni numune getiren hedefin dolabı var.
         int bringing = trial.Puzzles.Where((p, i) => PuzzleParts.ForKind(p.kind).Any(s => s.sample && p.rules.Allows(s.id) && !trial.Puzzles.Take(i).Any(q => q.rules.Allows(s.id)))).Count();
@@ -95,23 +100,23 @@ public static class FullRunPlayChecks
                     if (next != null && !queue.Contains(next)) queue.Add(next);
                 }
         }
-        Require(notebook.EnsureCollectedQuests().Count(n => trial.Puzzles.Any(p => p.id == n.questID)) == 4, "Dört hedef deftere alınamadı.");
+        Require(notebook.EnsureCollectedQuests().Count(n => trial.Puzzles.Any(p => p.id == n.questID)) == trial.Puzzles.Count, "Hedefler deftere alınamadı.");
         var missingLocks = lockBooks.Where(b => !opened.Contains(b)).ToList();
         if (missingLocks.Count > 0) Note("SÜRTÜNME: kaynakça " + missingLocks.Count + " dolaplı kitabı göstermiyor: " + string.Join(", ", missingLocks.Select(Where)));
         Note("Açılan kitap: " + opened.Count + " / " + books.Count + "; dolap: " + lockBooks.Count);
 
-        // Dört deney: tahta → BAS → kart deftere → Turing.
+        // Üç deney: tahta → BAS → kart deftere → Turing.
         for (int i = 0; i < trial.Puzzles.Count; i++)
         {
             yield return SolveOnBoard(trial.Puzzles[i], i);
             Require(passwords.GetValidatedPasswordCount() == i + 1, "Onaylı deney şifre sayılmadı: " + passwords.GetValidatedPasswordCount());
-            Note("Deney onaylandı: " + trial.Puzzles[i].title + " → kapı " + passwords.GetValidatedPasswordCount() + "/5");
+            Note("Deney onaylandı: " + trial.Puzzles[i].title + " → kapı " + passwords.GetValidatedPasswordCount() + "/" + passwords.GetTotalRequiredCount());
         }
 
         yield return PlayOscilloscope();
         var door = UnityEngine.Object.FindFirstObjectByType<FinalDoorUnlocker>()?.GetComponent<InteractableDoor>();
-        Require(door != null && !door.IsLocked(), "5/5 onaydan sonra final kapısı açılmadı.");
-        Note("Final kapısı açıldı (5/5).");
+        Require(door != null && !door.IsLocked(), "4/4 onaydan sonra final kapısı açılmadı.");
+        Note("Final kapısı açıldı (4/4).");
 
         var end = UnityEngine.Object.FindFirstObjectByType<EndGameButton>();
         Require(end != null, "Final düğmesi yok.");

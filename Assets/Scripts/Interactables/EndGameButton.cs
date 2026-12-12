@@ -15,9 +15,6 @@ public class EndGameButton : MonoBehaviour, IInteractable
     [SerializeField]
     private PlayableDirector finalTimeline;
 
-    [SerializeField]
-    private string creditsSceneName = "scn_CreditsScene";
-
     private bool isTriggered = false;
 
     public void Interact()
@@ -83,9 +80,13 @@ public class EndGameButton : MonoBehaviour, IInteractable
             yield return new WaitForSeconds(5.0f);
         }
 
-        // 3. JENERİK (CREDITS) SAHNESİNE GEÇİŞ YAP
+        // 3. JENERİK: scn_CreditsMenu yalnız kamera + ışık (boş ekran); jenerik paneli oyun sahnesindeki ana menüde.
+        // PauseManager.LoadMainMenu ile aynı yol: sahneyi yeniden yükle, menü açılınca jenerik gösterilir.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        SceneManager.LoadScene(creditsSceneName);
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        MainMenuManager.ShowCreditsOnLoad = true;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
