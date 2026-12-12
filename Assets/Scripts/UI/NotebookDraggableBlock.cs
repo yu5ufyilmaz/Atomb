@@ -344,6 +344,8 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         copyGroup.blocksRaycasts = false;
         copyGroup.interactable = false;
         copyGroup.alpha = 1;
+        // Ayrı Canvas: sürükleme karelerinde bütün defter penceresi yeniden batch'lenmesin.
+        copy.AddComponent<Canvas>();
         return copyRect;
     }
 
@@ -442,7 +444,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
             CancelDrag();
             return;
         }
-        Canvas canvas = floatingRect.GetComponentInParent<Canvas>();
+        Canvas canvas = floatingRect.GetComponentInParent<Canvas>().rootCanvas;
         Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         if (growing)
         {

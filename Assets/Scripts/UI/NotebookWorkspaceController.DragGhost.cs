@@ -144,6 +144,7 @@ public partial class NotebookWorkspaceController
             ClearGuide();
             ghost = Panel("Eğitim Rehberi", bounds, Vector2.one, Color.clear);
             ghost.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            ghost.gameObject.AddComponent<Canvas>(); // her kare hareket eder; workspace canvas'ı yeniden batch'lenmesin
             if (line)
             {
                 ghostLine = Panel("Rehber Çizgisi", ghost, new Vector2(0, 5), GuideColor);

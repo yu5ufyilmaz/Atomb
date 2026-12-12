@@ -27,6 +27,8 @@ public partial class InteractableBook
             readingLight.enabled = false;
             // Panel kamera ile kitap arasında: speküler yansıması sayfaya beyaz bir parlama basıp renk örneklerini siliyordu.
             go.GetComponent<HDAdditionalLightData>().affectSpecular = false;
+            // Kameraya yapışık alan ışığı volumetric sisle her karede pahalıydı (2026-12-12 optimizasyon taraması).
+            go.GetComponent<HDAdditionalLightData>().affectsVolumetric = false;
         }
         if (readingLight == null) return;
         if (on)
