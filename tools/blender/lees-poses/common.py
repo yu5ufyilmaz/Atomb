@@ -89,3 +89,46 @@ def export_pose(arm, path):
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False,
                              bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,
                              bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0, armature_nodetype='NULL')
+
+
+def rot(arm, name, axis, deg):
+    """Kemiği kendi başı etrafında DÜNYA ekseninde döndürür (X: +öne eğer, Y: -karakterin sağına yatırır, Z: -sağa çevirir).
+    Karakter -Y'ye bakar, sağı -X. Üst kemikten alta doğru çağır."""
+    bpy.context.view_layer.update()
+    p = pb(arm, name)
+    world = arm.matrix_world @ p.matrix
+    head = mathutils.Matrix.Translation(world.translation)
+    p.matrix = arm.matrix_world.inverted() @ (head @ mathutils.Matrix.Rotation(math.radians(deg), 4, axis) @ head.inverted() @ world)
+    bpy.context.view_layer.update()
+
+
+def reach(arm, forearm, target, pole=None):
+    """Eli (ön kolun ucu) hedefe iki kemikli IK ile götürür, sonucu kemik dönüşlerine yazar ve kısıtı siler."""
+    empty = bpy.data.objects.new("ik_target", None)
+    bpy.context.scene.collection.objects.link(empty)
+    empty.location = target
+    ik = pb(arm, forearm).constraints.new('IK')
+    ik.target, ik.chain_count = empty, 2
+    if pole is not None:
+        pole_obj = bpy.data.objects.new("ik_pole", None)
+        bpy.context.scene.collection.objects.link(pole_obj)
+        pole_obj.location = pole
+        ik.pole_target = pole_obj
+    bpy.context.view_layer.update()
+    chain = [pb(arm, forearm).parent, pb(arm, forearm)]
+    mats = [b.matrix.copy() for b in chain]
+    pb(arm, forearm).constraints.remove(ik)
+    for b, m in zip(chain, mats):
+        b.matrix = m
+        bpy.context.view_layer.update()
+
+
+def curl(arm, side, deg, axis='Z', thumb=None):
+    """Parmakları yerel eksende kıvırır (dört parmak, üç boğum)."""
+    for finger in ("Index", "Middle", "Ring", "Pinky"):
+        for i in (1, 2, 3):
+            p = pb(arm, f"{side}Hand{finger}{i}")
+            e = list(p.rotation_euler)
+            e['XYZ'.index(axis)] += math.radians(deg)
+            p.rotation_euler = e
+    bpy.context.view_layer.update()
