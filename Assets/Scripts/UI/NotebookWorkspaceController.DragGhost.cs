@@ -1,12 +1,17 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // Eğitim rehberi: kartın hayaleti ya da bir işaret, oyuncudan beklenen hareketi canlandırır.
 // Sıradaki hareketi ChalkboardTutorial seçer; burası yalnız gösterir.
 public partial class NotebookWorkspaceController
 {
-    private const float GhostCycle = 3.2f, GhostAlpha = .75f, GhostScale = 1.35f;
+    private const float GhostCycle = 3.2f, GhostAlpha = .75f, GhostScale = 1.35f, RingDraw = .45f;
     private static readonly Color GuideColor = new Color(1f, .85f, .3f);
+    // Oyun testi 2026-12-13: düz koyu etiket neye tıklanacağını göstermiyordu; hedef defterdeki gibi kırmızı kalemle çevrilir.
+    private static readonly Color PencilRed = new Color(.66f, .14f, .1f, .9f);
+    private static Sprite pencilRing;
+    private Image ghostRing;
     private NotebookDraggableBlock ghostCard;
     private RectTransform ghost, ghostLine;
     private CanvasGroup ghostGroup;
@@ -37,6 +42,7 @@ public partial class NotebookWorkspaceController
         RemoveObject(ghost.gameObject);
         ghost = ghostLine = null;
         ghostCard = null;
+        ghostRing = null;
     }
 
     internal void GuideBook(InteractableBook book)
@@ -111,15 +117,27 @@ public partial class NotebookWorkspaceController
         int delta = PageDelta(match, tab);
         if (delta != 0 && partsPager != null)
         {
-            Vector3 arrow = partsPager.transform.GetChild(delta > 0 ? 1 : 0).position;
-            GuideMark(arrow, arrow, delta > 0 ? "SONRAKİ SAYFA  ›" : "‹  ÖNCEKİ SAYFA");
+            var arrow = (RectTransform)partsPager.transform.GetChild(delta > 0 ? 1 : 0);
+            GuideMark(arrow.position, arrow.position, delta > 0 ? "SONRAKİ SAYFA  ›" : "‹  ÖNCEKİ SAYFA", false,
+                RingAround(arrow), Keys(delta > 0 ? "NextPage" : "PreviousPage"));
             return;
         }
-        Vector3 point = page.parent.Find(tab).position;
+        var tabRect = (RectTransform)page.parent.Find(tab);
         // Açık bölümde "bu bölümü aç" kafa karıştırır; sekmenin adı yazılır.
-        GuideMark(point, point, tab == "Hedefler" ? "HEDEFLER SEKMESİNİ AÇ" : tab == "Parçalar" ? "PARÇALAR SEKMESİNİ AÇ"
-            : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ");
+        GuideMark(tabRect.position, tabRect.position, tab == "Hedefler" ? "HEDEFLER SEKMESİNİ AÇ" : tab == "Parçalar" ? "PARÇALAR SEKMESİNİ AÇ"
+            : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ", false, RingAround(tabRect), Keys("PreviousTab", "NextTab"));
     }
+
+    // Halka hedefin ekrandaki kutusunu payla sarar; küçük oklar da elle çevrilmiş gibi görünsün diye alt sınır var.
+    private Vector2 RingAround(RectTransform target)
+    {
+        var corners = new Vector3[4];
+        target.GetWorldCorners(corners);
+        Vector2 size = (corners[2] - corners[0]) / bounds.lossyScale.x;
+        return new Vector2(Mathf.Max(size.x * 1.3f + 20, 54), Mathf.Max(size.y * 1.3f + 20, 54));
+    }
+
+    private static string Keys(params string[] actions) => string.Join(" ", System.Array.ConvertAll(actions, a => "[" + GameInput.BindingName(a) + "]"));
 
     // Açık sekmede aranan kartın sayfası ile görünen sayfa arasındaki fark; sekme kapalıysa veya kart yoksa 0.
     private int PageDelta(System.Predicate<NotebookBlockData> match, string tab)
@@ -134,7 +152,8 @@ public partial class NotebookWorkspaceController
         return 0;
     }
 
-    internal void GuideMark(Vector3 from, Vector3 to, string label, bool line = false)
+    // ring > 0: hedef kırmızı kalemle çevrilir, etikette fare simgesi ve varsa tuş karşılığı (keys) çıkar.
+    internal void GuideMark(Vector3 from, Vector3 to, string label, bool line = false, Vector2 ring = default, string keys = null)
     {
         if (!IsActive) return;
         if (ghost == null || ghostCard != null || ghostLabel != label)
@@ -153,7 +172,9 @@ public partial class NotebookWorkspaceController
             // Oyun testi 2026-12-10: yanıp sönen sarı nokta rahatsız ediyordu; yalnız etiket kalır, yerinde durur.
             // Etiket ekranın içine doğru açılır; sağ kenardaki sekmelerde taşmasın.
             bool rightSide = from.x > Screen.width * .5f;
-            StartGhost(label, new Vector2(.5f, .5f), new Vector2(rightSide ? 1 : 0, .5f), new Vector2(rightSide ? -24 : 24, 0), 270);
+            float gap = ring.x > 0 ? ring.x * .5f + 6 : 24;
+            if (ring.x > 0) AddRing(ring);
+            StartGhost(label, new Vector2(.5f, .5f), new Vector2(rightSide ? 1 : 0, .5f), new Vector2(rightSide ? -gap : gap, 0), 0, ring.x > 0, keys);
         }
         ghostFrom = from;
         ghostTo = to;
@@ -181,21 +202,96 @@ public partial class NotebookWorkspaceController
         GuideMark(point, point, "[{input:ToggleNotebook}] DEFTERİ AÇ");
     }
 
-    private void StartGhost(string label, Vector2 anchor, Vector2 pivot, Vector2 offset, float width)
+    // Elle çizilmiş halka, rehber açılınca saat yönünde bir kez çizilir; sonra yerinde durur (yanıp sönmez).
+    private void AddRing(Vector2 size)
+    {
+        ghostRing = Panel("Rehber Halkası", ghost, size, PencilRed).GetComponent<Image>();
+        ghostRing.sprite = PencilRing();
+        ghostRing.type = Image.Type.Filled;
+        ghostRing.fillMethod = Image.FillMethod.Radial360;
+        ghostRing.fillOrigin = (int)Image.Origin360.Top;
+        ghostRing.fillClockwise = true;
+        ghostRing.fillAmount = 0;
+        ghostRing.raycastTarget = false;
+    }
+
+    // Kalem halkası: bir turdan biraz fazla, hafif içe kayan ve dalgalanan çizgi, uçları incelir. Bir kez üretilir.
+    private static Sprite PencilRing()
+    {
+        if (pencilRing != null) return pencilRing;
+        const int size = 128;
+        const float radius = 54, pen = 3.4f, turn = Mathf.PI * 2.2f;
+        var pixels = new Color32[size * size];
+        var grain = new System.Random(7);
+        for (float a = 0; a < turn; a += .01f)
+        {
+            float r = radius * (1 + .045f * Mathf.Sin(a * 2 + .6f) + .02f * Mathf.Sin(a * 5)) - a * 1.1f;
+            float cx = size * .5f + Mathf.Cos(a + 1.9f) * r, cy = size * .5f + Mathf.Sin(a + 1.9f) * r;
+            float width = pen * Mathf.Lerp(.45f, 1, Mathf.Clamp01(Mathf.Min(a, turn - a) * 1.5f));
+            for (int y = Mathf.Max(0, (int)(cy - width - 1)); y <= Mathf.Min(size - 1, (int)(cy + width + 1)); y++)
+                for (int x = Mathf.Max(0, (int)(cx - width - 1)); x <= Mathf.Min(size - 1, (int)(cx + width + 1)); x++)
+                {
+                    float cover = Mathf.Clamp01(width - Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(cx, cy)));
+                    byte alpha = (byte)(255 * cover * (.7f + .3f * (float)grain.NextDouble()));
+                    int i = y * size + x;
+                    if (alpha > pixels[i].a) pixels[i] = new Color32(255, 255, 255, alpha);
+                }
+        }
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return pencilRing = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f));
+    }
+
+    private void StartGhost(string label, Vector2 anchor, Vector2 pivot, Vector2 offset, float width, bool click = false, string keys = null)
     {
         ghostGroup = ghost.GetComponent<CanvasGroup>();
         ghostGroup.alpha = 0;
         ghostTime = 0;
         ghostLabel = label;
-        var tag = Panel("Rehber Etiketi", ghost, new Vector2(width, 34), ink);
+        // Pano etiketi kağıdı, mürekkep yazı: defter ve tahtadaki diğer kağıtlarla aynı dil.
+        var tag = Panel("Rehber Etiketi", ghost, new Vector2(width, 34), paper);
+        var art = BookPageArt.Instance;
+        if (art != null && art.label != null)
+        {
+            var image = tag.GetComponent<Image>();
+            image.sprite = art.label;
+            image.type = Image.Type.Sliced;
+            image.color = Color.white;
+        }
         tag.anchorMin = tag.anchorMax = anchor;
         tag.pivot = pivot;
         tag.anchoredPosition = offset;
         var text = Label(tag, label, Vector2.zero, tag.sizeDelta, 16);
-        text.color = paper;
+        text.color = ink;
+        float textWidth = text.GetPreferredValues(text.text).x;
+        TextMeshProUGUI keyText = null;
+        if (!string.IsNullOrEmpty(keys))
+        {
+            keyText = Label(tag, null, Vector2.zero, new Vector2(200, 34), 13);
+            keyText.text = keys; // tuş adı GameInput'tan gelir, çevrilmez
+            keyText.color = new Color(ink.r, ink.g, ink.b, .65f);
+        }
+        float keyWidth = keyText != null ? keyText.GetPreferredValues(keys).x : 0;
+        float lead = click ? 24 : 0, content = lead + textWidth + (keyText != null ? 12 + keyWidth : 0);
         // Kart rehberinde şerit kart kadar geniş; uzun etiket (ATIM SONLANDIRICISINI SÜRÜKLE) kırpılmasın diye metne göre büyür.
-        float fit = text.GetPreferredValues(text.text).x + 20;
-        if (fit > width) tag.sizeDelta = text.rectTransform.sizeDelta = new Vector2(fit, 34);
+        if (content + 24 > width) tag.sizeDelta = new Vector2(content + 24, 34);
+        float start = -content * .5f;
+        if (click)
+        {
+            var mouse = Panel("Fare", tag, new Vector2(14, 20), ink).GetComponent<Image>();
+            mouse.sprite = Resources.Load<Sprite>("ControlIcons/MouseLeftButton");
+            mouse.preserveAspect = true;
+            mouse.raycastTarget = false;
+            mouse.rectTransform.anchoredPosition = new Vector2(start + 7, 0);
+        }
+        text.rectTransform.sizeDelta = new Vector2(textWidth + 2, 34);
+        text.rectTransform.anchoredPosition = new Vector2(start + lead + textWidth * .5f, 0);
+        if (keyText != null)
+        {
+            keyText.rectTransform.sizeDelta = new Vector2(keyWidth + 2, 34);
+            keyText.rectTransform.anchoredPosition = new Vector2(start + lead + textWidth + 12 + keyWidth * .5f, 0);
+        }
     }
 
     private void UpdateDragGhost(float delta)
@@ -208,7 +304,13 @@ public partial class NotebookWorkspaceController
             ghostGroup.alpha = 0;
             return;
         }
-        if (ghostCard == null && ghostLine == null) { ghost.position = ghostTo; ghostGroup.alpha = 1; return; } // işaret etiketi yanıp sönmez
+        if (ghostCard == null && ghostLine == null) // işaret etiketi yanıp sönmez
+        {
+            ghost.position = ghostTo;
+            ghostGroup.alpha = 1;
+            if (ghostRing != null) ghostRing.fillAmount = Mathf.MoveTowards(ghostRing.fillAmount, 1, delta / RingDraw);
+            return;
+        }
         ghostTime = (ghostTime + delta) % GhostCycle;
         float t = ghostTime / GhostCycle;
         ghost.position = Vector3.Lerp(ghostFrom, ghostTo, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, .8f, t)));
