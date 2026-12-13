@@ -11,10 +11,10 @@ public static class LeesHidingAnimatorSetup
     // (state, LeesEnemyAI'deki HidingPose değeri, Blender'dan gelen klibin FBX yolu)
     static readonly (string state, int pose, string clip)[] Poses =
     {
-        ("Hide_PeekHigh", 1, null),
+        ("Hide_PeekHigh", 1, LeesPoseImport.Folder + "/LeesHide_PeekHigh.fbx"),
         ("Hide_StandEnd", 2, null),
         ("Hide_CrouchTop", 3, null),
-        ("Hide_PeekLow", 4, null),
+        ("Hide_PeekLow", 4, LeesPoseImport.Folder + "/LeesHide_PeekHigh.fbx"), // alçak poz yapılana kadar yüksek poz; Idle köşede dimdik dururdu
     };
 
     [MenuItem("Senzora/Lees/Saklanma Noktaları/Animator Kur")]
@@ -31,7 +31,12 @@ public static class LeesHidingAnimatorSetup
             var (name, pose, clipPath) = Poses[i];
             AnimatorState state = machine.states.Select(s => s.state).FirstOrDefault(s => s.name == name)
                 ?? machine.AddState(name, new Vector3(520, 120 + i * 60));
-            Motion clip = clipPath == null ? null : AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+            Motion clip = null;
+            if (clipPath != null && System.IO.File.Exists(clipPath))
+            {
+                LeesPoseImport.ConfigureClip(clipPath, true);
+                clip = LeesPoseImport.Clip(clipPath);
+            }
             state.motion = clip != null ? clip : idle.motion;
             state.mirrorParameterActive = true;
             state.mirrorParameter = MirrorParam;

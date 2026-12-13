@@ -965,6 +965,8 @@ public class LeesEnemyAI : MonoBehaviour
         EnsureHeadSight();
         if (leesAnimator == null) return;
         if (!leesAnimator.isInitialized) leesAnimator.Rebind();
+        // Görünürlük testi kemiklere bakar; sahnedeki "Cull Update Transforms" görünmeyen Lees'in kemiklerini güncellemez.
+        leesAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         SetPoseParams(variant);
         // Any State geçişi bir karede olur, poz kemiklere ikinci güncellemede oturur.
         leesAnimator.Update(0f);

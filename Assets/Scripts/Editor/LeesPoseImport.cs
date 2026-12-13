@@ -49,7 +49,9 @@ public static class LeesPoseImport
         importer.humanDescription = description;
         importer.importAnimation = true;
         var clips = importer.defaultClipAnimations;
-        foreach (var c in clips) { c.loopTime = loop; c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true; c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true; }
+        foreach (var c in clips) { c.loopTime = loop; c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = true; c.keepOriginalOrientation = c.keepOriginalPositionXZ = true;
+            // Yükseklik ayaklardan: dosyanın kalça yüksekliği kaynak avatarın ölçeğiyle uyuşmuyor, "Original" Lees'i zemine gömüyor.
+            c.keepOriginalPositionY = false; c.heightFromFeet = true; }
         importer.clipAnimations = clips;
         importer.SaveAndReimport();
         Debug.Log($"LEES POSE IMPORT {path}: clips={clips.Length} avatarValid={AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().Any(a => a.isValid && a.isHuman)}");

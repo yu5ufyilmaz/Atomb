@@ -21,6 +21,7 @@ def import_lees():
         pb.rotation_mode = 'XYZ'
         pb.rotation_euler = (0, 0, 0)
         pb.location = (0, 0, 0)
+    arm["import_scale"], arm["import_location"] = tuple(arm.scale), tuple(arm.location)
     # FBX santimetre gelir (~180 birim); Unity'deki gibi ~1.8 m boy olsun.
     bpy.context.view_layer.update()
     body = bpy.data.objects["lees_low"]
@@ -74,17 +75,20 @@ def shoot(cam, eye, target, path):
 
 
 def export_pose(arm, path):
-    """Yalnız iskeleti ve tek aksiyonu çıkarır (intro-smoke/export.py ayarları; Unity aksi halde take görmüyor)."""
+    """İskeleti, mesh'leri ve tek aksiyonu çıkarır (intro-smoke/export.py ayarları). Dinlenme pozunu Unity tarafında
+    LeesPoseImport.ConfigureClip kaynak modelden kurar."""
     act = arm.animation_data.action
     for x in list(bpy.data.actions):
         if x is not act:
             bpy.data.actions.remove(x)
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = int(act.frame_range[0]), int(act.frame_range[1])
+    # Render için 1,8 m'ye ölçeklenen iskelet, içe aktarıldığı ölçekle çıkar; yoksa Unity'de kalça yüksekliği bozulur.
+    arm.scale, arm.location = arm["import_scale"], arm["import_location"]
     bpy.ops.object.select_all(action='DESELECT')
     arm.select_set(True)
     for o in arm.children:
-        o.select_set(True)  # mesh'ler bind pozunu taşır; yoksa Unity ilk kareyi dinlenme pozu sanır
+        o.select_set(True)  # mesh'siz dışa aktarımda Unity kökü iskeletle birleştirir, avatar kurulamaz
     bpy.context.view_layer.objects.active = arm
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False,
@@ -124,12 +128,41 @@ def reach(arm, forearm, target, pole=None):
         bpy.context.view_layer.update()
 
 
-def curl(arm, side, deg, axis='Z', thumb=None):
-    """Parmakları yerel eksende kıvırır (dört parmak, üç boğum)."""
-    for finger in ("Index", "Middle", "Ring", "Pinky"):
-        for i in (1, 2, 3):
+def curl(arm, side, degs, axis='Z', spread=0.0):
+    """Dört parmağı yerel eksende kıvırır. degs: üç boğum için (kök, orta, uç) derece. spread: parmak arası açılma (derece, kök boğumda)."""
+    for k, finger in enumerate(("Index", "Middle", "Ring", "Pinky")):
+        for i, deg in zip((1, 2, 3), degs):
             p = pb(arm, f"{side}Hand{finger}{i}")
             e = list(p.rotation_euler)
             e['XYZ'.index(axis)] += math.radians(deg)
+            if i == 1:
+                e[0] += math.radians(spread * (k - 1.5))
             p.rotation_euler = e
     bpy.context.view_layer.update()
+
+
+def local(arm, name, x=0, y=0, z=0):
+    """Kemiğe yerel eksenlerde ek dönüş (derece)."""
+    p = pb(arm, name)
+    e = p.rotation_euler
+    p.rotation_euler = (e.x + math.radians(x), e.y + math.radians(y), e.z + math.radians(z))
+    bpy.context.view_layer.update()
+
+
+def animate_idle(arm, keys, length=361):
+    """Sabit pozu döngülü klibe çevirir: bütün kemikler ilk ve son karede aynı; keys = [(kemik, kare, (dx, dy, dz) derece)]
+    yerel eksende küçük sapmalar (nefes, mikro oynama, seğirme). 30 fps, length-1 kare = döngü."""
+    sc = bpy.context.scene
+    sc.render.fps = 30
+    for p in arm.pose.bones:
+        for f in (1, length):
+            p.keyframe_insert("rotation_euler", frame=f)
+    pb(arm, "Hips").keyframe_insert("location", frame=1)
+    pb(arm, "Hips").keyframe_insert("location", frame=length)
+    for name, frame, delta in keys:
+        p = pb(arm, name)
+        base = p.rotation_euler.copy()
+        p.rotation_euler = tuple(b + math.radians(d) for b, d in zip(base, delta))
+        p.keyframe_insert("rotation_euler", frame=frame)
+        p.rotation_euler = base
+    sc.frame_start, sc.frame_end = 1, length

@@ -65,6 +65,7 @@ public static class LeesHidingChecks
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lees, scene);
             var animator = lees.GetComponentInChildren<Animator>();
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
+            animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms; // sahnedeki Lees böyle: görünmezken kemikler güncellenmez
             lees.transform.localScale *= 1.6f / (animator.GetBoneTransform(HumanBodyBones.Head).position.y - lees.transform.position.y);
             var ai = lees.AddComponent<LeesEnemyAI>();
             ai.leesAnimator = animator; ai.playerCamera = camera; ai.playerTransform = camera.transform;
@@ -79,11 +80,21 @@ public static class LeesHidingChecks
             var back = Quaternion.Euler(0, 180, 0); // kamera -z'ye bakar, noktalar +z'de: hiçbiri görünmez
 
             camera.transform.SetPositionAndRotation(new Vector3(0, 1.6f, -15), back);
+            // Doğuşun ilk rastgele değeri yüksek/alçak kafa uzatmayı seçer; kontrol yüksek pozu (gerçek klip) görsün.
+            int seed = 0;
+            do UnityEngine.Random.InitState(++seed); while (LeesHidingSelection.PickPeekLow(UnityEngine.Random.value));
+            UnityEngine.Random.InitState(seed);
             ai.SpawnLeesInRoom();
             Require(ai.currentState == LeesEnemyAI.LeesState.Active && ai.CurrentHidingSpot == spot && ai.CurrentVariant == 0, "A alanında doğuş birinci hal.");
             Require(Vector3.Distance(lees.transform.position, spot.variants[0].anchor.position) < .01f, "Kök birinci halin noktasında.");
             int pose = animator.GetInteger("HidingPose");
             Require(pose == 1 || pose == 4, "Kafa uzatma hali Animator'da yüksek (1) ya da alçak (4).");
+            // Görünürlük testi kemik konumlarına bakar: Lees hiç çizilmemişken de poz kemiklere yazılmış olmalı.
+            Require(pose == 1, "Tohumlanmış doğuş yüksek kafa uzatma seçer.");
+            {
+                float headSide = spot.variants[0].anchor.InverseTransformPoint(animator.GetBoneTransform(HumanBodyBones.Head).position).x;
+                Require(Mathf.Abs(headSide) > .2f, $"Kafa uzatma pozu görünmezken de kemiklere uygulanır (kafa yana {headSide:F2} m).");
+            }
 
             camera.transform.SetPositionAndRotation(new Vector3(25, 1.6f, -15), back);
             ai.TickHiding();
