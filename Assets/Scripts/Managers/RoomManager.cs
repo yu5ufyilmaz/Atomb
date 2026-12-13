@@ -29,6 +29,10 @@ public class RoomManager : MonoBehaviour, ISaveable
     public bool isDangerous = false;
     public List<Transform> spawnPoints = new List<Transform>();
 
+    [Header("Lees Saklanma Noktaları")]
+    [Tooltip("Doluysa normal doğuş buradan yapılır; tutorial ve boş liste eski Spawn Noktalarını kullanır.")]
+    public List<LeesHidingSpot> leesHidingSpots = new List<LeesHidingSpot>();
+
     [Header("Guderian Ayarları")]
     public bool canGuderianSpawn = false;
     public InteractableDoor roomDoor;

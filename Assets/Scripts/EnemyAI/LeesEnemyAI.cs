@@ -137,6 +137,15 @@ public class LeesEnemyAI : MonoBehaviour
     private List<Transform> shuffleBuffer = new List<Transform>();
     public bool isSafeSpawn = false;
 
+    // 2026-12-13: saklanma noktası; görülmeden önce oyuncunun alanına göre hal değiştirir (docs/superpowers/specs/2026-12-13-lees-hiding-poses-design.md).
+    public LeesHidingSpot CurrentHidingSpot { get; private set; }
+    public int CurrentVariant { get; private set; } = -1;
+    private bool peekLow;
+    private SphereCollider headSight;
+    private static readonly int HidingPoseParam = Animator.StringToHash("HidingPose");
+    private static readonly int HidingMirrorParam = Animator.StringToHash("HidingMirror");
+    private const int PeekLowPose = 4;
+
     [Header("Şok (Fark Edilme) Efekti")]
     public bool useShockEffect = true;
     public float shockDuration = 0.5f;
@@ -289,6 +298,7 @@ public class LeesEnemyAI : MonoBehaviour
         bool isPlayerControllable = (
             targetCharacterController != null && targetCharacterController.enabled
         );
+        if (!HasBeenSpotted) TickHiding();
         bool logicVisible = CheckIfVisible();
 
         if (!isPlayerControllable && !HasBeenSpotted)
@@ -399,6 +409,9 @@ public class LeesEnemyAI : MonoBehaviour
             stepProgress = progress;
             // Oyun testi 2026-12-10: odadan oyuncunun arkasına süzülmesi havada uçuyor gibiydi. Yerinde durur, ayak sesleri
             // yaklaşır; son anda görünmeden arkada belirir.
+            if (progress >= .9f && CurrentVariant >= 0) ResetHiding(); // arkada normal duruşla belirir
+            // Saklanma pozu raf köşesine göre kuruldu; oyuncuya döndürmek pozu bozar, oyuncu zaten bakmıyor.
+            if (CurrentVariant >= 0) return;
             transform.position = progress < .9f ? resistanceApproachStart : Grounded(behind);
             Vector3 facing = playerTransform.position - transform.position; facing.y = 0;
             if (facing.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(facing);
@@ -513,7 +526,9 @@ public class LeesEnemyAI : MonoBehaviour
             return false;
 
         Vector3 targetPoint =
-            (eyesPosition != null) ? eyesPosition.position : transform.position + Vector3.up * 1.5f;
+            (eyesPosition != null) ? eyesPosition.position
+            : headSight != null && CurrentVariant >= 0 ? headSight.transform.position // saklanma pozunda kafa kökün üstünde değil
+            : transform.position + Vector3.up * 1.5f;
         Vector3 viewportPoint = playerCamera.WorldToViewportPoint(targetPoint);
         if (viewportPoint.z <= 0)
             return false;
@@ -575,6 +590,7 @@ public class LeesEnemyAI : MonoBehaviour
         // ÇÖZÜM BURADA: Ölüm tetiklendiği an durumu Jumpscare'e alıyoruz ki
         // Update() içindeki HandleActiveLogic her frame'de burayı tekrar çağırmasın.
         currentState = LeesState.Jumpscare;
+        ResetHiding(); // Any State'ten saklanma pozuna geri dönüp jumpscare'i ezmesin
 
         if (targetCharacterController != null && !targetCharacterController.enabled)
         {
@@ -829,28 +845,48 @@ public class LeesEnemyAI : MonoBehaviour
 
     public void SpawnLeesInRoom()
     {
-        if (currentRoom == null || currentRoom.spawnPoints.Count == 0)
+        if (currentRoom == null)
+            return;
+        bool hidden = !isSafeSpawn && currentRoom.leesHidingSpots.Count > 0;
+        if (!hidden && currentRoom.spawnPoints.Count == 0)
             return;
 
-        Transform bestPoint = GetSafeSpawnPoint();
-        if (bestPoint == null)
+        ResetHiding();
+        Transform bestPoint = null;
+        if (hidden)
         {
-            Debug.Log("Lees: Spawn iptal (Görüş açısında yer yok)");
-            return;
+            // Normal oyunda eski açık noktalara düşülmez: uygun saklanma noktası yoksa doğuş yok.
+            if (!TrySpawnHidden())
+            {
+                Debug.Log("Lees: Saklanma noktası yok (alan dışı ya da hepsi görüş açısında)");
+                return;
+            }
+        }
+        else
+        {
+            bestPoint = GetSafeSpawnPoint();
+            if (bestPoint == null)
+            {
+                Debug.Log("Lees: Spawn iptal (Görüş açısında yer yok)");
+                return;
+            }
         }
 
         StopShock();
         if (resistance != null) resistance.CancelResistance();
         StopEncounterAudio();
         spawnRoom = currentRoom;
-        transform.position = Grounded(bestPoint.position);
-        transform.LookAt(
-            new Vector3(
-                playerTransform.position.x,
-                transform.position.y,
-                playerTransform.position.z
-            )
-        );
+        if (!hidden)
+        {
+            transform.position = Grounded(bestPoint.position);
+            transform.LookAt(
+                new Vector3(
+                    playerTransform.position.x,
+                    transform.position.y,
+                    playerTransform.position.z
+                )
+            );
+        }
 
         if (GlobalEnemyManager.Instance != null)
             GlobalEnemyManager.Instance.RegisterAttackStart();
@@ -869,10 +905,101 @@ public class LeesEnemyAI : MonoBehaviour
         if (leesAnimator != null)
         {
             leesAnimator.Rebind();
+            if (CurrentVariant >= 0) SetPoseParams(CurrentHidingSpot.variants[CurrentVariant]); // Rebind parametreleri sıfırlar
             leesAnimator.Update(0f);
         }
-        Debug.Log($"Lees Spawn Oldu! Nokta: {bestPoint.name}");
+        Debug.Log($"Lees Spawn Oldu! Nokta: {(hidden ? CurrentHidingSpot.name + " #" + CurrentVariant : bestPoint.name)}");
         LeesSpawnAnomalies.Play(this);
+    }
+
+    // Oyuncunun alanına uyan, o haliyle görünmeyen saklanma noktalarından rastgele biri.
+    private bool TrySpawnHidden()
+    {
+        if (playerCamera == null) return false;
+        peekLow = LeesHidingSelection.PickPeekLow(Random.value);
+        var spots = currentRoom.leesHidingSpots;
+        int start = Random.Range(0, spots.Count);
+        for (int n = 0; n < spots.Count; n++)
+        {
+            LeesHidingSpot spot = spots[(start + n) % spots.Count];
+            if (spot == null) continue;
+            int found = LeesHidingSelection.FindVariant(spot.variants, PlayerXZ);
+            if (found < 0 || spot.variants[found].anchor == null) continue;
+            ApplyVariant(spot, found);
+            if (!BodyVisible()) return true;
+        }
+        ResetHiding();
+        return false;
+    }
+
+    // Görülmeden önce her kare: oyuncu başka bir hale ait alana geçtiyse, eski ve yeni yer görünmüyorken geçilir.
+    public void TickHiding()
+    {
+        if (CurrentHidingSpot == null || HasBeenSpotted || playerCamera == null) return;
+        int found = LeesHidingSelection.FindVariant(CurrentHidingSpot.variants, PlayerXZ);
+        if (!LeesHidingSelection.ShouldSwitch(CurrentVariant, found) || CurrentHidingSpot.variants[found].anchor == null || BodyVisible()) return;
+        int previous = CurrentVariant;
+        ApplyVariant(CurrentHidingSpot, found);
+        if (BodyVisible()) ApplyVariant(CurrentHidingSpot, previous);
+    }
+
+    private Vector2 PlayerXZ => new Vector2(playerCamera.transform.position.x, playerCamera.transform.position.z);
+
+    // Start'tan önce (Edit Mode kontrolü) görüş maskesi yoksa her şey engeldir.
+    private bool BodyVisible() =>
+        LeesBodyVisibility.AnyVisible(leesAnimator, playerCamera, visionLayerMask != 0 ? visionLayerMask : ~0, transform);
+
+    private void ApplyVariant(LeesHidingSpot spot, int index)
+    {
+        LeesHidingVariant variant = spot.variants[index];
+        CurrentHidingSpot = spot;
+        CurrentVariant = index;
+        transform.SetPositionAndRotation(variant.anchor.position, variant.anchor.rotation);
+        EnsureHeadSight();
+        if (leesAnimator == null) return;
+        if (!leesAnimator.isInitialized) leesAnimator.Rebind();
+        SetPoseParams(variant);
+        // Any State geçişi bir karede olur, poz kemiklere ikinci güncellemede oturur.
+        leesAnimator.Update(0f);
+        leesAnimator.Update(0f);
+    }
+
+    private void SetPoseParams(LeesHidingVariant variant)
+    {
+        if (leesAnimator == null) return;
+        int pose = variant.pose == LeesHidingPose.PeekCorner && peekLow ? PeekLowPose : (int)variant.pose;
+        leesAnimator.SetInteger(HidingPoseParam, pose);
+        leesAnimator.SetBool(HidingMirrorParam, variant.mirror);
+    }
+
+    private void ResetHiding()
+    {
+        CurrentHidingSpot = null;
+        CurrentVariant = -1;
+        if (leesAnimator == null || leesAnimator.runtimeAnimatorController == null) return;
+        leesAnimator.SetInteger(HidingPoseParam, 0);
+        leesAnimator.SetBool(HidingMirrorParam, false);
+    }
+
+    // Kafa uzatma pozunda gövde collider'ı rafın arkasında kalır; CheckIfVisible'ın ışını görünen kafaya çarpabilsin.
+    private void EnsureHeadSight()
+    {
+        if (headSight != null || leesAnimator == null || !leesAnimator.isHuman) return;
+        Transform head = leesAnimator.GetBoneTransform(HumanBodyBones.Head);
+        if (head == null) return;
+        var go = new GameObject("LeesHeadSight");
+        go.transform.SetParent(head, false);
+        headSight = go.AddComponent<SphereCollider>();
+        headSight.isTrigger = true;
+        headSight.radius = .15f / Mathf.Max(.0001f, head.lossyScale.x);
+        headSight.enabled = cachedColliders == null || currentState == LeesState.Active;
+        if (cachedColliders != null)
+        {
+            var all = new Collider[cachedColliders.Length + 1];
+            cachedColliders.CopyTo(all, 0);
+            all[cachedColliders.Length] = headSight;
+            cachedColliders = all;
+        }
     }
 
     // Oyun testi 2026-12-10: spawn noktalarının yüksekliği zeminle aynı değil (havada / ayaklar gömülü); alttaki zemine oturt.
@@ -968,6 +1095,7 @@ public class LeesEnemyAI : MonoBehaviour
 
         StartFadeAudio(null, false);
         LeesSpawnAnomalies.Cancel(this);
+        ResetHiding();
         currentState = LeesState.Hidden;
         ShowModel(false);
         currentCooldownTimer = spawnCooldownAfterDespawn;

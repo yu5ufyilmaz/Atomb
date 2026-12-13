@@ -28,7 +28,8 @@ public static class LeesSpawnAnomalies
     // Test kancası: forceIndex >= 0 o anomaliyi (uygunsa) zorla oynatır, rastgelelik ve tekrar yasağı atlanır.
     public static bool Play(LeesEnemyAI lees, int forceIndex)
     {
-        if (lees == null || lees.IsPracticeEncounter) return false;
+        // Edit Mode kontrolleri doğuşu çağırır; açık sahnedeki makinelere ve ışıklara dokunulmasın.
+        if (lees == null || lees.IsPracticeEncounter || !Application.isPlaying) return false;
         if (GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies) return false;
         if (forceIndex >= 0) return IsAvailable(lees, forceIndex) && Run(lees, forceIndex);
 

@@ -24,9 +24,13 @@ public static class LeesBodyVisibility
     {
         Vector3 vp = camera.WorldToViewportPoint(point);
         if (vp.z <= 0 || vp.x < -.2f || vp.x > 1.2f || vp.y < -.2f || vp.y > 1.2f) return false;
+        // Lees'in kendi gövdesi ve oyuncu engel sayılmaz; arada başka bir şey varsa görünmez.
         Vector3 toCamera = camera.transform.position - point;
-        if (!self.gameObject.scene.GetPhysicsScene().Raycast(point, toCamera.normalized, out RaycastHit hit, toCamera.magnitude, obstacles, QueryTriggerInteraction.Ignore))
-            return true;
-        return hit.transform.root == self.root || hit.transform.CompareTag("Player");
+        int count = self.gameObject.scene.GetPhysicsScene().Raycast(point, toCamera.normalized, Hits, toCamera.magnitude, obstacles, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (Hits[i].transform.root != self.root && !Hits[i].transform.CompareTag("Player")) return false;
+        return true;
     }
+
+    private static readonly RaycastHit[] Hits = new RaycastHit[8];
 }

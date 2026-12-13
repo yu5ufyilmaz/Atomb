@@ -47,7 +47,87 @@ public static class LeesHidingChecks
         }
     }
 
-    public const string LeesModelPath = "Assets/Animations/Lees/lees@Breathing Idle.fbx";
+    const string LinkResult = "Temp/lees-hiding-link.result";
+    public const string ControllerPath = "Assets/Animations/Lees/Lees_Enemy.controller";
+
+    // LeesEnemyAI'nin saklanma yolu: doğuş, görünmeden hal değişimi, görülünce kilit, kaybolunca sıfırlama, eski yollar.
+    [MenuItem("Senzora/Lees/Saklanma Noktaları/Bağlantı Kontrolü")]
+    public static void Link()
+    {
+        assertions = 0;
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+        try
+        {
+            GameObject Make(string name) { var go = new GameObject(name); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene); return go; }
+            var camera = Make("Cam").AddComponent<Camera>();
+            var lees = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(LeesModelPath));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lees, scene);
+            var animator = lees.GetComponentInChildren<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
+            lees.transform.localScale *= 1.6f / (animator.GetBoneTransform(HumanBodyBones.Head).position.y - lees.transform.position.y);
+            var ai = lees.AddComponent<LeesEnemyAI>();
+            ai.leesAnimator = animator; ai.playerCamera = camera; ai.playerTransform = camera.transform;
+
+            var room = Make("Room").AddComponent<RoomManager>();
+            var spot = Make("Spot").AddComponent<LeesHidingSpot>();
+            Transform Anchor(Vector3 at) { var t = Make("Anchor").transform; t.position = at; return t; }
+            spot.variants.Add(new LeesHidingVariant { anchor = Anchor(new Vector3(10, 0, 10)), pose = LeesHidingPose.PeekCorner, zones = new[] { new Rect(-5, -20, 10, 10) } });
+            spot.variants.Add(new LeesHidingVariant { anchor = Anchor(new Vector3(-10, 0, 10)), pose = LeesHidingPose.StandEnd, mirror = true, zones = new[] { new Rect(20, -20, 10, 10) } });
+            room.leesHidingSpots.Add(spot);
+            ai.EnterRoom(room);
+            var back = Quaternion.Euler(0, 180, 0); // kamera -z'ye bakar, noktalar +z'de: hiçbiri görünmez
+
+            camera.transform.SetPositionAndRotation(new Vector3(0, 1.6f, -15), back);
+            ai.SpawnLeesInRoom();
+            Require(ai.currentState == LeesEnemyAI.LeesState.Active && ai.CurrentHidingSpot == spot && ai.CurrentVariant == 0, "A alanında doğuş birinci hal.");
+            Require(Vector3.Distance(lees.transform.position, spot.variants[0].anchor.position) < .01f, "Kök birinci halin noktasında.");
+            int pose = animator.GetInteger("HidingPose");
+            Require(pose == 1 || pose == 4, "Kafa uzatma hali Animator'da yüksek (1) ya da alçak (4).");
+
+            camera.transform.SetPositionAndRotation(new Vector3(25, 1.6f, -15), back);
+            ai.TickHiding();
+            Require(ai.CurrentVariant == 1 && Vector3.Distance(lees.transform.position, spot.variants[1].anchor.position) < .01f, "B alanına geçince görünmeden ikinci hal.");
+            Require(animator.GetInteger("HidingPose") == 2 && animator.GetBool("HidingMirror"), "İkinci hal: uçta duran, aynalı.");
+
+            camera.transform.SetPositionAndRotation(new Vector3(0, 1.6f, -15), back);
+            ai.TickHiding();
+            Require(ai.CurrentVariant == 0, "A'ya dönünce birinci hal.");
+            // B alanındayken ikinci halin yeri kameranın önündeyse geçiş olmaz.
+            camera.transform.position = new Vector3(25, 1.6f, -15);
+            camera.transform.LookAt(spot.variants[1].anchor.position + Vector3.up);
+            ai.TickHiding();
+            Require(ai.CurrentVariant == 0, "Yeni hal görünür olacaksa geçiş yapılmaz.");
+
+            ai.HasBeenSpotted = true;
+            camera.transform.SetPositionAndRotation(new Vector3(25, 1.6f, -15), back);
+            ai.TickHiding();
+            Require(ai.CurrentVariant == 0, "Görüldükten sonra hal kilitli.");
+
+            ai.DespawnLees();
+            Require(ai.CurrentVariant == -1 && ai.CurrentHidingSpot == null && animator.GetInteger("HidingPose") == 0 && !animator.GetBool("HidingMirror"), "Kaybolunca saklanma durumu sıfırlanır.");
+
+            camera.transform.SetPositionAndRotation(new Vector3(100, 1.6f, 100), back);
+            ai.SpawnLeesInRoom();
+            Require(ai.currentState == LeesEnemyAI.LeesState.Hidden && ai.CurrentVariant == -1, "Hiçbir alanda değilse doğuş iptal, eski noktalara düşmez.");
+
+            var old = Make("OldSpawn").transform; old.position = new Vector3(0, 0, 0); room.spawnPoints.Add(old);
+            camera.transform.SetPositionAndRotation(new Vector3(0, 1.6f, -15), back);
+            ai.isSafeSpawn = true;
+            ai.SpawnLeesInRoom();
+            Require(ai.currentState == LeesEnemyAI.LeesState.Active && ai.CurrentVariant == -1, "Tutorial doğuşu eski yoldan.");
+            Require(new Vector2(lees.transform.position.x, lees.transform.position.z).magnitude < .01f, "Tutorial doğuşu eski noktada.");
+            ai.DespawnLees();
+            File.WriteAllText(LinkResult, "PASS " + assertions + " assertions");
+        }
+        catch (Exception e)
+        {
+            File.WriteAllText(LinkResult, "FAIL " + e.Message);
+            throw;
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    public const string LeesModelPath ="Assets/Animations/Lees/lees@Breathing Idle.fbx";
     static readonly HumanBodyBones[] Bones = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
         HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.Hips };
 
