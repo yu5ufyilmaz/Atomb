@@ -37,6 +37,7 @@ public static class LeesHidingChecks
             Require(LeesHidingSelection.FindVariant(null, Vector2.zero) == -1, "Boş liste -1 döner.");
 
             Require(LeesHidingSelection.PickPeekLow(.2f) && !LeesHidingSelection.PickPeekLow(.7f), "Yüksek/alçak kafa uzatma yarı yarıya.");
+            BodyVisibility();
             File.WriteAllText(LogicResult, "PASS " + assertions + " assertions");
         }
         catch (Exception e)
@@ -45,6 +46,58 @@ public static class LeesHidingChecks
             throw;
         }
     }
+
+    public const string LeesModelPath = "Assets/Animations/Lees/lees@Breathing Idle.fbx";
+    static readonly HumanBodyBones[] Bones = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
+        HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.Hips };
+
+    // Duvar arkasındaki Lees görünmez; tek bir kemik duvarın kenarından taşınca görünür; kamera arkaya bakınca görünmez.
+    static void BodyVisibility()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var camera = new GameObject("Cam").AddComponent<Camera>();
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(camera.gameObject, scene);
+            camera.transform.position = new Vector3(0, 1.6f, -5);
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(wall, scene);
+            wall.transform.position = new Vector3(0, 1.5f, 0); wall.transform.localScale = new Vector3(3, 3, .3f);
+            var lees = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(LeesModelPath));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lees, scene);
+            lees.transform.SetPositionAndRotation(new Vector3(0, 0, 1), Quaternion.Euler(0, 180, 0));
+            var animator = lees.GetComponentInChildren<Animator>();
+            Require(animator != null && animator.isHuman, "Lees modeli Humanoid Animator taşımalı.");
+            // FBX ham ölçekte gelir; oyundaki boy gibi kafa ~1.6 m olsun.
+            float headHeight = animator.GetBoneTransform(HumanBodyBones.Head).position.y - lees.transform.position.y;
+            lees.transform.localScale *= 1.6f / headHeight;
+            Physics.SyncTransforms();
+            scene.GetPhysicsScene().Simulate(0);
+            Require(!LeesBodyVisibility.AnyVisible(animator, camera, ~0, lees.transform), "Duvarın tam arkasındaki Lees görünmez.");
+
+            // Kökü sağa kaydır: kemiklerin duvar düzlemini kestiği x değerlerinden yalnız en dıştaki kenarı geçsin.
+            float edge = 1.5f, best = float.NaN;
+            for (float x = 0; x < 3f; x += .005f)
+            {
+                lees.transform.position = new Vector3(x, 0, 1);
+                int past = 0;
+                foreach (var bone in Bones) if (CrossX(animator.GetBoneTransform(bone).position, camera.transform.position) > edge + .03f) past++;
+                int near = 0;
+                foreach (var bone in Bones) if (CrossX(animator.GetBoneTransform(bone).position, camera.transform.position) > edge - .03f) near++;
+                if (past == 1 && near == 1) { best = x; break; }
+            }
+            Require(!float.IsNaN(best), "Tek kemiğin taştığı bir konum bulunmalı. Kemik x: " + string.Join(", ", Array.ConvertAll(Bones, b => b + "=" + CrossX(animator.GetBoneTransform(b).position, camera.transform.position).ToString("F2"))));
+            Physics.SyncTransforms();
+            Require(LeesBodyVisibility.AnyVisible(animator, camera, ~0, lees.transform), "Kenardan tek kemik taşınca Lees görünür sayılır.");
+
+            camera.transform.rotation = Quaternion.Euler(0, 180, 0);
+            Require(!LeesBodyVisibility.AnyVisible(animator, camera, ~0, lees.transform), "Kamera arkaya bakınca görünmez.");
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    // Kemikten kameraya giden ışının duvarın kameraya bakan yüzünü (z = -0.15) kestiği x.
+    static float CrossX(Vector3 point, Vector3 cam) => point.x + (cam.x - point.x) * ((point.z + .15f) / (point.z - cam.z));
 
     static LeesHidingVariant Variant(params Rect[] zones) => new LeesHidingVariant { zones = zones };
 }
