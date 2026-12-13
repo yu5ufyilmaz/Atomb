@@ -8,22 +8,19 @@ using UnityEngine;
 public static class LeesLibraryHidingLayout
 {
     const string ParentName = "LeesHidingSpotParent";
-    const float ShelfTop = 3.10f; // Kitaplık K'nın üst yüzü; tavana 1,40 m
 
     // Oda kenarları: alanlar duvara kadar uzanır (kapsama menüsü kenar şeritlerini yakaladı).
     const float XW = 9.5f, XE = 23.5f, ZS = -2.3f, ZN = 11f;
 
     // Oda parçaları (x0, z0, x1, z1)
-    static readonly Rect SouthEast = Box(19, ZS, XE, 3.3f), Aisle = Box(14.1f, 4.75f, 20.15f, 7.26f),
+    static readonly Rect SouthEast = Box(19, ZS, XE, 3.3f),
         WestHigh = Box(XW, 7.26f, 14.1f, ZN), WestStrip = Box(XW, 2.3f, 14.5f, ZN), SouthWest = Box(XW, ZS, 14.5f, 2.3f),
-        North = Box(14.1f, 8.15f, XE, ZN), East = Box(20.15f, 3.3f, XE, ZN),
-        TopWest = Box(XW, ZS, 14.1f, ZN), TopEast = Box(20.15f, ZS, XE, ZN);
+        North = Box(14.1f, 8.15f, XE, ZN), East = Box(20.15f, 3.3f, XE, ZN);
 
-    struct V { public float x, z, yaw, endDir, faceDir; public LeesHidingPose pose; public bool mirror, top; public Rect[] zones; }
+    struct V { public float x, z, yaw, endDir, faceDir; public LeesHidingPose pose; public bool mirror; public Rect[] zones; }
     // Kafa uzatma: x/z rafın köşesi; endDir rafın ucunun baktığı yön (+1 doğu, -1 batı), faceDir oyuncunun tarafındaki yüz (+1 kuzey, -1 güney).
     static V Peek(float cornerX, float cornerZ, float endDir, float faceDir) => new V { x = cornerX, z = cornerZ, endDir = endDir, faceDir = faceDir, pose = LeesHidingPose.PeekCorner };
     static V Stand(float x, float z, float yaw, params Rect[] zones) => new V { x = x, z = z, yaw = yaw, pose = LeesHidingPose.StandEnd, zones = zones };
-    static V Top(float x, float z, float yaw, params Rect[] zones) => new V { x = x, z = z, yaw = yaw, pose = LeesHidingPose.CrouchTop, top = true, zones = zones };
 
     // Kafa uzatma: Lees rafın uç yüzünün yanında, köşenin arkasında durur (köşe 0,38 m önünde) ve oyuncunun tarafına
     // doğru köşeden dışarı yatar. Yönü ve aynası elle verilmez: gövdenin saklı, kafanın görünür olduğu yer en çok olacak
@@ -38,8 +35,6 @@ public static class LeesLibraryHidingLayout
         ("S2_K_DoguUcu", new[] { Peek(EndE, KS, 1, -1), Peek(EndE, KN, 1, 1), Stand(20.4f, 7.7f, 160, East, SouthEast) }),
         ("S3_K_BatiUcu", new[] { Peek(EndW, KS, -1, -1), Peek(EndW, KN, -1, 1), Stand(13.8f, 7.7f, 250, WestStrip, WestHigh, SouthWest) }),
         ("S4_G_BatiUcu", new[] { Peek(EndW, GN, -1, 1), Peek(EndW, GS, -1, -1), Stand(13.8f, 4.3f, 270, WestStrip, SouthWest) }),
-        // Tepedeki Lees yüksekte olduğu için yanlardan da görülür: rafın batı ve doğu ucunda o tarafa dönük çömelir.
-        ("S5_K_Tepesi", new[] { Top(17.1f, 7.45f, 180, Aisle), Top(17.1f, 7.95f, 0, North), Top(14.5f, 7.7f, 270, TopWest), Top(19.75f, 7.7f, 90, TopEast) }),
     };
 
     // Köşe için en iyi duruş: yüzün dışına bakan yönden rafın gövdesine doğru 40–80° dönük adaylar ve iki yatış yönü
@@ -143,7 +138,7 @@ public static class LeesLibraryHidingLayout
                 var anchor = new GameObject($"Hal{i + 1}_{v.pose}{(mirror ? "_Ayna" : "")}").transform;
                 anchor.SetParent(spotObject.transform, false);
                 if (v.pose == LeesHidingPose.PeekCorner) anchor.SetPositionAndRotation(placed.root, placed.rotation);
-                else anchor.SetPositionAndRotation(new Vector3(v.x, v.top ? ShelfTop : Floor(v.x, v.z), v.z), Quaternion.Euler(0, v.yaw, 0));
+                else anchor.SetPositionAndRotation(new Vector3(v.x, Floor(v.x, v.z), v.z), Quaternion.Euler(0, v.yaw, 0));
                 Rect[] zones = v.pose == LeesHidingPose.PeekCorner ? placed.zones : v.zones;
                 spot.variants.Add(new LeesHidingVariant { anchor = anchor, pose = v.pose, mirror = mirror, zones = zones });
             }

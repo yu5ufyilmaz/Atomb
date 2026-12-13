@@ -117,5 +117,5 @@ Her poz: sabit duruş + çok hafif canlılık katmanı (nefes, kafada yavaş mik
 - **Kafa uzatma yerleşimi:** Kullanıcı "Lees rafın arkasında dursun" dedi. Lees rafın uç yüzünün yanında, köşenin arkasında durur (köşe 0,38 m önünde, 0,05 m yatılan tarafta) ve oyuncunun tarafına doğru köşeden dışarı yatar. Yönü ve aynası `LeesLibraryHidingLayout.PlacePeek` ile seçilir: "kafa görünür, kalça saklı" yeri en çok olan duruş. Yukarıdaki S1–S4 kafa uzatma koordinatları ve elle çizilen alanlar geçersiz.
 - **Kafa uzatma alanları elle çizilmez:** kafanın göz hizasından göründüğü, Lees'in önünde kalan yürünebilir yerlerden hesaplanır (kürsü dahil).
 - **Alan dışı:** "yerinde kalır" kuralı kalktı. Oyuncu bulunduğu noktanın bütün alanlarından çıkınca Lees (göz önünde değilse) alanı oyuncuyu kapsayan başka noktaya geçer, yoksa kaybolur. Yoksa oyuncu onu arkadan/açıkta görebiliyordu.
-- **S5:** 4 hal (rafın batı ve doğu ucunda yana dönük iki hal eklendi). Toplam 16 hal.
+- **S5 kaldırıldı:** kullanıcı rafın tepesinde duran Lees'i yanlış buldu. Kütüphanede 4 nokta, 12 hal kaldı. "Tepede çömelmiş" pozunun (ref5) yeri yok; kullanıcı yer göstermedikçe yapılmaz.
 - **Kapsama menüsü** artık bilgi raporu: alan dışında kalıp Lees'i görebilecek yer sayısı (şu an 44 / 2042).

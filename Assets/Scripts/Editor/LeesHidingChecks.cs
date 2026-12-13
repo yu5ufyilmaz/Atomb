@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -200,7 +201,7 @@ public static class LeesHidingChecks
 
     const string LayoutResult = "Temp/lees-hiding-layout.result";
 
-    // Açık ana sahnedeki kütüphane yerleşimi: 5 nokta, 14 hal, her nokta oda içinde ve mobilyaya gömülü değil.
+    // Açık ana sahnedeki kütüphane yerleşimi: 4 nokta, 12 hal, her nokta oda içinde ve mobilyaya gömülü değil.
     [MenuItem("Senzora/Lees/Saklanma Noktaları/Yerleşim Kontrolü")]
     public static void Layout()
     {
@@ -209,7 +210,7 @@ public static class LeesHidingChecks
         {
             RoomManager room = LeesLibraryHidingLayout.FindLibrary();
             Require(room != null, "Office_Room sahnede olmalı.");
-            Require(room.leesHidingSpots.Count == 5, "Kütüphanede 5 saklanma noktası.");
+            Require(room.leesHidingSpots.Count == 4, "Kütüphanede 4 saklanma noktası.");
             int variants = 0;
             Bounds box = room.GetComponent<BoxCollider>().bounds;
             Physics.SyncTransforms();
@@ -230,7 +231,8 @@ public static class LeesHidingChecks
                     foreach (var zone in variant.zones)
                         Require(LeesLibraryHidingLayout.Clear(new Vector3(zone.center.x, at.y + 1.6f, zone.center.y), head), $"{spot.name} {variant.anchor.name}: kafa alanın içinden ({zone.center}) görünmeli.");
                 }
-            Require(variants == 16, "Toplam 16 hal.");
+            Require(variants == 12, "Toplam 12 hal.");
+            Require(room.leesHidingSpots.All(s => s.variants.All(v => v.pose != LeesHidingPose.CrouchTop)), "Rafın tepesinde hal yok (kullanıcı kararı 2026-12-13).");
             File.WriteAllText(LayoutResult, "PASS " + assertions + " assertions");
         }
         catch (Exception e)
