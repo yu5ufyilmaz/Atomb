@@ -111,3 +111,11 @@ Her poz: sabit duruş + çok hafif canlılık katmanı (nefes, kafada yavaş mik
 - Varyant geçişinde Animator'ın nasıl sürüleceği (state başına poz klibi + Mirror parametresi ya da override controller).
 - `eyesPosition` ve kafa collider'ının poz başına ayarı.
 - Kütüphane noktalarının sahneye yerleştirilmesi, krokideki koordinatlara göre.
+
+## Revizyon 2026-12-13 (uygulama sırasında, kullanıcı kararıyla)
+
+- **Kafa uzatma yerleşimi:** Kullanıcı "Lees rafın arkasında dursun" dedi. Lees rafın uç yüzünün yanında, köşenin arkasında durur (köşe 0,38 m önünde, 0,05 m yatılan tarafta) ve oyuncunun tarafına doğru köşeden dışarı yatar. Yönü ve aynası `LeesLibraryHidingLayout.PlacePeek` ile seçilir: "kafa görünür, kalça saklı" yeri en çok olan duruş. Yukarıdaki S1–S4 kafa uzatma koordinatları ve elle çizilen alanlar geçersiz.
+- **Kafa uzatma alanları elle çizilmez:** kafanın göz hizasından göründüğü, Lees'in önünde kalan yürünebilir yerlerden hesaplanır (kürsü dahil).
+- **Alan dışı:** "yerinde kalır" kuralı kalktı. Oyuncu bulunduğu noktanın bütün alanlarından çıkınca Lees (göz önünde değilse) alanı oyuncuyu kapsayan başka noktaya geçer, yoksa kaybolur. Yoksa oyuncu onu arkadan/açıkta görebiliyordu.
+- **S5:** 4 hal (rafın batı ve doğu ucunda yana dönük iki hal eklendi). Toplam 16 hal.
+- **Kapsama menüsü** artık bilgi raporu: alan dışında kalıp Lees'i görebilecek yer sayısı (şu an 44 / 2042).

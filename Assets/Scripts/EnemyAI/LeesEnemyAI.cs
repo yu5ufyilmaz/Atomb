@@ -933,14 +933,21 @@ public class LeesEnemyAI : MonoBehaviour
     }
 
     // Görülmeden önce her kare: oyuncu başka bir hale ait alana geçtiyse, eski ve yeni yer görünmüyorken geçilir.
+    // Alan dışına çıktıysa bu noktanın pozu yeni yerden yanlış (arkadan, açıkta) görünür: oyuncuyu kapsayan başka
+    // noktaya geçer, yoksa kaybolur. Göz önündeyken hiçbir şey değişmez.
     public void TickHiding()
     {
         if (CurrentHidingSpot == null || HasBeenSpotted || playerCamera == null) return;
         int found = LeesHidingSelection.FindVariant(CurrentHidingSpot.variants, PlayerXZ);
-        if (!LeesHidingSelection.ShouldSwitch(CurrentVariant, found) || CurrentHidingSpot.variants[found].anchor == null || BodyVisible()) return;
-        int previous = CurrentVariant;
-        ApplyVariant(CurrentHidingSpot, found);
-        if (BodyVisible()) ApplyVariant(CurrentHidingSpot, previous);
+        if (found == CurrentVariant || BodyVisible()) return;
+        if (LeesHidingSelection.ShouldSwitch(CurrentVariant, found) && CurrentHidingSpot.variants[found].anchor != null)
+        {
+            int previous = CurrentVariant;
+            ApplyVariant(CurrentHidingSpot, found);
+            if (BodyVisible()) ApplyVariant(CurrentHidingSpot, previous);
+            return;
+        }
+        if (!TrySpawnHidden()) DespawnLees();
     }
 
     private Vector2 PlayerXZ => new Vector2(playerCamera.transform.position.x, playerCamera.transform.position.z);

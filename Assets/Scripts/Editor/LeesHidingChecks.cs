@@ -98,6 +98,25 @@ public static class LeesHidingChecks
             ai.TickHiding();
             Require(ai.CurrentVariant == 0, "Yeni hal görünür olacaksa geçiş yapılmaz.");
 
+            // Alan dışı: bu noktanın pozu oyuncunun yeni yerinden yanlış görünür. Alanı oyuncuyu kapsayan başka nokta varsa
+            // oraya geçer, yoksa kaybolur. Göz önündeyken hiçbiri olmaz.
+            var other = Make("Spot2").AddComponent<LeesHidingSpot>();
+            other.variants.Add(new LeesHidingVariant { anchor = Anchor(new Vector3(60, 0, 10)), pose = LeesHidingPose.StandEnd, zones = new[] { new Rect(50, -20, 10, 10) } });
+            room.leesHidingSpots.Add(other);
+            camera.transform.position = new Vector3(100, 1.6f, -15);
+            camera.transform.LookAt(lees.transform.position + Vector3.up);
+            ai.TickHiding();
+            Require(ai.currentState == LeesEnemyAI.LeesState.Active && ai.CurrentHidingSpot == spot, "Alan dışında ama göz önündeyse yerinde kalır.");
+            camera.transform.SetPositionAndRotation(new Vector3(55, 1.6f, -15), back);
+            ai.TickHiding();
+            Require(ai.CurrentHidingSpot == other && ai.CurrentVariant == 0 && ai.currentState == LeesEnemyAI.LeesState.Active, "Alan dışına çıkınca oyuncuyu kapsayan başka noktaya geçer.");
+            camera.transform.SetPositionAndRotation(new Vector3(100, 1.6f, -100), back);
+            ai.TickHiding();
+            Require(ai.currentState == LeesEnemyAI.LeesState.Hidden && ai.CurrentHidingSpot == null, "Hiçbir nokta kapsamıyorsa kaybolur.");
+            camera.transform.SetPositionAndRotation(new Vector3(0, 1.6f, -15), back);
+            ai.SpawnLeesInRoom();
+            Require(ai.CurrentHidingSpot == spot && ai.CurrentVariant == 0, "Yeniden doğuş A alanında birinci noktada.");
+
             ai.HasBeenSpotted = true;
             camera.transform.SetPositionAndRotation(new Vector3(25, 1.6f, -15), back);
             ai.TickHiding();
@@ -129,8 +148,9 @@ public static class LeesHidingChecks
 
     const string CoverageResult = "Temp/lees-hiding-coverage.txt";
 
-    // Bir saklanma noktasının herhangi bir halini gören her yürünebilir yer, o noktanın bir halinin alanında olmalı;
-    // yoksa oyuncu oradan Lees'i yanlış pozda görür. İhlaller satır satır yazılır (kroki: tools/lees-poses/coverage_plot.py).
+    // Bilgi raporu: bir saklanma noktasının herhangi bir halini gören ama o noktanın hiçbir alanında olmayan yerler.
+    // Oyuncu buraya geçince Lees (göz önünde değilse) başka noktaya geçer ya da kaybolur; çok yer çıkıyorsa alanlar dardır.
+    // Kürsü gibi 0,8 m'ye kadar yükseltiler yürünebilir sayılır. Kroki: tools/lees-poses/coverage_plot.py.
     [MenuItem("Senzora/Lees/Saklanma Noktaları/Kapsamayı Doğrula")]
     public static void Coverage()
     {
@@ -143,7 +163,7 @@ public static class LeesHidingChecks
             for (float z = box.min.z + .125f; z < box.max.z; z += .25f)
             {
                 // Yürünebilir: yukarıdan ilk çarpılan yüzey zemin yüksekliğinde ve göz hizası boş.
-                if (!Physics.Raycast(new Vector3(x, 2.5f, z), Vector3.down, out var floor, 5f, ~0, QueryTriggerInteraction.Ignore) || floor.point.y > box.min.y + .45f) continue;
+                if (!Physics.Raycast(new Vector3(x, 2.5f, z), Vector3.down, out var floor, 5f, ~0, QueryTriggerInteraction.Ignore) || floor.point.y > box.min.y + .8f) continue;
                 Vector3 eye = floor.point + Vector3.up * 1.6f;
                 if (Physics.CheckSphere(eye, .1f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 samples++;
@@ -163,7 +183,7 @@ public static class LeesHidingChecks
                 zones.Add($"ANCHOR|{spot.name}|{variant.anchor.name}|{a.x:F2}|{a.z:F2}|{variant.anchor.eulerAngles.y:F0}");
                 foreach (var r in variant.zones) zones.Add($"ZONE|{spot.name}|{variant.anchor.name}|{r.xMin:F2}|{r.yMin:F2}|{r.xMax:F2}|{r.yMax:F2}");
             }
-        File.WriteAllText(CoverageResult, (lines.Count == 0 ? "PASS " : $"FAIL {lines.Count} ") + $"violations over {samples} samples\n"
+        File.WriteAllText(CoverageResult, $"PASS {lines.Count} alan dışı görüş / {samples} örnek\n"
             + string.Join("\n", lines) + "\n" + string.Join("\n", zones));
         Debug.Log($"LEES COVERAGE: {lines.Count} violations / {samples} samples");
     }
@@ -202,6 +222,13 @@ public static class LeesHidingChecks
                     Vector3 probe = at + Vector3.up * (variant.pose == LeesHidingPose.CrouchTop ? .6f : 1f);
                     Require(!Physics.CheckSphere(probe, .15f, ~0, QueryTriggerInteraction.Ignore), $"{spot.name} {variant.pose} mobilyaya gömülü değil ({at}).");
                     Require(variant.zones != null && variant.zones.Length > 0, $"{spot.name} halinin alanı var.");
+                    if (variant.pose != LeesHidingPose.PeekCorner) continue;
+                    // Kafa uzatma: gövde rafın arkasında (saklı yarının hemen önünde raf var), kafa alanın her kutusundan görünür.
+                    Vector3 hiddenSide = variant.anchor.right * (variant.mirror ? -.15f : .15f);
+                    Require(Physics.Raycast(at + Vector3.up + hiddenSide, variant.anchor.forward, .6f, ~0, QueryTriggerInteraction.Ignore), $"{spot.name} {variant.anchor.name}: gövdenin önünde raf olmalı.");
+                    Vector3 head = LeesLibraryHidingLayout.PeekHead(variant.anchor.position, variant.anchor.rotation, variant.mirror);
+                    foreach (var zone in variant.zones)
+                        Require(LeesLibraryHidingLayout.Clear(new Vector3(zone.center.x, at.y + 1.6f, zone.center.y), head), $"{spot.name} {variant.anchor.name}: kafa alanın içinden ({zone.center}) görünmeli.");
                 }
             Require(variants == 16, "Toplam 16 hal.");
             File.WriteAllText(LayoutResult, "PASS " + assertions + " assertions");

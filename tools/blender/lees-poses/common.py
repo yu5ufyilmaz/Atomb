@@ -37,11 +37,12 @@ def pb(arm, name):
     return arm.pose.bones["mixamorig:" + name]
 
 
-def add_shelf(name, center, size=SHELF):
+def add_shelf(name, center, size=SHELF, yaw_deg=0):
     bpy.ops.mesh.primitive_cube_add(size=1, location=(center[0], center[1], size[2] / 2))
     o = bpy.context.active_object
     o.name = name
     o.scale = size
+    o.rotation_euler = (0, 0, math.radians(yaw_deg))
     o.color = (0.45, 0.33, 0.22, 1)
     return o
 
