@@ -127,7 +127,42 @@ public static class LeesHidingChecks
         finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
     }
 
-    public const string LeesModelPath ="Assets/Animations/Lees/lees@Breathing Idle.fbx";
+    const string LayoutResult = "Temp/lees-hiding-layout.result";
+
+    // Açık ana sahnedeki kütüphane yerleşimi: 5 nokta, 14 hal, her nokta oda içinde ve mobilyaya gömülü değil.
+    [MenuItem("Senzora/Lees/Saklanma Noktaları/Yerleşim Kontrolü")]
+    public static void Layout()
+    {
+        assertions = 0;
+        try
+        {
+            RoomManager room = LeesLibraryHidingLayout.FindLibrary();
+            Require(room != null, "Office_Room sahnede olmalı.");
+            Require(room.leesHidingSpots.Count == 5, "Kütüphanede 5 saklanma noktası.");
+            int variants = 0;
+            Bounds box = room.GetComponent<BoxCollider>().bounds;
+            Physics.SyncTransforms();
+            foreach (var spot in room.leesHidingSpots)
+                foreach (var variant in spot.variants)
+                {
+                    variants++;
+                    Vector3 at = variant.anchor.position;
+                    Require(box.Contains(new Vector3(at.x, box.center.y, at.z)), $"{spot.name} hali oda içinde.");
+                    Vector3 probe = at + Vector3.up * (variant.pose == LeesHidingPose.CrouchTop ? .6f : 1f);
+                    Require(!Physics.CheckSphere(probe, .15f, ~0, QueryTriggerInteraction.Ignore), $"{spot.name} {variant.pose} mobilyaya gömülü değil ({at}).");
+                    Require(variant.zones != null && variant.zones.Length > 0, $"{spot.name} halinin alanı var.");
+                }
+            Require(variants == 14, "Toplam 14 hal.");
+            File.WriteAllText(LayoutResult, "PASS " + assertions + " assertions");
+        }
+        catch (Exception e)
+        {
+            File.WriteAllText(LayoutResult, "FAIL " + e.Message);
+            throw;
+        }
+    }
+
+    public const string LeesModelPath = "Assets/Animations/Lees/lees@Breathing Idle.fbx";
     static readonly HumanBodyBones[] Bones = { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
         HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, HumanBodyBones.Hips };
 

@@ -11,6 +11,7 @@ public class RoomEditor : Editor
     SerializedProperty roomLightsProp;
     SerializedProperty isDangerousProp;
     SerializedProperty spawnPointsProp;
+    SerializedProperty leesHidingSpotsProp;
     SerializedProperty canGuderianSpawnProp;
     SerializedProperty roomDoorProp;
     SerializedProperty doorOutsidePointProp;
@@ -34,6 +35,7 @@ public class RoomEditor : Editor
         roomLightsProp = serializedObject.FindProperty("roomLights");
         isDangerousProp = serializedObject.FindProperty("isDangerous");
         spawnPointsProp = serializedObject.FindProperty("spawnPoints");
+        leesHidingSpotsProp = serializedObject.FindProperty("leesHidingSpots");
         canGuderianSpawnProp = serializedObject.FindProperty("canGuderianSpawn");
         roomDoorProp = serializedObject.FindProperty("roomDoor");
         doorOutsidePointProp = serializedObject.FindProperty("doorOutsidePoint");
@@ -142,6 +144,13 @@ public class RoomEditor : Editor
                 CreatePoint(room, "Lees_Spawn", "LeesSpawnPointParent", room.spawnPoints);
             EditorGUI.indentLevel++;
             EditorGUILayout.PropertyField(spawnPointsProp, new GUIContent("Spawn Noktaları"), true);
+            EditorGUI.indentLevel--;
+
+            EditorGUILayout.Space(5);
+            if (GUILayout.Button("🫣 Yeni Lees Saklanma Noktası Ekle", GUILayout.Height(25)))
+                CreateLeesHidingSpot(room);
+            EditorGUI.indentLevel++;
+            EditorGUILayout.PropertyField(leesHidingSpotsProp, new GUIContent("Saklanma Noktaları (normal doğuş)"), true);
             EditorGUI.indentLevel--;
         }
         EditorGUILayout.EndVertical();
@@ -253,6 +262,28 @@ public class RoomEditor : Editor
         list.Add(newPoint.transform);
         Undo.RegisterCreatedObjectUndo(newPoint, "Create Point");
         Selection.activeGameObject = newPoint;
+    }
+
+    // Tek halli boş bir saklanma noktası; haller ve alanları inspector'dan ya da LeesLibraryHidingLayout gibi bir tablodan doldurulur.
+    void CreateLeesHidingSpot(RoomManager room)
+    {
+        Undo.RecordObject(room, "Create Lees Hiding Spot");
+        Transform parentTransform = room.transform.Find("LeesHidingSpotParent");
+        if (parentTransform == null)
+        {
+            parentTransform = new GameObject("LeesHidingSpotParent").transform;
+            parentTransform.SetParent(room.transform, false);
+            Undo.RegisterCreatedObjectUndo(parentTransform.gameObject, "Create Parent");
+        }
+        var spot = new GameObject($"Lees_Saklanma_{room.leesHidingSpots.Count + 1}").AddComponent<LeesHidingSpot>();
+        spot.transform.SetParent(parentTransform, false);
+        var anchor = new GameObject("Hal1").transform;
+        anchor.SetParent(spot.transform, false);
+        Vector3 p = spot.transform.position;
+        spot.variants.Add(new LeesHidingVariant { anchor = anchor, zones = new[] { new Rect(p.x - 1, p.z - 1, 2, 2) } });
+        room.leesHidingSpots.Add(spot);
+        Undo.RegisterCreatedObjectUndo(spot.gameObject, "Create Lees Hiding Spot");
+        Selection.activeGameObject = spot.gameObject;
     }
 
     void CreateSinglePoint(RoomManager room, string name, ref Transform targetField)
