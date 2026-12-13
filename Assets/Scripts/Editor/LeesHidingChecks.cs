@@ -127,6 +127,57 @@ public static class LeesHidingChecks
         finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
     }
 
+    const string CoverageResult = "Temp/lees-hiding-coverage.txt";
+
+    // Bir saklanma noktasının herhangi bir halini gören her yürünebilir yer, o noktanın bir halinin alanında olmalı;
+    // yoksa oyuncu oradan Lees'i yanlış pozda görür. İhlaller satır satır yazılır (kroki: tools/lees-poses/coverage_plot.py).
+    [MenuItem("Senzora/Lees/Saklanma Noktaları/Kapsamayı Doğrula")]
+    public static void Coverage()
+    {
+        RoomManager room = LeesLibraryHidingLayout.FindLibrary();
+        Bounds box = room.GetComponent<BoxCollider>().bounds;
+        Physics.SyncTransforms();
+        var lines = new List<string>();
+        int samples = 0;
+        for (float x = box.min.x + .125f; x < box.max.x; x += .25f)
+            for (float z = box.min.z + .125f; z < box.max.z; z += .25f)
+            {
+                // Yürünebilir: yukarıdan ilk çarpılan yüzey zemin yüksekliğinde ve göz hizası boş.
+                if (!Physics.Raycast(new Vector3(x, 2.5f, z), Vector3.down, out var floor, 5f, ~0, QueryTriggerInteraction.Ignore) || floor.point.y > box.min.y + .45f) continue;
+                Vector3 eye = floor.point + Vector3.up * 1.6f;
+                if (Physics.CheckSphere(eye, .1f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                samples++;
+                var at = new Vector2(x, z);
+                foreach (var spot in room.leesHidingSpots)
+                {
+                    if (LeesHidingSelection.FindVariant(spot.variants, at) >= 0) continue;
+                    foreach (var variant in spot.variants)
+                        if (Sees(eye, variant)) { lines.Add($"{spot.name}|{variant.anchor.name}|{x:F2}|{z:F2}"); break; }
+                }
+            }
+        var zones = new List<string>();
+        foreach (var spot in room.leesHidingSpots)
+            foreach (var variant in spot.variants)
+            {
+                Vector3 a = variant.anchor.position;
+                zones.Add($"ANCHOR|{spot.name}|{variant.anchor.name}|{a.x:F2}|{a.z:F2}|{variant.anchor.eulerAngles.y:F0}");
+                foreach (var r in variant.zones) zones.Add($"ZONE|{spot.name}|{variant.anchor.name}|{r.xMin:F2}|{r.yMin:F2}|{r.xMax:F2}|{r.yMax:F2}");
+            }
+        File.WriteAllText(CoverageResult, (lines.Count == 0 ? "PASS " : $"FAIL {lines.Count} ") + $"violations over {samples} samples\n"
+            + string.Join("\n", lines) + "\n" + string.Join("\n", zones));
+        Debug.Log($"LEES COVERAGE: {lines.Count} violations / {samples} samples");
+    }
+
+    // Gözden halin kafa noktasına engelsiz görüş; sahnedeki Lees'in kendi collider'ları sayılmaz.
+    static bool Sees(Vector3 eye, LeesHidingVariant variant)
+    {
+        Vector3 head = variant.anchor.position + Vector3.up * (variant.pose == LeesHidingPose.CrouchTop ? .6f : 1.6f);
+        Vector3 d = head - eye;
+        foreach (var hit in Physics.RaycastAll(eye, d.normalized, d.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            if (hit.collider.GetComponentInParent<LeesEnemyAI>() == null) return false;
+        return true;
+    }
+
     const string LayoutResult = "Temp/lees-hiding-layout.result";
 
     // Açık ana sahnedeki kütüphane yerleşimi: 5 nokta, 14 hal, her nokta oda içinde ve mobilyaya gömülü değil.
@@ -152,7 +203,7 @@ public static class LeesHidingChecks
                     Require(!Physics.CheckSphere(probe, .15f, ~0, QueryTriggerInteraction.Ignore), $"{spot.name} {variant.pose} mobilyaya gömülü değil ({at}).");
                     Require(variant.zones != null && variant.zones.Length > 0, $"{spot.name} halinin alanı var.");
                 }
-            Require(variants == 14, "Toplam 14 hal.");
+            Require(variants == 16, "Toplam 16 hal.");
             File.WriteAllText(LayoutResult, "PASS " + assertions + " assertions");
         }
         catch (Exception e)
