@@ -108,6 +108,13 @@ public partial class NotebookWorkspaceController
         rect.sizeDelta = new Vector2(44, 108);
         rect.anchoredPosition = new Vector2(selected ? 269 : 267, rect.anchoredPosition.y);
         StyleNotebookDivider(rect, selected);
+        // Sekme kendi kategorisinin mürekkebiyle hafif boyalı ayraç; seçiliyken boya ve kenar bandı koyulaşır.
+        Color ink = TabInk(tab.name);
+        var tabButton = rect.GetComponent<Button>();
+        var tint = tabButton.colors;
+        tint.normalColor = tint.disabledColor = Color.Lerp(tint.normalColor, ink, selected ? .22f : .12f);
+        tabButton.colors = tint;
+        BookPagePalette.CategoryStrip(rect, ink, selected ? .85f : .5f, 4, 36);
         var label = tab.GetComponentInChildren<TMP_Text>();
         label.rectTransform.sizeDelta = new Vector2(86, 26); label.textWrappingMode = TextWrappingModes.NoWrap;
         Handwrite(label, 11, 21); label.color = NotebookInk;
@@ -125,6 +132,10 @@ public partial class NotebookWorkspaceController
         }
         underline.gameObject.SetActive(selected);
     }
+
+    // Arşiv sekmesinin kategori mürekkebi (BookPagePalette); eşleşmeyen sekme renksiz.
+    private static Color TabInk(string tab) => tab == "Hedefler" ? BookPagePalette.TargetInk
+        : tab == "Parçalar" ? BookPagePalette.ResourceInk : tab == "Ölçümler" ? BookPagePalette.MeasureInk : Color.clear;
 
     private void StyleNotebookDivider(RectTransform rect, bool selected, bool close = false)
     {

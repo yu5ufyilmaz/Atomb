@@ -75,7 +75,7 @@ public static class BookPagePerformanceAudit
             var definitions = assets.Select(a => a.definition.Clone()).ToList();
             var pages = PuzzleBookDistribution.Build(definitions, profiles, Seed);
             report.poolGoals = definitions.Count; report.profileCount = profiles.Count;
-            if (definitions.Count != 3 || profiles.Count != 50) throw new InvalidOperationException("Expected the saved three-goal/50-book configuration.");
+            if (definitions.Count != 4 || profiles.Count != 50) throw new InvalidOperationException("Expected the saved four-goal/50-book configuration.");
             foreach (var sample in Representatives(trial.books, profiles, pages))
             {
                 var book = trial.books[sample.index];

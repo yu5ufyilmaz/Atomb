@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public enum BookPageKind { Report, Notebook, Form }
 
@@ -17,6 +18,34 @@ public static class BookPagePalette
     // Sıra kilit mantığıyla aynı: kırmızı, mavi, yeşil, sarı.
     public static readonly Color[] Caps = { Hex("7a2a20"), Hex("2f4a5e"), Hex("4c5a2e"), Hex("a07a2a") };
     public static readonly Color[] Threads = { Caps[0], Caps[1], Caps[2], Caps[3], Hex("1c1a17"), Hex("e9e3d2") };
+    // Kategori mürekkepleri (oyun testi 2026-12-14): oyuncu yazı okumadan ayırsın; dönem dosya klasörü bordo, lacivert, yeşil.
+    public static readonly Color TargetInk = Hex("6b2a32"), ResourceInk = Hex("2b3a5a"), MeasureInk = Hex("3e5b3f");
+
+    // Hedef bordo, parça/numune lacivert, ölçüm/şifre yeşil; kayıt, kural ve kilit parçası renksiz (alfa 0).
+    public static Color CategoryInk(NotebookBlockData note)
+    {
+        if (note == null) return Color.clear;
+        if (note.blockType == NotebookBlockType.Quest) return TargetInk;
+        if (SignalExperiment.IsMeasurementNote(note) || PasswordManager.IsPasswordNote(note)) return MeasureInk;
+        return note.blockType == NotebookBlockType.PartClue || SpecimenLockBook.IsInfo(note) ? ResourceInk : Color.clear;
+    }
+
+    // Sol kenara yapışık renkli klasör bandı; yerleşimi değiştirmez, tekrar çağrılınca aynı bandı günceller.
+    public static void CategoryStrip(Transform parent, Color ink, float alpha, float width = 5, float inset = 3)
+    {
+        var strip = parent.Find("Kategori Bandı") as RectTransform;
+        if (ink.a <= 0) { if (strip != null) strip.gameObject.SetActive(false); return; }
+        if (strip == null)
+        {
+            strip = new GameObject("Kategori Bandı", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+            strip.SetParent(parent, false);
+            strip.GetComponent<Image>().raycastTarget = false;
+        }
+        strip.gameObject.SetActive(true);
+        strip.anchorMin = Vector2.zero; strip.anchorMax = new Vector2(0, 1); strip.pivot = new Vector2(0, .5f);
+        strip.offsetMin = new Vector2(inset, 6); strip.offsetMax = new Vector2(inset + width, -6);
+        strip.GetComponent<Image>().color = new Color(ink.r, ink.g, ink.b, alpha);
+    }
 
     // Kilit simgesi → BookPageArt.glyphs sprite işaretlemesi; TMP_Text.spriteAsset ayarlı olmalı. Simge değilse metin aynen döner.
     public static string InkGlyph(string glyph)

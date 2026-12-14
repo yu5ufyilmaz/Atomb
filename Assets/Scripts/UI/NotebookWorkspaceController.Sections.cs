@@ -107,7 +107,7 @@ public partial class NotebookWorkspaceController
                 if (button != null)
                 {
                     button.GetComponent<Image>().color = UsesNotebookSkin ? Color.clear
-                        : selected ? new Color(.81f, .72f, .43f) : new Color(.76f, .73f, .62f);
+                        : Color.Lerp(selected ? new Color(.81f, .72f, .43f) : new Color(.76f, .73f, .62f), TabInk(tab), selected ? .35f : .2f);
                     if (UsesNotebookSkin) StyleNotebookTab(button, selected);
                 }
             }

@@ -48,8 +48,8 @@ public static class BookOptimizationChecks
         var saves = UnityEngine.Object.FindObjectsByType<SaveManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         if (saves.Any(s => !s.sessionOnly)) throw new InvalidOperationException("Live audit requires all SaveManager.sessionOnly=true before Play to protect user saves.");
         var trial = ResearchPuzzleTrial.Active;
-        if (trial == null || trial.Content == null || trial.Puzzles.Count != 3 || trial.books.Length != 50)
-            throw new InvalidOperationException("Configure the real saved three-goal/50-book research scene before sampling.");
+        if (trial == null || trial.Content == null || trial.Puzzles.Count != 4 || trial.books.Length != 50)
+            throw new InvalidOperationException("Configure the real saved four-goal/50-book research scene before sampling.");
         if (GameManager.Instance == null || GameManager.Instance.isGamePaused || Camera.main == null)
             throw new InvalidOperationException("An unpaused scene with its actual player camera is required.");
         if (GameManager.Instance.activeInteraction != null)

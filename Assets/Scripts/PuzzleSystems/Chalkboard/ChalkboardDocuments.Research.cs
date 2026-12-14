@@ -129,8 +129,11 @@ public sealed partial class ChalkboardDocuments
         var targetPin = targetArea.Find("Raptiye");
         targetPin.gameObject.SetActive(quest != null && !docked);
         targetPin.GetComponent<RectTransform>().anchoredPosition = new Vector2(-targetArea.rect.width / 2 + 16, targetArea.rect.height / 2 - 9);
-        if (quest != null) GameLocalization.SetFormat(title, "HEDEF / {0}", quest.title);
+        // Yuvada "HEDEF /" öneki yok (2026-12-14): kartın sağ ucu tahtadaki defterin altında kalıyor, ad kısa kalsın.
+        if (quest != null && docked) GameLocalization.Set(title, quest.title);
+        else if (quest != null) GameLocalization.SetFormat(title, "HEDEF / {0}", quest.title);
         else GameLocalization.Set(title, "HEDEFİ BURAYA BIRAK");
+        title.alignment = quest != null && docked ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
         title.color = hint.color = quest != null ? new Color(.12f, .15f, .13f) : new Color(.94f, .9f, .75f);
         // Başlık kartın sağ kenarına kadar uzar.
         float titleWidth = width - (docked ? 16 : 33), titleX = -width / 2 + (docked ? 8 : 25) + titleWidth / 2;

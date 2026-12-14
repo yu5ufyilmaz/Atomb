@@ -23,8 +23,8 @@ public partial class NotebookWorkspaceController
     private TargetSpot nextSpot; private TextMeshProUGUI nextSpotLabel;
 
     private sealed class TargetItem { public string title; public NotebookBlockData note; public string book; }
-    // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, not sırasıyla).
-    private sealed class TargetSpot { public string where; public int samples, notes; public readonly List<bool> boxes = new List<bool>(); }
+    // NEREDE? satırı: bir kitap · raf ve oradaki beklenen her şeyin kutusu (numune, kart, not sırasıyla).
+    private sealed class TargetSpot { public string where; public int samples, cards, notes; public readonly List<bool> boxes = new List<bool>(); }
 
     private static PuzzleDefinition PuzzleOf(string questID)
         => ResearchPuzzleTrial.Active?.Puzzles.FirstOrDefault(p => p.id == questID);
@@ -114,10 +114,13 @@ public partial class NotebookWorkspaceController
         // Puzzle tanımı yoksa (eski kayıt, eğitim) en azından toplanmış numuneler görünsün.
         var samples = puzzle != null ? AllowedParts(puzzle).FindAll(IsSampleLike)
             : archived.Select(n => PuzzleParts.Find(n.itemID)).Where(IsSampleLike).ToList();
-        int total = notes.Count + samples.Count;
-        int done = notes.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id));
+        // 2026-12-14: işlem kartları (Dağıtıcı, Geciktirici...) da rastgele kitaplarda; numune gibi NEREDE?'de yer alır. Kart kimliği tektir.
+        var cards = AllowedParts(puzzle).Where(p => !IsSampleLike(p) && !ChalkboardManager.IsSourceOrMeter(p.id)).Select(p => PuzzleParts.Card(p.id)).Distinct().ToList();
+        bool HasCard(string card) => archived.Exists(n => PuzzleParts.Card(n.itemID) == card);
+        int total = notes.Count + samples.Count + cards.Count;
+        int done = notes.Count(i => i.note != null) + samples.Count(s => archived.Exists(n => n.itemID == s.id)) + cards.Count(HasCard);
 
-        // Yerler ilk göründükleri sırayla: numuneler, notlar. Faz 5: kaynak ve ölçer tahtanın sabitidir, kitapta aranmaz, satırı yok.
+        // Yerler ilk göründükleri sırayla: numuneler, kartlar, notlar. Faz 5: kaynak ve ölçer tahtanın sabitidir, kitapta aranmaz, satırı yok.
         // Her şeyi alınmış yer listede kalır, kutuları tikli.
         var spots = new List<TargetSpot>();
         void Spot(string where, int kind, bool have)
@@ -125,12 +128,13 @@ public partial class NotebookWorkspaceController
             where = string.IsNullOrWhiteSpace(where) ? "?" : where;
             var spot = spots.Find(s => s.where == where);
             if (spot == null) spots.Add(spot = new TargetSpot { where = where });
-            if (kind == 0) spot.samples++; else spot.notes++;
+            if (kind == 0) spot.samples++; else if (kind == 2) spot.cards++; else spot.notes++;
             spot.boxes.Add(have);
         }
         if (puzzle != null)
         {
             foreach (var sample in samples) Spot(PartBook(sample.id, target.questID), 0, archived.Exists(n => n.itemID == sample.id));
+            foreach (string card in cards) Spot(PartBook(card, target.questID), 2, HasCard(card));
             foreach (var item in notes) Spot(item.book, 1, item.note != null);
         }
         nextSpot = spots.Find(s => s.boxes.Contains(false)); nextSpotLabel = null;
@@ -183,6 +187,10 @@ public partial class NotebookWorkspaceController
 
         // NEREDE?: her kitap · raf bir satır. Satırlar sayfanın kalanını paylaşır: az yer varsa büyür (en çok 44), çok yer varsa 28'e iner.
         if (spots.Count > 0) y += Heading("NEREDE?", y);
+        // Sayfa kaydırmasız: 28'lik satır sığmıyorsa önce bitmiş yerler düşer, yine sığmazsa listenin sonu kesilir (Sıradaki hep ilk eksik yerdir).
+        int fit = Mathf.Max(1, Mathf.FloorToInt((targetPanel.rect.height - y - 2) / 28));
+        for (int i = spots.Count - 1; i >= 0 && spots.Count > fit; i--) if (!spots[i].boxes.Contains(false)) spots.RemoveAt(i);
+        if (spots.Count > fit) spots.RemoveRange(fit, spots.Count - fit);
         float rowHeight = spots.Count > 0 ? Mathf.Clamp((targetPanel.rect.height - y - 2) / spots.Count, 28, 44) : 0;
         for (int i = 0; i < spots.Count; i++) y += SpotRow(spots[i], y, i, rowHeight);
         targetContent.sizeDelta = new Vector2(0, Mathf.Max(targetPanel.rect.height, y));
@@ -227,6 +235,7 @@ public partial class NotebookWorkspaceController
         if (spot == nextSpot) nextSpotLabel = where;
         var parts = new List<string>();
         if (spot.samples > 0) parts.Add(spot.samples + " numune");
+        if (spot.cards > 0) parts.Add(spot.cards + " kart");
         if (spot.notes > 0) parts.Add(spot.notes + " not");
         var summary = Label(targetContent, string.Join(", ", parts), Vector2.zero, new Vector2(250, 20), Mathf.Min(13, 10 * scale));
         Top(summary.rectTransform, new Vector2(-91, -y - textHeight + 3 * scale)); summary.alignment = TextAlignmentOptions.Left;

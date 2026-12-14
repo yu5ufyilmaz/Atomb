@@ -164,15 +164,15 @@ public static class PhysicalBoardChecks
             }
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
-        // 2026-12-11: defter hep sağ üst köşede (sekmeler sağ kenardan ~24 px, üst kenar ekran üstüne yakın), ölçek [.5, .6];
+        // 2026-12-11: defter hep sağ üst köşede (sekmeler sağ kenardan ~24 px, üst kenar ekran üstüne yakın), ölçek [.65, .78] (2026-12-14, önce [.5, .6]);
         // yer yetiyorsa yuvadaki kartın üstünde biter.
         Rect meter = ScreenRect(device, Camera.main), notebook = ScreenRect(window, null);
         var card = board.EnsureDocuments().TargetCard;
         Rect slot = card.IsChildOf(device) ? ScreenRect(card, Camera.main) : meter;
         float scale = window.localScale.x, top = Mathf.Max(meter.yMax, slot.yMax);
-        Require(scale >= .499f && scale <= .601f, "Defter ölçeği [.5, .6] dışında: " + scale);
+        Require(scale >= .649f && scale <= .781f, "Defter ölçeği [.65, .78] dışında: " + scale);
         Require(Screen.height - notebook.yMax < Screen.height * .03f && Screen.width - notebook.xMax < Screen.width * .08f, "Defter sağ üst köşede değil: " + notebook);
-        Require(scale <= .501f || notebook.yMin >= top, "Defter yuvadaki kartı örtüyor: " + notebook + " / " + slot);
+        Require(scale <= .651f || notebook.yMin >= top, "Defter yuvadaki kartı örtüyor: " + notebook + " / " + slot);
         Require(notebook.yMax <= Screen.height && notebook.xMax <= Screen.width, "Defter ekrana sığmıyor: " + notebook);
     }
 

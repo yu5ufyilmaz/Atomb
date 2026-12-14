@@ -14,7 +14,7 @@ public partial class NotebookWorkspaceController
     private bool standalonePositioned;
     private bool hidingStandalone;
     public bool IsStandaloneHiding => hidingStandalone;
-    private float boardNotebookScale = .6f;
+    private float boardNotebookScale = .75f;
     private bool notebookZoomed;
     private Vector2 unzoomedNotebookPosition;
     private StarterAssets.CharacterController zoomFrozenPlayer;
@@ -65,8 +65,8 @@ public partial class NotebookWorkspaceController
 
     // Tahtada defter hep sağ üst köşededir (2026-12-11, kullanıcı: "defter biraz daha sağ köşeye gelsin"): sekmeler ekranın sağ
     // kenarından 24 px içeride (1080p'ye göre, yükseklikle ölçeklenir), üst kenar ekran üstünün 6 birim altında (tahtanın üst
-    // çerçevesine binebilir), alt kenar yuvadaki kartın (yoksa cihazın) 14 birim üstünde. Ölçek bu yüksekliğe sığan değer, [.5, .6];
-    // .5 de sığmazsa alt kenar karta biner, defter yana kaymaz.
+    // çerçevesine binebilir), alt kenar yuvadaki kartın (yoksa cihazın) 14 birim üstünde. Ölçek bu yüksekliğe sığan değer, [.65, .78]
+    // (2026-12-14, kullanıcı: tahtada defter küçük kalıyordu; önce [.5, .6]); .65 de sığmazsa alt kenar karta biner, defter yana kaymaz.
     // shortcut: yalnız tahtaya girişte hesaplanır, tahtadayken çözünürlük değişirse yeniden girişte düzelir.
     private bool TryPlaceAboveMeasurement()
     {
@@ -87,7 +87,7 @@ public partial class NotebookWorkspaceController
         }
         Vector2 size = notebookWindow.sizeDelta;
         float top = bounds.rect.yMax - 6, margin = 24 * bounds.rect.height / 1080;
-        boardNotebookScale = Mathf.Clamp((top - machineTop - 14) / size.y, .5f, .6f);
+        boardNotebookScale = Mathf.Clamp((top - machineTop - 14) / size.y, .65f, .78f);
         // Pencere merkezi bounds'un sağ kenarına, y ortasına göre; sekmeler pencerenin 52 (ölçekli) sağında.
         notebookOpenPosition = new Vector2(-(size.x * .5f + 52) * boardNotebookScale - margin,
             top - size.y * boardNotebookScale * .5f - bounds.rect.center.y);

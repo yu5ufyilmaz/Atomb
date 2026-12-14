@@ -91,6 +91,7 @@ public class NotebookDraggableBlock : MonoBehaviour, IBeginDragHandler, IDragHan
         canvasGroup = GetComponent<CanvasGroup>();
         RenderBlock();
         NotebookWorkspaceController.Instance?.StyleNotebookNote(this);
+        BookPagePalette.CategoryStrip(transform, BookPagePalette.CategoryInk(Data), .78f);
         foreach (var localized in GetComponentsInChildren<LocalizedText>(true)) localized.RefreshBaseline();
     }
 

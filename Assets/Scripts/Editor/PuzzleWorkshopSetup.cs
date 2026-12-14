@@ -197,12 +197,14 @@ public static class PuzzleWorkshopSetup
         if (archive == null) throw new InvalidOperationException("Arşiv kümesi yok: önce Laboratuvarda Üçlü Kör Denemeyi Kur.");
         var sequence = AssetDatabase.LoadAssetAtPath<PuzzlePoolSO>(SequencePath);
         if (sequence == null) { sequence = ScriptableObject.CreateInstance<PuzzlePoolSO>(); AssetDatabase.CreateAsset(sequence, SequencePath); }
-        sequence.ordered = true;
+        sequence.ordered = false; // Sıra kilidi 2026-12-09'da kalktı.
+        // İki Bitirici bozuk (2026-12-11 oyun testi): veri kalır, seride oynanmaz.
+        Save(TwoMetersSample(), "SeriIkiBitirici").includeInPool = false;
+        // 2026-12-14: 5 kod = 4 tahta deneyi + osiloskop. Dördüncü deney C-43 (tek hatta çift tepki, Dağıtıcısız).
+        PuzzleDefinitionSO Archive(string name) => archive.puzzles.FirstOrDefault(p => p != null && p.name == name)
+            ?? throw new InvalidOperationException("Arşiv kümesinde " + name + " yok.");
         sequence.puzzles = new List<PuzzleDefinitionSO> { Save(SeriesSample(), "SeriIkiNumune"), Save(SplitMergeSample(), "AyirBirlestir"),
-            Save(TwoMetersSample(), "SeriIkiBitirici") };
-        // İki Bitirici bozuk (2026-12-11 oyun testi): veri kalır, seride oynanmaz; düzelince bu satırı sil.
-        sequence.puzzles[2].includeInPool = false;
-        sequence.puzzles.AddRange(archive.puzzles);
+            Archive("Archive03"), Archive("Archive01") };
         EditorUtility.SetDirty(sequence); AssetDatabase.SaveAssets();
         var playable = sequence.Playable(out string error);
         if (error != null || playable.Count != sequence.puzzles.Count(p => p.includeInPool)) throw new InvalidOperationException(error ?? "Sıralı serinin bütün hedefleri oynanabilir olmalı.");

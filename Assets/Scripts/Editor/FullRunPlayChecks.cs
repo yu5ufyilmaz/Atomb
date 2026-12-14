@@ -52,10 +52,10 @@ public static class FullRunPlayChecks
         var notebook = NotebookUI.Instance;
         // Script düşmandan kaçamaz; koşu bulmaca akışını sınar.
         if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = true;
-        // İki Bitirici (signal-two-meters) 2026-12-11'de bozuk diye seriden çıkarıldı: 3 deney + osiloskop = 4 şifre.
-        Require(passwords != null && passwords.GetTotalRequiredCount() == 4, "Gereken şifre 4 değil: " + passwords?.GetTotalRequiredCount());
+        // İki Bitirici (signal-two-meters) 2026-12-11'de bozuk diye seriden çıkarıldı; yerine Kayıt C-43 (2026-12-14): 4 deney + osiloskop = 5 şifre.
+        Require(passwords != null && passwords.GetTotalRequiredCount() == 5, "Gereken şifre 5 değil: " + passwords?.GetTotalRequiredCount());
         Require(!UnityEngine.Object.FindObjectsByType<InteractableMassSpectrometer>(FindObjectsSortMode.None).Any(s => s.enabled), "Kütle spektrometresi hâlâ etkin.");
-        Require(trial.Puzzles.Count == 3 && trial.Puzzles.All(p => p.id != "signal-two-meters"), "Araştırma kümesi 3 deney değil (İki Bitirici kapalı olmalı): " + trial.Puzzles.Count);
+        Require(trial.Puzzles.Count == 4 && trial.Puzzles.All(p => p.id != "signal-two-meters"), "Araştırma kümesi 4 deney değil (İki Bitirici kapalı olmalı): " + trial.Puzzles.Count);
         Note("Deneyler: " + string.Join(", ", trial.Puzzles.Select(p => p.title + " (" + p.solution.parts.Count + " parça, " + p.solution.bonds.Count + " bağ)")));
         Note("Şifreler: " + string.Join(", ", passwords.currentSessionPasswords.Select(p => p.objectName + "=" + p.password)));
 

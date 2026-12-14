@@ -53,7 +53,8 @@ public partial class BookPageBlockSurface
         }
         FormText(form, "HEDEF KAYDI", 14, compact ? 5 : 6, 200, 15, 12, true).characterSpacing = 4;
         FormText(form, title, 14, compact ? 19 : 22, w - 130, compact ? 24 : 32, compact ? 20 : 28, true).textWrappingMode = TextWrappingModes.NoWrap;
-        FormBoxFill(form, 14, compact ? 46 : 90, w - 28, compact ? 2 : 3, FormInk);
+        // Başlık çizgisi hedef kategorisinin bordo mürekkebi (defter sekmesi ve kart bandıyla aynı).
+        FormBoxFill(form, 14, compact ? 46 : 90, w - 28, compact ? 2 : 3, BookPagePalette.TargetInk);
         var stamp = FormNode("Hedef Mührü", form, w - 104, compact ? 6 : 10, 86, compact ? 30 : 34); FormTilt(stamp, -8);
         FormStroke(stamp, FormBox, 0, 0, 86, compact ? 30 : 34, FormAccent, 2.2f);
         var mark = FormText(stamp, "HEDEF", 0, 0, 86, compact ? 30 : 34, compact ? 16 : 18, true);

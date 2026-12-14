@@ -70363,8 +70363,8 @@ MonoBehaviour:
   - {fileID: 2411254160245811821}
   tutorialPassword: BEGINNER_=_638
   tutorialNote: {fileID: 919132147498327389}
-  totalPasswordsNeeded: 4
-  researchPasswords: 3
+  totalPasswordsNeeded: 5
+  researchPasswords: 4
   currentSessionPasswords: []
 --- !u!4 &914896468
 Transform:
