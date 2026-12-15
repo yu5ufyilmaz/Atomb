@@ -39,6 +39,8 @@ public partial class BookPageBlockSurface
                 case SpecimenLockKind.Threads: BuildThreadNotes(view); break;
                 case SpecimenLockKind.Glyphs: BuildGlyphNotes(view); break;
                 case SpecimenLockKind.Scale: BuildScaleNotes(view); break;
+                case SpecimenLockKind.Geiger: BuildGeigerNotes(view); break;
+                case SpecimenLockKind.Attempts: BuildAttemptsNotes(view); break;
                 default: BuildDrawerNotes(view); break;
             }
             SpecimenLockBook.Register(id, this, null, rect);
@@ -52,6 +54,8 @@ public partial class BookPageBlockSurface
                 case SpecimenLockKind.Threads: BuildThreadFrame(view); break;
                 case SpecimenLockKind.Glyphs: BuildGlyphFrame(view); break;
                 case SpecimenLockKind.Scale: BuildScaleFrame(view); break;
+                case SpecimenLockKind.Geiger: BuildGeigerFrame(view); break;
+                case SpecimenLockKind.Attempts: BuildAttemptsFrame(view); break;
                 default: BuildDrawerFrame(view); break;
             }
             if (view.opened) // düzeneğin üst kenarının üstünde, lastik damga
@@ -86,6 +90,8 @@ public partial class BookPageBlockSurface
                 case SpecimenLockKind.Threads: BuildThreadPiece(view, piece); break;
                 case SpecimenLockKind.Glyphs: BuildGlyphPiece(view, piece); break;
                 case SpecimenLockKind.Scale: BuildScalePiece(view, piece); break;
+                case SpecimenLockKind.Geiger: BuildGeigerPiece(view, piece); break;
+                case SpecimenLockKind.Attempts: BuildAttemptsPiece(view, piece); break;
                 default: BuildDrawerPiece(view, piece); break;
             }
         }

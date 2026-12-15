@@ -1,0 +1,7 @@
+Puzzles: signal-series-samples Geç ve Zayıf, signal-split-merge Ayır ve Birleştir, archive-a17 Kayıt A-17, tutorial-raw-trace Ham İz / Tahta Alıştırması, tutorial-first-trace İlk İz / Tahta Alıştırması
+book 0 Deneycinin El Kitabı · Araştırma masası active=True page 0/4 quest tutorial-raw-trace Ham İz / Tahta Alıştırması
+book 0 Deneycinin El Kitabı · Araştırma masası active=True page 0/4 quest tutorial-first-trace İlk İz / Tahta Alıştırması
+book 0 Deneycinin El Kitabı · Araştırma masası active=True page 3/4 quest signal-series-samples Geç ve Zayıf
+book 48 Ölçüm Defteri · Kimya tezgâhı active=True page 1/2 quest archive-a17 Kayıt A-17
+book 49 Kayıt Defteri · Sigorta odası active=True page 1/2 quest signal-split-merge Ayır ve Birleştir
+Notebook collected: tutorial-first-trace, tutorial-raw-trace

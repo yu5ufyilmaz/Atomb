@@ -5976,6 +5976,121 @@
             "text": "Hedef kayıtları bu defterlerde. Bul ve deftere bırak."
         },
         {
+            "key": "book.lock.geiger.title",
+            "source": "SIZINTI RAPORU",
+            "text": "SIZINTI RAPORU"
+        },
+        {
+            "key": "book.lock.geiger.intro",
+            "source": "Döşemeye bir radyum kırıntısı düştü. Kırıntının yerini işaretleyen dolabı açar.",
+            "text": "Döşemeye bir radyum kırıntısı düştü. Kırıntının yerini işaretleyen dolabı açar."
+        },
+        {
+            "key": "book.lock.geiger.rule1",
+            "source": "Bir kareye tıkla: sayaç, kırıntıya kaç adım uzakta olduğunu yazar.",
+            "text": "Bir kareye tıkla: sayaç, kırıntıya kaç adım uzakta olduğunu yazar."
+        },
+        {
+            "key": "book.lock.geiger.rule2",
+            "source": "Çapraz adım sayılmaz.",
+            "text": "Çapraz adım sayılmaz."
+        },
+        {
+            "key": "book.lock.geiger.rule3",
+            "source": "4 ölçüm hakkın var; sonraki tıklama işarettir.",
+            "text": "4 ölçüm hakkın var; sonraki tıklama işarettir."
+        },
+        {
+            "key": "book.lock.geiger.rule4",
+            "source": "Yanlış işarette ölçümler silinir.",
+            "text": "Yanlış işarette ölçümler silinir."
+        },
+        {
+            "key": "book.lock.geiger.counter",
+            "source": "SAYAÇ",
+            "text": "SAYAÇ"
+        },
+        {
+            "key": "book.lock.geiger.left",
+            "source": "KALAN ÖLÇÜM {0}",
+            "text": "KALAN ÖLÇÜM {0}"
+        },
+        {
+            "key": "book.lock.geiger.mark",
+            "source": "ŞİMDİ İŞARETLE",
+            "text": "ŞİMDİ İŞARETLE"
+        },
+        {
+            "key": "book.lock.geiger.guide",
+            "source": "KIRINTIYI BUL",
+            "text": "KIRINTIYI BUL"
+        },
+        {
+            "key": "book.lock.geiger.wrong",
+            "source": "Orada bir şey yok. Ölçümler silindi.",
+            "text": "Orada bir şey yok. Ölçümler silindi."
+        },
+        {
+            "key": "book.lock.attempts.title",
+            "source": "ESKİ DENEMELER",
+            "text": "ESKİ DENEMELER"
+        },
+        {
+            "key": "book.lock.attempts.intro",
+            "source": "Asistanım bu kilidi denedi, sonuçları not etti. Koddaki rakamlar birbirinden farklı.",
+            "text": "Asistanım bu kilidi denedi, sonuçları not etti. Koddaki rakamlar birbirinden farklı."
+        },
+        {
+            "key": "book.lock.attempts.none",
+            "source": "Hiçbiri doğru değil.",
+            "text": "Hiçbiri doğru değil."
+        },
+        {
+            "key": "book.lock.attempts.one_placed",
+            "source": "Bir rakam doğru, yeri de doğru.",
+            "text": "Bir rakam doğru, yeri de doğru."
+        },
+        {
+            "key": "book.lock.attempts.one_misplaced",
+            "source": "Bir rakam doğru ama yeri yanlış.",
+            "text": "Bir rakam doğru ama yeri yanlış."
+        },
+        {
+            "key": "book.lock.attempts.two_placed",
+            "source": "İki rakam doğru, yerleri de doğru.",
+            "text": "İki rakam doğru, yerleri de doğru."
+        },
+        {
+            "key": "book.lock.attempts.two_misplaced",
+            "source": "İki rakam doğru ama yerleri yanlış.",
+            "text": "İki rakam doğru ama yerleri yanlış."
+        },
+        {
+            "key": "book.lock.attempts.mixed",
+            "source": "İki rakam doğru: biri yerinde, biri değil.",
+            "text": "İki rakam doğru: biri yerinde, biri değil."
+        },
+        {
+            "key": "book.lock.attempts.plate",
+            "source": "KOD KİLİDİ",
+            "text": "KOD KİLİDİ"
+        },
+        {
+            "key": "book.lock.attempts.turn",
+            "source": "KOLU ÇEK",
+            "text": "KOLU ÇEK"
+        },
+        {
+            "key": "book.lock.attempts.guide",
+            "source": "DENEMELERE GÖRE ÇEVİR",
+            "text": "DENEMELERE GÖRE ÇEVİR"
+        },
+        {
+            "key": "book.lock.attempts.wrong",
+            "source": "Kol takıldı. Tekerlekler başa döndü.",
+            "text": "Kol takıldı. Tekerlekler başa döndü."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"

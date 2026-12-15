@@ -1,0 +1,127 @@
+Game start after menu: 15.4s, started=True
+Resolution 1920x1080 ExclusiveFullScreen, quality Balanced, GPU NVIDIA GeForce RTX 3060 Laptop GPU 5994 MB, CPU 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
+Direct3D11, pipeline HDRP Balanced, vsync 0, target -1, version 0.0.12
+wide recorders: 1377
+Spawn look, real mouse 0 Hz: frame 15.96/173.13/182.55/182.5 ms (med/p95/p99/max), >25ms 34/85, >50ms 30, cpu main 10.42/168.88, render 1.44/1.84, gpu 11.68/16.97, outside loop 7.25/168.70/184 ms, worst #83:183 #76:181 #0:177 #10:176 #53:173
+    Main Thread 14.92/191.1, Render Thread -1.00/-1.0, BehaviourUpdate 0.28/11.1, LateBehaviourUpdate 0.16/0.2, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.09/0.1, FinishFrameRendering 4.01/5.2, Gfx.WaitForPresentOnGfxThread 0.02/0.2, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 177 ms, outside loop 2 ms: Update.ScriptRunDelayedDynamicFrameRate 6, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 168 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #5 62 ms, outside loop 77 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #6 95 ms, outside loop 12 ms: Update.ScriptRunBehaviourUpdate 11, PostLateUpdate.FinishFrameRendering 4
+    HITCH #10 176 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #14 127 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #17 147 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #20 90 ms, outside loop 42 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #21 50 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #24 93 ms, outside loop 28 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #29 147 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #31 149 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #34 159 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #37 130 ms, outside loop 17 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #41 163 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #43 170 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #48 135 ms, outside loop 2 ms: Update.ScriptRunBehaviourUpdate 10, PostLateUpdate.FinishFrameRendering 4
+    HITCH #50 159 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #53 173 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #56 170 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #59 161 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #62 126 ms, outside loop 29 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #67 150 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #69 155 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #72 165 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #74 167 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #76 181 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #78 166 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #81 168 ms, outside loop 1 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #83 183 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+Spawn look, real mouse 125 Hz: frame 7.47/24.51/173.87/214.3 ms (med/p95/p99/max), >25ms 17/358, >50ms 13, cpu main 6.64/21.77, render 1.21/1.63, gpu 6.82/19.93, outside loop 1.37/16.51/219 ms, worst #11:214 #353:210 #15:190 #20:174 #2:173
+    Main Thread 7.31/225.6, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.4, LateBehaviourUpdate 0.15/0.3, PlayerUpdateCanvases 0.12/0.3, UpdateAllSkinnedMeshes 0.06/0.1, FinishFrameRendering 3.63/5.5, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 160 ms, outside loop 3 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #2 173 ms, outside loop 63 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #3 73 ms, outside loop 11 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #5 71 ms, outside loop 135 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #6 143 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #11 214 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #15 190 ms, outside loop 6 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #20 174 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #326 49 ms, outside loop 16 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #333 56 ms, outside loop 4 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #335 164 ms, outside loop 3 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #341 160 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #346 44 ms, outside loop 111 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #347 118 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #353 210 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 4
+Spawn look, real mouse 500 Hz: frame 8.23/38.86/413.98/692.4 ms (med/p95/p99/max), >25ms 23/266, >50ms 10, cpu main 7.04/38.02, render 1.31/1.73, gpu 6.60/10.33, outside loop 1.85/31.56/684 ms, worst #248:692 #249:614 #0:414 #247:222 #126:163
+    Main Thread 7.92/690.7, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.4, LateBehaviourUpdate 0.15/0.3, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.07/0.2, FinishFrameRendering 3.74/4.9, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 414 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #109 145 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #126 163 ms, outside loop 67 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #127 76 ms, outside loop 20 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #167 153 ms, outside loop 13 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #175 40 ms, outside loop 29 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #186 48 ms, outside loop 7 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #200 111 ms, outside loop 10 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #247 222 ms, outside loop 684 ms: Audio.Thread 8, PostLateUpdate.FinishFrameRendering 4
+    HITCH #248 692 ms, outside loop 606 ms: Audio.Thread 7, PostLateUpdate.FinishFrameRendering 4
+    HITCH #249 614 ms, outside loop 16 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #257 54 ms, outside loop 13 ms: PostLateUpdate.FinishFrameRendering 3
+Spawn look, real mouse 1000 Hz: frame 8.23/16.24/30.92/1892.7 ms (med/p95/p99/max), >25ms 10/514, >50ms 2, cpu main 7.21/14.43, render 1.36/1.77, gpu 6.82/7.80, outside loop 1.78/9.22/79 ms, worst #0:1893 #161:88 #3:33 #2:32 #1:31
+    Main Thread 7.99/85.7, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.4, LateBehaviourUpdate 0.15/0.3, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.08/0.2, FinishFrameRendering 3.77/5.4, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/3.1 (med/max)
+    HITCH #0 1893 ms, outside loop 6 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #161 88 ms, outside loop 8 ms: PostLateUpdate.FinishFrameRendering 5
+Spawn look, real mouse 1000 Hz, Input System mouse DISABLED: frame 7.85/14.43/18.43/25.9 ms (med/p95/p99/max), >25ms 1/559, >50ms 0, cpu main 6.92/13.19, render 1.31/1.66, gpu 7.17/7.61, outside loop 2.16/8.55/19 ms, worst #317:26 #173:21 #325:19 #287:19 #152:19
+    Main Thread 7.68/24.9, Render Thread -1.00/-1.0, BehaviourUpdate 0.24/0.5, LateBehaviourUpdate 0.14/0.3, PlayerUpdateCanvases 0.11/0.2, UpdateAllSkinnedMeshes 0.05/0.2, FinishFrameRendering 3.52/4.8, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 0 Hz: frame 6.80/7.77/8.16/8.6 ms (med/p95/p99/max), >25ms 0/727, >50ms 0, cpu main 5.81/6.60, render 1.41/1.95, gpu 6.63/7.32, outside loop 0.89/1.43/2 ms, worst #98:9 #76:8 #308:8 #296:8 #302:8
+    Main Thread 6.69/8.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/1.0, LateBehaviourUpdate 0.15/0.2, PlayerUpdateCanvases 0.33/0.6, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.48/4.7, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 125 Hz: frame 7.54/8.72/9.60/11.5 ms (med/p95/p99/max), >25ms 0/656, >50ms 0, cpu main 6.50/7.58, render 1.46/1.87, gpu 7.13/7.55, outside loop 1.45/2.17/4 ms, worst #22:11 #282:10 #283:10 #202:10 #299:10
+    Main Thread 7.43/11.2, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.9, LateBehaviourUpdate 0.16/0.3, PlayerUpdateCanvases 0.35/0.6, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.61/5.1, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/3.1 (med/max)
+Notebook open, real mouse 500 Hz: frame 8.14/9.60/10.74/12.3 ms (med/p95/p99/max), >25ms 0/605, >50ms 0, cpu main 6.78/8.19, render 1.65/2.13, gpu 7.30/7.86, outside loop 1.31/1.95/3 ms, worst #350:12 #351:11 #363:11 #365:11 #359:11
+    Main Thread 7.98/12.2, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.4, LateBehaviourUpdate 0.18/0.5, PlayerUpdateCanvases 0.38/0.6, UpdateAllSkinnedMeshes 0.06/0.2, FinishFrameRendering 4.07/5.9, Gfx.WaitForPresentOnGfxThread 0.07/0.9, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 1000 Hz: frame 8.28/9.14/9.46/10.5 ms (med/p95/p99/max), >25ms 0/601, >50ms 0, cpu main 6.77/7.49, render 1.52/1.90, gpu 7.26/7.72, outside loop 1.56/2.13/3 ms, worst #543:10 #246:10 #127:10 #444:10 #340:10
+    Main Thread 8.18/10.4, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.5, LateBehaviourUpdate 0.17/0.3, PlayerUpdateCanvases 0.36/0.6, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 4.04/5.4, Gfx.WaitForPresentOnGfxThread 0.19/0.7, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 1000 Hz, Input System mouse DISABLED: frame 8.28/9.90/83.15/1001.4 ms (med/p95/p99/max), >25ms 6/289, >50ms 4, cpu main 6.73/8.41, render 1.53/2.00, gpu 7.43/7.92, outside loop 1.57/2.60/2270 ms, worst #237:1001 #263:89 #252:83 #275:57 #238:29
+    Main Thread 8.13/2276.1, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.4, LateBehaviourUpdate 0.17/0.3, PlayerUpdateCanvases 0.37/0.5, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 4.02/5.0, Gfx.WaitForPresentOnGfxThread 0.17/0.7, GC.Collect 0.00/0.0 (med/max)
+    HITCH #237 1001 ms, outside loop 19 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #252 83 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #263 89 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #275 57 ms, outside loop 19 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 0 Hz: frame 7.57/9.15/694.96/2125.6 ms (med/p95/p99/max), >25ms 3/250, >50ms 3, cpu main 7.05/8.92, render 1.85/2.42, gpu 7.40/8.39, outside loop 0.23/1.60/1001 ms, worst #249:2126 #247:1357 #248:695 #80:11 #29:10
+    Main Thread 7.46/2410.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.20/0.5, LateBehaviourUpdate 0.20/0.4, PlayerUpdateCanvases 0.39/0.7, UpdateAllSkinnedMeshes 0.06/0.8, FinishFrameRendering 4.25/7.8, Gfx.WaitForPresentOnGfxThread 0.00/3.0, GC.Collect 0.00/0.0 (med/max)
+    HITCH #247 1357 ms, outside loop 83 ms: PostLateUpdate.UpdateResolution 1333, Audio.Thread 21, TimeUpdate.WaitForLastPresentationAndUpdateTime 5, PostLateUpdate.FinishFrameRendering 4
+    HITCH #248 695 ms, outside loop 714 ms: PostLateUpdate.UpdateResolution 602, Audio.Thread 21, PostLateUpdate.FinishFrameRendering 8
+    HITCH #249 2126 ms, outside loop 1001 ms: PostLateUpdate.UpdateResolution 1398, Audio.Thread 40, PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 125 Hz: frame 9.15/15.31/31.43/129.5 ms (med/p95/p99/max), >25ms 5/479, >50ms 2, cpu main 7.99/13.19, render 1.80/2.22, gpu 7.58/8.15, outside loop 1.83/7.03/125 ms, worst #126:130 #157:126 #132:42 #158:37 #162:31
+    Main Thread 9.02/135.9, Render Thread -1.00/-1.0, BehaviourUpdate 0.30/4.2, LateBehaviourUpdate 0.19/0.6, PlayerUpdateCanvases 0.39/0.7, UpdateAllSkinnedMeshes 0.06/0.2, FinishFrameRendering 4.18/7.4, Gfx.WaitForPresentOnGfxThread 0.02/2.8, GC.Collect 0.00/0.0 (med/max)
+    HITCH #126 130 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #132 42 ms, outside loop 5 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #157 126 ms, outside loop 28 ms: PostLateUpdate.FinishFrameRendering 5
+Notebook card held (drag started), real mouse 500 Hz: frame 8.80/12.83/242.29/531.7 ms (med/p95/p99/max), >25ms 6/310, >50ms 6, cpu main 7.61/11.29, render 1.69/2.11, gpu 7.49/8.01, outside loop 1.76/5.51/516 ms, worst #259:532 #207:299 #208:274 #305:242 #309:220
+    Main Thread 8.68/523.1, Render Thread -1.00/-1.0, BehaviourUpdate 0.31/0.6, LateBehaviourUpdate 0.18/0.3, PlayerUpdateCanvases 0.38/0.7, UpdateAllSkinnedMeshes 0.06/0.2, FinishFrameRendering 4.00/5.7, Gfx.WaitForPresentOnGfxThread 0.01/0.2, GC.Collect 0.00/0.0 (med/max)
+    HITCH #207 299 ms, outside loop 265 ms: PostLateUpdate.FinishFrameRendering 4, Audio.Thread 4
+    HITCH #208 274 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #247 175 ms, outside loop 3 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #259 532 ms, outside loop 7 ms: PreUpdate.NewInputUpdate 4, PostLateUpdate.FinishFrameRendering 4, PreUpdate.IMGUISendQueuedEvents 4
+    HITCH #305 242 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #309 220 ms, outside loop 491 ms: Audio.Thread 8, PostLateUpdate.FinishFrameRendering 5
+Notebook card held (drag started), real mouse 1000 Hz: frame 17.09/711.45/1145.00/1145.0 ms (med/p95/p99/max), >25ms 14/50, >50ms 10, cpu main 10.70/706.15, render 1.78/2.20, gpu 9.36/32.06, outside loop 6.64/684.97/890 ms, worst #0:1145 #39:910 #44:711 #15:695 #49:430
+    Main Thread 18.85/897.3, Render Thread -1.00/-1.0, BehaviourUpdate 0.32/0.5, LateBehaviourUpdate 0.19/0.3, PlayerUpdateCanvases 0.40/0.5, UpdateAllSkinnedMeshes 0.06/0.1, FinishFrameRendering 4.24/5.4, Gfx.WaitForPresentOnGfxThread 0.02/0.2, GC.Collect 0.00/2.2 (med/max)
+    HITCH #0 1145 ms, outside loop 2 ms: PreUpdate.IMGUISendQueuedEvents 12, PreUpdate.NewInputUpdate 8, PostLateUpdate.FinishFrameRendering 4, GC.Collect 3
+    HITCH #15 695 ms, outside loop 1 ms: PreUpdate.IMGUISendQueuedEvents 5, PreUpdate.NewInputUpdate 5, PostLateUpdate.FinishFrameRendering 4
+    HITCH #29 41 ms, outside loop 9 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #35 128 ms, outside loop 13 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #39 910 ms, outside loop 2 ms: PreUpdate.IMGUISendQueuedEvents 6, PreUpdate.NewInputUpdate 6, PostLateUpdate.FinishFrameRendering 4
+    HITCH #41 388 ms, outside loop 189 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #42 203 ms, outside loop 397 ms: Audio.Thread 6, PostLateUpdate.FinishFrameRendering 4
+    HITCH #43 413 ms, outside loop 691 ms: Audio.Thread 10, PostLateUpdate.FinishFrameRendering 5
+    HITCH #44 711 ms, outside loop 3 ms: PostLateUpdate.FinishFrameRendering 5, PreUpdate.NewInputUpdate 5, PreUpdate.IMGUISendQueuedEvents 5
+    HITCH #47 316 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #49 430 ms, outside loop 439 ms: Audio.Thread 7, PostLateUpdate.FinishFrameRendering 5, PreUpdate.NewInputUpdate 3, PreUpdate.IMGUISendQueuedEvents 3
+Notebook card held (drag started), real mouse 1000 Hz, Input System mouse DISABLED: frame 8.88/20.37/99.57/422.0 ms (med/p95/p99/max), >25ms 16/429, >50ms 6, cpu main 7.79/17.85, render 1.65/2.07, gpu 7.42/8.16, outside loop 1.90/12.32/241 ms, worst #0:422 #20:208 #2:191 #10:122 #4:100
+    Main Thread 8.78/250.0, Render Thread -1.00/-1.0, BehaviourUpdate 0.28/0.8, LateBehaviourUpdate 0.18/0.3, PlayerUpdateCanvases 0.38/0.5, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.97/7.3, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 422 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4, PreUpdate.IMGUISendQueuedEvents 3
+    HITCH #1 70 ms, outside loop 241 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 60, PostLateUpdate.FinishFrameRendering 4, Audio.Thread 4
+    HITCH #2 191 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #4 100 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #10 122 ms, outside loop 3 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #20 208 ms, outside loop 2 ms: PostLateUpdate.FinishFrameRendering 4
+DONE

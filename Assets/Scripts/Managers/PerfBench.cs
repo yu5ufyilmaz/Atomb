@@ -45,26 +45,106 @@ public static class PerfBench
 
     static string Hitch() => string.Join(", ", wide.Where(k => k.Value.Valid && k.Value.LastValue > 3e6).OrderByDescending(k => k.Value.LastValue).Take(14).Select(k => $"{k.Key} {k.Value.LastValue / 1e6:0}"));
 
+    // Gerçek fare hareketi: önceki ölçümler kamerayı kodla çeviriyordu, fare olaylarının kendi maliyeti hiç ölçülmedi.
+    // Arka plan iş parçacığı SendInput ile hz kadar göreli hareket yollar (sağa-sola, imleç kaymaz).
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    struct MouseInput { public uint type, pad0; public int dx, dy; public uint mouseData, flags, time, pad1; public IntPtr extra; } // x64 INPUT: 40 bayt
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint SendInput(uint count, MouseInput[] inputs, int size);
+    static volatile int floodHz;
+    static System.Threading.Thread floodThread;
+
+    static void Flood(int hz)
+    {
+        floodHz = 0;
+        while (floodThread != null) System.Threading.Thread.Sleep(1); // her hız kendi saatinden başlar: birikmiş olay patlaması olmasın
+        if (hz == 0) return;
+        floodHz = hz;
+        floodThread = new System.Threading.Thread(() =>
+        {
+            var one = new MouseInput[1]; var clock = Stopwatch.StartNew(); long sent = 0; int size = System.Runtime.InteropServices.Marshal.SizeOf<MouseInput>();
+            // 8 sn güvenlik sınırı: oyun takılsa da fare seli kendiliğinden durur.
+            while (floodHz > 0 && clock.Elapsed.TotalSeconds < 8)
+            {
+                int hzNow = floodHz;
+                if (sent >= clock.Elapsed.TotalSeconds * hzNow) { System.Threading.Thread.SpinWait(50); continue; }
+                if (sent < clock.Elapsed.TotalSeconds * hzNow - 20) sent = (long)(clock.Elapsed.TotalSeconds * hzNow) - 20; // geride kalırsa yetişmeye çalışma
+                // 0,35 sn'de bir yön değiştirir: hızlı sağa-sola savurma.
+                int direction = (int)(clock.Elapsed.TotalSeconds / .35) % 2 == 0 ? 1 : -1;
+                one[0] = new MouseInput { type = 0, dx = direction * Math.Max(1, 4000 / hzNow), dy = 0, flags = 1 };
+                SendInput(1, one, size); sent++;
+            }
+            floodThread = null;
+        }) { IsBackground = true };
+        floodThread.Start();
+    }
+
+    static IEnumerator MouseRuns(string label)
+    {
+        foreach (int hz in new[] { 0, 125, 500, 1000 })
+        {
+            Flood(hz);
+            yield return Wait(.3f);
+            yield return Sample($"{label}, real mouse {hz} Hz", 2000, null, 5);
+        }
+        // A/B: Input System fareyi işlemesin; takılma kalırsa maliyet Input System'de değil (eski Input Manager / Windows).
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse != null)
+        {
+            Flood(0); UnityEngine.InputSystem.InputSystem.DisableDevice(mouse);
+            Flood(1000); yield return Wait(.3f);
+            yield return Sample($"{label}, real mouse 1000 Hz, Input System mouse DISABLED", 2000, null, 5);
+            Flood(0); UnityEngine.InputSystem.InputSystem.EnableDevice(mouse);
+        }
+        Flood(0);
+        yield return Wait(.5f);
+    }
+
+    // Oyun döngüsü dışında geçen süre: önceki karenin PostLateUpdate sonundan bu karenin Initialization başına.
+    // Windows mesaj pompası (fare/klavye olayları) ve Present beklemesi buraya düşer; profiler işaretlerinde görünmez.
+    static readonly Stopwatch loopClock = Stopwatch.StartNew();
+    static double loopEnd = -1, lastGap;
+    struct GapStart { } struct GapEnd { }
+
+    static void InstallGapProbe()
+    {
+        var root = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop();
+        var systems = root.subSystemList;
+        for (int i = 0; i < systems.Length; i++)
+        {
+            var list = new List<UnityEngine.LowLevel.PlayerLoopSystem>(systems[i].subSystemList ?? new UnityEngine.LowLevel.PlayerLoopSystem[0]);
+            if (systems[i].type == typeof(UnityEngine.PlayerLoop.Initialization))
+                list.Insert(0, new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(GapStart), updateDelegate = () =>
+                    { double now = loopClock.Elapsed.TotalMilliseconds; lastGap = loopEnd < 0 ? 0 : now - loopEnd; } });
+            if (systems[i].type == typeof(UnityEngine.PlayerLoop.PostLateUpdate))
+                list.Add(new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(GapEnd), updateDelegate = () => loopEnd = loopClock.Elapsed.TotalMilliseconds });
+            systems[i].subSystemList = list.ToArray();
+        }
+        root.subSystemList = systems;
+        UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(root);
+    }
+
     static void Line(string text) => File.AppendAllText(path, text + "\n"); // her satır hemen diske: çökse de veri kalır
 
     static double Q(List<double> v, double q) { if (v.Count == 0) return -1; var s = v.OrderBy(x => x).ToList(); return s[Math.Min(s.Count - 1, (int)(s.Count * q))]; }
 
     // step her kare çağrılır; dönen değer (>= 0) o karede step'in kendi ölçtüğü süre.
-    static IEnumerator Sample(string phase, int frames, Func<int, double> step = null)
+    static IEnumerator Sample(string phase, int frames, Func<int, double> step = null, float maxSeconds = 0)
     {
+        float stop = maxSeconds > 0 ? Time.realtimeSinceStartup + maxSeconds : float.MaxValue;
         var recorders = Markers.Select(m => new ProfilerRecorder(m, 1)).ToArray();
         foreach (var r in recorders) r.Start();
         var frame = new List<double>(); var main = new List<double>(); var render = new List<double>(); var gpu = new List<double>(); var extra = new List<double>();
         var marks = Markers.Select(_ => new List<double>()).ToArray();
         var timings = new FrameTiming[1];
-        var hitches = new List<string>();
-        for (int i = 0; i < frames; i++)
+        var hitches = new List<string>(); var gaps = new List<double>();
+        for (int i = 0; i < frames && Time.realtimeSinceStartup < stop; i++)
         {
             double own = step != null ? step(i) : -1;
             yield return null;
             frame.Add(Time.unscaledDeltaTime * 1000.0);
+            gaps.Add(lastGap);
             // Kayıtçılar bir önceki tamamlanmış kareyi verir; takılma karesinden sonraki ilk okuma o karedir.
-            if (frame[frame.Count - 1] > 40 && wide != null) hitches.Add($"    HITCH #{i} {frame[frame.Count - 1]:0} ms: {Hitch()}");
+            if (frame[frame.Count - 1] > 40 && wide != null) hitches.Add($"    HITCH #{i} {frame[frame.Count - 1]:0} ms, outside loop {lastGap:0} ms: {Hitch()}");
             if (own >= 0) extra.Add(own);
             FrameTimingManager.CaptureFrameTimings();
             if (FrameTimingManager.GetLatestTimings(1, timings) > 0)
@@ -77,7 +157,7 @@ public static class PerfBench
         // En kötü kareler sırasıyla: baştaysa ilk görüş (shader/yükleme), dağınıksa sürekli yük.
         var worst = frame.Select((ms, i) => (ms, i)).OrderByDescending(x => x.ms).Take(5).Select(x => $"#{x.i}:{x.ms:0}");
         Line($"{phase}: frame {Q(frame, .5):F2}/{Q(frame, .95):F2}/{Q(frame, .99):F2}/{frame.Max():F1} ms (med/p95/p99/max), >25ms {frame.Count(f => f > 25)}/{frame.Count}, >50ms {frame.Count(f => f > 50)}, cpu main {Q(main, .5):F2}/{Q(main, .95):F2}, render {Q(render, .5):F2}/{Q(render, .95):F2}, gpu {Q(gpu, .5):F2}/{Q(gpu, .95):F2}"
-            + (extra.Count > 0 ? $", step {Q(extra, .5):F3}/{extra.Max():F3} ms" : "") + $", worst {string.Join(" ", worst)}");
+            + (extra.Count > 0 ? $", step {Q(extra, .5):F3}/{extra.Max():F3} ms" : "") + $", outside loop {Q(gaps, .5):F2}/{Q(gaps, .95):F2}/{gaps.Max():F0} ms" + $", worst {string.Join(" ", worst)}");
         Line("    " + string.Join(", ", Markers.Select((m, i) => $"{m.Replace("PostLateUpdate.", "")} {Q(marks[i], .5):F2}/{(marks[i].Count > 0 ? marks[i].Max() : -1):F1}")) + " (med/max)");
         foreach (var h in hitches) Line(h);
         foreach (var r in recorders) r.Dispose();
@@ -97,7 +177,7 @@ public static class PerfBench
         var hd = GraphicsSettings.currentRenderPipeline as HDRenderPipelineAsset;
         Line($"{SystemInfo.graphicsDeviceType}, pipeline {(hd ? hd.name : "?")}, vsync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}, version {Application.version}");
 
-        StartWide();
+        StartWide(); InstallGapProbe();
         float yaw0 = 0, start = 0;
         Func<int, double> turn = i =>
         {
@@ -106,6 +186,28 @@ public static class PerfBench
             player.ForceCameraRotation(yaw0 + 100 * Mathf.Sin((Time.realtimeSinceStartup - start) * Mathf.PI * 2 / .7f), 0);
             return -1;
         };
+
+        if (Environment.GetCommandLineArgs().Contains("-mouseflood"))
+        {
+            yield return MouseRuns("Spawn look");
+            var first = ResearchPuzzleTrial.Active.books.First(b => b.GetComponent<PuzzleBookIdentity>().IsNotebook);
+            first.Interact();
+            deadline = Time.realtimeSinceStartup + 15;
+            while ((!first.isOpen || first.isAnimating) && Time.realtimeSinceStartup < deadline) yield return null;
+            yield return Wait(1);
+            yield return MouseRuns("Notebook open");
+            var card = first.GetComponentsInChildren<NotebookDraggableBlock>(false).FirstOrDefault(b => b.enabled && b.Data != null && !b.clickOnly && !b.needsTear);
+            if (card != null)
+            {
+                Vector2 at = RectTransformUtility.WorldToScreenPoint(Camera.main, card.transform.position);
+                ExecuteEvents.Execute(card.gameObject, new PointerEventData(EventSystem.current) { position = at, button = PointerEventData.InputButton.Left, pointerDrag = card.gameObject }, ExecuteEvents.beginDragHandler);
+                yield return MouseRuns("Notebook card held (drag started)");
+                ExecuteEvents.Execute(card.gameObject, new PointerEventData(EventSystem.current) { position = at, button = PointerEventData.InputButton.Left, pointerDrag = card.gameObject }, ExecuteEvents.endDragHandler);
+            }
+            first.ForceExit();
+            Line("DONE");
+            yield break;
+        }
 
         // --- Hızlı dönüş: her odada ilk ve ikinci geçiş. İlk geçiş belirgin kötüyse neden ilk görüş (shader derleme, doku yükleme). ---
         var spots = new List<(string name, Vector3 pos)> { ("Spawn", player.transform.position) };

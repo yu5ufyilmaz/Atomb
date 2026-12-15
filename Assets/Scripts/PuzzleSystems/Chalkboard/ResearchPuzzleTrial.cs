@@ -184,7 +184,8 @@ public sealed class ResearchPuzzleTrial : MonoBehaviour
         // Gizli dosyalar (değişken yerli) masalara/çekmecelere; şişeler dosyalı çekmecelere konmaz, o yüzden önce dosyalar.
         BookPlacement.Place(distributionSeed, VariableBooks());
         // Kilitli numunelerin şişeleri odalarda prop olarak durur; yer dağıtım tohumundan ayrı akışla seçilir (kayda dokunmaz).
-        SpecimenVials.Place(distributionSeed, SpecimenLockBook.Ids.OrderBy(id => id, StringComparer.Ordinal).SelectMany(SpecimenLockBook.Rewards).ToList());
+        // Şimdilik kapalı (2026-12-13, kullanıcı isteği): şişeler build'de spawn olmasın.
+        // SpecimenVials.Place(distributionSeed,SpecimenLockBook.Ids.OrderBy(id => id, StringComparer.Ordinal).SelectMany(SpecimenLockBook.Rewards).ToList());
         previous?.Dispose();
         Board.QuestPinned += OnQuestPinned;
         var player = FindFirstObjectByType<SynthesisBlockoutPlayer>();

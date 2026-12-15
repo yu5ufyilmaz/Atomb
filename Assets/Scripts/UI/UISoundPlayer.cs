@@ -37,6 +37,8 @@ public sealed class UISoundPlayer : MonoBehaviour
     public static void Play(UISoundKind kind) { if (Application.isPlaying) EnsureInstance().PlayKind(kind); }
     // Called while a pen/eraser moves; the loop fades out 0.1 s after the last call, so a resting pen goes quiet.
     public static void Scribble(bool erase) { if (Application.isPlaying) EnsureInstance().ScribbleKind(erase); }
+    // Geiger sayacı (numune kilidi "Sızıntı Raporu"): kaynağa yaklaştıkça bir saniyelik ölçümde daha çok tık.
+    public static void Geiger(int distance) { if (Application.isPlaying) EnsureInstance().GeigerKind(distance); }
 
     void Awake()
     {
@@ -94,6 +96,27 @@ public sealed class UISoundPlayer : MonoBehaviour
         UISoundKind.PaperTear => bank.paperTear != null ? bank.paperTear : bank.crumple,
         _ => null
     };
+
+    readonly AudioClip[] geiger = new AudioClip[12];
+    void GeigerKind(int distance)
+    {
+        int ticks = Mathf.Clamp(12 - distance * 2, 1, geiger.Length);
+        if (geiger[ticks - 1] == null) geiger[ticks - 1] = GeigerBurst(ticks);
+        if (Source.outputAudioMixerGroup == null) Source.outputAudioMixerGroup = SettingsManager.EnsureInstance().effectsGroup;
+        Source.PlayOneShot(geiger[ticks - 1], .45f); PlayCount++;
+    }
+    // Gerçek sayaç gibi rastgele aralıklı, 1,5 ms'lik geniş bantlı tıklar (sentetik ton değil).
+    static AudioClip GeigerBurst(int ticks)
+    {
+        int rate = Rate, count = Mathf.CeilToInt(.9f * rate), click = Mathf.Max(1, rate * 3 / 2000); var data = new float[count];
+        var random = new System.Random(ticks * 7919);
+        for (int k = 0; k < ticks; k++)
+        {
+            int at = (int)(random.NextDouble() * (count - click - 1));
+            for (int i = 0; i < click; i++) data[at + i] += ((float)random.NextDouble() * 2 - 1) * (1 - (float)i / click);
+        }
+        return Normalized("Geiger " + ticks, data, rate);
+    }
 
     void ScribbleKind(bool erase)
     {

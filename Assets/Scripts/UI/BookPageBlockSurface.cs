@@ -500,7 +500,8 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 }
                 RegisterInk(obj, page.pageIndex);
                 // Arşiv notu sayfanın basılı metnidir: sürüklenmez, üstüne gelince kart çerçevesi çıkmaz (Faz 3).
-                if (PuzzleBookDistribution.IsPrinted(page.blocks[i])) block.clickOnly = true;
+                // NUMUNE NOTU yalnız bilgi: deftere taşınırsa dolap çözülmeden numune alınmış olur (oyun testi 2026-12-12).
+                if (PuzzleBookDistribution.IsPrinted(page.blocks[i]) || SpecimenLockBook.IsInfo(page.blocks[i])) block.clickOnly = true;
                 else obj.AddComponent<BookPageSourceHighlight>();
             }
             AddPageMarks(page, kind, rightPage);

@@ -5976,6 +5976,121 @@
             "text": "The target records are in these notebooks. Find them and drop them in your notebook."
         },
         {
+            "key": "book.lock.geiger.title",
+            "source": "SIZINTI RAPORU",
+            "text": "LEAK REPORT"
+        },
+        {
+            "key": "book.lock.geiger.intro",
+            "source": "Döşemeye bir radyum kırıntısı düştü. Kırıntının yerini işaretleyen dolabı açar.",
+            "text": "A speck of radium fell onto the floor. Mark where it lies to open the cabinet."
+        },
+        {
+            "key": "book.lock.geiger.rule1",
+            "source": "Bir kareye tıkla: sayaç, kırıntıya kaç adım uzakta olduğunu yazar.",
+            "text": "Click a square: the counter shows how many steps away the speck is."
+        },
+        {
+            "key": "book.lock.geiger.rule2",
+            "source": "Çapraz adım sayılmaz.",
+            "text": "Diagonal steps do not count."
+        },
+        {
+            "key": "book.lock.geiger.rule3",
+            "source": "4 ölçüm hakkın var; sonraki tıklama işarettir.",
+            "text": "You have 4 readings; the next click is your mark."
+        },
+        {
+            "key": "book.lock.geiger.rule4",
+            "source": "Yanlış işarette ölçümler silinir.",
+            "text": "A wrong mark erases the readings."
+        },
+        {
+            "key": "book.lock.geiger.counter",
+            "source": "SAYAÇ",
+            "text": "COUNTER"
+        },
+        {
+            "key": "book.lock.geiger.left",
+            "source": "KALAN ÖLÇÜM {0}",
+            "text": "READINGS LEFT {0}"
+        },
+        {
+            "key": "book.lock.geiger.mark",
+            "source": "ŞİMDİ İŞARETLE",
+            "text": "NOW MARK IT"
+        },
+        {
+            "key": "book.lock.geiger.guide",
+            "source": "KIRINTIYI BUL",
+            "text": "FIND THE SPECK"
+        },
+        {
+            "key": "book.lock.geiger.wrong",
+            "source": "Orada bir şey yok. Ölçümler silindi.",
+            "text": "Nothing there. The readings were erased."
+        },
+        {
+            "key": "book.lock.attempts.title",
+            "source": "ESKİ DENEMELER",
+            "text": "OLD ATTEMPTS"
+        },
+        {
+            "key": "book.lock.attempts.intro",
+            "source": "Asistanım bu kilidi denedi, sonuçları not etti. Koddaki rakamlar birbirinden farklı.",
+            "text": "My assistant tried this lock and noted the results. The code has no repeated digits."
+        },
+        {
+            "key": "book.lock.attempts.none",
+            "source": "Hiçbiri doğru değil.",
+            "text": "Nothing is correct."
+        },
+        {
+            "key": "book.lock.attempts.one_placed",
+            "source": "Bir rakam doğru, yeri de doğru.",
+            "text": "One digit is correct and well placed."
+        },
+        {
+            "key": "book.lock.attempts.one_misplaced",
+            "source": "Bir rakam doğru ama yeri yanlış.",
+            "text": "One digit is correct but wrongly placed."
+        },
+        {
+            "key": "book.lock.attempts.two_placed",
+            "source": "İki rakam doğru, yerleri de doğru.",
+            "text": "Two digits are correct and well placed."
+        },
+        {
+            "key": "book.lock.attempts.two_misplaced",
+            "source": "İki rakam doğru ama yerleri yanlış.",
+            "text": "Two digits are correct but wrongly placed."
+        },
+        {
+            "key": "book.lock.attempts.mixed",
+            "source": "İki rakam doğru: biri yerinde, biri değil.",
+            "text": "Two digits are correct: one well placed, one not."
+        },
+        {
+            "key": "book.lock.attempts.plate",
+            "source": "KOD KİLİDİ",
+            "text": "CODE LOCK"
+        },
+        {
+            "key": "book.lock.attempts.turn",
+            "source": "KOLU ÇEK",
+            "text": "PULL THE LEVER"
+        },
+        {
+            "key": "book.lock.attempts.guide",
+            "source": "DENEMELERE GÖRE ÇEVİR",
+            "text": "DIAL BY THE ATTEMPTS"
+        },
+        {
+            "key": "book.lock.attempts.wrong",
+            "source": "Kol takıldı. Tekerlekler başa döndü.",
+            "text": "The lever jammed. The wheels spun back."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"

@@ -4,7 +4,8 @@ using UnityEngine;
 // Numune kilidi türleri (KTANE benzeri kitap bulmacaları). Her araştırma kitabının numuneleri kitabın sonundaki
 // iki sayfalık kilitli dolapta durur: sol sayfa ipuçları, sağ sayfa kilit. Tür ve içerik dağıtım tohumundan gelir;
 // kilit kimliği "tür.tohum" olduğundan kayıttan dönen sayfalardan aynı kilit yeniden kurulur.
-public enum SpecimenLockKind { Drawer, Rings, Threads, Glyphs, Scale }
+// Geiger ve Attempts 2026-12-15'te eklendi; eski türler kayıttan dönen kilitler için kalır ama dağıtıma girmez (SpecimenLocks.Pool).
+public enum SpecimenLockKind { Drawer, Rings, Threads, Glyphs, Scale, Geiger, Attempts }
 
 public enum LockVerdict { Pending, NotReady, Wrong, Open }
 
@@ -33,6 +34,8 @@ public interface ISpecimenLockPuzzle
 public static class SpecimenLocks
 {
     public static readonly SpecimenLockKind[] Kinds = (SpecimenLockKind[])Enum.GetValues(typeof(SpecimenLockKind));
+    // Kitaplara dağıtılan türler (2026-12-15 kullanıcı kararı): Çekmece Düzeni, Sızıntı Raporu, Eski Denemeler.
+    public static readonly SpecimenLockKind[] Pool = { SpecimenLockKind.Drawer, SpecimenLockKind.Geiger, SpecimenLockKind.Attempts };
 
     // Sağ sayfa ortak yerleşimi: üst yarı düzenek (açılınca da görünür), orta kilit düğmesi, alt yarı parçalar.
     // Kilit açılınca alt yarıdaki parçalar gizlenir, numune kartları oraya çıkar.
@@ -58,6 +61,8 @@ public static class SpecimenLocks
         SpecimenLockKind.Threads => ThreadLock.Generate(seed),
         SpecimenLockKind.Glyphs => GlyphLock.Generate(seed),
         SpecimenLockKind.Scale => ScaleLock.Generate(seed),
+        SpecimenLockKind.Geiger => GeigerLock.Generate(seed),
+        SpecimenLockKind.Attempts => AttemptsLock.Generate(seed),
         _ => DrawerLock.Generate(seed)
     };
 

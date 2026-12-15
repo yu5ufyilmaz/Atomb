@@ -2,7 +2,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 
-// Numune kilidi türlerinin kitap çizimi: Kasa Halkaları, Mühür İplikleri, Simge Sözlüğü, Terazi.
+// Numune kilidi türlerinin kitap çizimi: Kasa Halkaları, Mühür İplikleri, Simge Sözlüğü, Terazi, Sızıntı Raporu, Eski Denemeler.
 // Mantık ve sayfa yerleşimi tür sınıflarında (PuzzleSystems/Workshop/*Lock.cs); burada yalnız mürekkep.
 public partial class BookPageBlockSurface
 {
@@ -161,5 +161,75 @@ public partial class BookPageBlockSurface
     {
         LockFrame(v.rect, Vector2.zero, v.size * .9f, 2);
         LockLabel(v.rect, ScaleLock.Weights[weight] + " g", Vector2.zero, v.size * .85f, 20, LockInk);
+    }
+
+    // --- Sızıntı Raporu ---
+
+    private static readonly string[] GeigerRules = {
+        "Bir kareye tıkla: sayaç, kırıntıya kaç adım uzakta olduğunu yazar.",
+        "Çapraz adım sayılmaz.",
+        "4 ölçüm hakkın var; sonraki tıklama işarettir.",
+        "Yanlış işarette ölçümler silinir." };
+
+    private void BuildGeigerNotes(LockView v)
+    {
+        float y = LockNotesHeader(v, "SIZINTI RAPORU", "Döşemeye bir radyum kırıntısı düştü. Kırıntının yerini işaretleyen dolabı açar.");
+        for (int i = 0; i < GeigerRules.Length; i++) { LockText(v, (i + 1) + ". " + T(GeigerRules[i]), y, 56, 18); y -= 62; }
+    }
+
+    private void BuildGeigerFrame(LockView v)
+    {
+        var dial = new Rect(.38f, .58f, .24f, .17f);
+        LockLabel(v.rect, "SAYAÇ", v.Center(dial) + new Vector2(0, v.Box(dial).y * .5f + 14), new Vector2(v.Box(dial).x, 22), 16, LockInk);
+        LockFrame(v.rect, v.Center(dial), v.Box(dial), 3);
+        int last = v.values.Where(x => x > 0).OrderByDescending(GeigerLock.Order).FirstOrDefault();
+        LockLabel(v.rect, last > 0 ? GeigerLock.Reading(last).ToString() : "-", v.Center(dial), v.Box(dial) * .8f, 48, LockInk);
+        int left = GeigerLock.Measures - GeigerLock.Taken(v.values);
+        LockLabel(v.rect, left > 0 ? string.Format(T("KALAN ÖLÇÜM {0}"), left) : T("ŞİMDİ İŞARETLE"),
+            v.Center(dial) - new Vector2(0, v.Box(dial).y * .5f + 16), new Vector2(v.size.x * .6f, 24), 16, left > 0 ? LockInk : LockStamp);
+    }
+
+    private void BuildGeigerPiece(LockView v, int tile)
+    {
+        // Oyun testi 2026-12-15: ince çerçeveli boş kareler sönük kalıyordu; kare dolgulu ve kalın kenarlı.
+        int value = v.values[tile];
+        var fill = value > 0 ? LockStamp : LockInk; fill.a = value > 0 ? .18f : .1f;
+        LockLine(v.rect, Vector2.zero, v.size - new Vector2(4, 4), fill);
+        LockFrame(v.rect, Vector2.zero, v.size, value > 0 ? 3.5f : 2.2f);
+        if (value > 0) LockLabel(v.rect, GeigerLock.Reading(value).ToString(), Vector2.zero, v.size * .85f, 30, LockStamp);
+    }
+
+    // --- Eski Denemeler ---
+
+    private void BuildAttemptsNotes(LockView v)
+    {
+        var puzzle = (AttemptsLock)v.puzzle;
+        float y = LockNotesHeader(v, "ESKİ DENEMELER", "Asistanım bu kilidi denedi, sonuçları not etti. Koddaki rakamlar birbirinden farklı.");
+        float guessWidth = v.size.x * .26f, textWidth = v.size.x - guessWidth - 24;
+        foreach (var clue in puzzle.clues)
+        {
+            LockLabel(v.rect, string.Join(" ", clue.guess), new Vector2(-v.size.x * .5f + 8 + guessWidth * .5f, y - 26), new Vector2(guessWidth, 44), 28, LockInk);
+            LockLabel(v.rect, T(clue.Template), new Vector2(v.size.x * .5f - 8 - textWidth * .5f, y - 26), new Vector2(textWidth, 48), 17, LockInk).alignment = TextAlignmentOptions.Left;
+            y -= 62;
+        }
+    }
+
+    // Tekerleklerin üstü/altı artı-eksi düğmeleriyle dolu; levha yazısı yok.
+    private void BuildAttemptsFrame(LockView v) { }
+
+    private void BuildAttemptsPiece(LockView v, int piece)
+    {
+        if (piece >= AttemptsLock.Wheels)
+        {
+            LockFrame(v.rect, Vector2.zero, v.size, 2);
+            LockLabel(v.rect, piece < AttemptsLock.Wheels * 2 ? "+" : "-", Vector2.zero, v.size * .9f, 30, LockInk);
+            return;
+        }
+        int digit = v.values[piece]; float h = v.size.y;
+        LockFrame(v.rect, Vector2.zero, v.size, 3);
+        LockFrame(v.rect, Vector2.zero, new Vector2(v.size.x, h * .36f), 2); // okuma penceresi
+        LockLabel(v.rect, ((digit + 9) % 10).ToString(), new Vector2(0, h * .34f), new Vector2(v.size.x, h * .22f), 20, LockFaint);
+        LockLabel(v.rect, digit.ToString(), Vector2.zero, new Vector2(v.size.x, h * .32f), 40, LockInk);
+        LockLabel(v.rect, ((digit + 1) % 10).ToString(), new Vector2(0, -h * .34f), new Vector2(v.size.x, h * .22f), 20, LockFaint);
     }
 }

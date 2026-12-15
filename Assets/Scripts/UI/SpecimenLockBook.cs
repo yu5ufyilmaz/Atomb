@@ -162,15 +162,19 @@ public static class SpecimenLockBook
         return Apply(id, s.puzzle.Turn(s.values), out success);
     }
 
-    // Tıklamalı türler (halka, iplik, simge): parçaya basılır; tür anında sınar.
+    // Tıklamalı türler (halka, iplik, simge, Geiger, tekerlek): parçaya basılır; tür anında sınar. Geiger ölçümü tebeşir yerine sayaç sesi çalar.
     public static string Press(string id, int piece, out bool success)
     {
         success = false;
         if (!locks.TryGetValue(id, out var s) || Opened(id) || piece < 0 || piece >= s.values.Length) return null;
-        return Apply(id, s.puzzle.Click(s.values, piece), out success);
+        int before = s.values[piece];
+        var verdict = s.puzzle.Click(s.values, piece);
+        bool measured = s.puzzle is GeigerLock && before == 0 && s.values[piece] > 0;
+        if (measured) UISoundPlayer.Geiger(GeigerLock.Reading(s.values[piece]));
+        return Apply(id, verdict, out success, measured);
     }
 
-    private static string Apply(string id, LockVerdict verdict, out bool success)
+    private static string Apply(string id, LockVerdict verdict, out bool success, bool quiet = false)
     {
         var s = locks[id]; success = false;
         string message = null;
@@ -187,7 +191,7 @@ public static class SpecimenLockBook
             s.opened = success = true;
             message = s.rewards.Count > 1 ? OpenedManyMessage : OpenedMessage;
         }
-        else UISoundPlayer.Play(UISoundKind.ChalkPlace);
+        else if (!quiet) UISoundPlayer.Play(UISoundKind.ChalkPlace);
         Refresh(id);
         return message;
     }

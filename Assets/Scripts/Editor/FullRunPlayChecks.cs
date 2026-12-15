@@ -158,7 +158,7 @@ public static class FullRunPlayChecks
         switch (puzzle.Type)
         {
             case SpecimenLockKind.Drawer: case SpecimenLockKind.Scale: yield return Place(book, id, answer); workspace.TurnSpecimenLock(id); break;
-            case SpecimenLockKind.Rings:
+            case SpecimenLockKind.Rings: case SpecimenLockKind.Attempts:
                 for (int ring = 0; ring < answer.Length; ring++) for (int step = 0; step < answer[ring]; step++) { workspace.PressSpecimenLock(id, ring); yield return null; }
                 workspace.TurnSpecimenLock(id); break;
             default: foreach (int piece in answer) { workspace.PressSpecimenLock(id, piece); yield return null; } break;

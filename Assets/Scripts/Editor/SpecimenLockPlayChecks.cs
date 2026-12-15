@@ -48,7 +48,7 @@ public static class SpecimenLockPlayChecks
             Require(SpecimenLockBook.Puzzle(LockOf(other)) != null && SpecimenLockBook.Rewards(LockOf(other)).Count > 0, "Dolap kurulmadı ya da ödülsüz: " + other.name);
 
         int seed = 4100;
-        foreach (var kind in SpecimenLocks.Kinds)
+        foreach (var kind in SpecimenLocks.Pool)
         {
             // Kitabın sonu dolaptır (ve varsa DOLABIN İÇİ sayfaları); aynı ödüllerle bu türden yeni bir dolap kurulur.
             string old = LockOf(book); var rewards = SpecimenLockBook.Rewards(old);
@@ -81,6 +81,8 @@ public static class SpecimenLockPlayChecks
                 case SpecimenLockKind.Rings: workspace.TurnSpecimenLock(id); break; // hepsi 0; cevap hiçbir zaman 0,0,0 değil
                 case SpecimenLockKind.Threads: workspace.PressSpecimenLock(id, (answer[0] + 1) % puzzle.Pieces); break;
                 case SpecimenLockKind.Glyphs: workspace.PressSpecimenLock(id, answer[1]); break;
+                case SpecimenLockKind.Attempts: workspace.TurnSpecimenLock(id); break; // hepsi 0; kodun rakamları farklı, 000 olamaz
+                case SpecimenLockKind.Geiger: foreach (int tile in Enumerable.Range(0, puzzle.Pieces).Where(t => t != answer[0]).Take(GeigerLock.Measures + 1)) workspace.PressSpecimenLock(id, tile); break;
             }
             yield return null; yield return null;
             Require(SpecimenLockBook.Mistakes(id) == 1 && !SpecimenLockBook.Opened(id), kind + ": yanlış deneme sayılmadı ya da dolabı açtı.");
@@ -90,10 +92,10 @@ public static class SpecimenLockPlayChecks
             switch (kind)
             {
                 case SpecimenLockKind.Drawer: case SpecimenLockKind.Scale: yield return Place(book, id, answer); workspace.TurnSpecimenLock(id); break;
-                case SpecimenLockKind.Rings:
+                case SpecimenLockKind.Rings: case SpecimenLockKind.Attempts:
                     for (int ring = 0; ring < answer.Length; ring++) for (int step = 0; step < answer[ring]; step++) { workspace.PressSpecimenLock(id, ring); yield return null; }
                     yield return null;
-                    ScreenCapture.CaptureScreenshot("Temp/lock-rings-aligned.png"); yield return null; yield return null;
+                    ScreenCapture.CaptureScreenshot("Temp/lock-" + kind.ToString().ToLowerInvariant() + "-aligned.png"); yield return null; yield return null;
                     workspace.TurnSpecimenLock(id); break;
                 default: foreach (int piece in answer) { workspace.PressSpecimenLock(id, piece); yield return null; } break;
             }
@@ -105,7 +107,7 @@ public static class SpecimenLockPlayChecks
             Require(!SpecimenLockBook.TryGuide(book, out _, out _), kind + ": açık dolap hâlâ rehberde.");
             ScreenCapture.CaptureScreenshot("Temp/lock-" + kind.ToString().ToLowerInvariant() + "-open.png"); yield return null; yield return null;
 
-            if (kind == SpecimenLocks.Kinds.Last())
+            if (kind == SpecimenLocks.Pool.Last())
             {
                 // Son türde numune gerçekten deftere alınır.
                 workspace.GoToPage(NotebookUI.Instance.workspacePages.Count); Canvas.ForceUpdateCanvases();
@@ -117,7 +119,7 @@ public static class SpecimenLockPlayChecks
             book.ForceExit(); yield return WaitFor(() => game.activeInteraction == null, "Kitaptan çıkış");
             Debug.Log("SPECIMEN LOCK PASS: " + kind + " (" + rewards.Count + " numune)");
         }
-        Debug.Log("SPECIMEN LOCKS PLAY PASS: five kinds in a real book, wrong try resets, solution shows the samples, sample collected.");
+        Debug.Log("SPECIMEN LOCKS PLAY PASS: every pooled kind in a real book, wrong try resets, solution shows the samples, sample collected.");
     }
 
     private static System.Collections.Generic.IEnumerable<NotebookDraggableBlock> Cards(InteractableBook book, System.Collections.Generic.List<NotebookBlockData> rewards)

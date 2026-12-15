@@ -8,11 +8,11 @@ public static partial class PuzzleBookDistribution
         => note != null && note.blockType == NotebookBlockType.PartClue && PuzzleParts.Find(note.itemID)?.sample == true;
 
     // Kitap başına tek numune kilidi (2026-12-09): kitaba düşen numune kartları kitabın sonundaki kilitli dolaba taşınır,
-    // kilit çözülünce hepsi birden alınır. Tür oturumda karışık sırayla döner (iki kitap aynı türü ancak beş türden sonra alır),
+    // kilit çözülünce hepsi birden alınır. Tür oturumda karışık sırayla döner (iki kitap aynı türü ancak havuzdaki bütün türlerden sonra alır),
     // içerik tohumdan gelir. Kaynakça sayfa numaraları dolabın sağ sayfasını gösterir.
     private static void LockSamples(List<BookWorkspacePage>[] pages, List<PuzzleBookProfile> books, Dictionary<string, PuzzleResearchReference> locations, Random random)
     {
-        var kinds = SpecimenLocks.Kinds.ToList(); Shuffle(kinds, random);
+        var kinds = SpecimenLocks.Pool.ToList(); Shuffle(kinds, random);
         int next = 0;
         for (int b = 0; b < books.Count; b++)
         {

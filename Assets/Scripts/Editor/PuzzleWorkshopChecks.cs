@@ -194,6 +194,8 @@ public static class PuzzleWorkshopChecks
                     case SpecimenLockKind.Scale: wrong[0] = 1 - wrong[0]; break;
                     case SpecimenLockKind.Threads: wrong[0] = (wrong[0] + 1) % puzzle.Pieces; break;
                     case SpecimenLockKind.Glyphs: (wrong[0], wrong[1]) = (wrong[1], wrong[0]); break;
+                    case SpecimenLockKind.Attempts: wrong[0] = (wrong[0] + 1) % 10; break;
+                    case SpecimenLockKind.Geiger: wrong = Enumerable.Range(0, puzzle.Pieces).Where(t => t != answer[0]).Take(GeigerLock.Measures + 1).ToArray(); break; // dört ölçüm + yanlış işaret
                 }
                 Check(SolveLock(puzzle, wrong) == LockVerdict.Wrong, kind + " accepted a wrong answer, seed " + seed);
                 if (puzzle is RingLock rings) Check(rings.FirstMatch() == rings.answerRow, "Ring lock answer row is not the first match, seed " + seed);
@@ -201,6 +203,21 @@ public static class PuzzleWorkshopChecks
                     && threads.answer == threads.Target(threads.rules[threads.FirstMatch()]), "Thread lock answer does not follow its rules, seed " + seed);
                 if (puzzle is GlyphLock glyphs) Check(Enumerable.Range(0, GlyphLock.Columns).Count(c => glyphs.keys.All(k => glyphs.Column(c).Contains(k))) == 1,
                     "Glyph lock does not have exactly one matching column, seed " + seed);
+                if (puzzle is AttemptsLock attempts) Check(attempts.Candidates(attempts.clues).Count() == 1 && attempts.clues.Count <= AttemptsLock.MaxClues
+                    && attempts.clues.All(c => c.placed + c.misplaced < AttemptsLock.Wheels), "Attempts lock is not unique or has too many lines, seed " + seed);
+                if (puzzle is AttemptsLock dial)
+                {
+                    var values = new int[puzzle.Pieces]; dial.Click(values, AttemptsLock.Wheels * 2); // eksi: 0 → 9
+                    Check(values[0] == 9 && dial.Click(values, AttemptsLock.Wheels) == LockVerdict.Pending && values[0] == 0, "Attempts wheel does not step both ways, seed " + seed);
+                }
+                if (puzzle is GeigerLock geiger)
+                {
+                    // Uzaklık doğru, ölçülen kare ikinci kez sayılmaz, kaynağı ölçmek açar.
+                    var values = new int[puzzle.Pieces]; int probe = geiger.source == 0 ? 1 : 0;
+                    Check(geiger.Click(values, probe) == LockVerdict.Pending && GeigerLock.Reading(values[probe]) == geiger.Distance(probe) && GeigerLock.Taken(values) == 1
+                        && geiger.Click(values, probe) == LockVerdict.Pending && GeigerLock.Taken(values) == 1 && geiger.Click(values, geiger.source) == LockVerdict.Open,
+                        "Geiger lock measuring is off, seed " + seed);
+                }
                 if (puzzle is ScaleLock scale) Check(scale.target >= 1 && scale.target <= ScaleLock.Weights.Sum(), "Scale lock target out of range, seed " + seed);
             }
         Topology();
@@ -291,7 +308,8 @@ public static class PuzzleWorkshopChecks
                 Check(pages[b][left + 1].blocks.Count(PuzzleBookDistribution.IsSample) == Math.Min(SpecimenLockBook.RewardsOnLock, samples.Count), "Lock page does not show the first samples.");
                 foreach (var (sampleNote, page) in samples)
                 {
-                    Check(page.pageIndex > left && page.blocks.Count <= 2 + 8, "Sample outside its lock: " + sampleNote.itemID);
+                    // Kilit blokları sayılmaz (Sızıntı Raporu'nun 25 karesi var); sayfada en çok iki numune.
+                    Check(page.pageIndex > left && page.blocks.Count(n => !SpecimenLockBook.IsBlock(n)) <= 2, "Sample outside its lock: " + sampleNote.itemID);
                     Check(references.Where(r => r.noteID == sampleNote.instanceID).All(r => r.pageIndex == page.pageIndex) && references.Exists(r => r.noteID == sampleNote.instanceID),
                         "Sample reference does not point at the lock page: " + sampleNote.itemID);
                 }

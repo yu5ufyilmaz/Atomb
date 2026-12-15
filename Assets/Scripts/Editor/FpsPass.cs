@@ -179,8 +179,12 @@ public static class FpsPass
         var collection = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(VariantsPath);
         var graphics = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
         var preloaded = graphics.FindProperty("m_PreloadedShaders");
+        // Boş girdileri temizle (önceki kaydetme yeniden içe aktarılan koleksiyonu bulamayıp boş satır ekliyordu).
+        for (int i = preloaded.arraySize - 1; i >= 0; i--)
+            if (preloaded.GetArrayElementAtIndex(i).objectReferenceValue == null) preloaded.DeleteArrayElementAtIndex(i);
+        graphics.ApplyModifiedPropertiesWithoutUndo();
         bool present = false;
-        for (int i = 0; i < preloaded.arraySize; i++) present |= preloaded.GetArrayElementAtIndex(i).objectReferenceValue == collection;
+        for (int i = 0; i < preloaded.arraySize; i++) present |= AssetDatabase.GetAssetPath(preloaded.GetArrayElementAtIndex(i).objectReferenceValue) == VariantsPath;
         if (!present) { preloaded.arraySize++; preloaded.GetArrayElementAtIndex(preloaded.arraySize - 1).objectReferenceValue = collection; graphics.ApplyModifiedPropertiesWithoutUndo(); AssetDatabase.SaveAssets(); }
         Debug.Log($"SHADER VARIANTS SAVED: {count} variants, {collection.shaderCount} shaders -> {VariantsPath}, preloaded={!present || present}");
     }
