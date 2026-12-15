@@ -159,6 +159,7 @@ public class PauseManager : MonoBehaviour
 
     public void LoadMainMenu()
     {
+        SaveManager.Instance?.AutoSave(); // sahne yeniden yüklenmeden önce
         // Sahne değişirken zamanı mutlaka 1 yapmalıyız, yoksa menü donuk başlar!
         Time.timeScale = 1f;
 

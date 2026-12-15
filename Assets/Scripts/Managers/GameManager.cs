@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
     {
         if (IsGameplayOver) return false;
         Ending = ending;
+        if (ending == GameEnding.Death && SaveManager.Instance != null) SaveManager.Instance.DeleteSave();
         enemiesWereStopped = GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies;
         pressureWasActive = PressureSystemManager.Instance != null && PressureSystemManager.Instance.isSystemActive;
         breakerWasActive = BreakerBox.Instance != null && BreakerBox.Instance.isSystemActive;

@@ -91,35 +91,62 @@ public class GlobalEnemyManager : MonoBehaviour, ISaveable
         Debug.Log($"GLOBAL: Tehdit geçti. {postAttackCooldown}s huzur.");
     }
 
+    private string pendingAttacker, pendingRoom;
+    private bool pendingAmbush;
+
     public void LoadData(GameData data)
     {
-        // Eğer oyuncu tam saldırı altındayken oyunu kaydettiyse,
-        // geri döndüğünde anında haksızca ölmesin diye saldırıyı iptal edip,
-        // ona 10 saniyelik bir "nefes alma" süresi (grace period) tanıyoruz.
-        if (data.wasAttackInProgress)
+        // Kayıtta süren saldırı yarıdan değil baştan başlar; RestartSavedAttack oyun başlayınca çağrılır.
+        isAttackInProgress = false;
+        pendingAttacker = data.wasAttackInProgress ? data.attackEnemy : null;
+        // Giden saldırgan baştan gelmez: saldırı bitmiş sayılır.
+        currentGlobalCooldown = !data.wasAttackInProgress ? data.remainingGlobalCooldown
+            : string.IsNullOrEmpty(pendingAttacker) ? postAttackCooldown : 0f;
+        pendingRoom = data.attackRoom;
+        pendingAmbush = data.attackWasAmbush;
+    }
+
+    public void RestartSavedAttack()
+    {
+        string attacker = pendingAttacker;
+        pendingAttacker = null;
+        var room = GameManager.Instance != null ? GameManager.Instance.allRooms.Find(r => r.roomName == pendingRoom) : null;
+        if (string.IsNullOrEmpty(attacker) || room == null) return;
+        Debug.Log($"GlobalEnemyManager: Kayıttaki {attacker} saldırısı {room.roomName} odasında baştan başlıyor.");
+        if (attacker == "Guderian" && GuderianAI.Instance != null)
         {
-            this.isAttackInProgress = false;
-            this.currentGlobalCooldown = 10f; // 10 saniye haksızlık payı (istediğin gibi değiştirebilirsin)
-            Debug.Log(
-                "GlobalEnemyManager: Kayıt yüklendi. Oyuncu saldırı altındaydı, 10 saniye nefes alma süresi verildi."
-            );
+            if (pendingAmbush) GuderianAI.Instance.SetupAmbush(room);
+            else GuderianAI.Instance.TrySpawnGuderian(room);
         }
-        else
+        else if (attacker == "Lees" && LeesEnemyAI.Instance != null)
         {
-            // Eğer huzurlu bir andaysa, kalan süreyi aynen devam ettir
-            this.isAttackInProgress = false;
-            this.currentGlobalCooldown = data.remainingGlobalCooldown;
-            Debug.Log(
-                $"GlobalEnemyManager: Kayıt yüklendi. Kalan huzur süresi: {this.currentGlobalCooldown} saniye."
-            );
+            LeesEnemyAI.Instance.isSafeSpawn = false;
+            LeesEnemyAI.Instance.EnterRoom(room);
+            LeesEnemyAI.Instance.SpawnLeesInRoom();
         }
     }
 
     public void SaveData(ref GameData data)
     {
-        // Şu anki saldırı durumunu ve kalan süreyi kaydet
-        data.wasAttackInProgress = this.isAttackInProgress;
-        data.remainingGlobalCooldown = this.currentGlobalCooldown;
+        data.wasAttackInProgress = isAttackInProgress;
+        data.remainingGlobalCooldown = currentGlobalCooldown;
+        data.attackEnemy = null;
+        data.attackRoom = null;
+        data.attackWasAmbush = false;
+        var guderian = GuderianAI.Instance;
+        var lees = LeesEnemyAI.Instance;
+        if (guderian != null && guderian.currentState != GuderianAI.GuderianState.Hidden
+            && guderian.currentState != GuderianAI.GuderianState.Exiting && guderian.ActiveRoom != null)
+        {
+            data.attackEnemy = "Guderian";
+            data.attackRoom = guderian.ActiveRoom.roomName;
+            data.attackWasAmbush = guderian.currentState == GuderianAI.GuderianState.Ambush;
+        }
+        else if (lees != null && lees.currentState == LeesEnemyAI.LeesState.Active && lees.SpawnRoom != null)
+        {
+            data.attackEnemy = "Lees";
+            data.attackRoom = lees.SpawnRoom.roomName;
+        }
     }
 
     // Sahne değişince eski örnek kalmasın; Instance?.X() çağrıları Unity'nin sahte null kontrolünü atlar.

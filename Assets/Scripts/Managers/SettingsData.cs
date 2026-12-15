@@ -88,10 +88,13 @@ public class SettingsData
 
 public static class SettingsStore
 {
-    public static void Write(string path, SettingsData data)
+    public static void Write(string path, SettingsData data) => WriteText(path, JsonUtility.ToJson(data, true));
+
+    // Temp + Replace: a crash mid-write leaves the old file instead of half a JSON.
+    public static void WriteText(string path, string text)
     {
         string temp = path + ".tmp";
-        try { File.WriteAllText(temp, JsonUtility.ToJson(data, true)); if (File.Exists(path)) File.Replace(temp, path, path + ".bak"); else File.Move(temp, path); }
+        try { File.WriteAllText(temp, text); if (File.Exists(path)) File.Replace(temp, path, path + ".bak"); else File.Move(temp, path); }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 }

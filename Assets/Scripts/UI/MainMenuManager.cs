@@ -192,6 +192,8 @@ public class MainMenuManager : MonoBehaviour
             _menuCanvasGroup.blocksRaycasts = false;
         }
 
+        // Kayıt yalnız tutorial bittikten sonra alınır; Devam Et tutorial'ı yeniden oynatmasın.
+        TutorialManager.Instance?.SetTutorialEnabled(false);
         // Geçişi başlat (Kayıt Yükleme = TRUE)
         StartCoroutine(StartGameTransitionRoutine(isLoadGame: true));
     }
@@ -293,6 +295,7 @@ public class MainMenuManager : MonoBehaviour
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.StartGameMode();
+                SaveManager.Instance.FinishLoad();
             }
             else
             {

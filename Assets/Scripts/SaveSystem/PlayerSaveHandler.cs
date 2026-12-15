@@ -61,5 +61,10 @@ public class PlayerSaveHandler : MonoBehaviour, ISaveable
     {
         data.playerPosition = transform.position;
         data.playerRotation = transform.rotation;
+        if (playerController != null)
+        {
+            data.playerLookYaw = playerController.IntendedLookYaw;
+            data.playerLookPitch = playerController.IntendedLookPitch;
+        }
     }
 }

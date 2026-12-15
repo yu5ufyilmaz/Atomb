@@ -6,6 +6,7 @@ public class GameData
 {
     public Vector3 playerPosition;
     public Quaternion playerRotation;
+    public float playerLookYaw, playerLookPitch;
 
     public string lastSavedTime;
 
@@ -18,6 +19,10 @@ public class GameData
 
     public List<ObjectPasswordPair> savedPasswords = new List<ObjectPasswordPair>();
     public bool wasAttackInProgress;
+    // Saldırı kayıtta yarıda kalmaz: yüklenince aynı odada baştan başlar.
+    public string attackEnemy;
+    public string attackRoom;
+    public bool attackWasAmbush;
     public float remainingGlobalCooldown;
     public float savedPressure;
 

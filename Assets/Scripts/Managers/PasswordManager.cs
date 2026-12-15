@@ -194,6 +194,10 @@ public class PasswordManager : MonoBehaviour, ISaveable
 
         Debug.Log("PasswordManager: Kayıtlı veriler yükleniyor. Rastgele şifreler eziliyor...");
 
+        // Start'ın bu oturum için dağıttığı rastgele şifreler sahte sayfa bırakmasın.
+        foreach (var book in allBooksInLevel)
+            book?.ClearPassword();
+
         // 1. Listeleri Kayıttan Çek
         this.requiredPasswords = new List<string>(data.requiredPasswords);
         this.discoveredClues = new List<string>(data.discoveredClues);

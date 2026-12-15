@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
+// Erken uyanır: ISaveable'lar OnEnable'da Instance'a kaydolur, geç kalırsa kayıt dışı kalırlardı.
+[DefaultExecutionOrder(-100)]
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance { get; private set; }
@@ -55,12 +57,18 @@ private string saveFileName = "SenzoraLocalSave.json";
         if (ChalkboardManager.Instance != null) ChalkboardManager.Instance.ResetBoard();
         SaveBlocked = false; LastLoadError = null;
 
+        DeleteSave();
+    }
+
+    // Ölümde koşu sıfırlanır: Devam Et ölümden önceki ana dönmesin.
+    public void DeleteSave()
+    {
         if (sessionOnly) return;
         string path = SavePath;
         if (File.Exists(path))
         {
             File.Delete(path);
-            Debug.Log("Yeni Oyun Başlatıldı: Eski kayıt dosyası KÖKÜNDEN silindi!");
+            Debug.Log("Kayıt dosyası silindi: " + path);
         }
     }
 
@@ -101,6 +109,24 @@ private string saveFileName = "SenzoraLocalSave.json";
         catch (System.Exception exception) { return FailLoad("Kayıt yüklenemedi; dosya korundu: " + exception.Message); }
     }
 
+    // Oyun başladıktan sonra (kamera karaktere takılı, düşmanlar serbest) kayda bağlı son adımlar.
+    public void FinishLoad()
+    {
+        if (gameData == null) return;
+        if (gameData.playerPosition != Vector3.zero)
+            FindFirstObjectByType<StarterAssets.CharacterController>()?.ForceCameraRotation(gameData.playerLookYaw, gameData.playerLookPitch);
+        GlobalEnemyManager.Instance?.RestartSavedAttack();
+    }
+
+    // Otomatik kayıt yalnız serbest oynanışta: menüde, ölüm/final ekranında ve tutorial'da kayıt yok.
+    private bool CanAutoSave => !sessionOnly && GameManager.Instance != null && GameManager.Instance.isGameStarted
+        && !GameManager.Instance.IsGameplayOver && (TutorialManager.Instance == null || !TutorialManager.Instance.IsRunning);
+
+    public void AutoSave()
+    {
+        if (CanAutoSave) SaveGame();
+    }
+
     private bool FailLoad(string message)
     {
         SaveBlocked = true; LastLoadError = message;
@@ -128,30 +154,16 @@ private string saveFileName = "SenzoraLocalSave.json";
         string path = SavePath;
         string directory = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        File.WriteAllText(path, json);
+        SettingsStore.WriteText(path, json);
 
         // Gelecekte buraya Steamworks Save mantığı eklenecek
 
         Debug.Log("Oyun Kaydedildi: " + path);
     }
 
-    // SaveManager.cs içine eklenecek
-    private void OnApplicationQuit()
-    {
-        // Sadece oyun aktif olarak başladıysa kaydet (Ana menüde çıkarsa boşuna kaydetmesin)
-        if (!sessionOnly && GameManager.Instance != null && GameManager.Instance.isGameStarted)
-        {
-            SaveGame();
-            Debug.Log("Oyundan çıkılıyor... Son durum otomatik kaydedildi.");
-        }
-    }
+    private void OnApplicationQuit() => AutoSave();
 
-    // Opsiyonel: Oyun arka plana atılırsa (Özellikle ileride Steam Overlay vs. gelirse iyi olur)
-    private void OnApplicationPause(bool pauseStatus)
-    {
-        if (!sessionOnly && pauseStatus && GameManager.Instance != null && GameManager.Instance.isGameStarted)
-        {
-            SaveGame();
-        }
-    }
+    // Masaüstünde alt-tab Pause değil Focus olayı verir.
+    private void OnApplicationPause(bool pauseStatus) { if (pauseStatus) AutoSave(); }
+    private void OnApplicationFocus(bool hasFocus) { if (!hasFocus) AutoSave(); }
 }

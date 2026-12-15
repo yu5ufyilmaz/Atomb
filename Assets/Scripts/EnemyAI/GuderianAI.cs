@@ -108,6 +108,7 @@ public class GuderianAI : MonoBehaviour
     public int debugFootstepCount;
 
     private RoomManager activeRoom;
+    public RoomManager ActiveRoom => activeRoom;
     private float currentSearchTimer;
     private float calculatedSearchDuration;
     private Coroutine audioFadeRoutine;

@@ -50,6 +50,7 @@ public class LeesEnemyAI : MonoBehaviour
     [SerializeField]
     private RoomManager currentRoom;
     private RoomManager spawnRoom;
+    public RoomManager SpawnRoom => spawnRoom;
 
     [SerializeField]
     private float timeSpentInCurrentRoom;
