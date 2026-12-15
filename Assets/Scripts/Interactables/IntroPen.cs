@@ -3,9 +3,9 @@ using UnityEngine.Playables;
 
 // The pen of the desk intro. It lies on the desk (this object's own pose) on the title menu; at pickUpTime, while the head
 // camera looks up and the hands are out of view, it goes into the player's right hand; from putDownTime it slides back
-// onto the desk and stays there afterwards. The writing grip comes from tools/blender/intro-smoke/fix.py, which poses the
-// fingers on the real hand mesh and checks the pencil against the skin. The clip carries that pose, but Humanoid
-// retargeting loses the thumb, so the finger directions and the pencil are re-applied here in the hand's own frame.
+// onto the desk and stays there afterwards. The writing grip (Grip) is designed by tools/intro-pen-grip.py in the hand's
+// own frame and applied here over the clip's fingers: the pencil leans on the thumb side of the index knuckle and lies
+// between the thumb pad and the index fingertip. Senzora/Doğrulama/Giriş Kalemi El Çakışması measures it against the hand mesh.
 [DefaultExecutionOrder(50)] // after the animation has posed the hand
 public class IntroPen : MonoBehaviour
 {
@@ -30,21 +30,27 @@ public class IntroPen : MonoBehaviour
         intro = menu != null ? menu.introTimeline : null;
         player = menu != null ? menu.playerAnimator : null;
 
-        // Copy of the desk pencil, centred on this object with the tip along +Z.
-        var copy = Instantiate(source, transform);
+        halfLength = CopyPen(source, transform, tipTowardPositive, out _);
+    }
+
+    // Copy of the desk pencil, centred on parent with the tip along +Z; returns its half length and radius.
+    public static float CopyPen(GameObject source, Transform parent, bool tipTowardPositive, out float radius)
+    {
+        var copy = Instantiate(source, parent);
         copy.name = "Pen";
         foreach (var component in copy.GetComponents<Component>())
-            if (!(component is Transform || component is MeshFilter || component is MeshRenderer)) Destroy(component);
-        foreach (Transform child in copy.transform) Destroy(child.gameObject);
+            if (!(component is Transform || component is MeshFilter || component is MeshRenderer)) DestroyImmediate(component);
+        for (int i = copy.transform.childCount - 1; i >= 0; i--) DestroyImmediate(copy.transform.GetChild(i).gameObject);
         var scale = source.transform.lossyScale;
         var bounds = copy.GetComponent<MeshFilter>().sharedMesh.bounds;
         var extents = Vector3.Scale(bounds.extents, scale);
         int axis = extents.x > extents.y ? (extents.x > extents.z ? 0 : 2) : (extents.y > extents.z ? 1 : 2);
         var along = Vector3.zero; along[axis] = tipTowardPositive ? 1 : -1;
-        halfLength = extents[axis];
+        radius = Mathf.Max(extents[(axis + 1) % 3], extents[(axis + 2) % 3]);
         copy.transform.localScale = scale;
         copy.transform.localRotation = Quaternion.FromToRotation(along, Vector3.forward);
         copy.transform.localPosition = -(copy.transform.localRotation * Vector3.Scale(bounds.center, scale));
+        return extents[axis];
     }
 
     void LateUpdate()
@@ -58,8 +64,17 @@ public class IntroPen : MonoBehaviour
         float pickUp = Mathf.InverseLerp(pickUpTime, pickUpTime + pickUpBlend, time);
         float putDown = Mathf.InverseLerp(putDownTime, putDownTime + putDownBlend, time);
 
-        float hold = Mathf.Min(pickUp, 1 - putDown);
+        Hold(player, Mathf.Min(pickUp, 1 - putDown), halfLength, out var held, out var heldRotation);
+        transform.SetPositionAndRotation(
+            Vector3.Lerp(Vector3.Lerp(restPosition, held, pickUp), restPosition, putDown),
+            Quaternion.Slerp(Quaternion.Slerp(restRotation, heldRotation, pickUp), restRotation, putDown));
+    }
 
+    // Closes the right fingers around the pen (blended by hold) and returns the pen's pose in the hand. IntroPenChecks
+    // calls it in edit mode, with a trial grip in place of the table.
+    public static void Hold(Animator player, float hold, float halfLength, out Vector3 held, out Quaternion heldRotation, Vector3[] grip = null)
+    {
+        grip ??= Grip;
         // Hand frame from joints the Blender rig shares: across (little -> index knuckle), along (wrist -> middle knuckle), back of the hand.
         Transform Bone(HumanBodyBones bone) => player.GetBoneTransform(bone);
         var along = (Bone(HumanBodyBones.RightMiddleProximal).position - Bone(HumanBodyBones.RightHand).position).normalized;
@@ -67,37 +82,38 @@ public class IntroPen : MonoBehaviour
         var back = Vector3.Cross(across, along);
         Vector3 World(Vector3 v) => across * v.x + along * v.y + back * v.z;
 
-        for (int finger = 0; finger < 5; finger++) // thumb, index, middle, ring, little: proximal then intermediate segment
-            for (int segment = 0; segment < 2; segment++)
+        for (int finger = 0; finger < 5; finger++) // thumb, index, middle, ring, little: proximal, intermediate, distal segment
+            for (int segment = 0; segment < 3; segment++)
             {
                 var joint = Bone(HumanBodyBones.RightThumbProximal + finger * 3 + segment);
-                var next = Bone(HumanBodyBones.RightThumbProximal + finger * 3 + segment + 1);
-                var turn = Quaternion.FromToRotation(next.position - joint.position, World(Grip[finger * 2 + segment]));
+                // The rig has no fingertip bone: the distal segment points along the bone axis its parent has.
+                var current = segment < 2
+                    ? Bone(HumanBodyBones.RightThumbProximal + finger * 3 + segment + 1).position - joint.position
+                    : joint.rotation * (Quaternion.Inverse(joint.parent.rotation) * (joint.position - joint.parent.position));
+                var turn = Quaternion.FromToRotation(current, World(grip[finger * 3 + segment]));
                 joint.rotation = Quaternion.Slerp(Quaternion.identity, turn, hold) * joint.rotation;
             }
 
-        var tipward = World(Grip[11]);
-        var held = Bone(HumanBodyBones.RightIndexProximal).position + World(Grip[10]) - tipward * halfLength;
-        var heldRotation = Quaternion.LookRotation(tipward, back);
-        transform.SetPositionAndRotation(
-            Vector3.Lerp(Vector3.Lerp(restPosition, held, pickUp), restPosition, putDown),
-            Quaternion.Slerp(Quaternion.Slerp(restRotation, heldRotation, pickUp), restRotation, putDown));
+        var tipward = World(grip[16]);
+        held = Bone(HumanBodyBones.RightIndexProximal).position + World(grip[15]) - tipward * halfLength;
+        heldRotation = Quaternion.LookRotation(tipward, back);
     }
 
-    // Printed by fix.py (GRIP_CS_BEGIN..END), in (across, along, back) of the right hand.
-    static readonly Vector3[] Grip =
+    // Printed by tools/intro-pen-grip.py, in (across, along, back) of the right hand: three segments per finger.
+    public static readonly Vector3[] Grip =
     {
         // Thumb
-        new Vector3(0.0056f, 0.9183f, -0.3958f), new Vector3(-0.4108f, 0.7441f, -0.5268f),
+        new Vector3(0.2536f, 0.9177f, -0.3058f), new Vector3(-0.2343f, 0.8064f, -0.5430f), new Vector3(0.2386f, 0.5949f, -0.7676f),
         // Index
-        new Vector3(-0.2532f, 0.7021f, -0.6656f), new Vector3(-0.2482f, -0.1753f, -0.9527f),
+        new Vector3(0.0000f, 0.8192f, -0.5736f), new Vector3(0.0000f, -0.0872f, -0.9962f), new Vector3(0.0000f, -0.1736f, -0.9848f),
         // Mid
-        new Vector3(-0.2739f, 0.5677f, -0.7764f), new Vector3(-0.1965f, -0.5032f, -0.8415f),
+        new Vector3(0.0000f, 0.6428f, -0.7660f), new Vector3(0.0000f, -0.4226f, -0.9063f), new Vector3(0.0000f, -0.8192f, -0.5736f),
         // Ring
-        new Vector3(-0.3019f, 0.4135f, -0.8590f), new Vector3(-0.1325f, -0.7715f, -0.6223f),
+        new Vector3(0.0000f, 0.5000f, -0.8660f), new Vector3(0.0000f, -0.7071f, -0.7071f), new Vector3(0.0000f, -0.9848f, -0.1736f),
         // Pinky
-        new Vector3(-0.2964f, 0.3345f, -0.8946f), new Vector3(-0.0863f, -0.8699f, -0.4856f),
+        new Vector3(0.0000f, 0.4226f, -0.9063f), new Vector3(0.0000f, -0.8192f, -0.5736f), new Vector3(0.0000f, -1.0000f, -0.0000f),
         // pencil tip from the index knuckle (m), pencil direction
-        new Vector3(-0.0298f, 0.0185f, -0.1063f), new Vector3(-0.2969f, 0.1450f, -0.9438f),
+        new Vector3(-0.0010f, 0.0201f, -0.1064f), new Vector3(-0.1382f, 0.1570f, -0.9779f),
     };
+
 }

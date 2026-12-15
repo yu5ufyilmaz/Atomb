@@ -177,11 +177,7 @@ for f in range(g0,g1+1):
     tip,tipward,back=pen_pose(*choice)
     pen.location=tip-tipward*PEN_LEN/2; pen.rotation_quaternion=Matrix((back.cross(tipward).normalized(),tipward.cross(back.cross(tipward)).normalized(),tipward)).transposed().to_quaternion()
     pen.keyframe_insert("location",frame=f); pen.keyframe_insert("rotation_quaternion",frame=f)
-    if abs(t-12.0)<0.021:   # the grip in the hand's own frame, for IntroPen (Unity re-poses the fingers: Humanoid loses the thumb)
-        A,F,B=hand_frame(); comp=lambda v:"new Vector3(%.4ff, %.4ff, %.4ff)"%(v.dot(A),v.dot(F),v.dot(B))
-        lines=["        // "+fn+"\n        "+comp((pos(RF(fn,2))-pos(RF(fn,1))).normalized())+", "+comp((pos(RF(fn,3))-pos(RF(fn,2))).normalized())+"," for fn in ("Thumb","Index","Mid","Ring","Pinky")]
-        grip_cs="\n".join(lines)+"\n        // pencil tip from the index knuckle (m), pencil direction\n        "+comp((tip-pos(RF("Index",1)))*U)+", "+comp(tipward)+","
-print("pen frames",g0,g1); print("GRIP_CS_BEGIN\n"+grip_cs+"\nGRIP_CS_END")
+print("pen frames",g0,g1)   # the grip Unity shows is IntroPen.Grip (tools/intro-pen-grip.py); these keys only carry the blend in and out
 # preview camera at the head camera (with the look-up), for eye renders only; export.py drops it
 cd=bpy.data.cameras.new("Eye"); cd.lens_unit='FOV'; cd.angle=math.radians(70); cd.clip_start=0.001
 eye=bpy.data.objects.new("Eye",cd); sc.collection.objects.link(eye)
