@@ -149,7 +149,7 @@ public partial class NotebookWorkspaceController
             Top(rect, new Vector2(0, -y)); rect.localRotation = Quaternion.identity;
             CompactTargetCard(block, done, total);
         }
-        else if (TargetSpots().Count > 0) { BuildTargetSpotsPage(y); return; }
+        else if (ShowsJournal) { BuildJournalPage(y); return; }
         else
         {
             var empty = Placeholder(targetContent, "HEDEF YOK", new Vector2(440, 70), new Vector2(0, -y));
@@ -340,20 +340,61 @@ public partial class NotebookWorkspaceController
         return spots.Distinct().ToList();
     }
 
-    private int TargetPageCount() => Mathf.Max(1, notebook.EnsureCollectedQuests().Count + (TargetSpots().Count > 0 ? 1 : 0));
-
-    private void BuildTargetSpotsPage(float y)
+    // 2026-12-23: tutorial sonrası oyuncu neden çalıştığını ve tehlikelerin kuralını bilmiyordu. Hedefler'in son sayfası günlüktür:
+    // kapının kilitleri (Turing lambaları), bulunacak hedeflerin yeri ve Johan'ın öğrendiği kurallar. Tutorial sürerken gösterilmez.
+    public static bool JournalPending;
+    private static bool ShowsJournal => TutorialManager.Instance == null || !TutorialManager.Instance.IsRunning;
+    private static readonly string[] JournalRules =
     {
-        y += Heading("BULUNACAK HEDEFLER", y); y += 6;
-        var intro = Label(targetContent, "Hedef kayıtları bu defterlerde. Bul ve deftere bırak.", Vector2.zero, new Vector2(420, 40), 16);
-        Top(intro.rectTransform, new Vector2(0, -y)); intro.alignment = TextAlignmentOptions.Left; Handwrite(intro, 13, 18); y += 46;
-        foreach (string spot in TargetSpots())
+        "- Ayak sesi duyarsam dolaba saklanırım.",
+        "- Saklanana bakmam. Başımı çevirir, kıpırdamam.",
+        "- Basınç yükselirse vana odasına giderim.",
+        "- Işıklar giderse sigorta odasında şalteri kaldırırım.",
+        "- Turing okurken başka işe bakarım.",
+        "- Ölürsem her şey baştan başlar.",
+    };
+
+    private int TargetPageCount() => Mathf.Max(1, notebook.EnsureCollectedQuests().Count + (ShowsJournal ? 1 : 0));
+
+    private void BuildJournalPage(float y)
+    {
+        TextMeshProUGUI Line(string text, float height, float x = 0)
         {
-            Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 8), PenInk, 1.4f, .4f, 3);
-            var line = Label(targetContent, spot, Vector2.zero, new Vector2(400, 30), 20);
-            Top(line.rectTransform, new Vector2(16, -y)); line.alignment = TextAlignmentOptions.Left; Handwrite(line, 15, 22);
-            y += 36;
+            var line = Label(targetContent, text, Vector2.zero, new Vector2(432 - x, height), 16);
+            Top(line.rectTransform, new Vector2(x / 2, -y)); line.alignment = TextAlignmentOptions.Left; Handwrite(line, 13, 19);
+            y += height;
+            return line;
         }
+        var passwords = PasswordManager.Instance;
+        if (passwords != null)
+        {
+            y += Heading("KAPI", y); y += 6;
+            int lit = passwords.GetValidatedPasswordCount(), total = passwords.GetTotalRequiredCount();
+            for (int i = 0; i < total; i++) Checkbox(-206 + i * 26, y + 2, i < lit, 11 + i, 18);
+            // Handwrite boş metinde TMP HasCharacters içinde patlar; sayı önce yazılır.
+            var count = Label(targetContent, "", Vector2.zero, new Vector2(282, 26), 16);
+            Top(count.rectTransform, new Vector2(75, -y)); count.alignment = TextAlignmentOptions.Left;
+            GameLocalization.SetFormat(count, "{0} / {1} kilit açık", lit, total);
+            Handwrite(count, 13, 19); y += 26;
+            Line("Turing'deki lambalar kilitleri gösterir. Hepsi yanınca kapı açılır.", 24);
+            y += 6;
+        }
+        var spots = TargetSpots();
+        if (spots.Count > 0)
+        {
+            y += Heading("BULUNACAK HEDEFLER", y); y += 4;
+            Line("Hedef kayıtları bu defterlerde. Bul ve deftere bırak.", 26);
+            foreach (string spot in spots)
+            {
+                Stroke(PenArrow, new Vector2(22, 10), new Vector2(-202, -y - 7), PenInk, 1.4f, .4f, 3);
+                Line(spot, 24, 32);
+            }
+            y += 2;
+        }
+        y += Heading("BİLDİKLERİM", y); y += 4;
+        foreach (string rule in JournalRules) Line(rule, 24);
+        targetContent.sizeDelta = new Vector2(0, Mathf.Max(targetPanel.rect.height, y));
+        targetContent.anchoredPosition = Vector2.zero;
     }
 
     private float Heading(string text, float y)

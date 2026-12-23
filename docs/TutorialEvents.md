@@ -34,3 +34,10 @@ Doğrulama menüleri: `Senzora > Doğrulama > Tutorial İç Ses` (koşullar/veri
 `TutorialChoicePrompt`, menünün yazı tipi ve renkleriyle çalışma zamanında oluşturulur; sahnelere elle UI bağlamak gerekmez. Metinler `tr.json` ve `en.json` üzerinden çevrilir. Menüye Dön, Escape ve gamepad geri tuşu seçim yapmadan menüye döner. Seçim onaylanana kadar yeni oyun kaydı sıfırlanmaz.
 
 `Senzora > Doğrulama > Öğretici Seçimi - Arayüz`, `Öğretici Seçimi - Evet Play` ve `Öğretici Seçimi - Hayır Play` kontrolleri eklenmiştir. Play kontrollerini menüde, yeni bir Play oturumunda başlat; kayıtları korumak için `sessionOnly` kullanırlar. Gerçek açılış, öğretici etkinliği, araştırma alıştırmasının seçime uyması, normal sistemler, iptal, çift gönderim ve iki dilde taşma kontrol edilir. Sonuçlar `outputs/tutorial-choice-*-checks.txt`, ekran görüntüleri `outputs/tutorial-choice-{tr,en}.png` konumundadır.
+
+## Tutorial sonrası yön (2026-12-23)
+
+- Tutorial ölçümü onaylanınca Turing'in beş lambası sırayla bir kez yanıp söner (`InteractableTuringMachine.IntroduceIndicators`); tutorial onayı kapıya sayılmaz.
+- `megaphone_tutorial_end` son satırı beş lambayı ve kapıyı söyler; `thought_tutorial_end` deftere yönlendirir.
+- Defterin Hedefler bölümünün son sayfası günlüktür (`BuildJournalPage`): KAPI (açık kilit / toplam, `PasswordManager`), BULUNACAK HEDEFLER, BİLDİKLERİM (6 kural). Tutorial sürerken görünmez. `TutorialManager.SetTutorialEnabled(false)` `JournalPending` kurar; defter bir sonraki Hedefler açılışında bu sayfaya döner.
+- Görsel kontrol: `Senzora > Puzzle Atölyesi > Hedef Önizleme > Defter Günlük Sayfası (Play)` → `outputs/live-targets/notebook-journal.png`. Play'de tutorial'sız yeni oyun başlatır.

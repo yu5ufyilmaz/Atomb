@@ -107,6 +107,27 @@ public sealed class TargetPreviewWindow : EditorWindow
         Debug.Log("LIVE TARGETS DONE");
     }
 
+    // 2026-12-23: Hedefler'in son sayfası (günlük: kapı, bulunacak hedefler, bildiklerim) → outputs/live-targets/notebook-journal.png.
+    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Defter Günlük Sayfası (Play)")]
+    public static void CaptureJournal() => Run("Günlük", JournalFlow());
+
+    private static IEnumerator JournalFlow()
+    {
+        Application.runInBackground = true;
+        string folder = Path.GetFullPath("outputs/live-targets"); Directory.CreateDirectory(folder);
+        yield return ResearchGuidanceChecks.EnterNormalGame(false);
+        yield return CloseAll();
+        var workspace = NotebookWorkspaceController.Instance;
+        workspace.ToggleStandaloneNotebook();
+        yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı.");
+        typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, NotebookUI.Instance.EnsureCollectedQuests().Count);
+        var show = typeof(NotebookWorkspaceController).GetMethod("ShowNotebookView", Private);
+        show.Invoke(workspace, new[] { Enum.Parse(show.GetParameters()[0].ParameterType, "Targets") });
+        yield return new WaitForSecondsRealtime(.9f); yield return Shot(Path.Combine(folder, "notebook-journal.png"));
+        yield return CloseAll();
+        Debug.Log("JOURNAL CAPTURE DONE");
+    }
+
     // 2026-12-12: defterin numune sayfası, kitabın numune notu ve iki tutorial popup'ı → outputs/specimen-pages-2026-12-12/.
     [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Numune Sayfaları ve Popup'lar")]
     public static void CaptureSpecimens()
@@ -201,7 +222,7 @@ public sealed class TargetPreviewWindow : EditorWindow
         var host = UnityEngine.Object.FindFirstObjectByType<ResearchPuzzleTrial>();
         if (!Application.isPlaying || host == null) { Debug.LogWarning("Hedef Önizleme: araştırma sahnesinde Play gerekli; önce Spawn kullan."); return; }
         Busy = label; RepaintAll();
-        host.StartCoroutine(Safe(flow, e => Debug.LogError("Hedef Önizleme / " + label + ": " + e.Message), () => { Busy = null; RepaintAll(); }));
+        host.StartCoroutine(Safe(flow, e => Debug.LogError("Hedef Önizleme / " + label + ": " + e), () => { Busy = null; RepaintAll(); }));
     }
 
     // Unity iç içe coroutine hatalarını yutar; yığını burada çalıştırıp hatayı tek yerde yakalıyoruz.

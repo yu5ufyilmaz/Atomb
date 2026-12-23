@@ -6091,6 +6091,56 @@
             "text": "The lever jammed. The wheels spun back."
         },
         {
+            "key": "notebook.journal.door.title",
+            "source": "KAPI",
+            "text": "DOOR"
+        },
+        {
+            "key": "notebook.journal.door.count",
+            "source": "{0} / {1} kilit açık",
+            "text": "{0} / {1} locks open"
+        },
+        {
+            "key": "notebook.journal.door.hint",
+            "source": "Turing'deki lambalar kilitleri gösterir. Hepsi yanınca kapı açılır.",
+            "text": "The lamps on the Turing machine show the locks. When all of them are lit, the door opens."
+        },
+        {
+            "key": "notebook.journal.rules.title",
+            "source": "BİLDİKLERİM",
+            "text": "WHAT I KNOW"
+        },
+        {
+            "key": "notebook.journal.rule.footsteps",
+            "source": "- Ayak sesi duyarsam dolaba saklanırım.",
+            "text": "- If I hear footsteps, I hide in a wardrobe."
+        },
+        {
+            "key": "notebook.journal.rule.look",
+            "source": "- Saklanana bakmam. Başımı çevirir, kıpırdamam.",
+            "text": "- I don't look at the one hiding. I turn my head away and stay still."
+        },
+        {
+            "key": "notebook.journal.rule.pressure",
+            "source": "- Basınç yükselirse vana odasına giderim.",
+            "text": "- If the pressure rises, I go to the valve room."
+        },
+        {
+            "key": "notebook.journal.rule.power",
+            "source": "- Işıklar giderse sigorta odasında şalteri kaldırırım.",
+            "text": "- If the lights go out, I throw the switch in the breaker room."
+        },
+        {
+            "key": "notebook.journal.rule.reading",
+            "source": "- Turing okurken başka işe bakarım.",
+            "text": "- While the Turing machine reads, I do something else."
+        },
+        {
+            "key": "notebook.journal.rule.death",
+            "source": "- Ölürsem her şey baştan başlar.",
+            "text": "- If I die, everything starts over."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
@@ -6888,12 +6938,12 @@
         {
             "key": "subtitle.megaphone_tutorial_end.2",
             "source": "",
-            "text": "Keep working."
+            "text": "Light all five lamps, Doctor. Only then will the door open."
         },
         {
             "key": "subtitle.thought_tutorial_end.0",
             "source": "",
-            "text": "Five hundred years... From now on, no one will show me the way. I have the books and the notebook."
+            "text": "Five hundred years... From now on, no one will show me the way. I wrote down what I know in my notebook."
         },
         {
             "key": "subtitle.megaphone_device_families_0.0",

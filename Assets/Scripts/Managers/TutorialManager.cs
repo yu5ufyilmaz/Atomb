@@ -102,6 +102,8 @@ public class TutorialManager : MonoBehaviour
     public void SetTutorialEnabled(bool enabled)
     {
         isTutorialEnabled = enabled;
+        // Serbest oyun başlar: defter bir sonraki Hedefler açılışında günlük sayfasını (kapı, bildiklerim) gösterir.
+        if (!enabled) NotebookWorkspaceController.JournalPending = true;
         SetupTutorialMode(initializeNormalGameplay: true);
     }
 

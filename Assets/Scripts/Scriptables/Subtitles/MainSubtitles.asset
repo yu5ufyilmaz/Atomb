@@ -1434,10 +1434,11 @@ MonoBehaviour:
         for the next five hundred years.
       textDE: "Was du hier unten baust, Doktor... wird \xFCber das Schicksal der
         Menschheit entscheiden... f\xFCr die n\xE4chsten f\xFCnfhundert Jahre."
-    - duration: 3
-      textTR: "\xC7al\u0131\u015Fmaya devam et."
-      textEN: Keep working.
-      textDE: Arbeite weiter.
+    - duration: 4
+      textTR: "Be\u015F lambay\u0131 da yak, Doktor. Kap\u0131 ancak o zaman a\xE7\u0131l\u0131r."
+      textEN: Light all five lamps, Doctor. Only then will the door open.
+      textDE: "Bring alle f\xFCnf Lampen zum Leuchten, Doktor. Erst dann \xF6ffnet
+        sich die T\xFCr."
   - id: thought_tutorial_end
     note: Tutorial inner voice / tutorial_end
     voiceClip: {fileID: 0}
@@ -1446,11 +1447,11 @@ MonoBehaviour:
     segments:
     - duration: 6
       textTR: "Be\u015F y\xFCz y\u0131l... Art\u0131k kimse bana yol g\xF6stermeyecek.
-        Kitaplar ve defter yan\u0131mda."
-      textEN: Five hundred years... From now on, no one will show me the way. I have
-        the books and the notebook.
-      textDE: "F\xFCnfhundert Jahre... Ab jetzt zeigt mir niemand mehr den Weg. Ich
-        habe die B\xFCcher und das Notizbuch."
+        Bildiklerimi defterime yazd\u0131m."
+      textEN: Five hundred years... From now on, no one will show me the way. I wrote
+        down what I know in my notebook.
+      textDE: "F\xFCnfhundert Jahre... Ab jetzt zeigt mir niemand mehr den Weg. Was
+        ich wei\xDF, steht in meinem Notizbuch."
   - id: megaphone_device_families_0
     note: Tutorial megaphone / device_families
     voiceClip: {fileID: 0}

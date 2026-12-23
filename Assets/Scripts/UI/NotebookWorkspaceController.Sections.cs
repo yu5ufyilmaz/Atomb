@@ -168,6 +168,7 @@ public partial class NotebookWorkspaceController
         if (IsArchiveNotebook)
         {
             int pages = TargetPageCount();
+            if (JournalPending && ShowsJournal && targetPanel.gameObject.activeInHierarchy) { JournalPending = false; targetArchivePage = pages - 1; }
             targetArchivePage = Mathf.Clamp(targetArchivePage, 0, pages - 1);
             if (targetPanel.gameObject.activeSelf)
             {

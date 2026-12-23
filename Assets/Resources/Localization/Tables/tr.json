@@ -6091,6 +6091,56 @@
             "text": "Kol takıldı. Tekerlekler başa döndü."
         },
         {
+            "key": "notebook.journal.door.title",
+            "source": "KAPI",
+            "text": "KAPI"
+        },
+        {
+            "key": "notebook.journal.door.count",
+            "source": "{0} / {1} kilit açık",
+            "text": "{0} / {1} kilit açık"
+        },
+        {
+            "key": "notebook.journal.door.hint",
+            "source": "Turing'deki lambalar kilitleri gösterir. Hepsi yanınca kapı açılır.",
+            "text": "Turing'deki lambalar kilitleri gösterir. Hepsi yanınca kapı açılır."
+        },
+        {
+            "key": "notebook.journal.rules.title",
+            "source": "BİLDİKLERİM",
+            "text": "BİLDİKLERİM"
+        },
+        {
+            "key": "notebook.journal.rule.footsteps",
+            "source": "- Ayak sesi duyarsam dolaba saklanırım.",
+            "text": "- Ayak sesi duyarsam dolaba saklanırım."
+        },
+        {
+            "key": "notebook.journal.rule.look",
+            "source": "- Saklanana bakmam. Başımı çevirir, kıpırdamam.",
+            "text": "- Saklanana bakmam. Başımı çevirir, kıpırdamam."
+        },
+        {
+            "key": "notebook.journal.rule.pressure",
+            "source": "- Basınç yükselirse vana odasına giderim.",
+            "text": "- Basınç yükselirse vana odasına giderim."
+        },
+        {
+            "key": "notebook.journal.rule.power",
+            "source": "- Işıklar giderse sigorta odasında şalteri kaldırırım.",
+            "text": "- Işıklar giderse sigorta odasında şalteri kaldırırım."
+        },
+        {
+            "key": "notebook.journal.rule.reading",
+            "source": "- Turing okurken başka işe bakarım.",
+            "text": "- Turing okurken başka işe bakarım."
+        },
+        {
+            "key": "notebook.journal.rule.death",
+            "source": "- Ölürsem her şey baştan başlar.",
+            "text": "- Ölürsem her şey baştan başlar."
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
@@ -6888,12 +6938,12 @@
         {
             "key": "subtitle.megaphone_tutorial_end.2",
             "source": "",
-            "text": "Çalışmaya devam et."
+            "text": "Beş lambayı da yak, Doktor. Kapı ancak o zaman açılır."
         },
         {
             "key": "subtitle.thought_tutorial_end.0",
             "source": "",
-            "text": "Beş yüz yıl... Artık kimse bana yol göstermeyecek. Kitaplar ve defter yanımda."
+            "text": "Beş yüz yıl... Artık kimse bana yol göstermeyecek. Bildiklerimi defterime yazdım."
         },
         {
             "key": "subtitle.megaphone_device_families_0.0",
