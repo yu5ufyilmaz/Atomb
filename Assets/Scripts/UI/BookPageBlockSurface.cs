@@ -430,6 +430,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 pageTitle.font = BookPageArt.Instance.hand; pageTitle.color = BookPagePalette.PenInk; pageTitle.fontStyle = FontStyles.Normal;
             }
             AddPrintedPageText("s. {0}", new Rect(.7f, .035f, .2f, .05f), page.pageIndex, 14, false, page.pageIndex + 1);
+            if (IsOrderFile(page)) { StyleOrderLetterhead(pageTitle); BuildOrderFilePage(page, rightPage); continue; } // görev dosyası: iki sabit sayfa
             if (page.blocks == null || page.blocks.Count == 0)
             {
                 AddPrintedPageText(page.explanation, new Rect(.09f, .23f, .82f, .60f), page.pageIndex, 20, false);
@@ -743,7 +744,9 @@ internal class BookPageMoveHandle : MonoBehaviour, IDragHandler, ICanvasRaycastF
 
     private const float ScreenMargin = 40f;
 
-    // Kitap ekranın en az 40 px içinde kalır, merkezi açık defterin altına girmez; yoksa taşıma tutamacına ulaşılamaz.
+    // Kitap, ekranın defter dışında kalan alanında taşınır: kenarları ekran kenarına ve açık defterin sol kenarına 40 px'ten
+    // fazla yaklaşmaz. Alandan büyük kitapta sınırlar yer değiştirir (kitap alanı kaplar). Sınırın dışında başlayan kitap
+    // zıplamaz: yalnız içeri doğru hareket edebilir (2026-12-24: merkez-defter testi kitabı eksen eksen sektiriyordu).
     private Vector2 ClampedDelta(Camera camera, Vector2 point, Vector2 delta)
     {
         Vector2 min = point, max = point;
@@ -760,20 +763,15 @@ internal class BookPageMoveHandle : MonoBehaviour, IDragHandler, ICanvasRaycastF
             }
         }
         Vector2 half = (max - min) * .5f, centre = (min + max) * .5f, next = centre + delta;
-        Vector2 screen = new Vector2(Screen.width, Screen.height);
+        Vector2 area = new Vector2(Screen.width, Screen.height);
+        var workspace = NotebookWorkspaceController.Instance;
+        if (workspace != null && workspace.NotebookLeftEdge(out float notebook)) area.x = Mathf.Clamp(notebook, Screen.width * .4f, Screen.width);
         for (int axis = 0; axis < 2; axis++)
         {
-            // Ekrandan büyük kitapta sınırlar yer değiştirir: kitap ekranı kaplar, kenarı en fazla 40 px içeri girer.
-            float lo = half[axis] + ScreenMargin, hi = screen[axis] - half[axis] - ScreenMargin;
-            next[axis] = Mathf.Clamp(next[axis], Mathf.Min(lo, hi), Mathf.Max(lo, hi));
+            float lo = half[axis] + ScreenMargin, hi = area[axis] - half[axis] - ScreenMargin;
+            float from = Mathf.Min(Mathf.Min(lo, hi), centre[axis]), to = Mathf.Max(Mathf.Max(lo, hi), centre[axis]);
+            next[axis] = Mathf.Clamp(next[axis], from, to);
         }
-        delta = next - centre;
-
-        var workspace = NotebookWorkspaceController.Instance;
-        // Zaten defterin altındaki kitap serbestçe çıkabilsin; yalnız deftere giren eksen durdurulur.
-        if (workspace != null && !workspace.NotebookCovers(centre) && workspace.NotebookCovers(centre + delta))
-            delta = !workspace.NotebookCovers(centre + new Vector2(delta.x, 0)) ? new Vector2(delta.x, 0)
-                : !workspace.NotebookCovers(centre + new Vector2(0, delta.y)) ? new Vector2(0, delta.y) : Vector2.zero;
-        return delta;
+        return next - centre;
     }
 }

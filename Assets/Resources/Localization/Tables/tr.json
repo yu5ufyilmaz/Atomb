@@ -6141,6 +6141,201 @@
             "text": "- Ölürsem her şey baştan başlar."
         },
         {
+            "key": "notebook.order.stamp",
+            "source": "ÇOK GİZLİ",
+            "text": "ÇOK GİZLİ"
+        },
+        {
+            "key": "notebook.order.to",
+            "source": "Dr. Johan Senekas'a,",
+            "text": "Dr. Johan Senekas'a,"
+        },
+        {
+            "key": "notebook.order.core",
+            "source": "Atom bombasının çekirdeği eksik. Beş deney kaldı.",
+            "text": "Atom bombasının çekirdeği eksik. Beş deney kaldı."
+        },
+        {
+            "key": "notebook.order.lamps",
+            "source": "Her deney bir lamba yakar. Beşi yanmadan kapı açılmaz.",
+            "text": "Her deney bir lamba yakar. Beşi yanmadan kapı açılmaz."
+        },
+        {
+            "key": "orderfile.title",
+            "source": "Görev Emri",
+            "text": "Görev Emri"
+        },
+        {
+            "key": "orderfile.body",
+            "source": "Dr. Johan Senekas'a,\n\nAtom bombasının çekirdeği eksik. Beş deney kaldı.\n\nHer deney bir lamba yakar. Beşi yanmadan kapı açılmaz.",
+            "text": "Dr. Johan Senekas'a,\n\nAtom bombasının çekirdeği eksik. Beş deney kaldı.\n\nHer deney bir lamba yakar. Beşi yanmadan kapı açılmaz."
+        },
+        {
+            "key": "orderfile.personnel.title",
+            "source": "PERSONEL KAYDI",
+            "text": "PERSONEL KAYDI"
+        },
+        {
+            "key": "orderfile.mission.title",
+            "source": "GÖREV EMRİ",
+            "text": "GÖREV EMRİ"
+        },
+        {
+            "key": "orderfile.name",
+            "source": "Dr. Johan\nSenekas",
+            "text": "Dr. Johan\nSenekas"
+        },
+        {
+            "key": "orderfile.role",
+            "source": "Baş fizikçi",
+            "text": "Baş fizikçi"
+        },
+        {
+            "key": "orderfile.project",
+            "source": "Proje: atom bombası",
+            "text": "Proje: atom bombası"
+        },
+        {
+            "key": "orderfile.place",
+            "source": "Yer: Laboratuvar",
+            "text": "Yer: Laboratuvar"
+        },
+        {
+            "key": "orderfile.exit",
+            "source": "Çıkış: iş bitene kadar yasak",
+            "text": "Çıkış: iş bitene kadar yasak"
+        },
+        {
+            "key": "orderfile.headline",
+            "source": "Bombanın hesaplarını tamamla.",
+            "text": "Bombanın hesaplarını tamamla."
+        },
+        {
+            "key": "orderfile.step.solve",
+            "source": "Deneyi çöz.",
+            "text": "Deneyi çöz."
+        },
+        {
+            "key": "orderfile.step.read",
+            "source": "Çözümü Turing Makinesi'ne okut.",
+            "text": "Çözümü Turing Makinesi'ne okut."
+        },
+        {
+            "key": "orderfile.step.lock",
+            "source": "Makine onaylarsa bir kilit açılır.",
+            "text": "Makine onaylarsa bir kilit açılır."
+        },
+        {
+            "key": "orderfile.locks",
+            "source": "kilit",
+            "text": "kilit"
+        },
+        {
+            "key": "orderfile.door",
+            "source": "kapı",
+            "text": "kapı"
+        },
+        {
+            "key": "orderfile.letterhead",
+            "source": "MANHATTAN BÖLGESİ",
+            "text": "MANHATTAN BÖLGESİ"
+        },
+        {
+            "key": "orderfile.field.name",
+            "source": "SOYADI, ADI",
+            "text": "SOYADI, ADI"
+        },
+        {
+            "key": "orderfile.value.name",
+            "source": "SENEKAS, Johan",
+            "text": "SENEKAS, Johan"
+        },
+        {
+            "key": "orderfile.field.title",
+            "source": "UNVANI",
+            "text": "UNVANI"
+        },
+        {
+            "key": "orderfile.value.title",
+            "source": "Dr., fizikçi",
+            "text": "Dr., fizikçi"
+        },
+        {
+            "key": "orderfile.field.project",
+            "source": "PROJE",
+            "text": "PROJE"
+        },
+        {
+            "key": "orderfile.field.history",
+            "source": "GEÇMİŞ",
+            "text": "GEÇMİŞ"
+        },
+        {
+            "key": "orderfile.field.leave",
+            "source": "TESİSTEN ÇIKIŞ",
+            "text": "TESİSTEN ÇIKIŞ"
+        },
+        {
+            "key": "orderfile.value.leave",
+            "source": "YASAK",
+            "text": "YASAK"
+        },
+        {
+            "key": "orderfile.to",
+            "source": "KİME:",
+            "text": "KİME:"
+        },
+        {
+            "key": "orderfile.to.value",
+            "source": "Dr. J. Senekas",
+            "text": "Dr. J. Senekas"
+        },
+        {
+            "key": "orderfile.from",
+            "source": "KİMDEN:",
+            "text": "KİMDEN:"
+        },
+        {
+            "key": "orderfile.from.value",
+            "source": "Albay Joseph Ramey",
+            "text": "Albay Joseph Ramey"
+        },
+        {
+            "key": "orderfile.order.1",
+            "source": "1. Aygıtın hesapları eksik. <link=\"m\">Beş deney</link> kaldı.",
+            "text": "1. Aygıtın hesapları eksik. <link=\"m\">Beş deney</link> kaldı."
+        },
+        {
+            "key": "orderfile.order.2",
+            "source": "2. Her çözümü <link=\"m\">Turing Makinesi'ne okut.</link>",
+            "text": "2. Her çözümü <link=\"m\">Turing Makinesi'ne okut.</link>"
+        },
+        {
+            "key": "orderfile.order.3",
+            "source": "3. Makine onaylarsa kapının bir kilidi açılır.",
+            "text": "3. Makine onaylarsa kapının bir kilidi açılır."
+        },
+        {
+            "key": "orderfile.order.4",
+            "source": "4.",
+            "text": "4."
+        },
+        {
+            "key": "orderfile.signature",
+            "source": "J. Ramey",
+            "text": "J. Ramey"
+        },
+        {
+            "key": "orderfile.signature.name",
+            "source": "JOSEPH RAMEY",
+            "text": "JOSEPH RAMEY"
+        },
+        {
+            "key": "orderfile.signature.rank",
+            "source": "Albay, proje sorumlusu",
+            "text": "Albay, proje sorumlusu"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
@@ -6989,6 +7184,16 @@
             "key": "subtitle.megaphone_return_turing_2.0",
             "source": "",
             "text": "Makine bekliyor, Doktor! Turing'e!"
+        },
+        {
+            "key": "subtitle.megaphone_order_0.0",
+            "source": "",
+            "text": "Emrin masada, Doktor. Oku."
+        },
+        {
+            "key": "subtitle.megaphone_order_1.0",
+            "source": "",
+            "text": "Masadaki dosya, Doktor. Aç onu."
         }
     ]
 }

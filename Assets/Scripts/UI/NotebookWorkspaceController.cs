@@ -787,6 +787,19 @@ public partial class NotebookWorkspaceController : MonoBehaviour
     private Vector2 Normalize(Vector2 local) => new Vector2(Mathf.InverseLerp(page.rect.xMin, page.rect.xMax, local.x), Mathf.InverseLerp(page.rect.yMin, page.rect.yMax, local.y));
     private static bool Contains(RectTransform rect, Vector2 point) => rect != null && RectTransformUtility.RectangleContainsScreenPoint(rect, point, null);
     // Fiziksel kitap taşınırken açık defterin altına itilmesin diye kullanılır.
+    // Açık defterin ekrandaki sol kenarı (px); kitap taşınırken sağ sınır budur. Defter kapalıysa false.
+    internal bool NotebookLeftEdge(out float x)
+    {
+        x = 0;
+        if (notebookWindow == null || !notebookWindow.gameObject.activeInHierarchy || notebookReveal <= 0) return false;
+        var corners = new Vector3[4]; notebookWindow.GetWorldCorners(corners);
+        var canvas = notebookWindow.GetComponentInParent<Canvas>();
+        var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        x = float.MaxValue;
+        foreach (var corner in corners) x = Mathf.Min(x, RectTransformUtility.WorldToScreenPoint(camera, corner).x);
+        return true;
+    }
+
     internal bool NotebookCovers(Vector2 screen) => notebookWindow != null && notebookWindow.gameObject.activeInHierarchy && notebookReveal > 0 && Contains(notebookWindow, screen);
 
     private bool IsTopmostPage(Vector2 screenPosition)

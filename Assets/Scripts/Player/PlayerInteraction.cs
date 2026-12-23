@@ -145,6 +145,8 @@ public class PlayerInteraction : MonoBehaviour
 public static bool TutorialAllows(HashSet<GameObject> allowed, GameObject target)
 {
     if (target == null) return false;
+    if (target.TryGetComponent<PuzzleBookIdentity>(out var identity) && identity.bookID == PuzzleBookIdentity.OrderFileID) return true; // görev dosyası her adımda okunur
+    if (allowed == null) return false;
     if (allowed.Contains(target)) return true;
     return target.GetComponent<InteractableDrawer>() != null && allowed.Any(o => o != null && o.transform.IsChildOf(target.transform));
 }

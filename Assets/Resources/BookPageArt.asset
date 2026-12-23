@@ -26,6 +26,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4091d936de161634899f1ff64347d81c, type: 3}
   - {fileID: 21300000, guid: c82aead19b286674685ab9b170ab53d8, type: 3}
   glyphs: {fileID: 11400000, guid: 8125493b11437dd479cd222de52497bb, type: 2}
+  orderPhoto: {fileID: 21300000, guid: 814469b28c07f5e43a8259f6d89d06b5, type: 3}
+  printed: {fileID: 11400000, guid: b47ec3fe24663ad4893c5948b63f326a, type: 2}
+  printedBold: {fileID: 11400000, guid: 87bfea7a7e44eb3449bb79a8cfc60327, type: 2}
+  signature: {fileID: 11400000, guid: 6bb23157cbaff7946b2056568d8ce16f, type: 2}
   paper: {fileID: 2800000, guid: b3a44d2068a37e64d89e75cc3e122c52, type: 3}
   cork: {fileID: 21300000, guid: c78a67b70015c4d4d8b4b77b72f3e282, type: 3}
   pin: {fileID: 21300000, guid: 4086145a486244d4980f45cf5bc71a36, type: 3}

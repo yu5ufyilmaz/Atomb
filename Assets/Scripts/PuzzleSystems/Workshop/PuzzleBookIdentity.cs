@@ -3,6 +3,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class PuzzleBookIdentity : MonoBehaviour
 {
+    // Giriş masasındaki görev dosyası: araştırma oturumuna girmez, tutorial sırasında da okunabilir.
+    public const string OrderFileID = "order-file";
     [Tooltip("Kalıcı sahne kimliği; atölye kurulumu atar. Aynı sahnede benzersiz olmalı.")]
     public string bookID;
     [Tooltip("Oyuncu bu kitaba puzzleı çözmeden ulaşabiliyor mu?")]

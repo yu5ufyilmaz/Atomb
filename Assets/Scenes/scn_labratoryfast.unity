@@ -88971,7 +88971,7 @@ MonoBehaviour:
   timePerLight: 10
   footstepInterval: 0.8
   closedDoorBreachTime: 2
-  lockedDoorBreachTime: 5
+  lockedDoorBreachTime: 9
   walkSpeed: 1.75
   doorAnimationDelay: 1
   jumpscareDistance: 1

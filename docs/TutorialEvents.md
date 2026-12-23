@@ -41,3 +41,10 @@ Doğrulama menüleri: `Senzora > Doğrulama > Tutorial İç Ses` (koşullar/veri
 - `megaphone_tutorial_end` son satırı beş lambayı ve kapıyı söyler; `thought_tutorial_end` deftere yönlendirir.
 - Defterin Hedefler bölümünün son sayfası günlüktür (`BuildJournalPage`): KAPI (açık kilit / toplam, `PasswordManager`), BULUNACAK HEDEFLER, BİLDİKLERİM (6 kural). Tutorial sürerken görünmez. `TutorialManager.SetTutorialEnabled(false)` `JournalPending` kurar; defter bir sonraki Hedefler açılışında bu sayfaya döner.
 - Görsel kontrol: `Senzora > Puzzle Atölyesi > Hedef Önizleme > Defter Günlük Sayfası (Play)` → `outputs/live-targets/notebook-journal.png`. Play'de tutorial'sız yeni oyun başlatır.
+
+## Görev dosyası: tutorial'ın ilk adımı (2026-12-24)
+
+- Giriş masasındaki `Görev Dosyası` (gizli dosya türü kitap, `PuzzleBookIdentity.OrderFileID`) araştırma oturumuna girmez; içeriği `BookPageBlockSurface.OrderFile.cs` çizer: solda personel kaydı, sağda Albay Joseph Ramey imzalı emir (Manhattan Bölgesi, karartılmış satırlar).
+- `OrderFileLesson` dosya okunup kapanana kadar `TutorialManager` olay kökünü kapalı tutar; bu sürede `IsRunning` doğrudur ve yalnız dosya kullanılabilir (`PlayerInteraction.TutorialAllows`). Megafon `megaphone_order_0`, 25 sn sonra `megaphone_order_1`; dosya yanıp söner. Kapanınca `Tutorial_FirstTrigger_001` başlar.
+- Araç: `Senzora > Kurulum > Görev Dosyası > Kur | Önizle | Fotoğrafı Çek | Aç ve Yakala (Play) | Tutorial Kapısı (Play)`. Son menü `Temp/order-lesson.result` yazar.
+- Aynı gün: açık kitap kameraya %18 yaklaştı (`InteractableBook.ReadingDistance`), taşıma sınırı kitabın kenarlarını ekran ve açık defterin sol kenarına göre tutar (`BookPageMoveHandle.ClampedDelta`), kilitli kapı kırma süresi 9 sn.

@@ -73,6 +73,9 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public Transform cameraTransform;
     public Vector3 viewPositionOffset = new Vector3(0, 0, 0.5f);
     public Vector3 viewRotationOffset = Vector3.zero;
+    // Oyun testi 2026-12-24: açık kitap küçük kalıyordu. Kameraya %18 yaklaşır (ekranda ~1,22 kat); defterin solundaki alana sığar.
+    private const float ReadingDistance = .82f;
+    private Vector3 ReadingPosition => new Vector3(viewPositionOffset.x, viewPositionOffset.y, viewPositionOffset.z * ReadingDistance);
     public float moveDuration = 0.5f;
 
     [Header("UI Bağlantıları")]
@@ -662,7 +665,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         if (presentation != null)
         {
             // Build the input plane facing the reader, regardless of how the book lay on its shelf.
-            transform.localPosition = viewPositionOffset;
+            transform.localPosition = ReadingPosition;
             transform.localRotation = targetLocalRot;
             if (!alreadyOpen) UpdateCoverMotion(1);
             presentation.PreparePresentation();
@@ -678,7 +681,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             t = Mathf.Clamp01(t + Time.deltaTime / duration);
             float smoothT = Mathf.SmoothStep(0.0f, 1.0f, t);
             float arc = Mathf.Sin(Mathf.PI * smoothT);
-            transform.localPosition = Vector3.Lerp(startLocalPos, viewPositionOffset, smoothT) + Vector3.up * (.035f * arc);
+            transform.localPosition = Vector3.Lerp(startLocalPos, ReadingPosition, smoothT) + Vector3.up * (.035f * arc);
             float rotationT = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.06f, .96f, t));
             transform.localRotation = Quaternion.Slerp(startLocalRot, targetLocalRot, rotationT)
                 * Quaternion.Euler(-2f * arc, 0, 1.2f * arc);
@@ -687,7 +690,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             { PlaySound(bookOpenSound); coverSoundPlayed = true; }
             yield return null;
         }
-        transform.localPosition = viewPositionOffset;
+        transform.localPosition = ReadingPosition;
         transform.localRotation = targetLocalRot;
         EndCoverMotion(true);
         // Kitap açıldığında belirlediğin sayfadan başlasın

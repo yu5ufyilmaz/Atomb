@@ -1546,3 +1546,23 @@ MonoBehaviour:
       textTR: Makine bekliyor, Doktor! Turing'e!
       textEN: The machine is waiting, Doctor! To the Turing!
       textDE: Die Maschine wartet, Doktor! Zur Turing!
+  - id: megaphone_order_0
+    note: Tutorial megaphone / order file
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: Emrin masada, Doktor. Oku.
+      textEN: Your orders are on the desk, Doctor. Read them.
+      textDE: Dein Befehl liegt auf dem Tisch, Doktor. Lies ihn.
+  - id: megaphone_order_1
+    note: Tutorial megaphone / order file reminder
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Masadaki dosya, Doktor. A\xE7 onu."
+      textEN: The file on the desk, Doctor. Open it.
+      textDE: "Die Akte auf dem Tisch, Doktor. \xD6ffne sie."

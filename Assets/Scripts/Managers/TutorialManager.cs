@@ -3,8 +3,12 @@ using UnityEngine;
 public class TutorialManager : MonoBehaviour
 {
     public static TutorialManager Instance { get; private set; }
+    // Görev dosyası okunana kadar olay kökü kapalıdır ama tutorial sürüyor sayılır.
     public bool IsRunning => isActiveAndEnabled && isTutorialEnabled
-        && tutorialEventsParent != null && tutorialEventsParent.activeInHierarchy;
+        && tutorialEventsParent != null && (tutorialEventsParent.activeInHierarchy || OrderFileLesson.Blocking);
+
+    // Görev dosyası okundu: bekleyen tutorial olayları başlar.
+    public void ResumeAfterOrderFile() => SetupTutorialMode();
 
     private void Awake() { Instance = this; }
     private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -115,7 +119,7 @@ public class TutorialManager : MonoBehaviour
         if (tutorialEventsParent != null)
         {
             bool wasActive = tutorialEventsParent.activeSelf;
-            tutorialEventsParent.SetActive(isTutorialEnabled);
+            tutorialEventsParent.SetActive(isTutorialEnabled && !OrderFileLesson.Blocking);
 
             if (!isTutorialEnabled)
             {

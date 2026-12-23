@@ -55,7 +55,7 @@ public class GuderianAI : MonoBehaviour
     public float timePerLight = 10f;
     public float footstepInterval = 0.8f;
     public float closedDoorBreachTime = 2.0f;
-    public float lockedDoorBreachTime = 5.0f;
+    public float lockedDoorBreachTime = 9.0f;
     public float walkSpeed = 2.5f;
     public float doorAnimationDelay = 1.0f;
     public float naturalWalkSpeed = 1.23f; // Yürüyüş klibinin 1x hızda kaymadan gittiği hız (m/s)
