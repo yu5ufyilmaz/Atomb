@@ -82,24 +82,21 @@ public partial class NotebookWorkspaceController
     }
 
     // Oyun testi 2026-12-09: oyuncu NEREDE? satırının kitap adı ve raf olduğunu anlamadı, rafları rastgele aradı.
-    // Satırın arkasına fosforlu kalem şeridi, defterin dışına doğru açılan etiket. Hedefler sayfası açıkken çağrılır.
+    // Kapağın arkasına fosforlu kalem şeridi, defterin dışına doğru açılan etiket. Hedefler sayfası açıkken çağrılır.
     internal void GuideWhere()
     {
-        if (!IsActive || nextSpotLabel == null || !nextSpotLabel.gameObject.activeInHierarchy) { ClearGuide(); return; }
-        var label = nextSpotLabel.rectTransform;
+        if (!IsActive || nextSpot == null || !nextSpot.gameObject.activeInHierarchy) { ClearGuide(); return; }
         var window = new Vector3[4];
         notebookWindow.GetWorldCorners(window);
         bool rightSide = (window[0].x + window[2].x) * .5f > Screen.width * .5f;
-        Vector3 row = label.TransformPoint(label.rect.center);
+        Vector3 row = nextSpot.TransformPoint(nextSpot.rect.center);
         Vector3 edge = new Vector3(rightSide ? window[0].x - 14 : window[2].x + 14, row.y);
         GuideMark(edge, edge, WhereGuide);
-        if (whereHighlight != null) return; // sayfa yeniden kurulunca şerit satırla birlikte silinir, burada yeniden çizilir
-        float width = nextSpotLabel.GetPreferredValues(nextSpotLabel.text).x;
-        whereHighlight = Panel("Rehber Vurgusu", label.parent, new Vector2(width + 14, nextSpotLabel.fontSize + 8), new Color(GuideColor.r, GuideColor.g, GuideColor.b, .45f));
+        if (whereHighlight != null) return; // sayfa yeniden kurulunca şerit kapakla birlikte silinir, burada yeniden çizilir
+        whereHighlight = Panel("Rehber Vurgusu", nextSpot.parent, nextSpot.rect.size + Vector2.one * 10, new Color(GuideColor.r, GuideColor.g, GuideColor.b, .45f));
         whereHighlight.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
-        whereHighlight.SetSiblingIndex(label.GetSiblingIndex()); // yazının arkasında
-        whereHighlight.pivot = new Vector2(0, .5f);
-        whereHighlight.position = label.TransformPoint(new Vector3(label.rect.xMin - 7, label.rect.center.y));
+        whereHighlight.SetSiblingIndex(nextSpot.GetSiblingIndex()); // kapağın arkasında
+        whereHighlight.position = row;
     }
 
     // Defter ekranda tam açık ve Hedefler sayfası bu hedefi gösteriyor (kitap yanındaki defter veya Tab defteri).

@@ -349,7 +349,7 @@ public static class TutorialPlayChecks
         Require(sampleBook.emissionIntensity > 0, "Numune kitabı yanıp sönmüyor (ışık kapalı).");
         yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "megaphone_sample_0", "Kütüphane kitabı altyazısı", 20);
         var partBook = typeof(NotebookWorkspaceController).GetMethod("PartBook", BindingFlags.Static | BindingFlags.NonPublic);
-        string sampleWhere = (((string title, string location)?)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID }))?.title;
+        string sampleWhere = (((string title, string location, InteractableBook book)?)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID }))?.title;
         Require(sampleWhere != null && sampleWhere.StartsWith(ChalkboardTutorial.SampleBookTitle), "Defter numunenin yerini göstermiyor: " + sampleWhere);
         yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Numune kitabından önce kamera");
         sampleBook.Interact();

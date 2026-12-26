@@ -4,17 +4,22 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Araştırma defterinin DENEYLER sayfası (iç adı "Hedefler"): hedef başına bir sayfa; üstte hedefin çizimi, altında gidilecek tek yer.
-// Kullanıcı kararı 2026-12-26: sayaç, numune yuvası ve yer listesi yok. Toplanan numuneler Parçalar sekmesindedir.
+// Araştırma defterinin DENEYLER sayfası (iç adı "Hedefler"): hedef başına bir sayfa; üstte hedefin çizimi, altında gereken bütün kitapların kapakları.
+// Kullanıcı kararı 2026-12-26: oyuncu kaç parça gerektiğini ve hepsinin yerini baştan görür (tek yer gösterme kaldırıldı).
 public partial class NotebookWorkspaceController
 {
     private static readonly Color PlaceholderFill = new Color(.09f, .11f, .095f, .05f), PlaceholderLine = new Color(.09f, .11f, .095f, .35f);
     private static readonly Color DoneInk = new Color(.06f, .43f, .34f), PenInk = new Color(.10f, .16f, .20f);
     private static readonly Vector2[] PenBox = { new Vector2(.01f, .03f), new Vector2(0, .985f), new Vector2(.99f, 1), new Vector2(1, .01f), new Vector2(-.005f, .025f) };
+    private static readonly Vector2[] PenTick = { new Vector2(.08f, .48f), new Vector2(.36f, .12f), new Vector2(1, 1) };
+    private static readonly Color CoverPaper = new Color(.95f, .93f, .86f);
+    // Tür (mesh adı "DM_Book_<tür>", eşleşmezse ilk satır: el kitabı) ve ad etiketinin minyatürdeki yeri; make_books.py ile aynı.
+    private static readonly (string kind, Rect area)[] BookLabels =
+        { ("Manual", new Rect(30, 20, 104, 46)), ("Folder", new Rect(17, 30, 118, 42)), ("Binder", new Rect(37, 20, 98, 46)), ("Notebook", new Rect(34, 22, 98, 44)) };
     // Caveat aynı puntoda basılı yazıdan küçük görünür; defterdeki etiketler bu oranla büyür.
     private const float HandwritingScale = 1.3f;
-    // Eğitim rehberinin vurguladığı yazı: gidilecek yer (sayfa her kurulduğunda yenilenir).
-    private TextMeshProUGUI nextSpotLabel;
+    // Eğitim rehberinin vurguladığı kitap: eksiği kalan ilk kapak (sayfa her kurulduğunda yenilenir).
+    private RectTransform nextSpot;
     // Az önce alınan hedef: sayfasında YENİ DENEY damgası, oyuncu sayfadan ayrılana dek.
     private string newQuestID;
 
@@ -26,7 +31,7 @@ public partial class NotebookWorkspaceController
         => note != null && note.blockType == NotebookBlockType.RuleClue && !string.IsNullOrEmpty(note.questID) && !SignalExperiment.IsMeasurementNote(note);
 
     // Notun bulunduğu kitabın adı ve yeri; dağıtım notları kitap sayfalarına aynı başlık ve kimlikle koyar.
-    private static (string title, string location)? BookOf(System.Predicate<NotebookBlockData> match)
+    private static (string title, string location, InteractableBook book)? BookOf(System.Predicate<NotebookBlockData> match)
     {
         var trial = ResearchPuzzleTrial.Active;
         if (trial == null) return null;
@@ -38,7 +43,7 @@ public partial class NotebookWorkspaceController
                 if (page?.blocks != null && page.blocks.Exists(b => b != null && (match(b) || SpecimenLockBook.RewardOf(b) is NotebookBlockData r && match(r))))
                 {
                     var profile = book.TryGetComponent<PuzzleBookIdentity>(out var identity) ? identity.Profile(i) : PuzzleBookProfile.Default(i, "book/" + i);
-                    return (profile.title, profile.location);
+                    return (profile.title, profile.location, book);
                 }
         }
         return null;
@@ -46,25 +51,31 @@ public partial class NotebookWorkspaceController
 
     // Parça kartının kitabı. Faz 4: oturumda her numunenin tek kopyası var ve onu isteyen ilk hedefin kimliğini taşır; öteki hedefler
     // de o kitabı gösterir (sahiplik kaynağa değil parçaya bakar). Hedefe konmuş kopya yalnız tutorial'ın kendi N-12'sinde kalır.
-    private static (string title, string location)? PartBook(string itemID, string questID)
+    private static (string title, string location, InteractableBook book)? PartBook(string itemID, string questID)
         => BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID && b.instanceID != null && b.instanceID.StartsWith(questID + "/"))
             ?? BookOf(b => b.blockType == NotebookBlockType.PartClue && b.itemID == itemID);
 
-    // Hedefin eksiği kalan ilk kitabı: numuneler, işlem kartları, puzzle'a elle eklenmiş notlar. Eksik yoksa null.
+    // Hedefin istediği her parça ve elle eklenmiş not, bulunduğu kitaba göre: kitap başına bir kayıt, parça başına bir "alındı" bayrağı.
     // Kaynak ve ölçer tahtanın sabitidir, kitapta aranmaz.
-    private (string title, string location)? NextPlace(PuzzleDefinition puzzle)
+    private List<(InteractableBook book, string title, string location, List<bool> got)> RequiredBooks(PuzzleDefinition puzzle)
     {
-        var archived = ArchivedParts();
-        foreach (var part in AllowedParts(puzzle).Where(p => !ChalkboardManager.IsSourceOrMeter(p.id)).OrderBy(p => IsSampleLike(p) ? 0 : 1))
+        var result = new List<(InteractableBook book, string title, string location, List<bool> got)>();
+        void Add((string title, string location, InteractableBook book)? place, bool got)
         {
-            string card = IsSampleLike(part) ? part.id : PuzzleParts.Card(part.id);
-            if (!archived.Exists(n => n.itemID == card || PuzzleParts.Card(n.itemID) == card) && PartBook(card, puzzle.id) is (string, string) place) return place;
+            if (!(place is (string title, string location, InteractableBook book))) return;
+            int at = result.FindIndex(r => r.book == book);
+            if (at < 0) { at = result.Count; result.Add((book, title, location, new List<bool>())); }
+            result[at].got.Add(got);
         }
+        var archived = ArchivedParts();
+        foreach (string card in AllowedParts(puzzle).Where(p => !ChalkboardManager.IsSourceOrMeter(p.id)).OrderBy(p => IsSampleLike(p) ? 0 : 1)
+            .Select(p => IsSampleLike(p) ? p.id : PuzzleParts.Card(p.id)).Distinct())
+            Add(PartBook(card, puzzle.id), archived.Exists(n => n.itemID == card || PuzzleParts.Card(n.itemID) == card));
         var notes = PuzzleInformation.NotebookNotes(notebook).FindAll(n => IsTargetNote(n) && n.questID == puzzle.id);
         foreach (var block in (puzzle.notes ?? new List<BookWorkspacePage>()).Where(p => p?.blocks != null).SelectMany(p => p.blocks))
-            if (block != null && block.blockType == NotebookBlockType.RuleClue && puzzle.title + " / " + block.title is string title
-                && !notes.Exists(n => n.title == title) && BookOf(b => b.title == title) is (string, string) place) return place;
-        return null;
+            if (block != null && block.blockType == NotebookBlockType.RuleClue && puzzle.title + " / " + block.title is string title)
+                Add(BookOf(b => b.title == title), notes.Exists(n => n.title == title));
+        return result;
     }
 
     // Karışım deneyinde şişe çizilen bütün sıvılar (pigment, çözücü, yoğunlaştırıcı) numune gibi davranır.
@@ -76,7 +87,7 @@ public partial class NotebookWorkspaceController
 
     private void BuildTargetPage(NotebookBlockData target)
     {
-        nextSpotLabel = null;
+        nextSpot = null;
         targetContent.sizeDelta = new Vector2(0, targetPanel.rect.height); targetContent.anchoredPosition = Vector2.zero;
         TextMeshProUGUI Line(string text, float y, float height, float size)
         {
@@ -87,7 +98,7 @@ public partial class NotebookWorkspaceController
         if (target == null) { Line("Henüz deney yok.", 150, 60, 34).alignment = TextAlignmentOptions.Center; return; }
 
         var block = CreateBlock(target, false, targetContent);
-        var rect = (RectTransform)block.transform; rect.sizeDelta = new Vector2(440, 170);
+        var rect = (RectTransform)block.transform; rect.sizeDelta = new Vector2(440, 140);
         Top(rect, new Vector2(0, -8)); rect.localRotation = Quaternion.identity;
         DrawingCard(block);
         bool solved = ResearchPuzzleTrial.IsSolved(target.questID);
@@ -96,25 +107,57 @@ public partial class NotebookWorkspaceController
 
         var puzzle = PuzzleOf(target.questID); // tanım yoksa (eski kayıt) ne eksik bilinmez, yer yazılmaz
         if (solved || puzzle == null) return;
-        if (!(NextPlace(puzzle) is (string title, string location))) { Line("Hepsi defterde. Hedefi tahtaya sürükle.", 214, 40, 26); return; }
-        bool named = !string.IsNullOrWhiteSpace(location);
-        nextSpotLabel = Line(named ? location : title, 206, 58, 46);
-        if (named) Line(title, 264, 34, 25).color = new Color(.36f, .29f, .13f);
-        CircleOnClick(nextSpotLabel);
+        var books = RequiredBooks(puzzle);
+        if (books.All(b => b.got.All(g => g))) { Line("Hepsi defterde. Hedefi tahtaya sürükle.", 214, 40, 26); return; }
+        const float top = 156, gap = 10, coverWidth = 140;
+        float height = Mathf.Min(125, (targetPanel.rect.height - top - 4) / ((books.Count + 2) / 3));
+        for (int i = 0; i < books.Count; i++)
+        {
+            var tile = BookTile(books[i].book, books[i].title, books[i].location, books[i].got, new Vector2(coverWidth, height - 4), i);
+            Top(tile, new Vector2((i % 3 - 1) * (coverWidth + gap), -top - i / 3 * height));
+            if (nextSpot == null && books[i].got.Contains(false)) nextSpot = tile;
+        }
     }
 
+    // Kitabın çizilmiş minyatürü (tools/art/notebook/make_books.py): tür şekil ve renkten, ad açık etiketten okunur; köşede parça başına
+    // bir kutu, altta yeri. Gerçek kapak dokusu küçük boyda okunmadı (kullanıcı kararı 2026-12-26).
     // Oyun testi 2026-12-26: oyuncu yer adına tıklıyordu. Tıklanınca kalem yeri daire içine alır.
-    private void CircleOnClick(TextMeshProUGUI label)
+    private RectTransform BookTile(InteractableBook book, string title, string location, List<bool> got, Vector2 size, int seed)
     {
-        float width = Mathf.Min(label.GetPreferredValues(label.text).x, 440);
-        var area = Panel("Yer", label.transform.parent, new Vector2(width + 46, 74), Color.clear);
-        Top(area, new Vector2(-220 + width * .5f, label.rectTransform.anchoredPosition.y + 8)); area.SetSiblingIndex(label.transform.GetSiblingIndex());
-        area.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        const float placeHeight = 25, box = 17;
+        bool done = !got.Contains(false);
+        var tile = Panel("Yer", targetContent, size, Color.clear);
+        float unit = Mathf.Min(size.x / 150, (size.y - placeHeight) / 106); // minyatürün çizim alanı 150 × 106
+        var cover = Panel("Kapak", tile, new Vector2(150, 106) * unit, Color.white); Top(cover, Vector2.zero);
+        cover.gameObject.AddComponent<CanvasGroup>().alpha = done ? .5f : 1;
+        string mesh = book.bookSkinnedMeshRenderer != null && book.bookSkinnedMeshRenderer.sharedMesh != null ? book.bookSkinnedMeshRenderer.sharedMesh.name : "";
+        var (kind, area) = BookLabels.FirstOrDefault(l => mesh == "DM_Book_" + l.kind); if (kind == null) (kind, area) = BookLabels[0];
+        var picture = cover.GetComponent<Image>(); picture.sprite = Resources.Load<Sprite>("Notebook/Book" + kind); picture.raycastTarget = false;
+        var name = Label(cover, title, Vector2.zero, new Vector2(area.width - 6, area.height - 4) * unit, 15);
+        Top(name.rectTransform, new Vector2(area.center.x - 75, -area.y - 2) * unit);
+        if (BookPageArt.Instance != null && BookPageArt.Instance.typed != null) name.font = BookPageArt.Instance.typed;
+        name.color = PenInk; name.enableAutoSizing = true; name.fontSizeMin = 8; name.fontSizeMax = 15;
+        name.GetComponent<LocalizedText>()?.RefreshBaseline();
+        for (int i = 0; i < got.Count; i++)
         {
-            if (area.childCount > 0) return;
-            var ring = Panel("Kalem Dairesi", area, area.sizeDelta, PencilRed).GetComponent<Image>(); ring.sprite = PencilRing(); ring.raycastTarget = false;
+            var check = Panel("Kutu", tile, Vector2.one * box, CoverPaper); check.GetComponent<Image>().raycastTarget = false;
+            Top(check, new Vector2(cover.sizeDelta.x * .5f - 16 - (got.Count - 1 - i) * (box + 4), -cover.sizeDelta.y + box + 8 * unit));
+            Stroke(PenBox, Vector2.one * box, Vector2.zero, PenInk, 1.4f, .5f, seed * 7 + i, check).name = "Kutu Çizgisi";
+            if (got[i]) Stroke(PenTick, Vector2.one * (box + 4), new Vector2(1, 3), DoneInk, 3, .5f, seed * 7 + i, check).name = "Tik";
+        }
+        if (string.IsNullOrWhiteSpace(location)) return tile;
+        var place = Label(tile, location, Vector2.zero, new Vector2(size.x, placeHeight), 22);
+        Top(place.rectTransform, new Vector2(0, -cover.sizeDelta.y)); Handwrite(place, 12, 24); place.textWrappingMode = TextWrappingModes.NoWrap;
+        if (done) place.color = new Color(PenInk.r, PenInk.g, PenInk.b, .6f);
+        tile.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            if (tile.Find("Kalem Dairesi") != null) return;
+            var ring = Panel("Kalem Dairesi", tile, new Vector2(Mathf.Min(place.GetPreferredValues(place.text).x + 26, size.x + 8), placeHeight + 12), PencilRed);
+            Top(ring, place.rectTransform.anchoredPosition + new Vector2(0, 6));
+            var image = ring.GetComponent<Image>(); image.sprite = PencilRing(); image.raycastTarget = false;
             UISoundPlayer.Play(UISoundKind.PencilTick);
         });
+        return tile;
     }
 
     // Eğik basılmış lastik damga, kartın sağ üstünde.

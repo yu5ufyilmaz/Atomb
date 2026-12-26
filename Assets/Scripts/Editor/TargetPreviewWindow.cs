@@ -145,10 +145,26 @@ public sealed class TargetPreviewWindow : EditorWindow
         yield return Open(); Check(View() == "Targets" && !Stamped(), "hedef varken Deneyler açılır, damga gitti: " + View());
         workspace.ToggleNotebookZoom(); yield return new WaitForSecondsRealtime(.6f);
         var place = Get<RectTransform>("targetContent").Find("Yer"); Check(place != null, "gidilecek yer yazıyor");
-        if (place != null) { place.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return null; Check(place.childCount == 1, "tıklayınca daire"); }
+        if (place != null) { place.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return null; Check(place.Find("Kalem Dairesi") != null, "tıklayınca daire"); }
+        string Boxes() { var all = Get<RectTransform>("targetContent").GetComponentsInChildren<Transform>(); return $"{all.Count(t => t.name == "Tik")}/{all.Count(t => t.name == "Kutu")} kutu, {all.Count(t => t.name == "Yer")} kitap"; }
+        log.Add("     " + quest + ": " + Boxes());
         yield return Shot(Path.Combine(folder, "5-deneyler.png"));
+        // Bir numune ve en kalabalık hedef (6 parça): tik atılır, kutu sayısı değişmez, kapaklar sayfaya sığar.
+        var blocks = trial.books.SelectMany(b => b.synthesisPages).SelectMany(p => p.blocks).SelectMany(n => new[] { n, SpecimenLockBook.RewardOf(n) }).Where(n => n != null).ToList();
+        void Take(Func<NotebookBlockData, bool> match) => type.GetMethod("StoreArchiveNote", Private).Invoke(workspace, new object[] { blocks.First(match) });
+        const string crowded = "archive-c43"; bool taken = quest != crowded;
+        if (taken) Take(n => n.blockType == NotebookBlockType.Quest && n.questID == crowded);
+        type.GetField("targetArchivePage", Private).SetValue(workspace, NotebookUI.Instance.EnsureCollectedQuests().FindIndex(q => q.questID == crowded));
+        workspace.RefreshPage(); yield return null; string before = Boxes(); Check(before.StartsWith("0/6 "), "C-43 altı parçayı baştan gösterir: " + before);
+        Take(n => n.blockType == NotebookBlockType.PartClue && n.itemID == "pulse-n21"); Take(n => n.blockType == NotebookBlockType.PartClue && n.itemID == "pulse-delay");
+        workspace.RefreshPage(); yield return null; Check(Boxes() == before.Replace("0/6", "2/6"), "alınınca tik, kitap yerinde: " + Boxes());
+        Canvas.ForceUpdateCanvases(); var panel = Get<RectTransform>("targetPanel"); var corners = new Vector3[4];
+        Check(Get<RectTransform>("targetContent").GetComponentsInChildren<RectTransform>().Where(t => t.name == "Yer").All(t => { t.GetWorldCorners(corners); return corners.All(c => { var p = (Vector2)panel.InverseTransformPoint(c); return p.x >= panel.rect.xMin && p.x <= panel.rect.xMax && p.y >= panel.rect.yMin && p.y <= panel.rect.yMax; }); }), "kapaklar sayfadan taşmıyor");
+        Check(Get<RectTransform>("targetContent").GetComponentsInChildren<UnityEngine.UI.Image>().Where(g => g.name == "Kapak").All(g => g.sprite != null) && new[] { "Folder", "Manual", "Binder", "Notebook" }.All(k => Resources.Load<Sprite>("Notebook/Book" + k) != null), "dört minyatür yüklendi");
+        yield return new WaitForSecondsRealtime(.4f); yield return Shot(Path.Combine(folder, "5b-kalabalik.png"));
+        GameLocalization.SetLanguage(language == "en" ? "tr" : "en"); yield return new WaitForSecondsRealtime(.3f); yield return Shot(Path.Combine(folder, "5c-kalabalik-dil.png")); GameLocalization.SetLanguage(language);
         type.GetMethod("ShowNotebookView", Private).Invoke(workspace, new[] { Enum.Parse(type.GetMethod("ShowNotebookView", Private).GetParameters()[0].ParameterType, "Mission") });
-        yield return new WaitForSecondsRealtime(.4f); Check(Crosses() == start - 1, "alınan hedefin çarpısı silindi: " + Crosses());
+        yield return new WaitForSecondsRealtime(.4f); Check(Crosses() == start - (taken ? 2 : 1), "alınan hedefin çarpısı silindi: " + Crosses());
         // Q/E: Görev → Deneyler → Parçalar → Ölçümler → Görev
         string order = View(); for (int i = 0; i < 4; i++) { workspace.BrowseStandaloneNotebook(1, 0); yield return new WaitForSecondsRealtime(.25f); order += ">" + View(); }
         Check(order == "Mission>Targets>Notes>Solutions>Mission", order);
