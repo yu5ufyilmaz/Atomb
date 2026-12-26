@@ -51272,7 +51272,7 @@ MonoBehaviour:
   pickUpTime: 8.6
   putDownTime: 13.95
   pickUpBlend: 0.3
-  putDownBlend: 0.45
+  releaseTime: 0.3
 --- !u!4 &652494992
 Transform:
   m_ObjectHideFlags: 0
@@ -103642,7 +103642,6 @@ MonoBehaviour:
   restTime: 13.6
   pickUpBlend: 0.1
   settleTime: 0.35
-  putDownBlend: 0.45
   filterOut: 0.012
 --- !u!4 &1313418197
 Transform:
@@ -123257,6 +123256,7 @@ GameObject:
   - component: {fileID: 1552689767}
   - component: {fileID: 1552689768}
   - component: {fileID: 1552689769}
+  - component: {fileID: 1552689770}
   m_Layer: 0
   m_Name: Guderian_Enemy
   m_TagString: Untagged
@@ -123296,6 +123296,7 @@ MonoBehaviour:
   timelineBehindPlayer: {fileID: 1428769480}
   timelineInFront: {fileID: 0}
   timelineLocker: {fileID: 1426571951}
+  doorAmbush: {fileID: 1552689770}
   currentState: 0
   agent: {fileID: 1552689769}
   checkInterval: 60
@@ -123469,6 +123470,47 @@ NavMeshAgent:
   m_BaseOffset: 1
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1552689770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552689765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d68fa2e984b5b1248b1914edabba64f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuderianDoorAmbush
+  guderian: {fileID: 1337260404}
+  player: {fileID: 919132148867769543}
+  door: {fileID: 8936489636375029980}
+  punchClip: {fileID: -1272952322207662325, guid: 524d8029064fe0540899bf4604c8edb3, type: 3}
+  doorClip: {fileID: -1272952322207662325, guid: 5aeb9b026fb0653448924228ce1a0a93, type: 3}
+  walkClip: {fileID: 733987672196193733, guid: 4863dc95c7444105b55f3c3e7c0c0adb, type: 3}
+  idleClip: {fileID: -3100369314251171874, guid: 12e52e465ed793a4d801955e9f964a82, type: 3}
+  output: {fileID: -5450689512536956137, guid: eb77e92b6f1d5b840b1b4a3d85cc0cd7, type: 2}
+  breath: {fileID: 8300000, guid: 34aeb6150a2deb348b089423c2714f19, type: 3}
+  swoosh: {fileID: 8300000, guid: a23038ac3b6d7094cb09f2ac0611dac8, type: 3}
+  sting: {fileID: 8300000, guid: e9117b70378269a4896e067061af7ed9, type: 3}
+  gasp: {fileID: 8300000, guid: c2f6d8b7b5901fa4680c5037a48c9cae, type: 3}
+  punch: {fileID: 8300000, guid: fbbaf16d610ea064f89396f3aa0eaa36, type: 3}
+  hurt: {fileID: 8300000, guid: 9ad0a18cac4e25f4ab0c1f3b0db6e075, type: 3}
+  ringing: {fileID: 8300000, guid: 5efcd258efa9c114784f42030d2e2f12, type: 3}
+  thud: {fileID: 8300000, guid: 89c69006d3e1d3a49b6ace2eac335c70, type: 3}
+  groan: {fileID: 8300000, guid: 3436c5850f83cb747929c83339fea391, type: 3}
+  slam: {fileID: 8300000, guid: 89c69006d3e1d3a49b6ace2eac335c70, type: 3}
+  cock: {fileID: 8300000, guid: 5661e78ca2798084f8772929882d9e0e, type: 3}
+  fear: {fileID: 8300000, guid: ac8d007913b57ec46add1e5b6a3981e9, type: 3}
+  shot: {fileID: 8300000, guid: 49d8be8b7055e5e47963c96fba7defc9, type: 3}
+  steps:
+  - {fileID: 8300000, guid: f18a8c46eb3e0534590966528cc9d3af, type: 3}
+  - {fileID: 8300000, guid: 4d411cc2f82a02441959c7a6e5592f3a, type: 3}
+  - {fileID: 8300000, guid: 5c39954b71089834eb2e5b788eea2a8a, type: 3}
+  - {fileID: 8300000, guid: 66b4e438dce172948a9a5011230a14a2, type: 3}
+  - {fileID: 8300000, guid: 0a2fa1b8d95598a4990dc3b6c95c90af, type: 3}
+  viewFov: 70
+  faceLight: 16
 --- !u!1 &1552964151
 GameObject:
   m_ObjectHideFlags: 0
@@ -181374,8 +181416,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntroHandClearance
   reachStart: 6.9
   reachEnd: 7.9
-  putDownReach: 0.75
-  putDownReturn: 0.7
 --- !u!1 &919132149087384592
 GameObject:
   m_ObjectHideFlags: 0
@@ -234525,7 +234565,7 @@ Transform:
   m_Children:
   - {fileID: 1413967749}
   m_Father: {fileID: 5485670717110028345}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 181.295}
 --- !u!4 &8901360336696605879
 Transform:
   m_ObjectHideFlags: 0

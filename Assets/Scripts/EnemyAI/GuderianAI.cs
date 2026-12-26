@@ -30,6 +30,7 @@ public class GuderianAI : MonoBehaviour
     public PlayableDirector timelineBehindPlayer; // Pusuya düşüp arkadan yakaladığında
     public PlayableDirector timelineInFront; // Odanın ortasında dümdüz yakaladığında
     public PlayableDirector timelineLocker; // Dolaptan erken çıkınca
+    public GuderianDoorAmbush doorAmbush; // Açık bırakılan kapının ardındaki pusu
     public GuderianState currentState = GuderianState.Hidden;
 
     [Header("Hareket (NavMesh)")]
@@ -304,6 +305,8 @@ public class GuderianAI : MonoBehaviour
             playerCurrentRoom = null;
     }
 
+    private const string AmbushReason = "Pusuya düştün.";
+
     public void SetupAmbush(RoomManager room)
     {
         if (currentState != GuderianState.Hidden || !GlobalEnemyManager.Instance.CanAttack())
@@ -343,8 +346,35 @@ public class GuderianAI : MonoBehaviour
         if (currentState != GuderianState.Ambush)
             return;
 
+        if (doorAmbush != null && doorAmbush.Ready && doorAmbush.door == activeRoom.roomDoor)
+        {
+            StartCoroutine(SpringAmbushRoutine());
+            return;
+        }
+
         guderianModel.SetActive(true);
-        TriggerPositionedJumpscare(JumpscareType.InFrontOfPlayer, "Pusuya düştün.");
+        TriggerPositionedJumpscare(JumpscareType.InFrontOfPlayer, AmbushReason);
+    }
+
+    // Oda tetiği daha eşikteyken çalışır: oyuncu içeri bir adım atana kadar bekler, geri çıkarsa pusu sürer.
+    private IEnumerator SpringAmbushRoutine()
+    {
+        yield return null; // RoomManager oyuncunun odasını tetikten sonra yazar
+        while (currentState == GuderianState.Ambush && playerCurrentRoom == activeRoom && cachedPlayer != null)
+        {
+            // Kapıyı kendi kapattıysa ardında saklanacak yer yok: arkadan yakalar.
+            if (!activeRoom.roomDoor.isOpen)
+            {
+                TriggerPositionedJumpscare(JumpscareType.BehindPlayer, AmbushReason);
+                yield break;
+            }
+            if (doorAmbush.HasSteppedIn(cachedPlayer.position))
+            {
+                TriggerPositionedJumpscare(JumpscareType.BehindOpenDoor, AmbushReason);
+                yield break;
+            }
+            yield return null;
+        }
     }
 
     private void AttemptSpawn()
@@ -756,7 +786,8 @@ public class GuderianAI : MonoBehaviour
         }
     }
 
-    private IEnumerator ExecuteTimelineJumpscareRoutine(PlayableDirector director, string reason)
+    // Haritadaki modeli gizler, oyuncunun elindekini ve kontrollerini alır: sahneyi sinematik sürer.
+    private void TakePlayer()
     {
         if (guderianModel != null)
             guderianModel.SetActive(false);
@@ -793,6 +824,22 @@ public class GuderianAI : MonoBehaviour
         var physics = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
         if (physics != null)
             physics.enabled = false;
+    }
+
+    private IEnumerator ExecuteDoorAmbushRoutine(string reason)
+    {
+        TakePlayer();
+        doorAmbush.Begin(Camera.main);
+        while (doorAmbush.IsPlaying)
+            yield return null;
+
+        if (DeathUIManager.Instance != null)
+            DeathUIManager.Instance.ShowDeathScreen(reason);
+    }
+
+    private IEnumerator ExecuteTimelineJumpscareRoutine(PlayableDirector director, string reason)
+    {
+        TakePlayer();
 
         // 2. ÇÖZÜM BURADA: KAMERA BEYNİNİ AÇ VE YUMUŞAK DÖNMEYİ (BLEND) İPTAL ET
         if (Camera.main != null)
@@ -869,6 +916,7 @@ public class GuderianAI : MonoBehaviour
         AtDoor,
         BehindPlayer,
         InFrontOfPlayer,
+        BehindOpenDoor,
     }
 
     private void TriggerPositionedJumpscare(JumpscareType type, string reason = "Saklanmadın.")
@@ -927,6 +975,14 @@ public class GuderianAI : MonoBehaviour
             agent.enabled = false;
         if (audioFadeRoutine != null)
             StopCoroutine(audioFadeRoutine);
+
+        if (type == JumpscareType.BehindOpenDoor)
+        {
+            if (audioSource)
+                audioSource.Stop();
+            StartCoroutine(ExecuteDoorAmbushRoutine(reason));
+            return;
+        }
 
         PlayableDirector selectedTimeline = null;
         switch (type)
@@ -1138,6 +1194,7 @@ public class GuderianAI : MonoBehaviour
         StopAllCoroutines();
         foreach (var director in new[] { timelineAtDoor, timelineBehindPlayer, timelineInFront, timelineLocker })
             if (director != null) director.Stop();
+        if (doorAmbush != null) doorAmbush.ResetAfterRewind();
         foreach (var (go, active) in timelineObjects)
             if (go != null) go.SetActive(active);
         timelineObjects.Clear();
