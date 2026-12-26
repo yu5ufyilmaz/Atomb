@@ -112,3 +112,11 @@ ProfilerCaptures/Senzora_2026-09-16_20-04-09.bc7
 .superpowers/
 # Local secrets written by `elevenlabs onboard`
 /.env
+
+# Screenshots and reports that the editor check menus rewrite on every run.
+# Steam art stays tracked; to keep any other picture, use: git add -f <file>
+/outputs/**/*.png
+/outputs/**/*.jpg
+/outputs/**/*.jpeg
+/outputs/**/*.txt
+!/outputs/steam-*/**
