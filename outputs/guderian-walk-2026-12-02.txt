@@ -1,0 +1,5 @@
+clip=Assets/Animations/Guderian/Guderian_HeavyWalk.fbx
+length=1.25
+naturalSpeed=1.2297
+leftContact=0.2583
+rightContact=0.7583

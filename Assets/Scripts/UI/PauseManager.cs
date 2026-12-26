@@ -9,9 +9,6 @@ public class PauseManager : MonoBehaviour
     private GameObject pauseMenuPanel;
 
     [SerializeField]
-    private string mainMenuSceneName = "MainMenu"; // Ana menü sahnesinin tam adı
-
-    [SerializeField]
     private GameObject settingsPanel; // <--- YENİ EKLENDİ
 
     [Header("Oyuncu Referansları")]
@@ -34,18 +31,36 @@ public class PauseManager : MonoBehaviour
 
         // Input scriptini otomatik bulmaya çalış
         if (playerInputs == null)
-            playerInputs = FindObjectOfType<StarterAssetsInputs>();
+            playerInputs = Object.FindFirstObjectByType<StarterAssetsInputs>();
     }
 
     private void Update()
     {
-        // YENİ EKLENEN KONTROL: Oyun henüz başlamadıysa ESC tuşunu tamamen yok say!
+        if (SettingsMenuView.Open != null || Time.frameCount <= SettingsMenuView.LastClosedFrame) { if (playerInputs != null) playerInputs.pause = false; return; }
+        // Tutorial popup'ı açıkken Esc yutulur: menü zaman ölçeğini 1'e çekip popup'ın durdurduğu oyunu sürdürürdü.
+        if (TutorialPopup.IsOpen) { if (playerInputs != null) playerInputs.pause = false; return; }
+        // Oyun henüz başlamadıysa menü tuşunu yok say
         if (GameManager.Instance != null && !GameManager.Instance.isGameStarted)
-            return;
-
-        // ESC tuşuna basılınca
-        if (Input.GetKeyDown(KeyCode.Escape))
         {
+            if (playerInputs != null) playerInputs.pause = false; // girişte dosyayı kapatan Esc, oyun başlayınca menü açmasın
+            return;
+        }
+        // Oyun bittiyse menü açılmaz: ResumeGame ölüm ekranının durdurduğu zamanı yeniden başlatırdı.
+        if (GameManager.Instance != null && GameManager.Instance.IsGameplayOver)
+        {
+            if (playerInputs != null) playerInputs.pause = false;
+            return;
+        }
+
+        // YENİ: Input.GetKeyDown(KeyCode.Escape) yerine
+        if (playerInputs != null && playerInputs.pause)
+        {
+            playerInputs.pause = false; // Tüketimi onayla ki menü sürekli açılıp kapanmasın
+            // Kitapta ve tahtada Esc çıkıştır; menü oradan çıkınca açılır.
+            var active = GameManager.Instance != null ? GameManager.Instance.activeInteraction : null;
+            if (GameInput.EscapeFrame == Time.frameCount || !isPaused && (active is InteractableChalkboard || active is InteractableBook book && !book.ExitLocked)) return;
+            GameInput.EscapeFrame = Time.frameCount;
+
             if (settingsPanel != null && settingsPanel.activeSelf)
             {
                 CloseSettings();
@@ -78,6 +93,8 @@ public class PauseManager : MonoBehaviour
         // 4. Paneli Aç
         if (pauseMenuPanel != null)
             pauseMenuPanel.SetActive(true);
+        if (ControlsUIManager.Instance != null)
+            ControlsUIManager.Instance.SetPausedHud(true); // köşe HUD'u menünün altında kalmasın
 
         GameManager.Instance.UpdateCursorState();
         // 6. Karakterin Kamera Dönüşünü Kilitle (StarterAssets için)
@@ -109,6 +126,8 @@ public class PauseManager : MonoBehaviour
             pauseMenuPanel.SetActive(false);
         if (settingsPanel != null)
             settingsPanel.SetActive(false); // <--- YENİ: Garantilemek için
+        if (ControlsUIManager.Instance != null)
+            ControlsUIManager.Instance.SetPausedHud(false);
         // 5. Inputları geri aç
         if (playerInputs != null)
             playerInputs.cursorInputForLook = true;
@@ -125,18 +144,29 @@ public class PauseManager : MonoBehaviour
             pauseMenuPanel.SetActive(false);
         if (settingsPanel != null)
             settingsPanel.SetActive(true);
+        var view = settingsPanel != null ? settingsPanel.GetComponentInChildren<SettingsMenuView>(true) : null;
+        if (view != null) view.SetCloseAction(CloseSettingsImmediately);
     }
 
     public void CloseSettings()
     {
+        var view = settingsPanel != null ? settingsPanel.GetComponentInChildren<SettingsMenuView>(true) : null;
+        if (view != null) view.RequestClose(CloseSettingsImmediately); else CloseSettingsImmediately();
+    }
+
+    private void CloseSettingsImmediately()
+    {
+        var view = settingsPanel != null ? settingsPanel.GetComponentInChildren<SettingsMenuView>(true) : null;
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
         if (pauseMenuPanel != null)
             pauseMenuPanel.SetActive(true);
+        view?.RestoreFocusTo(pauseMenuPanel);
     }
 
     public void LoadMainMenu()
     {
+        SaveManager.Instance?.AutoSave(); // sahne yeniden yüklenmeden önce
         // Sahne değişirken zamanı mutlaka 1 yapmalıyız, yoksa menü donuk başlar!
         Time.timeScale = 1f;
 
@@ -146,7 +176,8 @@ public class PauseManager : MonoBehaviour
         if (GameManager.Instance != null)
             GameManager.Instance.isGamePaused = false;
 
-        SceneManager.LoadScene(mainMenuSceneName);
+        // Ana menü oyun sahnesinin içindedir; PressAnyKey yalnızca ilk açılışta görünür.
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void QuitToDesktop()

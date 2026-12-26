@@ -15,201 +15,1553 @@ MonoBehaviour:
   entries:
   - id: chemistry_lab_entrance
     note: "Kimya lab\u0131na ilk giri\u015F"
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
-      textTR: "Evet buras\u0131 da G\xF6rd\xFC\u011F\xFCn \xFCzere kimya labarotuvar\u0131"
-      textEN: Welcome to the Chemistry Lab...
+      textTR: "Beni \xFCniversitede geride b\u0131rakt\u0131\u011F\u0131n\u0131 m\u0131
+        sand\u0131n Arthur?"
+      textEN: Did you think you left me behind at the university, Arthur?
       textDE: 
     - duration: 5
-      textTR: "Evet biliyorum biraz s\u0131k\u0131c\u0131 ama ramo gay"
-      textEN: Try not to touch anything you can't afford, which is everything.
+      textTR: "Art\u0131k bu rutubetli bodrumun duvarlar\u0131n\u0131n i\xE7indeyim."
+      textEN: I am inside the walls of this damp basement now.
       textDE: 
     - duration: 5
-      textTR: 
-      textEN: ' And this monstrosity? It''s the Mass... Spectro... Spectro-ma-thingy...'
+      textTR: "Duydu\u011Fun o a\u011F\u0131r ad\u0131mlar... binan\u0131n esnemesi
+        de\u011Fil."
+      textEN: Those heavy steps you hear... they aren't the building settling.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: whatever the hell they call it. It analyzes matter. You analyze the
-        machine.
+      textTR: Benim.
+      textEN: It's me.
       textDE: 
     - duration: 3
-      textTR: 
-      textEN: Just make it work. Don't bore me with the details.
+      textTR: "Raflara bak. De\u011Ferli verilerini o tozlu kitaplar\u0131n aras\u0131na
+        da\u011F\u0131tt\u0131m."
+      textEN: Look around at the shelves. I scattered your precious data inside those
+        dusty books.
       textDE: 
   - id: start_game
     note: "Kimya lab\u0131na ilk giri\u015F"
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 5
-      textTR: 
-      textEN: "Professor... I see you\u2019re enjoying American tax-payer funded
-        sleep."
+      textTR: "\xDCniversitedeki o parlak koltu\u011Fu b\u0131rakmak bir hatayd\u0131
+        Arthur."
+      textEN: Leaving that bright chair at the university was a mistake, Arthur.
       textDE: 
     - duration: 1
-      textTR: 
-      textEN: Wake up.
+      textTR: "Onlar\u0131n yan\u0131ld\u0131\u011F\u0131n\u0131 kan\u0131tlamak
+        i\xE7in kendini bu rutubetli bodruma g\xF6md\xFCn..."
+      textEN: You buried yourself in this damp basement to prove them wrong...
       textDE: 
     - duration: 5
-      textTR: 
-      textEN: There is a notepad on your desk with the test sequence. Pick it up.
+      textTR: "Geceyi sa\u011F \xE7\u0131karmak istiyorsan temellerden ba\u015Fla."
+      textEN: If you want to survive the night, start with the basics.
       textDE: 
     - duration: 7
-      textTR: 
-      textEN: Let's see if you can handle simple instructions before we let you play
-        with the big toys.
+      textTR: Masandaki notu al.
+      textEN: Pick up the note on your desk.
       textDE: 
   - id: pressure_emergency
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
-      textTR: "Doktor! Bas\u0131n\xE7 g\xF6stergelerine bak!"
-      textEN: 
+      textTR: "Borulardaki bas\u0131n\xE7 \xE7ok fazla... t\u0131pk\u0131 kafatas\u0131n\u0131n
+        i\xE7indeki bas\u0131n\xE7 gibi."
+      textEN: Too much pressure in the pipes... just like the pressure inside your
+        skull.
       textDE: 
     - duration: 4
-      textTR: "Sistemi dengelemezsen aylar s\xFCren eme\u011Fimiz havaya u\xE7acak!"
-      textEN: 
+      textTR: "Vanay\u0131 bul ve buhar\u0131 bo\u015Falt Arthur!"
+      textEN: Find the valve and release the steam, Arthur!
       textDE: 
     - duration: 2.5
-      textTR: "Vanalar\u0131 \xE7evir! \u015E\u0130MD\u0130!"
-      textEN: 
+      textTR: "B\xFCt\xFCn oda y\xFCz\xFCne patlamadan \xF6nce!"
+      textEN: Before the whole room blows up in your face!
       textDE: 
   - id: particle_room_entrance
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 6
-      textTR: 
-      textEN: Step inside. The Particle Accelerator. The belly of the beast. See
-        that terminal?
+      textTR: "K\xFCtle Spektrometresi..."
+      textEN: The Mass Spectrometer...
       textDE: 
     - duration: 3
-      textTR: 
-      textEN: That computer is the only thing keeping this monster on a leash.
+      textTR: "M\u0131knat\u0131slar\u0131 birlikte kalibre etti\u011Fimiz zamanlar\u0131
+        hat\u0131rl\u0131yor musun?"
+      textEN: Remember when we used to calibrate the magnets together?
       textDE: 
     - duration: 7
-      textTR: 
-      textEN: You smash atoms, Proffessor; I smash enemies. Use the terminal to keep
-        the cycle stable.
+      textTR: "\u015Eimdi o par\xE7ac\u0131klar da zihnin kadar karars\u0131z."
+      textEN: Now, those particles are as unstable as your mind.
       textDE: 
     - duration: 5
-      textTR: 
-      textEN: ' I don''t want a crater where my base used to be.'
+      textTR: "I\u015F\u0131n\u0131 merkeze y\xF6nlendir Arthur. Ellerinin titremesine
+        izin verme."
+      textEN: Guide the beam to the center, Arthur. Don't let your hands shake.
       textDE: 
   - id: first_notepad
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
-      textTR: 
-      textEN: 'Now, write that code into the Siswan Machine.
-
-'
+      textTR: "G\xFCzel. Okumay\u0131 unutmam\u0131\u015Fs\u0131n."
+      textEN: Good. You haven't forgotten how to read.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: And Professor? Do it exactly as written.
+      textTR: "\u015Eimdi Turing Makinesi'nin ba\u015F\u0131na ge\xE7."
+      textEN: Now, walk over to the Turing Machine.
       textDE: 
     - duration: 1
-      textTR: 
-      textEN: No improvising.
+      textTR: "Az \xF6nce buldu\u011Fun kelimeyi, sembol\xFC ve say\u0131lar\u0131
+        gir."
+      textEN: Enter the word, the symbol, and the numbers you just found.
       textDE: 
     - duration: 2
-      textTR: 
-      textEN: No creative liberties.
+      textTR: "Bakal\u0131m parmaklar\u0131n \xE7al\u0131\u015Fmam\u0131z\u0131n
+        ritmini h\xE2l\xE2 hat\u0131rl\u0131yor mu."
+      textEN: Let's see if your fingers still remember the rhythm of our work.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: You are here to follow orders, not to think freely.
+      textTR: "Ben seni bulmadan \xF6nce i\u015Faretlediklerimi bul."
+      textEN: Find the ones I marked before I find you.
       textDE: 
     - duration: 6
-      textTR: 
-      textEN: 'We cured you of that habit when we brought you here. Move.
-
-'
+      textTR: "Ve ses \xE7\u0131karmamaya \xE7al\u0131\u015F."
+      textEN: And try not to make a sound.
       textDE: 
   - id: first_mistake
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
-      textTR: 
-      textEN: Is this a joke? IS IT?!
+      textTR: "Yanl\u0131\u015F Arthur! T\u0131pk\u0131 kazaya sebep oldu\u011Fun
+        g\xFCnk\xFC gibi \xF6zensiz ve dikkatsiz!"
+      textEN: Wrong, Arthur! Sloppy and careless, just like the day you caused the
+        accident!
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: I was told your people were perfectionists!
+      textTR: Odaklan!
+      textEN: Focus!
       textDE: 
     - duration: 7
-      textTR: 
-      textEN: ' ''Master Race,'' my ass... Right now, you can''t even type a few
-        numbers correctly.
-
-'
+      textTR: "O kap\u0131y\u0131 yaln\u0131zca be\u015F do\u011Fru dizilim a\xE7acak."
+      textEN: Only five correct sequences will unlock that door.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: ' Do I need to translate it into German for you, Jerry?'
+      textTR: "Radyasyon haf\u0131zan\u0131 da m\u0131 \xE7\xFCr\xFCtt\xFC?"
+      textEN: Did the radiation rot your memory too?
       textDE: 
     - duration: 3
-      textTR: 
-      textEN: DO IT AGAIN!
+      textTR: Defterine bak ve tekrar dene.
+      textEN: Look at your notebook and try again.
       textDE: 
   - id: tutorial_solved
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 3
-      textTR: 
-      textEN: See? Not that hard when you focus.
+      textTR: Etkileyici. Makine girdini kabul etti.
+      textEN: Impressive. The machine accepts your input.
       textDE: 
     - duration: 3
-      textTR: 
-      textEN: I'm unlocking the lab doors. Get out there.
+      textTR: "Laboratuvar kap\u0131s\u0131ndaki kilidin nas\u0131l tepki verdi\u011Fini
+        fark ettin mi?"
+      textEN: Notice how the lock on the laboratory door reacted?
       textDE: 
     - duration: 7
-      textTR: 
-      textEN: 'Don''t expect a medal for doing what you''re told. Get back to work.
-
-'
+      textTR: "Art\u0131k a\xE7\u0131k. G\xFCvenli k\xFC\xE7\xFCk ofisinden d\u0131\u015Far\u0131
+        ad\u0131m at... ve ger\xE7ek \xE7al\u0131\u015Fmayla y\xFCzle\u015F."
+      textEN: It is open now. Step out of your safe little office... and come face
+        the real work.
       textDE: 
   - id: final_code
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 4
-      textTR: 
-      textEN: Gute Arbeit. The math is done, Johan.
+      textTR: "Be\u015F dizilim... Hepsi do\u011Fruland\u0131."
+      textEN: Five sequences... All validated.
       textDE: 
     - duration: 5
-      textTR: 
-      textEN: But equations don't win wars. Fire does.
+      textTR: "Ger\xE7ekten ba\u015Fard\u0131n Arthur. Par\xE7alanm\u0131\u015F ara\u015Ft\u0131rmam\u0131z\u0131
+        yeniden bir araya getirdin."
+      textEN: You actually did it, Arthur. You pieced our shattered research back
+        together.
       textDE: 
     - duration: 10
-      textTR: 
-      textEN: Proceed to the Test Chamber. What you do in the next five minutes will
-        decide the fate of mankind for the next five hundred years.
+      textTR: "Son kilit de a\xE7\u0131ld\u0131."
+      textEN: The final lock is released.
       textDE: 
     - duration: 8
-      textTR: 
-      textEN: We are done playing with numbers... Go inside, and set the world on
-        fire.
+      textTR: "Devam et, \xE7\u0131k\u0131\u015F kap\u0131s\u0131n\u0131 a\xE7. Bakal\u0131m
+        di\u011Fer tarafta seni ne bekliyor."
+      textEN: Go on, open the exit door. Let's see what awaits you on the other side.
       textDE: 
   - id: pressure_room_entrance
     note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
     segments:
     - duration: 2
-      textTR: 
-      textEN: The Pressure Room.
+      textTR: "Borular\u0131n y\xFCk alt\u0131nda nas\u0131l inledi\u011Fini dinle."
+      textEN: Listen to the pipes groaning under the strain.
       textDE: 
     - duration: 7
-      textTR: 
-      textEN: Now, I know you scientists claim you work well 'under pressure,' but
-        these pipes do not.
+      textTR: "Buras\u0131 tamamen saatli bir bomba Arthur."
+      textEN: This whole place is a ticking time bomb, Arthur.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: Watch the gauges. If the needle hits the red, vent the system.
+      textTR: "T\u0131pk\u0131 in\u015Fa etti\u011Fimiz reakt\xF6r gibi."
+      textEN: Just like the reactor we built.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: Unless You want to scrap of the wall with a spatula.
+      textTR: "G\xF6z\xFCn\xFC bas\u0131n\xE7 g\xF6stergelerinden ay\u0131rma."
+      textEN: Keep your eyes on the pressure gauges.
       textDE: 
     - duration: 4
-      textTR: 
-      textEN: Your choise Johan.
+      textTR: "K\u0131rm\u0131z\u0131 b\xF6lgeye ula\u015F\u0131rlarsa, daha bana
+        f\u0131rsat kalmadan buhar seni diri diri ha\u015Flar."
+      textEN: If they hit the red zone, the steam will cook you alive before I even
+        get the chance.
       textDE: 
+  - id: tut_001
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 2
+      textTR: "\xD6nce masadaki defteri a\xE7\u0131p kalibrasyon notunu almal\u0131y\u0131m."
+      textEN: First I must open the notebook on the desk and take the calibration
+        note.
+      textDE: 
+  - id: tut_002
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\u015Eifreyi ald\u0131m. \u015Eimdi bunu Turing makinesine girmem
+        gerekiyor."
+      textEN: I got the code. Now I need to enter it into the Turing machine.
+      textDE: 
+  - id: tut_003
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: O ses de neydi?... Elektrikler mi kesildi?
+      textEN: What was that sound?... Did the power just go out?
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Come on hide in that wardrope hurry.
+      textDE: 
+  - id: tut_004
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Her yer zifiri karanl\u0131k... B\xF6yle \xE7al\u0131\u015Famam. Fenerim
+        masan\u0131n \xFCzerinde, onu almal\u0131y\u0131m."
+      textEN: Everywhere is pitch black... I can't work like this. Look, my flashlight
+        is on the desk, I should take it.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Just wait for he is gone.
+      textDE: 
+  - id: tut_005
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "G\xFCzel, en az\u0131ndan \xF6n\xFCm\xFC g\xF6rebiliyorum. \u015Eimdi
+        koridora \xE7\u0131k\u0131p sigorta kutusunu bulmal\u0131 ve elektri\u011Fi
+        geri a\xE7mal\u0131y\u0131m."
+      textEN: Good, at least I can see ahead. Now I must go out to the corridor,
+        find the breaker box, and restore the power.
+      textDE: 
+  - id: tut_006
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "San\u0131r\u0131m ana \u015Fartel koridorun sonundaki odada. Oraya
+        bakmal\u0131y\u0131m."
+      textEN: I think the main breaker is in the room at the end of the corridor.
+        I should check it.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Ju... just  turn around
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: and dont move.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Be calm and wait until he is gone.
+      textDE: 
+  - id: tut_007
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Elektrik geldi, sistemler \xE7al\u0131\u015F\u0131yor. \u015Eimdi
+        di\u011Fer odalardaki gizli \u015Fifreleri bulmam gerekiyor."
+      textEN: Power is back, the systems are working. Now I need to find the hidden
+        passwords in the other rooms.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Now just write that password...
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: into that Machine
+      textDE: 
+  - id: tut_008
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Bas\u0131n\xE7 g\xF6stergesi tavan yapt\u0131! Kazan dairesindeki
+        vanalar\u0131 hemen kapatmazsam buras\u0131 havaya u\xE7acak!"
+      textEN: The pressure gauge has spiked! If I don't close the valves in the boiler
+        room right now, this place will blow up!
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Its increase like maniac.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: You need to turn the valve.
+      textDE: 
+  - id: tut_009
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Bas\u0131n\xE7 normale d\xF6nd\xFC, tehlike ge\xE7ti. \u0130\u015Fe
+        geri d\xF6nelim... \u015Eifreleri bulmak i\xE7in raflardaki kitaplar\u0131
+        kar\u0131\u015Ft\u0131rabilirim."
+      textEN: Pressure is back to normal, danger has passed. Let's get back to work...
+        I can search the books on the shelves to find the passwords.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: what a beauty
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: pul the level in the fuse room.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Which is only room with lights on
+      textDE: 
+  - id: tut_010
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Bu osiloskoptaki frekans tan\u0131d\u0131k g\xF6r\xFCn\xFCyor... Ekrandaki
+        dalgay\u0131 e\u015Fle\u015Ftirirsem \u015Fifreyi elde edebilirim."
+      textEN: The frequency on this oscilloscope looks familiar... If I match the
+        wave on the screen, I can obtain the password.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: But we start now.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: You learn what you need.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Now its time to explode to bomb...
+      textDE: 
+  - id: tut_011
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Burada bir \u015Fifre var! Birini buldum, bunu not al\u0131p hemen
+        Turing makinesinde denemeliyim."
+      textEN: There's a password here! I found one, I should note this down and try
+        it on the Turing machine right away.
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Now check your notebook
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: You need to write everything you know
+      textDE: 
+  - id: tut_012
+    note: 
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 1.5
+      textTR: "Bu ses... Buraya geliyor! Hemen dolab\u0131n i\xE7ine saklanmal\u0131y\u0131m!"
+      textEN: That sound... He's coming here! I must hide inside the locker right
+        now!
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: Dont Forget to close your doors
+      textDE: 
+    - duration: 2
+      textTR: 
+      textEN: never ever.
+      textDE: 
+  - id: tut_board_intro
+    note: "Kara tahta e\u011Fitiminin kitap ba\u015Flang\u0131c\u0131"
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "\xD6nce defterdeki kalibrasyon \u015Femas\u0131na bakmal\u0131y\u0131m.
+        [{input:ToggleNotebook}] ile a\xE7\u0131p hedefi ve par\xE7alar\u0131 tahtaya
+        s\xFCr\xFCkleyebilirim."
+      textEN: First I should check the calibration diagram in my notebook. I can
+        open it with [{input:ToggleNotebook}] and drag the target and parts onto
+        the board.
+      textDE: "\xD6ffne das Buch auf dem Tisch. Ziehe das Ziel, den Hinweis und alle
+        drei Teile in dein Notizbuch."
+  - id: tut_board_terminal
+    note: "\u0130lk \xF6l\xE7\xFCm\xFCn Turing kontrol\xFC"
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Sentez tamamland\u0131. Tahtan\u0131n verdi\u011Fi kodu Turing makinesine
+        girersem kilit a\xE7\u0131lacak."
+      textEN: Synthesis complete. If I enter the code from the board into the Turing
+        machine, the lock will open.
+      textDE: "Deine Messung ist im Notizbuch. Lege sie in Turings Leseger\xE4t und
+        best\xE4tige mit Enter."
+  - id: megaphone_intro_0
+    note: Intro megaphone / intro
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 1.5
+      textTR: Doktor... Uyan!
+      textEN: Doctor... Wake up!
+      textDE: Doktor... Aufwachen!
+    - duration: 2.5
+      textTR: "Uyan, Doktor Senekas. \u0130\u015F ba\u015F\u0131na."
+      textEN: Wake up, Doctor Senekas. Get to work.
+      textDE: Aufwachen, Doktor Senekas. An die Arbeit.
+  - id: thought_intro_0
+    note: Intro inner voice / intro
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Almanya'dan ka\xE7t\u0131m... ailemden, karanl\u0131\u011F\u0131n
+        kendisinden."
+      textEN: I ran from Germany... from my family... from the dark itself.
+      textDE: Ich floh aus Deutschland... vor meiner Familie... vor der Dunkelheit
+        selbst.
+    - duration: 2.5
+      textTR: "Ama uyku pe\u015Fimden buraya hi\xE7 gelmedi."
+      textEN: But sleep never followed me to America.
+      textDE: Doch der Schlaf folgte mir nie nach Amerika.
+  - id: megaphone_book_0
+    note: Tutorial megaphone / book
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Orada bo\u015F bo\u015F oturaca\u011F\u0131na \xF6n\xFCndeki kitab\u0131
+        a\xE7, Doktor. Ne yapaca\u011F\u0131n i\xE7inde yaz\u0131yor."
+      textEN: Instead of sitting there doing nothing, open the book in front of you,
+        Doctor. It tells you what to do.
+      textDE: "Statt unt\xE4tig dazusitzen, \xF6ffne das Buch vor dir, Doktor. Darin
+        steht, was du zu tun hast."
+  - id: thought_book_1
+    note: Tutorial inner voice / book
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Masadaki el kitab\u0131... Ne yapmam gerekti\u011Fi orada yaz\u0131yor
+        olmal\u0131."
+      textEN: The handbook on the desk... It should tell me what I need to do.
+      textDE: Das Handbuch auf dem Tisch... Darin sollte stehen, was ich tun muss.
+  - id: megaphone_book_2
+    note: Tutorial megaphone / book
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "H\xE2l\xE2 oturuyor musun? Kitap masanda, Doktor. A\xE7 onu!"
+      textEN: Still sitting there? The book is on your desk, Doctor. Open it!
+      textDE: "Sitzt du immer noch da? Das Buch liegt auf deinem Tisch, Doktor. \xD6ffne
+        es!"
+  - id: thought_collect_0
+    note: Tutorial inner voice / collect
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "\u0130ki hedef var. \u0130kisini de defterime almal\u0131y\u0131m."
+      textEN: There are two targets. I should copy both into my notebook.
+      textDE: "Es gibt zwei Ziele. Ich sollte beide in mein Notizbuch \xFCbernehmen."
+  - id: megaphone_collect_1
+    note: Tutorial megaphone / collect
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Kitaba bo\u015F bo\u015F bak\u0131p duracak m\u0131s\u0131n? Hedefleri
+        defterine al!"
+      textEN: Are you just going to stare at the book? Get those targets into your
+        notebook!
+      textDE: "Willst du das Buch nur anstarren? \xDCbertrag die Ziele in dein Notizbuch!"
+  - id: thought_collect_2
+    note: Tutorial inner voice / collect
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 7
+      textTR: "Bir \u015Fey eksik h\xE2l\xE2. \u0130ki hedef vard\u0131; ikisi de
+        laz\u0131m olacak."
+      textEN: Something's still missing. There were two targets; I'll need both.
+      textDE: Es fehlt noch etwas. Es gab zwei Ziele; ich werde beide brauchen.
+  - id: megaphone_leave_book_0
+    note: Tutorial megaphone / leave_book
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Numune burada yok, Doktor. K\xFCt\xFCphaneye bakal\u0131m."
+      textEN: The sample isn't here, Doctor. Let's check the library.
+      textDE: Die Probe ist nicht hier, Doktor. Sehen wir in der Bibliothek nach.
+  - id: thought_leave_book_1
+    note: Tutorial inner voice / leave_book
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Burada i\u015Fim bitti gibi. K\xFCt\xFCphaneye ge\xE7ebilirim."
+      textEN: I seem to be done here. I can go to the library.
+      textDE: Ich bin hier wohl fertig. Ich kann in die Bibliothek gehen.
+  - id: megaphone_leave_book_2
+    note: Tutorial megaphone / leave_book
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Notlar defterinizde, Doktor. K\xFCt\xFCphaneye ge\xE7in."
+      textEN: Your notes are in your notebook, Doctor. Go to the library.
+      textDE: Ihre Notizen sind in Ihrem Notizbuch, Doktor. Gehen Sie in die Bibliothek.
+  - id: megaphone_board_0
+    note: Tutorial megaphone / board
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Kara tahtaya ge\xE7. Par\xE7alar\u0131 orada birle\u015Ftireceksin."
+      textEN: Go to the chalkboard. You'll put the pieces together there.
+      textDE: Geh zur Tafel. Dort setzt du die Teile zusammen.
+  - id: thought_board_1
+    note: Tutorial inner voice / board
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Kara tahta... Kitaptan ald\u0131klar\u0131m\u0131 orada deneyebilirim."
+      textEN: The chalkboard... I can try out what I took from the book there.
+      textDE: Die Tafel... Dort kann ich ausprobieren, was ich aus dem Buch habe.
+  - id: megaphone_board_2
+    note: Tutorial megaphone / board
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Tahtaya, Doktor! Zaman\u0131m\u0131z s\u0131n\u0131rs\u0131z de\u011Fil."
+      textEN: To the board, Doctor! We don't have all the time in the world.
+      textDE: An die Tafel, Doktor! Wir haben nicht ewig Zeit.
+  - id: megaphone_pin_0
+    note: Tutorial megaphone / pin
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Hedef kart\u0131n\u0131 monit\xF6r\xFCn yuvas\u0131na tak. Ne istendi\u011Fini
+        ekranda g\xF6receksin."
+      textEN: Put the target card in the monitor's slot. You'll see what's wanted
+        on the screen.
+      textDE: Steck die Zielkarte in den Schlitz am Monitor. Auf dem Bildschirm siehst
+        du, was verlangt wird.
+  - id: thought_pin_1
+    note: Tutorial inner voice / pin
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Hedefi monit\xF6re takarsam, tutturmam gereken izi ekranda g\xF6r\xFCr\xFCm."
+      textEN: If I put the target in the monitor, I'll see the trace I have to match
+        on the screen.
+      textDE: Wenn ich das Ziel in den Monitor stecke, sehe ich auf dem Bildschirm
+        die Spur, die ich treffen muss.
+  - id: megaphone_pin_2
+    note: Tutorial megaphone / pin
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Hedef kart\u0131n\u0131 monit\xF6re tak dedim, Doktor. Defterinin
+        Deneyler sayfas\u0131nda duruyor."
+      textEN: I said put the target card in the monitor, Doctor. It's on the Experiments
+        page of your notebook.
+      textDE: Ich sagte, steck die Zielkarte in den Monitor, Doktor. Sie steht auf
+        der Seite Versuche in deinem Notizbuch.
+  - id: megaphone_build_0
+    note: Tutorial megaphone / build
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Kaynaktan monit\xF6re giden hatt\u0131 kurun, Doktor. Oklar \xE7\u0131k\u0131\u015F,
+        halkalar giri\u015F."
+      textEN: Build the line from the source to the monitor, Doctor. Arrows are outputs,
+        rings are inputs.
+      textDE: "Bauen Sie die Leitung von der Quelle zum Monitor, Doktor. Pfeile sind
+        Ausg\xE4nge, Ringe Eing\xE4nge."
+  - id: thought_build_1
+    note: Tutorial inner voice / build
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Oklar \xE7\u0131k\u0131\u015F, halkalar giri\u015F... Par\xE7alar\u0131
+        s\u0131rayla ba\u011Flayay\u0131m; monit\xF6r hedefi tutunca kart bas\u0131l\u0131r."
+      textEN: Arrows out, rings in... Let me connect the parts in order; when the
+        monitor matches the target, it prints a card.
+      textDE: Pfeile raus, Ringe rein... Ich verbinde die Teile der Reihe nach; wenn
+        der Monitor das Ziel trifft, druckt er eine Karte.
+  - id: megaphone_build_2
+    note: Tutorial megaphone / build
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Ekrandaki ize bir daha bak\u0131n, Doktor. Yanl\u0131\u015F bir ba\u011F
+        varsa silip yeniden ba\u011Flay\u0131n."
+      textEN: Look at the trace on the screen again, Doctor. If a link is wrong,
+        remove it and connect again.
+      textDE: Sehen Sie sich die Spur auf dem Bildschirm noch einmal an, Doktor.
+        Ist eine Verbindung falsch, entfernen Sie sie und verbinden Sie neu.
+  - id: megaphone_store_0
+    note: Tutorial megaphone / store
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "\u0130\u015Fte iz. \xD6l\xE7\xFCm ka\u011F\u0131d\u0131n\u0131 defterine
+        al, burada b\u0131rakma."
+      textEN: There's the trace. Put the measurement paper in your notebook; don't
+        leave it here.
+      textDE: Da ist die Spur. Nimm das Messblatt in dein Notizbuch, lass es nicht
+        hier.
+  - id: thought_store_1
+    note: Tutorial inner voice / store
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Bu ka\u011F\u0131d\u0131 burada b\u0131rak\u0131rsam geri d\xF6nmem
+        gerekir. Defterimde dursun."
+      textEN: If I leave this paper here, I'll have to come back for it. Better keep
+        it in my notebook.
+      textDE: "Lasse ich das Blatt hier, muss ich zur\xFCckkommen. Besser in meinem
+        Notizbuch."
+  - id: megaphone_store_2
+    note: Tutorial megaphone / store
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "\xD6l\xE7\xFCm ka\u011F\u0131d\u0131 h\xE2l\xE2 tahtada, Doktor! Defterine
+        al onu."
+      textEN: The measurement paper is still on the board, Doctor! Put it in your
+        notebook.
+      textDE: Das Messblatt liegt noch an der Tafel, Doktor! Nimm es in dein Notizbuch.
+  - id: megaphone_leave_board_0
+    note: Tutorial megaphone / leave_board
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\xD6l\xE7\xFCm defterinde. Kalk tahtadan, Doktor."
+      textEN: The measurement is in your notebook. Get away from the board, Doctor.
+      textDE: Die Messung ist im Notizbuch. Weg von der Tafel, Doktor.
+  - id: thought_leave_board_1
+    note: Tutorial inner voice / leave_board
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Tahtadaki i\u015Fim \u015Fimdilik bitti. Burada fazla kald\u0131m
+        sanki..."
+      textEN: I'm done at the board for now. I think I've stayed here too long...
+      textDE: An der Tafel bin ich vorerst fertig. Ich bin wohl zu lange hier geblieben...
+  - id: megaphone_leave_board_2
+    note: Tutorial megaphone / leave_board
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Tahtayla i\u015Fin bitti dedim! Kalk oradan."
+      textEN: I said you're done with the board! Get up.
+      textDE: Ich sagte, du bist mit der Tafel fertig! Steh auf.
+  - id: mother_lock_0
+    note: Tutorial mother / lock
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Johan... Kap\u0131y\u0131 kilitle, yavrum. Gece kimse girmesin."
+      textEN: Johan... Lock the door, my dear. No one should come in tonight.
+      textDE: "Johan... Schlie\xDF die T\xFCr ab, mein Kind. Heute Nacht soll niemand
+        hereinkommen."
+  - id: thought_lock_1
+    note: Tutorial inner voice / lock
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Kap\u0131 a\xE7\u0131k kalmas\u0131n... Birinin buraya rahat\xE7a
+        girebilmesi ho\u015Fuma gitmiyor."
+      textEN: That door shouldn't stay open... I don't like how easily someone could
+        walk in here.
+      textDE: "Die T\xFCr sollte nicht offen bleiben... Mir gef\xE4llt nicht, wie
+        leicht hier jemand hereinkommen k\xF6nnte."
+  - id: mother_lock_2
+    note: Tutorial mother / lock
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Kilitle kap\u0131y\u0131, Johan. Annen burada."
+      textEN: Lock the door, Johan. Your mother is here.
+      textDE: "Schlie\xDF die T\xFCr ab, Johan. Deine Mutter ist hier."
+  - id: mother_hide_0
+    note: Tutorial mother / hide
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Johan... Ayak sesleri. Dolaba saklan, \xE7abuk."
+      textEN: Johan... Footsteps. Hide in the wardrobe, quickly.
+      textDE: Johan... Schritte. Versteck dich im Schrank, schnell.
+  - id: thought_hide_1
+    note: Tutorial inner voice / hide
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Yakla\u015F\u0131yor... Dolap hemen orada. Beni g\xF6rmemeli."
+      textEN: It's getting closer... The wardrobe is right there. It mustn't see
+        me.
+      textDE: "Es kommt n\xE4her... Der Schrank ist gleich dort. Es darf mich nicht
+        sehen."
+  - id: mother_hide_2
+    note: Tutorial mother / hide
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Saklan, yavrum. Ses \xE7\u0131karma."
+      textEN: Hide, my dear. Don't make a sound.
+      textDE: Versteck dich, mein Kind. Keinen Laut.
+  - id: mother_wait_hidden_0
+    note: Tutorial mother / wait_hidden
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\u015E\u015F\u015F... Ge\xE7ecek. Buraday\u0131m."
+      textEN: Shh... It will pass. I'm here.
+      textDE: Schhh... Es geht vorbei. Ich bin hier.
+  - id: thought_wait_hidden_1
+    note: Tutorial inner voice / wait_hidden
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Hen\xFCz uzakla\u015Fmad\u0131. Nefesimi tutmal\u0131y\u0131m."
+      textEN: It hasn't gone yet. I have to hold my breath.
+      textDE: Es ist noch nicht fort. Ich muss den Atem anhalten.
+  - id: mother_wait_hidden_2
+    note: Tutorial mother / wait_hidden
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "K\u0131p\u0131rdama, Johan. Daha gitmedi."
+      textEN: Don't move, Johan. It hasn't gone yet.
+      textDE: Beweg dich nicht, Johan. Es ist noch nicht fort.
+  - id: mother_leave_hiding_0
+    note: Tutorial mother / leave_hiding
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Gitti, yavrum. \xC7\u0131kabilirsin art\u0131k."
+      textEN: It's gone, my dear. You can come out now.
+      textDE: Es ist fort, mein Kind. Du kannst jetzt herauskommen.
+  - id: thought_leave_hiding_1
+    note: Tutorial inner voice / leave_hiding
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Sesler uzakla\u015Ft\u0131. Kap\u0131n\u0131n \xF6n\xFCnde kimseyi
+        duymuyorum."
+      textEN: The footsteps have faded. I can't hear anyone by the door.
+      textDE: "Die Schritte sind verklungen. Vor der T\xFCr h\xF6re ich niemanden."
+  - id: mother_leave_hiding_2
+    note: Tutorial mother / leave_hiding
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Korkma, Johan. D\u0131\u015Far\u0131s\u0131 sessiz."
+      textEN: Don't be afraid, Johan. It's quiet outside.
+      textDE: "Hab keine Angst, Johan. Drau\xDFen ist es still."
+  - id: mother_notice_lees_0
+    note: Tutorial mother / notice_lees
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Johan... Odada biri var. Saklan\u0131yor. Her k\xF6\u015Feye bak,
+        yavrum."
+      textEN: Johan... Someone is in the room. Hiding. Look in every corner, my dear.
+      textDE: Johan... Jemand ist im Raum. Er versteckt sich. Schau in jede Ecke,
+        mein Schatz.
+  - id: thought_notice_lees_1
+    note: Tutorial inner voice / notice_lees
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Bir yere saklanm\u0131\u015F... Odan\u0131n her yerine bakmal\u0131y\u0131m.
+        Bak\u0131lmad\u0131k yer kalmas\u0131n."
+      textEN: He's hiding somewhere... I have to search the whole room. Leave no
+        spot unchecked.
+      textDE: Er hat sich irgendwo versteckt... Ich muss den ganzen Raum absuchen.
+        Keine Stelle auslassen.
+  - id: mother_notice_lees_2
+    note: Tutorial mother / notice_lees
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Bak\u0131lmad\u0131k yer b\u0131rakma, Johan. Burada bir yerde."
+      textEN: Don't leave a single spot unchecked, Johan. He's here somewhere.
+      textDE: Lass keine Stelle aus, Johan. Er ist irgendwo hier.
+  - id: mother_avoid_lees_0
+    note: Tutorial mother / avoid_lees
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Bakma ona, Johan. G\xF6zlerini \xE7evir... ve k\u0131p\u0131rdama."
+      textEN: Don't look at him, Johan. Turn your eyes away... and don't move.
+      textDE: Sieh ihn nicht an, Johan. Wende den Blick ab... und beweg dich nicht.
+  - id: thought_avoid_lees_1
+    note: Tutorial inner voice / avoid_lees
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Ona bakmak iyi gelmiyor. Ba\u015F\u0131m\u0131 \xE7evirip beklemeliyim."
+      textEN: Looking at him feels wrong. I should turn my head and wait.
+      textDE: "Ihn anzusehen f\xFChlt sich falsch an. Ich sollte den Kopf abwenden
+        und warten."
+  - id: mother_avoid_lees_2
+    note: Tutorial mother / avoid_lees
+    voiceClip: {fileID: 0}
+    channel: 3
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "K\u0131p\u0131rdama... Buraday\u0131m. Ge\xE7ecek."
+      textEN: Don't move... I'm here. It will pass.
+      textDE: Beweg dich nicht... Ich bin hier. Es geht vorbei.
+  - id: megaphone_turing_0
+    note: Tutorial megaphone / turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\xD6l\xE7\xFCm\xFCn haz\u0131r. Turing makinesine, Doktor."
+      textEN: Your measurement is ready. To the Turing machine, Doctor.
+      textDE: Deine Messung ist fertig. Zur Turing-Maschine, Doktor.
+  - id: thought_turing_1
+    note: Tutorial inner voice / turing
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Tahtadan ald\u0131\u011F\u0131m ka\u011F\u0131t defterimde. Turing
+        ondan ne \xE7\u0131karacak, merak ediyorum."
+      textEN: The paper from the board is in my notebook. I wonder what Turing will
+        make of it.
+      textDE: Das Blatt von der Tafel ist in meinem Notizbuch. Ich frage mich, was
+        Turing daraus macht.
+  - id: megaphone_turing_2
+    note: Tutorial megaphone / turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: Makine bekliyor, Doktor!
+      textEN: The machine is waiting, Doctor!
+      textDE: Die Maschine wartet, Doktor!
+  - id: megaphone_insert_0
+    note: Tutorial megaphone / insert
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "\xD6l\xE7\xFCm ka\u011F\u0131d\u0131n\u0131 okuyucuya ver. Sol klavyedeki
+        yuva."
+      textEN: Feed the measurement paper to the reader. The slot on the left keyboard.
+      textDE: "Gib das Messblatt in das Leseger\xE4t. Der Schlitz auf der linken
+        Tastatur."
+  - id: thought_insert_1
+    note: Tutorial inner voice / insert
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Defterimin \xD6l\xE7\xFCmler b\xF6l\xFCm\xFCnde... \u0130lk \u0130z
+        ka\u011F\u0131d\u0131 o yuvaya uyacak."
+      textEN: In the Measurements section of my notebook... The First Trace paper
+        will fit that slot.
+      textDE: Im Abschnitt Messungen meines Notizbuchs... Das Blatt Erste Spur passt
+        in diesen Schlitz.
+  - id: megaphone_insert_2
+    note: Tutorial megaphone / insert
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Ka\u011F\u0131d\u0131 okuyucuya koy dedim, Doktor!"
+      textEN: I said put the paper in the reader, Doctor!
+      textDE: "Ich sagte, leg das Blatt ins Leseger\xE4t, Doktor!"
+  - id: megaphone_reader_0
+    note: Tutorial megaphone / reader
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Makine okuyor. Bu biraz s\xFCrer, Doktor. Ba\u015F\u0131nda dikilme."
+      textEN: The machine is reading. This will take a while, Doctor. Don't stand
+        over it.
+      textDE: Die Maschine liest. Das dauert eine Weile, Doktor. Steh nicht daneben
+        herum.
+  - id: thought_reader_1
+    note: Tutorial inner voice / reader
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "\u0130ki dakika... Beklerken ba\u015Fka bir i\u015Fe bakabilirim."
+      textEN: Two minutes... I can see to something else while I wait.
+      textDE: "Zwei Minuten... W\xE4hrend ich warte, kann ich mich um etwas anderes
+        k\xFCmmern."
+  - id: megaphone_reader_2
+    note: Tutorial megaphone / reader
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Makine kendi i\u015Fini yapar. Sen de kendininkini yap, Doktor!"
+      textEN: The machine does its job. Do yours, Doctor!
+      textDE: Die Maschine macht ihre Arbeit. Mach du deine, Doktor!
+  - id: megaphone_confirm_0
+    note: Tutorial megaphone / confirm
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Kod yerle\u015Fti. Onayla, Doktor. Makine karar\u0131n\u0131 versin."
+      textEN: The code is in place. Confirm it, Doctor. Let the machine decide.
+      textDE: "Der Code steht. Best\xE4tige, Doktor. Soll die Maschine entscheiden."
+  - id: thought_confirm_1
+    note: Tutorial inner voice / confirm
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Okuma bitti ama hen\xFCz s\u0131namad\u0131m. Onaylarsam Turing karar\u0131n\u0131
+        verecek."
+      textEN: It's done reading, but I haven't tested it yet. If I confirm, Turing
+        will give its verdict.
+      textDE: "Das Lesen ist fertig, aber gepr\xFCft habe ich noch nicht. Best\xE4tige
+        ich, f\xE4llt Turing sein Urteil."
+  - id: megaphone_confirm_2
+    note: Tutorial megaphone / confirm
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: Ne bekliyorsun? Onayla!
+      textEN: What are you waiting for? Confirm it!
+      textDE: "Worauf wartest du? Best\xE4tige!"
+  - id: megaphone_valve_room_0
+    note: Tutorial megaphone / valve_room
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Bas\u0131n\xE7 y\xFCkseliyor. Vana odas\u0131na. Hemen."
+      textEN: The pressure is rising. To the valve room. Now.
+      textDE: Der Druck steigt. In den Ventilraum. Sofort.
+  - id: thought_valve_room_1
+    note: Tutorial inner voice / valve_room
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\u015Eu bas\u0131n\xE7 sesi... Vana odas\u0131ndan geliyor."
+      textEN: That pressure noise... It's coming from the valve room.
+      textDE: "Dieses Druckger\xE4usch... Es kommt aus dem Ventilraum."
+  - id: megaphone_valve_room_2
+    note: Tutorial megaphone / valve_room
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Buray\u0131 havaya m\u0131 u\xE7uracaks\u0131n? Vana odas\u0131na,
+        Doktor!"
+      textEN: Do you want to blow this place up? To the valve room, Doctor!
+      textDE: Willst du hier alles in die Luft jagen? In den Ventilraum, Doktor!
+  - id: megaphone_valve_0
+    note: Tutorial megaphone / valve
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Vanay\u0131 \xE7evir. \u0130bre yirminin alt\u0131na insin."
+      textEN: Turn the valve. Get the needle below twenty.
+      textDE: Dreh das Ventil. Der Zeiger muss unter zwanzig.
+  - id: thought_valve_1
+    note: Tutorial inner voice / valve
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "G\xF6sterge hi\xE7 iyi g\xF6r\xFCnm\xFCyor... Vanay\u0131 \xE7evirirsem
+        bas\u0131n\xE7 d\xFC\u015Fer."
+      textEN: That gauge doesn't look good at all... If I turn the valve, the pressure
+        will drop.
+      textDE: Die Anzeige sieht gar nicht gut aus... Drehe ich das Ventil, sinkt
+        der Druck.
+  - id: megaphone_valve_2
+    note: Tutorial megaphone / valve
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "\xC7evir \u015Fu vanay\u0131, Doktor!"
+      textEN: Turn that valve, Doctor!
+      textDE: Dreh das Ventil, Doktor!
+  - id: megaphone_leave_valve_0
+    note: Tutorial megaphone / leave_valve
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Yeter. Bas\u0131n\xE7 d\xFC\u015Ft\xFC. B\u0131rak vanay\u0131."
+      textEN: Enough. The pressure is down. Let go of the valve.
+      textDE: Genug. Der Druck ist gesunken. Lass das Ventil los.
+  - id: thought_leave_valve_1
+    note: Tutorial inner voice / leave_valve
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "\u0130bre indi... Burada daha fazla kalmama gerek yok."
+      textEN: The needle's down... I don't need to stay here any longer.
+      textDE: "Der Zeiger ist gesunken... Ich muss nicht l\xE4nger hierbleiben."
+  - id: megaphone_leave_valve_2
+    note: Tutorial megaphone / leave_valve
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Vanayla i\u015Fin bitti, Doktor. B\u0131rak onu."
+      textEN: You're done with the valve, Doctor. Let it go.
+      textDE: Mit dem Ventil bist du fertig, Doktor. Lass es los.
+  - id: megaphone_wait_power_0
+    note: Tutorial megaphone / wait_power
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "K\u0131p\u0131rdama. Dinle..."
+      textEN: Don't move. Listen...
+      textDE: "Beweg dich nicht. H\xF6r zu..."
+  - id: megaphone_breaker_0
+    note: Tutorial megaphone / breaker
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Sigorta att\u0131. Ana \u015Falter sigorta odas\u0131nda. Kald\u0131r
+        onu."
+      textEN: The breaker tripped. The main switch is in the breaker room. Throw
+        it back up.
+      textDE: Die Sicherung ist raus. Der Hauptschalter ist im Sicherungsraum. Leg
+        ihn wieder um.
+  - id: thought_breaker_1
+    note: Tutorial inner voice / breaker
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Karanl\u0131kta kalmak i\xE7ime sinmiyor. Sigorta odas\u0131na gitmeliyim."
+      textEN: I don't like being left in the dark. I should go to the breaker room.
+      textDE: "Mir gef\xE4llt es nicht, im Dunkeln zu bleiben. Ich sollte in den
+        Sicherungsraum gehen."
+  - id: megaphone_breaker_2
+    note: Tutorial megaphone / breaker
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Karanl\u0131kta m\u0131 \xE7al\u0131\u015Facaks\u0131n, Doktor? \u015Ealteri
+        kald\u0131r!"
+      textEN: Do you plan to work in the dark, Doctor? Throw the switch!
+      textDE: Willst du im Dunkeln arbeiten, Doktor? Leg den Schalter um!
+  - id: megaphone_retry_measurement_0
+    note: Tutorial megaphone / retry_measurement
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Ret. Yanl\u0131\u015F ka\u011F\u0131t, Doktor. Dikkatsizsin."
+      textEN: Rejected. Wrong paper, Doctor. You're careless.
+      textDE: Abgelehnt. Falsches Blatt, Doktor. Du bist unachtsam.
+  - id: thought_retry_measurement_1
+    note: Tutorial inner voice / retry_measurement
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Birden fazla deneme vard\u0131... Tek k\u0131sa iz \xE7\u0131kan ka\u011F\u0131d\u0131
+        se\xE7meliyim."
+      textEN: There was more than one attempt... I need the paper with a single short
+        trace.
+      textDE: Es gab mehrere Versuche... Ich brauche das Blatt mit nur einer kurzen
+        Spur.
+  - id: megaphone_retry_measurement_2
+    note: Tutorial megaphone / retry_measurement
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Ayn\u0131 ka\u011F\u0131d\u0131 tekrar verme! Do\u011Fru \xF6l\xE7\xFCm\xFC
+        bul."
+      textEN: Don't feed it the same paper again! Find the right measurement.
+      textDE: Gib nicht wieder dasselbe Blatt hinein! Finde die richtige Messung.
+  - id: megaphone_close_door_0
+    note: Tutorial megaphone / close_door
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Kap\u0131y\u0131 arkandan kapat, Doktor. A\xE7\u0131k kap\u0131 davetiyedir."
+      textEN: Close the door behind you, Doctor. An open door is an invitation.
+      textDE: "Schlie\xDF die T\xFCr hinter dir, Doktor. Eine offene T\xFCr ist eine
+        Einladung."
+  - id: guderian_gute_nacht
+    note: 'Guderian, arka jumpscare: silah oyuncuya tutulurken. Ses timeline''da
+      (yer tutucu TTS).'
+    voiceClip: {fileID: 8300000, guid: 05aa37123794059408da62a03207b32a, type: 3}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 2
+      textTR: "Gute Nacht. (\u0130yi geceler.)"
+      textEN: Gute Nacht. (Good night.)
+      textDE: Gute Nacht.
+  - id: megaphone_sample_0
+    note: Tutorial megaphone / sample
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Numune N-12. K\xFCt\xFCphanede, 'K\u0131sa ve Uzun Tepkiler' kitab\u0131nda.
+        Git al."
+      textEN: Sample N-12. In the library, in 'Short and Long Responses'. Go and
+        get it.
+      textDE: Probe N-12. In der Bibliothek, in 'Kurze und lange Reaktionen'. Hol
+        sie.
+  - id: thought_sample_1
+    note: Tutorial inner voice / sample
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Yan\u0131p s\xF6nen kitap... N-12 orada olmal\u0131. Raf\u0131n yeri
+        defterimde yaz\u0131yordu."
+      textEN: The blinking book... N-12 should be in there. My notebook had the shelf
+        written down.
+      textDE: "Das blinkende Buch... N-12 m\xFCsste darin sein. In meinem Notizbuch
+        stand das Regal."
+  - id: megaphone_sample_2
+    note: Tutorial megaphone / sample
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Numune kendi kendine gelmeyecek, Doktor. D\xF6rd\xFCnc\xFC raf!"
+      textEN: The sample won't come to you by itself, Doctor. Fourth shelf!
+      textDE: Die Probe kommt nicht von allein, Doktor. Viertes Regal!
+  - id: thought_pressure_warning
+    note: Inner thought / pressure warning (PressureSystemManager)
+    voiceClip: {fileID: 0}
+    channel: 0
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Bas\u0131n\xE7 y\xFCkseliyor... vana odas\u0131na gitmeliyim."
+      textEN: Pressure's climbing... I need to get to the valve room.
+      textDE: Der Druck steigt... Ich muss zum Ventilraum.
+  - id: megaphone_notebook_look_0
+    note: Tutorial megaphone / notebook_look
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Not almay\u0131 unutma, Doktor. Her \u015Feyi o deftere kaydet. S\u0131radaki
+        i\u015Fin de orada yaz\u0131yor."
+      textEN: Don't forget your notes, Doctor. Record everything in that notebook.
+        Your next task is written there too.
+      textDE: "Vergiss deine Notizen nicht, Doktor. Halte alles in diesem Notizbuch
+        fest. Dort steht auch deine n\xE4chste Aufgabe."
+  - id: thought_notebook_look_1
+    note: Tutorial inner voice / notebook_look
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Defterimin Deneyler sayfas\u0131... Gidece\u011Fim raf orada yaz\u0131yor
+        olmal\u0131."
+      textEN: The Experiments page in my notebook... It should say which shelf to
+        go to.
+      textDE: Die Seite Versuche in meinem Notizbuch... Dort sollte das Regal stehen.
+  - id: megaphone_notebook_look_2
+    note: Tutorial megaphone / notebook_look
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "S\u0131radaki yer Deneyler sayfas\u0131nda yaz\u0131yor. Bak ve kapat
+        art\u0131k \u015Fu defteri, Doktor."
+      textEN: Where to go next is on the Experiments page. Read it and close that
+        notebook, Doctor.
+      textDE: "Wohin es als N\xE4chstes geht, steht auf der Seite Versuche. Lies
+        es und schlie\xDF endlich das Notizbuch, Doktor."
+  - id: megaphone_flashlight_0
+    note: Tutorial megaphone / flashlight
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Raf d\xF6rt, Doktor. Numune orada."
+      textEN: Shelf four, Doctor. The sample is there.
+      textDE: Regal vier, Doktor. Dort ist die Probe.
+    - duration: 4
+      textTR: "Raflar karanl\u0131k. Fenerini kur; s\xF6nd\xFCk\xE7e yeniden kur."
+      textEN: The shelves are dark. Wind your flashlight; when it fades, wind it
+        again.
+      textDE: "Die Regale sind dunkel. Zieh deine Lampe auf; wenn sie nachl\xE4sst,
+        zieh sie wieder auf."
+  - id: megaphone_tutorial_end
+    note: Tutorial megaphone / tutorial_end
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "I\u015F\u0131klar geldi."
+      textEN: The lights are back.
+      textDE: Das Licht ist wieder da.
+    - duration: 7
+      textTR: "Burada in\u015Fa etti\u011Fin \u015Fey, Doktor... insanl\u0131\u011F\u0131n
+        kaderini \xF6n\xFCm\xFCzdeki be\u015F y\xFCz y\u0131l boyunca belirleyecek."
+      textEN: What you build down here, Doctor... will decide the fate of mankind...
+        for the next five hundred years.
+      textDE: "Was du hier unten baust, Doktor... wird \xFCber das Schicksal der
+        Menschheit entscheiden... f\xFCr die n\xE4chsten f\xFCnfhundert Jahre."
+    - duration: 4
+      textTR: "Be\u015F lambay\u0131 da yak, Doktor. Kap\u0131 ancak o zaman a\xE7\u0131l\u0131r."
+      textEN: Light all five lamps, Doctor. Only then will the door open.
+      textDE: "Bring alle f\xFCnf Lampen zum Leuchten, Doktor. Erst dann \xF6ffnet
+        sich die T\xFCr."
+  - id: thought_tutorial_end
+    note: Tutorial inner voice / tutorial_end
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "Be\u015F y\xFCz y\u0131l... Art\u0131k kimse bana yol g\xF6stermeyecek.
+        Bildiklerimi defterime yazd\u0131m."
+      textEN: Five hundred years... From now on, no one will show me the way. I wrote
+        down what I know in my notebook.
+      textDE: "F\xFCnfhundert Jahre... Ab jetzt zeigt mir niemand mehr den Weg. Was
+        ich wei\xDF, steht in meinem Notizbuch."
+  - id: megaphone_device_families_0
+    note: Tutorial megaphone / device_families
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "Ba\u015Flat\u0131c\u0131 da sonland\u0131r\u0131c\u0131 da iki\u015Fer
+        tane: biri at\u0131m, biri kar\u0131\u015F\u0131m i\xE7in."
+      textEN: 'There are two initiators and two terminators: one for pulses, one
+        for mixtures.'
+      textDE: "Es gibt je zwei Starter und Abschl\xFCsse: einen f\xFCr Impulse, einen
+        f\xFCr Mischungen."
+    - duration: 4
+      textTR: "Bu numune at\u0131m istiyor. At\u0131m olanlar\u0131 al."
+      textEN: This sample needs pulses. Take the pulse ones.
+      textDE: Diese Probe braucht Impulse. Nimm die Impuls-Teile.
+  - id: megaphone_wrong_family_0
+    note: Tutorial megaphone / wrong_family
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 6
+      textTR: "O par\xE7a bu deneyde i\u015Fe yaramaz, Doktor. Kald\u0131r onu."
+      textEN: That part is no use in this experiment, Doctor. Remove it.
+      textDE: "Dieses Teil n\xFCtzt in diesem Versuch nichts, Doktor. Entfern es."
+  - id: megaphone_target2_0
+    note: Tutorial megaphone / target2
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "\u0130lk iz tamam, Doktor. S\u0131radaki hedef zaten defterinde; Deneyler
+        sayfas\u0131n\u0131 a\xE7."
+      textEN: The first trace is done, Doctor. The next target is already in your
+        notebook; open the Experiments page.
+      textDE: "Die erste Spur ist fertig, Doktor. Das n\xE4chste Ziel steht schon
+        in Ihrem Notizbuch; \xF6ffnen Sie die Seite Versuche."
+  - id: thought_target2_1
+    note: Tutorial inner voice / target2
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 5
+      textTR: "\u0130lki tamam. \u0130kinci hedef defterimde; Deneyler sayfas\u0131na
+        bakay\u0131m."
+      textEN: The first one is done. The second target is in my notebook; let me
+        check the Experiments page.
+      textDE: Das erste ist erledigt. Das zweite Ziel steht in meinem Notizbuch;
+        ich sehe auf der Seite Versuche nach.
+  - id: megaphone_target2_2
+    note: Tutorial megaphone / target2
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Deneyler sayfas\u0131nda ikinci hedef seni bekliyor, Doktor."
+      textEN: The second target is waiting on the Experiments page, Doctor.
+      textDE: Das zweite Ziel wartet auf der Seite Versuche, Doktor.
+  - id: megaphone_return_turing_0
+    note: Tutorial megaphone / return_turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "Okuma bitti. Turing'e d\xF6n, Doktor. Sonucu onayla."
+      textEN: The reading is done. Back to the Turing, Doctor. Confirm the result.
+      textDE: "Das Lesen ist fertig. Zur\xFCck zur Turing, Doktor. Best\xE4tige das
+        Ergebnis."
+  - id: thought_return_turing_1
+    note: Tutorial inner voice / return_turing
+    voiceClip: {fileID: 0}
+    channel: 1
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: "O zil... Makine okumay\u0131 bitirmi\u015F olmal\u0131."
+      textEN: That bell... The machine must have finished reading.
+      textDE: Diese Glocke... Die Maschine muss fertig gelesen haben.
+  - id: megaphone_return_turing_2
+    note: Tutorial megaphone / return_turing
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 3
+      textTR: Makine bekliyor, Doktor! Turing'e!
+      textEN: The machine is waiting, Doctor! To the Turing!
+      textDE: Die Maschine wartet, Doktor! Zur Turing!
+  - id: megaphone_order_0
+    note: Tutorial megaphone / order file
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: Emrin masada, Doktor. Oku.
+      textEN: Your orders are on the desk, Doctor. Read them.
+      textDE: Dein Befehl liegt auf dem Tisch, Doktor. Lies ihn.
+  - id: megaphone_order_1
+    note: Tutorial megaphone / order file reminder
+    voiceClip: {fileID: 0}
+    channel: 2
+    overlap: 0
+    segments:
+    - duration: 4
+      textTR: "Masadaki dosya, Doktor. A\xE7 onu."
+      textEN: The file on the desk, Doctor. Open it.
+      textDE: "Die Akte auf dem Tisch, Doktor. \xD6ffne sie."

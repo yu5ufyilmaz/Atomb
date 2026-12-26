@@ -89,7 +89,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _PagesTex:
-        m_Texture: {fileID: 2800000, guid: 09ebe5013751bf6479842f5459ba89e5, type: 3}
+        m_Texture: {fileID: 2800000, guid: b3a44d2068a37e64d89e75cc3e122c52, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SampleTexture2D_0896a8f91cd94023852adb854c2b0d54_Texture_1_Texture2D:

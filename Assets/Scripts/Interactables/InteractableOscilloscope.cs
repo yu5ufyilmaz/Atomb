@@ -29,13 +29,8 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
     [Tooltip("Etkileşim başladığında kameranın gidip sabitleneceği nokta.")]
     public Transform fixedCameraTransform;
 
-    [SerializeField]
-    private float cameraTransitionDuration = 1.0f;
-
     [Header("📍 Etkileşim Pozisyonu")]
     public Transform interactionStandPoint;
-    public float autoWalkSpeed = 2.0f;
-    public float autoRotateSpeed = 5.0f;
 
     [SerializeField]
     private string interactAnimTrigger = "InspectScope";
@@ -90,6 +85,20 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
     private Quaternion timeKnobInitialRot;
     private Coroutine audioFadeRoutine;
 
+    [Header("Oscilloscope Mini-Game")]
+    public float screenRadius = 5f; // Ekranın dairesel yarıçapı
+    public float paddleAngle = 0f; // Raketin anlık açısı (0-360)
+    public float paddleWidth = 40f; // Raketin genişliği (derece cinsinden, örn: 40 derece)
+    public float paddleSpeed = 150f; // A/D tuşlarıyla dönüş hızı
+
+    public Vector2 ballPosition;
+    public Vector2 ballVelocity;
+    public float ballSpeed = 3f;
+
+    public int lives = 3;
+    public int scoreToWin = 5; // Kazanmak için vurulacak hedef sayısı
+    private int currentScore = 0;
+    public Vector2 targetPosition; // Ekranda belirecek hedefin konumu
     private Transform mainCamera;
     private CinemachineBrain cinemachineBrain;
 
@@ -97,7 +106,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
     {
         // 1. Player Controller Bul
         if (playerController == null)
-            playerController = FindObjectOfType<UnityEngine.CharacterController>();
+            playerController = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
 
         // 2. Diğer Scriptleri Bul (Özellikle Movement Script)
         if (playerController != null)
@@ -137,7 +146,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
                 vcamObj.transform.localRotation = Quaternion.identity;
                 interactVCam = vcamObj.AddComponent<CinemachineVirtualCamera>();
                 interactVCam.Priority = 0;
-                interactVCam.m_Lens.FieldOfView = 60f;
+                interactVCam.m_Lens.FieldOfView = 90f;
                 interactVCam.m_Lens.NearClipPlane = 0.1f;
                 interactVCam.m_Lens.FarClipPlane = 1000f;
             }
@@ -190,7 +199,8 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         // 1. İNPUTLARI VE KAMERA KONTROLÜNÜ DONDUR
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
         {
             saController.SetFrozen(true, lockCameraInput: true, restrictRotation: false);
@@ -255,7 +265,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
         if (interactVCam)
         {
             interactVCam.Priority = 102;
-            _playerFollowCamera.SetActive(false);
+            // Takip kamerası kapatılmaz: fener ışığı onun çocuğu, kapanırsa söner; öncelik 102 geçişi zaten yapar.
         }
 
         yield return new WaitForSeconds(1.5f); // Kameranın süzülmesini bekle
@@ -270,7 +280,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
             ControlsUIManager.Instance.ShowMachineUI(ControlsUIManager.MachineType.Oscilloscope);
         }
 
-        PlayerInteraction playerInt = FindObjectOfType<PlayerInteraction>();
+        PlayerInteraction playerInt = Object.FindFirstObjectByType<PlayerInteraction>();
         if (playerInt != null)
             playerInt.ToggleCrosshair(false);
 
@@ -288,10 +298,14 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         FadeAudio(false, 0.5f);
 
-        // VCAM PASİF ET (Kamera yumuşakça karakterin ensesine geri dönecek)
         if (interactVCam)
-{            interactVCam.Priority = 0;
-            _playerFollowCamera.SetActive(false);}
+        {
+            interactVCam.Priority = 0;
+            if (_playerFollowCamera != null)
+            {
+                _playerFollowCamera.SetActive(true); // KAMERAYI GERİ AÇIYORUZ
+            }
+        }
 
         yield return new WaitForSeconds(1.5f);
 
@@ -303,7 +317,8 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         // 2. HAREKET KİLİDİNİ ÇÖZ
         StarterAssets.CharacterController saController =
-            playerMovementScript as StarterAssets.CharacterController;
+            playerMovementScript as StarterAssets.CharacterController
+            ?? (playerController != null ? playerController.GetComponent<StarterAssets.CharacterController>() : null); // alan sahnede PlayerInteraction'a bağlı; donmazsa yürüme sürer
         if (saController != null)
         {
             saController.SetFrozen(false, lockCameraInput: false, restrictRotation: false);
@@ -314,7 +329,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        PlayerInteraction playerInt = FindObjectOfType<PlayerInteraction>();
+        PlayerInteraction playerInt = Object.FindFirstObjectByType<PlayerInteraction>();
         if (playerInt != null)
             playerInt.ToggleCrosshair(true);
 
@@ -325,6 +340,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         isInteracting = false;
         isExiting = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     private void Update()
@@ -333,11 +349,15 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
             return;
 
         // ÇIKIŞ
-        if (Input.GetKeyDown(KeyCode.F))
+        if (GameInput.Pressed("Cancel"))
         {
             StartCoroutine(ExitMachineView());
             return;
         }
+
+        // Elektrik yok: ekran sönük (PoweredDevice), kontroller cevap vermez; çıkış serbest.
+        if (PoweredDevice.PowerOut)
+            return;
 
         if (isSolved)
         {
@@ -348,23 +368,23 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
 
         // KONTROLLER
         bool changed = false;
-        if (Input.GetKeyDown(KeyCode.W))
+        if (GameInput.Pressed("DeviceUp"))
         {
             currentVoltsSetting = Mathf.Min(currentVoltsSetting + 1, maxVoltsSetting);
             changed = true;
         }
-        else if (Input.GetKeyDown(KeyCode.S))
+        else if (GameInput.Pressed("DeviceDown"))
         {
             currentVoltsSetting = Mathf.Max(currentVoltsSetting - 1, 0);
             changed = true;
         }
 
-        if (Input.GetKeyDown(KeyCode.D))
+        if (GameInput.Pressed("DeviceRight"))
         {
             currentTimeSetting = Mathf.Min(currentTimeSetting + 1, maxTimeSetting);
             changed = true;
         }
-        else if (Input.GetKeyDown(KeyCode.A))
+        else if (GameInput.Pressed("DeviceLeft"))
         {
             currentTimeSetting = Mathf.Max(currentTimeSetting - 1, 0);
             changed = true;
@@ -488,7 +508,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
             isSolved = true;
             if (screenText != null)
             {
-                screenText.text = $"STABLE\nKEY: {assignedPassword}";
+                GameLocalization.SetFormat(screenText, "STABLE\nKEY: {0}", assignedPassword);
                 screenText.color = Color.green;
             }
             if (PasswordManager.Instance != null)
@@ -500,7 +520,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
                 stableAudioSource.volume = 1f;
                 stableAudioSource.pitch = 1f;
             }
-            StartCoroutine(AutoExit(3.0f));
+            StartCoroutine(AutoExit(1.5f));
         }
     }
 
@@ -512,7 +532,7 @@ public class InteractableOscilloscope : MonoBehaviour, IInteractable, IForceExit
     {
         assignedPassword = pw;
         if (screenText != null)
-            screenText.text = "NO SIGNAL";
+            GameLocalization.Set(screenText, "NO SIGNAL");
     }
 
     private IEnumerator AutoExit(float delay)

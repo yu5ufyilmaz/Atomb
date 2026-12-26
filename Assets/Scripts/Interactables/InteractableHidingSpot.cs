@@ -33,6 +33,19 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     [SerializeField]
     private float enterAnimDuration = 2.0f;
 
+    [Header("Peek Kamera Kısıtlama Ayarları")]
+    [SerializeField]
+    private float peekYawLimit = 35f; // Sağa-sola bakış limiti (derece)
+
+    [SerializeField]
+    private float peekPitchLimit = 20f; // Yukarı-aşağı bakış limiti (derece)
+
+    [SerializeField]
+    private float peekLookSensitivity = 2f; // Fare dönüş hassasiyeti
+
+    private float currentPeekYaw = 0f;
+    private float currentPeekPitch = 0f;
+
     [Header("Animasyon & Ses")]
     [SerializeField]
     private Animator propAnimator;
@@ -67,6 +80,8 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     private bool isOccupied = false;
     private bool isPeeking = false;
     private bool inTransition = false;
+    public bool canExit = true;
+    private bool isMarkedForDeath = false; // <-- BUNU EKLE
 
     private UnityEngine.CharacterController playerController;
     private StarterAssets.StarterAssetsInputs playerInput;
@@ -74,16 +89,25 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     private Transform mainCamera;
     private CinemachineBrain cinemachineBrain;
     private Transform headBone;
-
+    private Transform originalCameraParent;
     public bool IsOccupied => isOccupied;
+
+    [Header("Guderian Peek Ayarları")]
+    [SerializeField]
+    private float maxPeekTimeWhileDangerous = 2.0f;
+    private float currentPeekTimer = 0f;
 
     [Tooltip("Kapı açılırken karakterin ne kadar bekleyeceği (Animasyon süresi kadar yap)")]
     [SerializeField]
     private float doorOpenDelay = 1.0f; // <-- BUNU EKLE
 
+    // Locker death: the jumpscare timeline drives the lids from shut; a peeking lid holds its pose until the track opens past it.
+    private Transform[] lidParts;
+    private Quaternion[] lidShut, lidHeld;
+
     private void Start()
     {
-        playerController = FindObjectOfType<UnityEngine.CharacterController>();
+        playerController = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
         if (playerController)
         {
             playerInput = playerController.GetComponent<StarterAssets.StarterAssetsInputs>();
@@ -96,8 +120,32 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         if (Camera.main != null)
         {
             mainCamera = Camera.main.transform;
+            originalCameraParent = mainCamera.parent; // Eski ebeveyni kaydet
             cinemachineBrain = mainCamera.GetComponent<CinemachineBrain>();
         }
+        if (propAnimator)
+        {
+            lidParts = propAnimator.GetComponentsInChildren<Transform>();
+            lidShut = System.Array.ConvertAll(lidParts, t => t.localRotation);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (lidHeld == null)
+            return;
+        bool holding = false;
+        for (int i = 0; i < lidParts.Length; i++)
+        {
+            float held = Quaternion.Angle(lidHeld[i], lidShut[i]);
+            if (held > 1f && Quaternion.Angle(lidParts[i].localRotation, lidShut[i]) <= held)
+            {
+                lidParts[i].localRotation = lidHeld[i];
+                holding = true;
+            }
+        }
+        if (!holding)
+            lidHeld = null;
     }
 
     public void Interact()
@@ -114,7 +162,7 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     {
         if (inTransition)
             return "";
-        return isOccupied ? "[Sol Tık] Çık / [W] Gözetle" : "[Sol Tık] Saklan";
+        return isOccupied ? "[Sol Tık / W] Gözetle | [F] Çık" : "[Sol Tık] Saklan";
     }
 
     private void Update()
@@ -122,34 +170,110 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         if (isOccupied && !inTransition)
         {
             HandlePeeking();
-            if (Input.GetKeyDown(KeyCode.F) || Input.GetMouseButtonDown(0))
-                AttemptExit();
+            // The move script is off while hidden, so its own regen does not run.
+            if (playerMoveScript != null) playerMoveScript.ExternalStaminaRegen(Time.deltaTime);
+
+            // Sol tık artık peek yaptığı için çıkış sadece F tuşuna bağlandı
+            if (GameInput.Pressed("Cancel"))
+            {
+                if (canExit)
+                    AttemptExit();
+            }
         }
     }
 
     private void HandlePeeking()
     {
-        bool holdingPeek = Input.GetKey(KeyCode.W) || Input.GetMouseButton(1);
+        // Sağ tık fenerle çakışmasın diye Sol Tık (0) ve W tuşuna bağlandı
+        bool holdingPeek = GameInput.Held("Peek");
+
         if (holdingPeek != isPeeking)
         {
             isPeeking = holdingPeek;
+
             if (propAnimator)
                 propAnimator.SetBool(propPeekBool, isPeeking);
+
             if (isPeeking && peekSound && audioSource)
                 audioSource.PlayOneShot(peekSound);
+
+            // Gözetlemeyi bıraktığında merkez açıyı sıfırla
+            if (!isPeeking)
+            {
+                currentPeekYaw = 0f;
+                currentPeekPitch = 0f;
+                currentPeekTimer = 0f;
+            }
+        }
+        if (isPeeking && GuderianAI.Instance != null)
+        {
+            var gState = GuderianAI.Instance.currentState;
+
+            // Bekleme (Hidden, WaitingBehindDoor, Ambush) dışındaki tüm hareketli durumlar tehlikelidir
+            bool isDangerous = (
+                gState == GuderianAI.GuderianState.Approaching
+                || gState == GuderianAI.GuderianState.Breaching
+                || gState == GuderianAI.GuderianState.Entering
+                || gState == GuderianAI.GuderianState.Searching
+            );
+
+            if (isDangerous)
+            {
+                currentPeekTimer += Time.deltaTime;
+                if (currentPeekTimer >= maxPeekTimeWhileDangerous)
+                {
+                    currentPeekTimer = 0f;
+                    // YENİ: Anında CaughtSequence başlatmak yerine oyuncuyu ölüm için işaretle.
+                    // The lid stays open while Peek is held: forcing it shut here reopened it next frame, a close/open loop.
+                    isMarkedForDeath = true;
+                }
+            }
+            else
+            {
+                // Bekleme modundaysa sayacı sıfırla, istediği kadar durabilir
+                currentPeekTimer = 0f;
+            }
         }
         if (mainCamera != null && hideCameraPosition != null && peekCameraPosition != null)
         {
-            Transform targetPos = isPeeking ? peekCameraPosition : hideCameraPosition;
+            Transform targetAnchor = isPeeking ? peekCameraPosition : hideCameraPosition;
+
+            // Pozisyonu hedefe yumuşakça taşı
             mainCamera.position = Vector3.Lerp(
                 mainCamera.position,
-                targetPos.position,
+                targetAnchor.position,
                 Time.deltaTime * 6f
             );
+
+            Quaternion targetRotation;
+
+            if (isPeeking)
+            {
+                // Peek sırasında fare girdilerini alıp sınırla
+                float mouseX = Input.GetAxis("Mouse X") * peekLookSensitivity;
+                float mouseY = Input.GetAxis("Mouse Y") * peekLookSensitivity;
+
+                currentPeekYaw = Mathf.Clamp(currentPeekYaw + mouseX, -peekYawLimit, peekYawLimit);
+                currentPeekPitch = Mathf.Clamp(
+                    currentPeekPitch - mouseY,
+                    -peekPitchLimit,
+                    peekPitchLimit
+                );
+
+                // Peek noktasının ana rotasyonuna kısıtlanmış açıları ekle
+                Quaternion offsetRot = Quaternion.Euler(currentPeekPitch, currentPeekYaw, 0f);
+                targetRotation = peekCameraPosition.rotation * offsetRot;
+            }
+            else
+            {
+                targetRotation = hideCameraPosition.rotation;
+            }
+
+            // Rotasyonu slerp ile yumuşat
             mainCamera.rotation = Quaternion.Slerp(
                 mainCamera.rotation,
-                targetPos.rotation,
-                Time.deltaTime * 6f
+                targetRotation,
+                Time.deltaTime * 10f
             );
         }
     }
@@ -159,19 +283,89 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         StartCoroutine(EnterSequence());
     }
 
+    // Tutorial death rewind: the end state of EnterSequence without the walk-in, from any prior state.
+    public void PlaceInside()
+    {
+        StopAllCoroutines();
+        if (playerMoveScript == null && playerController != null)
+            playerMoveScript = playerController.GetComponent<StarterAssets.CharacterController>();
+        ToggleControls(false);
+        if (GameManager.Instance != null)
+            GameManager.Instance.activeInteraction = this;
+        if (playerController != null)
+            playerController.transform.SetPositionAndRotation(insidePosition.position,
+                Quaternion.LookRotation(insidePosition.position - exitPosition.position));
+        if (cinemachineBrain)
+            cinemachineBrain.enabled = false;
+        mainCamera.SetParent(null);
+        if (hideCameraPosition)
+            mainCamera.SetPositionAndRotation(hideCameraPosition.position, hideCameraPosition.rotation);
+        TogglePlayerModel(false);
+        if (propAnimator)
+        {
+            // Snap to the closed idle: a Close trigger only fires from OpenDoors and would linger until the next exit.
+            propAnimator.Rebind();
+            propAnimator.Update(0f);
+        }
+        lidHeld = null;
+        isOccupied = true;
+        isPeeking = isMarkedForDeath = inTransition = false;
+        currentPeekYaw = currentPeekPitch = currentPeekTimer = 0f;
+        if (ControlsUIManager.Instance != null)
+            ControlsUIManager.Instance.ShowMachineUI(ControlsUIManager.MachineType.HidingSpot, "[Sol Tık / W] Gözetle\n[F] Çık");
+    }
+
     private void AttemptExit()
     {
-        if (GuderianAI.Instance != null && GuderianAI.Instance.IsCampingPlayer(this))
-            StartCoroutine(CaughtSequence());
-        else
-            StartCoroutine(ExitSequence());
+        // 1. BUG FIX: Çıkış yaparken kapak açık kalmasın diye Peek durumunu zorla kapatıyoruz.
+        isPeeking = false;
+        if (propAnimator)
+            propAnimator.SetBool(propPeekBool, false);
+
+        // (Bir önceki düzeltmeden gelen fazla gözetleme ölüm işareti)
+        if (isMarkedForDeath)
+        {
+            StartCoroutine(CaughtSequence("Dolaptan fazla uzun gözetledin."));
+            return;
+        }
+
+        // 2. ERKEN ÖLÜM KONTROLÜ (GÜNCELLENDİ)
+        if (GuderianAI.Instance != null)
+        {
+            var gState = GuderianAI.Instance.currentState;
+
+            // YENİ: Guderian "Hidden" (Yok) durumu dışındaki herhangi bir aktif eylemdeyse
+            // dolaptan çıkmaya çalışmak SİNİR KRİZİ (Ölüm) demektir.
+            bool isDangerousToExit = (
+                gState == GuderianAI.GuderianState.Approaching
+                || // Kapıya yaklaşıyorsa
+                gState == GuderianAI.GuderianState.Breaching
+                || // Kapıyı kırıyorsa/açıyorsa
+                gState == GuderianAI.GuderianState.WaitingBehindDoor
+                || // Kapı arkası pusu atıyorsa
+                gState == GuderianAI.GuderianState.Entering
+                || // Odaya giriyorsa
+                gState == GuderianAI.GuderianState.Searching// Odadan çıkıyorsa (Pes edip dönerken arkasından çıkarsan da yakalar)
+            );
+
+            // Guderian bu tehlike durumlarından herhangi birindeyken çıkmaya basarsan anında yakalanırsın!
+            if (isDangerousToExit)
+            {
+                StartCoroutine(CaughtSequence());
+                return;
+            }
+        }
+
+        // Tehlike yoksa normal çıkış sekansını başlat
+        StartCoroutine(ExitSequence());
     }
 
     // --- GİRİŞ SEKANSI ---
     private IEnumerator EnterSequence()
     {
         inTransition = true;
-
+        isMarkedForDeath = false;
+        lidHeld = null;
         // Eğer playerMoveScript null ise burada bulalım ki hata vermesin
         if (playerMoveScript == null && playerController != null)
             playerMoveScript = playerController.GetComponent<StarterAssets.CharacterController>();
@@ -270,7 +464,13 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         // C. KAPIYI KAPAT
         if (propAnimator)
             propAnimator.SetTrigger(propCloseTrigger);
-
+        if (ControlsUIManager.Instance != null)
+        {
+            ControlsUIManager.Instance.ShowMachineUI(
+                ControlsUIManager.MachineType.HidingSpot,
+                "[Sol Tık / W] Gözetle\n[F] Çık"
+            );
+        }
         inTransition = false;
     }
 
@@ -278,7 +478,10 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     private IEnumerator ExitSequence()
     {
         inTransition = true;
-
+        if (ControlsUIManager.Instance != null)
+        {
+            ControlsUIManager.Instance.HideControls();
+        }
         if (GameManager.Instance != null)
             GameManager.Instance.activeInteraction = null;
 
@@ -301,18 +504,25 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
 
         TogglePlayerModel(true);
 
-        // 2. KAMERAYI KAFAYA AL
-        if (headBone != null)
+        // 2. KAMERAYI OYUNCU KAMERASINA AL
+        // Dock onto the gameplay camera root, where the brain takes over at the end; the head bone + offset
+        // left a ~0.5 m jump at hand-off. Face the way out first so the walk doesn't look back in.
+        Transform dock = playerMoveScript != null && playerMoveScript.CinemachineCameraTarget != null
+            ? playerMoveScript.CinemachineCameraTarget.transform : headBone;
+        if (dock != null)
         {
-            mainCamera.SetParent(headBone);
+            if (playerMoveScript != null)
+                playerMoveScript.ForceCameraRotation(exitPosition.eulerAngles.y, 0f);
+            mainCamera.SetParent(dock);
+            Vector3 dockOffset = dock == headBone ? headOffset : Vector3.zero;
             Vector3 startLocalPos = mainCamera.localPosition;
             Quaternion startLocalRot = mainCamera.localRotation;
             float t = 0f;
-            while (t < 0.2f)
+            while (t < 0.5f)
             {
                 t += Time.deltaTime;
-                float smoothT = Mathf.SmoothStep(0f, 1f, t / 0.2f);
-                mainCamera.localPosition = Vector3.Lerp(startLocalPos, headOffset, smoothT);
+                float smoothT = Mathf.SmoothStep(0f, 1f, t / 0.5f);
+                mainCamera.localPosition = Vector3.Lerp(startLocalPos, dockOffset, smoothT);
                 mainCamera.localRotation = Quaternion.Slerp(
                     startLocalRot,
                     Quaternion.identity,
@@ -320,7 +530,7 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
                 );
                 yield return null;
             }
-            mainCamera.localPosition = headOffset;
+            mainCamera.localPosition = dockOffset;
             mainCamera.localRotation = Quaternion.identity;
         }
 
@@ -342,7 +552,7 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         if (propAnimator)
             propAnimator.SetTrigger(propCloseTrigger);
 
-        mainCamera.SetParent(null);
+        mainCamera.SetParent(originalCameraParent);
 
         // KAMERA YÖNÜNÜ DÜZELT (Yüzünü görmemen için)
         if (playerMoveScript != null)
@@ -362,6 +572,7 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         isOccupied = false;
         isPeeking = false;
         inTransition = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     // --- HAREKET ET VE ROTASYONU KİLİTLE ---
@@ -384,17 +595,47 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
     }
 
     // --- GUDERIAN YAKALANMA SEKANSI ---
-    private IEnumerator CaughtSequence()
+    private IEnumerator CaughtSequence(string reason = "Çok erken çıktın.")
     {
         inTransition = true;
+        if (lidParts != null)
+            lidHeld = System.Array.ConvertAll(lidParts, t => t.localRotation);
 
-        // Bu senaryoda kapıyı Guderian açacağı için biz animasyon tetiklemiyoruz.
-        yield return new WaitForSeconds(0.1f);
+        // 1. Kamerayı serbest bırak ama DÜNYA AÇISINI (o an baktığı yeri) KORU
+        if (mainCamera != null && originalCameraParent != null)
+        {
+            mainCamera.SetParent(originalCameraParent, true);
+        }
 
+        // 2. Build hatası için modeli görünür yap
+        TogglePlayerModel(true);
+
+        if (playerController != null)
+        {
+            playerController.enabled = false;
+
+            // --- KÖKTEN ÇÖZÜM BURADA ---
+            // Karakter dolaba girerken yüzü dolabın arkasına dönük kilitleniyordu.
+            // Jumpscare girmeden hemen önce karakterin vücudunu KESİNLİKLE kameranın
+            // (senin o anki bakışının) yönüne çeviriyoruz ki kamera arkaya sekmek zorunda kalmasın!
+            if (mainCamera != null)
+            {
+                Vector3 camForward = mainCamera.transform.forward;
+                camForward.y = 0; // Sadece kendi etrafında (yatayda) döndür
+                if (camForward != Vector3.zero)
+                {
+                    playerController.transform.rotation = Quaternion.LookRotation(camForward);
+                }
+            }
+        }
+
+        // 3. JUMPSCARE ÇAĞRISI
         if (GuderianAI.Instance != null)
         {
-            GuderianAI.Instance.TriggerLockerJumpscare(exitPosition);
+            GuderianAI.Instance.TriggerLockerJumpscare(exitPosition, reason);
         }
+
+        yield return null;
     }
 
     private void ToggleControls(bool state)
@@ -407,6 +648,10 @@ public class InteractableHidingSpot : MonoBehaviour, IInteractable, IForceExitab
         }
         if (playerController)
             playerController.enabled = state;
+
+        // YENİ EKLENEN: Dolaptayken hareket scriptini tamamen uyut
+        if (playerMoveScript)
+            playerMoveScript.enabled = state;
     }
 
     private void TogglePlayerModel(bool show)

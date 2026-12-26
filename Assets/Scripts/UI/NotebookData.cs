@@ -1,23 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
-public struct NotebookTutorialEntry
-{
-    public string title;
-
-    [TextArea(5, 10)]
-    public string content;
-}
-
-[CreateAssetMenu(fileName = "NewNotebookData", menuName = "Atomb/Notebook Data")]
+[CreateAssetMenu(fileName = "NotebookDatabase", menuName = "Senzora/Notebook/Database")]
 public class NotebookData : ScriptableObject
 {
-    [Header("📖 General Mechanics (Static)")]
-    public List<NotebookTutorialEntry> tutorialPages;
+    [Header("Çalışma Alanı Görünümü")]
+    [Tooltip("Boş bırakılırsa kağıt blokları çalışma anında oluşturulur.")]
+    public NotebookDraggableBlock workspaceBlockPrefab;
 
-    [Header("🧩 Symbol Research (Dynamic)")]
-    // Burası, PasswordManager'daki sembol sırasıyla (index) eşleşecek açıklamalar
-    [TextArea(3, 10)]
-    public string[] symbolDescriptions;
+    [Tooltip("Kitaplarda ve kayıt geri yüklemesinde kullanılan kurgusal sentez modülleri.")]
+    public List<FormulaItemSO> synthesisCatalog = new List<FormulaItemSO>();
+
+    [Tooltip("Eskizlerin kağıda bırakıldığındaki en fazla açı sapması.")]
+    [Range(0f, 15f)] public float sketchRotation = 5f;
+
+    [Header("  Tutorials (Bağımsız SO'lar)")]
+    public List<TutorialDataSO> tutorialPages = new List<TutorialDataSO>();
+
 }

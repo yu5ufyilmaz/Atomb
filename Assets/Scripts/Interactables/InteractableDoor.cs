@@ -2,7 +2,7 @@ using System.Collections;
 using StarterAssets; // Input ve Karakter scriptlerine erişim için şart
 using UnityEngine;
 
-public class InteractableDoor : MonoBehaviour, IInteractable
+public partial class InteractableDoor : MonoBehaviour, IInteractable
 {
     [Header("Door Settings")]
     [SerializeField]
@@ -10,6 +10,10 @@ public class InteractableDoor : MonoBehaviour, IInteractable
 
     [SerializeField]
     private float animationDuration = 1.0f;
+
+    [Tooltip("Açılma/kapanma animasyonu hız çarpanı")]
+    [SerializeField]
+    private float playbackSpeed = 1.6f;
 
     [Header("Door State")]
     public bool isOpen = false;
@@ -48,12 +52,19 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         if (doorAnimator == null)
             doorAnimator = GetComponent<Animator>();
 
+        // Oyun testi 2026-12-10: kapılar yavaş ve sesle senkron değildi. Hız burada, Open/Close geçişleri
+        // exit time beklemeden başlar (DoorParent ve DM_Door* controller'ları), ses tetikle aynı karede.
         if (doorAnimator != null)
+        {
+            doorAnimator.speed = playbackSpeed;
             doorAnimator.SetBool(IsOpenBool, isOpen);
+        }
+
+        FindSwing();
 
         // Oyuncuyu bul ve bileşenlerini al
         if (playerPhysics == null)
-            playerPhysics = FindObjectOfType<UnityEngine.CharacterController>();
+            playerPhysics = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
 
         if (playerPhysics != null)
         {
@@ -88,10 +99,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
 
         if (isLocked)
         {
-            PlaySound(lockedTryOpenSound);
-            Debug.Log("Kapı kilitli!");
-            if (doorAnimator != null)
-                doorAnimator.SetTrigger("Locked");
+            StartCoroutine(TryLockedDoor());
             return;
         }
 
@@ -101,10 +109,10 @@ public class InteractableDoor : MonoBehaviour, IInteractable
     public string GetInteractionPrompt()
     {
         if (isLocked)
-            return "[E] Kilitli";
+            return "[Sol Tık] Kilitli";
         if (isAnimating)
             return "";
-        return isOpen ? "[E] Kapıyı Kapat" : "[E] Kapıyı Aç";
+        return isOpen ? "[Sol Tık] Kapıyı Kapat" : "[Sol Tık] Kapıyı Aç";
     }
 
     private IEnumerator ToggleDoorWithController()
@@ -113,6 +121,10 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         isOpen = !isOpen;
 
         // Oyuncu artık donmuyor, serbestçe hareket edebilir!
+        bool opens = isOpen;
+        yield return ReachKnob();
+        // El uzanırken senaryo kapıyı kilitledi ya da çevirdi: onun dediği olur.
+        if (isLocked || isOpen != opens) { DropKnob(); isAnimating = false; yield break; }
 
         if (doorAnimator != null)
         {
@@ -123,7 +135,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         PlaySound(isOpen ? openSound : closeSound);
 
         // Animasyonun bitmesini bekle (Spam'i engellemek için gerekli)
-        yield return new WaitForSeconds(animationDuration);
+        yield return SwingWithHand(animationDuration / Mathf.Max(.1f, playbackSpeed));
 
         isAnimating = false;
     }
@@ -144,6 +156,22 @@ public class InteractableDoor : MonoBehaviour, IInteractable
                 doorAnimator.SetBool(IsOpenBool, false);
                 PlaySound(closeSound);
             }
+        }
+    }
+
+    // Tutorial rewind: shut and locked at once, no close animation and no lock/close sound.
+    public void SnapShutAndLocked()
+    {
+        StopAllCoroutines();
+        DropKnob();
+        isAnimating = false;
+        isLocked = true;
+        isOpen = false;
+        if (doorAnimator != null)
+        {
+            doorAnimator.Rebind(); // default state is the closed idle on every door controller; clears pending triggers
+            doorAnimator.SetBool(IsOpenBool, false);
+            doorAnimator.Update(0f);
         }
     }
 

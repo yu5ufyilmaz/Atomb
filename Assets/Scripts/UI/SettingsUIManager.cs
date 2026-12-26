@@ -1,178 +1,38 @@
-using System.Collections.Generic;
-using TMPro; // TextMeshPro için
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Existing scene references and UnityEvents retain this adapter; all menus share the same view prefab.
 public class SettingsUIManager : MonoBehaviour
 {
-    [Header("Ses Ayarları UI")]
-    public Slider masterSlider;
-    public Slider musicSlider;
-    public Slider sfxSlider;
-
-    [Header("Grafik Ayarları UI")]
-    public TMP_Dropdown resolutionDropdown;
-    public TMP_Dropdown qualityDropdown;
-    public Toggle fullscreenToggle;
-
-    [Header("Oynanış Ayarları UI")]
-    public Slider sensitivitySlider;
-    public TMP_Dropdown languageDropdown;
-    public Toggle subtitleToggle;
-
-    [Tooltip("Parlaklık ayarı için Slider (-2 ile 2 arası olmalı)")]
-    public Slider brightnessSlider; // <--- YENİ EKLENDİ
-
-    private void Start()
+    public Slider masterSlider, musicSlider, sfxSlider, sensitivitySlider, brightnessSlider;
+    public TMP_Dropdown resolutionDropdown, qualityDropdown, languageDropdown;
+    public Toggle fullscreenToggle, subtitleToggle;
+    public SettingsMenuView View { get; private set; }
+    void Awake() { EnsureLanguageSelector(); }
+    void OnEnable() { EnsureLanguageSelector(); }
+    public void EnsureLanguageSelector()
     {
-        // Menü açıldığında, UI elemanlarını mevcut ayarlara göre doldur
-        LoadSettingsToUI();
-
-        // Çözünürlük dropdown'ını cihazın desteklediği ekran boyutlarına göre doldur
-        PopulateResolutions();
-    }
-
-    private void LoadSettingsToUI()
-    {
-        if (SettingsManager.Instance == null)
-            return;
-
-        var data = SettingsManager.Instance.currentSettings;
-
-        if (masterSlider)
-            masterSlider.value = data.masterVolume;
-        if (musicSlider)
-            musicSlider.value = data.musicVolume;
-        if (sfxSlider)
-            sfxSlider.value = data.sfxVolume;
-
-        if (qualityDropdown)
-            qualityDropdown.value = data.qualityIndex;
-        if (fullscreenToggle)
-            fullscreenToggle.isOn = data.isFullscreen;
-
-        if (sensitivitySlider)
-            sensitivitySlider.value = data.mouseSensitivity;
-        if (languageDropdown)
-            languageDropdown.value = data.languageIndex;
-        if (subtitleToggle)
-            subtitleToggle.isOn = data.subtitlesEnabled;
-        if (brightnessSlider)
-            brightnessSlider.value = data.brightness; // <--- YENİ EKLENDİ
-    }
-
-    private void PopulateResolutions()
-    {
-        if (resolutionDropdown == null)
-            return;
-
-        Resolution[] resolutions = Screen.resolutions;
-        resolutionDropdown.ClearOptions();
-
-        List<string> options = new List<string>();
-        int currentResIndex = 0;
-
-        for (int i = 0; i < resolutions.Length; i++)
+        if (View == null) View = GetComponentInChildren<SettingsMenuView>(true);
+        if (View == null)
         {
-            string option =
-                resolutions[i].width
-                + " x "
-                + resolutions[i].height
-                + " @ "
-                + resolutions[i].refreshRate
-                + "Hz";
-            options.Add(option);
-
-            if (
-                resolutions[i].width == Screen.currentResolution.width
-                && resolutions[i].height == Screen.currentResolution.height
-            )
-            {
-                currentResIndex = i;
-            }
+            var prefab = Resources.Load<GameObject>("Settings/SettingsMenu");
+            if (prefab == null) return;
+            View = Instantiate(prefab, transform, false).GetComponent<SettingsMenuView>();
         }
-
-        resolutionDropdown.AddOptions(options);
-
-        // Daha önce kaydedilmiş bir çözünürlük varsa onu seç, yoksa mevcut olanı seç
-        int savedResIndex = SettingsManager.Instance.currentSettings.resolutionIndex;
-        if (savedResIndex >= 0 && savedResIndex < resolutions.Length)
-        {
-            resolutionDropdown.value = savedResIndex;
-        }
-        else
-        {
-            resolutionDropdown.value = currentResIndex;
-        }
-        resolutionDropdown.RefreshShownValue();
+        foreach (Transform child in transform) if (child != View.transform) child.gameObject.SetActive(false);
+        View.gameObject.SetActive(true);
+        View.EnsureBuilt();
     }
-
-    // --- UI EVENT DİNLEYİCİLERİ ---
-    // Bu metotları Unity Editor'de Slider/Toggle/Dropdown'ların "OnValueChanged" eventlerine bağlayacaksın.
-
-    public void OnMasterVolumeChanged(float val)
-    {
-        SettingsManager.Instance.SetMasterVolume(val);
-        Save();
-    }
-
-    public void OnBrightnessChanged(float val)
-    {
-        SettingsManager.Instance.SetBrightness(val);
-        Save();
-    }
-
-    public void OnMusicVolumeChanged(float val)
-    {
-        SettingsManager.Instance.SetMusicVolume(val);
-        Save();
-    }
-
-    public void OnSFXVolumeChanged(float val)
-    {
-        SettingsManager.Instance.SetSFXVolume(val);
-        Save();
-    }
-
-    public void OnQualityChanged(int val)
-    {
-        SettingsManager.Instance.SetQuality(val);
-        Save();
-    }
-
-    public void OnFullscreenChanged(bool val)
-    {
-        SettingsManager.Instance.SetFullscreen(val);
-        Save();
-    }
-
-    public void OnResolutionChanged(int val)
-    {
-        SettingsManager.Instance.SetResolution(val);
-        Save();
-    }
-
-    public void OnSensitivityChanged(float val)
-    {
-        SettingsManager.Instance.SetMouseSensitivity(val);
-        Save();
-    }
-
-    public void OnLanguageChanged(int val)
-    {
-        SettingsManager.Instance.SetLanguage(val);
-        Save();
-    }
-
-    public void OnSubtitlesToggled(bool val)
-    {
-        SettingsManager.Instance.SetSubtitlesEnabled(val);
-        Save();
-    }
-
-    private void Save()
-    {
-        // Her ayar değiştiğinde arka planda JSON'a kaydeder
-        SettingsManager.Instance.SaveSettings();
-    }
+    public void ConfigureLocalizedLabels() { EnsureLanguageSelector(); }
+    public void OnMasterVolumeChanged(float value) => SettingsManager.EnsureInstance().SetMasterVolume(value);
+    public void OnMusicVolumeChanged(float value) => SettingsManager.EnsureInstance().SetMusicVolume(value);
+    public void OnSFXVolumeChanged(float value) => SettingsManager.EnsureInstance().SetSFXVolume(value);
+    public void OnQualityChanged(int value) => SettingsManager.EnsureInstance().SetQuality(value);
+    public void OnFullscreenChanged(bool value) => SettingsManager.EnsureInstance().SetFullscreen(value);
+    public void OnResolutionChanged(int value) => SettingsManager.EnsureInstance().SetResolution(value);
+    public void OnSensitivityChanged(float value) => SettingsManager.EnsureInstance().SetMouseSensitivity(value);
+    public void OnBrightnessChanged(float value) => SettingsManager.EnsureInstance().SetBrightness(value);
+    public void OnLanguageChanged(int value) => SettingsManager.EnsureInstance().SetLanguage(value);
+    public void OnSubtitlesToggled(bool value) => SettingsManager.EnsureInstance().SetSubtitlesEnabled(value);
 }

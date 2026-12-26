@@ -29,6 +29,10 @@ public class RoomManager : MonoBehaviour, ISaveable
     public bool isDangerous = false;
     public List<Transform> spawnPoints = new List<Transform>();
 
+    [Header("Lees Saklanma Noktaları")]
+    [Tooltip("Doluysa normal doğuş buradan yapılır; tutorial ve boş liste eski Spawn Noktalarını kullanır.")]
+    public List<LeesHidingSpot> leesHidingSpots = new List<LeesHidingSpot>();
+
     [Header("Guderian Ayarları")]
     public bool canGuderianSpawn = false;
     public InteractableDoor roomDoor;
@@ -53,6 +57,22 @@ public class RoomManager : MonoBehaviour, ISaveable
         BoxCollider box = GetComponent<BoxCollider>();
         if (box != null && !box.isTrigger)
             box.isTrigger = true;
+    }
+
+    private void OnEnable()
+    {
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.RegisterSaveable(this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.UnregisterSaveable(this);
+        }
     }
 
     private void Update()
@@ -176,7 +196,6 @@ public class RoomManager : MonoBehaviour, ISaveable
                 ambushSpawnPoint.position + ambushSpawnPoint.forward * 1f
             );
         }
-      
     }
 
     public void LoadData(GameData data)

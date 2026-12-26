@@ -6,6 +6,8 @@ public interface IForceExitable
     void ForceExit(); // "Zorla çıkış yap" komutu
 }
 
+public enum GameEnding { None, Death, Final }
+
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
@@ -23,23 +25,70 @@ public class GameManager : MonoBehaviour
     public List<RoomManager> allRooms = new List<RoomManager>();
     public IForceExitable activeInteraction;
 
-    [Header("Geliştirici Ayarları")]
-    public string secretEndGameCode = "osm"; // Yazılması gereken şifre (Küçük harf olmalı)
-    private string inputBuffer = "";
-
     [Header("Oyun Durumu")]
     public bool isGamePaused = false;
+    public GameEnding Ending { get; private set; }
+    public bool IsGameplayOver => Ending != GameEnding.None;
+
+    // Ölüm ve final buradan geçer: ilk gelen kazanır, oynanış sahne yeniden yüklenene dek açılmaz.
+    public bool BeginEnding(GameEnding ending)
+    {
+        if (IsGameplayOver) return false;
+        Ending = ending;
+        if (ending == GameEnding.Death && SaveManager.Instance != null) SaveManager.Instance.DeleteSave();
+        enemiesWereStopped = GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies;
+        pressureWasActive = PressureSystemManager.Instance != null && PressureSystemManager.Instance.isSystemActive;
+        breakerWasActive = BreakerBox.Instance != null && BreakerBox.Instance.isSystemActive;
+        if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = true;
+        if (PressureSystemManager.Instance != null) PressureSystemManager.Instance.isSystemActive = false;
+        if (BreakerBox.Instance != null) BreakerBox.Instance.isSystemActive = false;
+        if (NotebookUI.Instance != null) NotebookUI.Instance.ForceClose();
+        var inputs = Object.FindFirstObjectByType<StarterAssets.StarterAssetsInputs>();
+        if (inputs != null)
+        {
+            inputs.look = inputs.move = Vector2.zero;
+            inputs.cursorInputForLook = false;
+            inputs.enabled = false;
+        }
+        var player = Object.FindFirstObjectByType<StarterAssets.CharacterController>();
+        if (player != null) player.SetFrozen(true, lockCameraInput: true, restrictRotation: false);
+        return true;
+    }
+
+    public static bool TryBeginDeath() => Instance == null || Instance.BeginEnding(GameEnding.Death);
+
+    private bool enemiesWereStopped, pressureWasActive, breakerWasActive;
+
+    // Tutorial deaths rewind instead of ending the run: undo BeginEnding(Death).
+    public void CancelDeath()
+    {
+        if (Ending != GameEnding.Death) return;
+        Ending = GameEnding.None;
+        if (GlobalEnemyManager.Instance != null) GlobalEnemyManager.Instance.stopAllEnemies = enemiesWereStopped;
+        if (PressureSystemManager.Instance != null) PressureSystemManager.Instance.isSystemActive = pressureWasActive;
+        if (BreakerBox.Instance != null) BreakerBox.Instance.isSystemActive = breakerWasActive;
+        var inputs = Object.FindFirstObjectByType<StarterAssets.StarterAssetsInputs>();
+        if (inputs != null) { inputs.enabled = true; inputs.cursorInputForLook = true; }
+        var player = Object.FindFirstObjectByType<StarterAssets.CharacterController>();
+        if (player != null) { player.enabled = true; player.SetFrozen(false, false, false); }
+        var physics = Object.FindFirstObjectByType<CharacterController>();
+        if (physics != null) physics.enabled = true;
+    }
 
     private void Awake()
     {
         if (Instance == null)
             Instance = this;
         else
+        {
             Destroy(gameObject);
+            return;
+        }
 
-        DontDestroyOnLoad(gameObject);
         RefreshReferences();
     }
+
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 
     private void Start()
     {
@@ -57,7 +106,7 @@ public class GameManager : MonoBehaviour
 
         // YENİ EKLENEN KISIM: Oyun başladığında karakterin kilitlerini aç
         StarterAssets.CharacterController player =
-            FindObjectOfType<StarterAssets.CharacterController>();
+            Object.FindFirstObjectByType<StarterAssets.CharacterController>();
         if (player != null)
         {
             // freeze = false, lockCameraInput = false, restrictRotation = false
@@ -65,48 +114,10 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // --- YENİ EKLENEN UPDATE METODU ---
-    // Her saniye klavyeye basılan tuşları dinler
-    private void Update()
-    {
-        HandleCheatCode();
-    }
-
-    private void HandleCheatCode()
-    {
-        // Menüdeyken veya oyun başlamamışken hile kodu çalışmasın
-        if (!isGameStarted)
-            return;
-
-        // Klavyeden basılan karakterleri tek tek al ve hafızaya (inputBuffer) ekle
-        foreach (char c in Input.inputString)
-        {
-            inputBuffer += c;
-
-            // Hafızanın şişmemesi için sadece son 10 karakteri tutuyoruz
-            if (inputBuffer.Length > 10)
-            {
-                inputBuffer = inputBuffer.Substring(inputBuffer.Length - 10);
-            }
-
-            // Girdiğimiz tuşlar "osm" ile bitiyor mu?
-            if (inputBuffer.ToLower().EndsWith(secretEndGameCode))
-            {
-                Debug.Log(
-                    $"🚨 GELİŞTİRİCİ KODU GİRİLDİ ({secretEndGameCode.ToUpper()}) - FİNAL SİNEMATİĞİ BAŞLATILIYOR! 🚨"
-                );
-                TriggerFinalEnding();
-
-                // Şifre üst üste tetiklenmesin diye hafızayı sıfırla
-                inputBuffer = "";
-            }
-        }
-    }
-
     public void TriggerFinalEnding()
     {
         // Sahnede senin yazdığın "EndGameButton" sınıfına sahip objeyi buluyoruz
-        EndGameButton endButton = FindObjectOfType<EndGameButton>();
+        EndGameButton endButton = Object.FindFirstObjectByType<EndGameButton>();
 
         if (endButton != null)
         {
@@ -154,6 +165,7 @@ public class GameManager : MonoBehaviour
 
     public bool IsCursorRequired()
     {
+        if (NotebookWorkspaceController.Instance != null && NotebookWorkspaceController.Instance.StandaloneRequiresCursor) return true;
         if (!isGameStarted)
             return true;
         // 1. Eğer hiçbir etkileşimde değilsek (FPS modu), fare GİZLİ olmalı.
@@ -167,21 +179,24 @@ public class GameManager : MonoBehaviour
         // 3. Eğer Vana (Valve) çeviriyorsak, fare AÇIK olmalı.
         if (activeInteraction is InteractablePressureValve)
             return true;
-
+        if (activeInteraction is InteractableChalkboard)
+            return true;
+        if (activeInteraction is InteractableTuringMachine terminal && terminal.RequiresMeasurementCursor)
+            return true;
         // 4. Diğer makinalarda (Turing, Osiloskop vb.) fare GİZLİ olmalı.
         return false;
     }
 
     public void RefreshReferences()
     {
-        breakerBox = FindObjectOfType<BreakerBox>();
-        passwordManager = FindObjectOfType<PasswordManager>();
+        breakerBox = Object.FindFirstObjectByType<BreakerBox>();
+        passwordManager = Object.FindFirstObjectByType<PasswordManager>();
 
         // YENİ EKLENEN SATIR:
-        pressureManager = FindObjectOfType<PressureSystemManager>();
+        pressureManager = Object.FindFirstObjectByType<PressureSystemManager>();
 
         allRooms.Clear();
-        allRooms.AddRange(FindObjectsOfType<RoomManager>());
+        allRooms.AddRange(Object.FindObjectsByType<RoomManager>(FindObjectsSortMode.None));
         allRooms.Sort((a, b) => a.roomName.CompareTo(b.roomName));
     }
 }

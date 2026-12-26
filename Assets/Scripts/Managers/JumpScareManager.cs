@@ -102,7 +102,7 @@ public class JumpscareManager : MonoBehaviour
         if (mainCamera == null)
             mainCamera = Camera.main;
         if (globalVolume == null)
-            globalVolume = FindObjectOfType<Volume>();
+            globalVolume = Object.FindFirstObjectByType<Volume>();
 
         if (globalVolume != null && globalVolume.profile != null)
         {
@@ -114,14 +114,22 @@ public class JumpscareManager : MonoBehaviour
         }
     }
 
+    private bool jumpscareRunning;
+
     // ARTIK BURASI SENİN İSTEDİĞİN GİBİ PROFİL ALIYOR
     public void StartJumpscare(
         Transform enemy,
         JumpscareProfile profile,
         bool playTurnAnim = true,
-        JumpscareStyle style = JumpscareStyle.Direct
+        JumpscareStyle style = JumpscareStyle.Direct,
+        string deathMessage = ""
     )
     {
+        // Çağıranlar ölümü zaten başlatıyor; burada yalnız finali ve ikinci jumpscare'i engelle.
+        if (jumpscareRunning || (GameManager.Instance != null && GameManager.Instance.Ending == GameEnding.Final)) return;
+        GameManager.TryBeginDeath();
+        jumpscareRunning = true;
+
         // Eğer profil gönderilmediyse varsayılanı kullan
         JumpscareProfile activeProfile = profile != null ? profile : defaultProfile;
 
@@ -135,22 +143,29 @@ public class JumpscareManager : MonoBehaviour
             activeProfile.shakeFrequency = 20f;
         }
 
-        StartCoroutine(JumpscareRoutine(enemy, activeProfile, playTurnAnim, style));
+        StartCoroutine(JumpscareRoutine(enemy, activeProfile, playTurnAnim, style, deathMessage));
     }
 
     private IEnumerator JumpscareRoutine(
         Transform enemy,
         JumpscareProfile settings,
         bool playTurnAnim,
-        JumpscareStyle style
+        JumpscareStyle style,
+        string deathMessage
     )
     {
+        RememberEffects();
         // --- BU SATIRI EN BAŞA EKLE ---
         // Pressure System'e "Efektlere dokunma, bende" diyoruz.
+        if (NotebookUI.Instance != null)
+        {
+            NotebookUI.Instance.ForceClose();
+        }
         if (PressureSystemManager.Instance != null)
         {
             PressureSystemManager.Instance.StopEffectsForJumpscare();
         }
+
         // 1. KONTROLLERİ KAPAT
         if (playerInput)
         {
@@ -261,7 +276,7 @@ public class JumpscareManager : MonoBehaviour
         // --------------------------------------
 
         if (DeathUIManager.Instance != null)
-            DeathUIManager.Instance.ShowDeathScreen();
+            DeathUIManager.Instance.ShowDeathScreen(deathMessage); // Mesajı UI'a gönderdik
         else
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
@@ -277,6 +292,35 @@ public class JumpscareManager : MonoBehaviour
             return player.position + (-player.right * distance);
         else
             return player.position + (-player.forward * distance);
+    }
+
+    private readonly System.Collections.Generic.List<System.Action> restoreEffects = new System.Collections.Generic.List<System.Action>();
+
+    // The death screen keeps the full distortion; a tutorial rewind needs the pre-jumpscare look back.
+    private void RememberEffects()
+    {
+        restoreEffects.Clear();
+        void Remember(VolumeParameter<float> parameter)
+        {
+            if (parameter == null) return;
+            bool state = parameter.overrideState; float value = parameter.value;
+            restoreEffects.Add(() => { parameter.overrideState = state; parameter.value = value; });
+        }
+        Remember(m_Vignette?.intensity); Remember(m_Vignette?.smoothness);
+        Remember(m_Aberration?.intensity);
+        Remember(m_LensDistortion?.intensity); Remember(m_LensDistortion?.scale);
+        Remember(m_FilmGrain?.intensity);
+        Remember(m_ColorAdjustments?.saturation);
+    }
+
+    // Tutorial death rewind: undo what JumpscareRoutine leaves behind for the death screen.
+    public void ResetAfterRewind()
+    {
+        StopAllCoroutines();
+        jumpscareRunning = false;
+        foreach (var restore in restoreEffects) restore();
+        restoreEffects.Clear();
+        if (PressureSystemManager.Instance != null) PressureSystemManager.Instance.ResumeEffectsAfterJumpscare();
     }
 
     private void ApplyJumpscareEffects(float progress)
@@ -312,5 +356,6 @@ public class JumpscareManager : MonoBehaviour
         return null;
     }
 
-   
+    // Sahne değişince eski örnek kalmasın; Instance?.X() çağrıları Unity'nin sahte null kontrolünü atlar.
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 }

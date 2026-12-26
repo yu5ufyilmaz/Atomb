@@ -1,0 +1,29 @@
+{
+    "workbook": "89FC985607EBEF3917215966C3F35DF3D9F7EEF1A60CD353185CFD08DCCB6889",
+    "paths": [
+        "Assets/Resources/Localization/InputActions.json",
+        "Assets/Resources/Localization/InputBindings.json",
+        "Assets/Resources/Localization/Tables/en.json",
+        "Assets/Resources/Localization/Tables/tr.json",
+        "Assets/Scripts/Scriptables/Subtitles/MainSubtitles.asset",
+        "Assets/StarterAssets/InputSystem/StarterAssets.inputactions"
+    ],
+    "hashes": [
+        "C932DE510D93BA0D9DAF6C43847443671DB5146521264E2C4F8CC0A377893F17",
+        "606212CDAF33FEDA0AD1EF6066D5B8643FF8A9A7FF320B542EDCCA46B7DF713B",
+        "56E3E56712FDACE29C859774E28E0707ACB3B9289166DEB8F23A3F9601320AC4",
+        "28034C4403D3FB04D4438AD09EDFBFF81E05671DE67065CCBAC057B5B9629E45",
+        "3CB11BB32EEF2C70FFBC2842E16BB41B52340B577379DBCA6FB96B838927889B",
+        "C932DE510D93BA0D9DAF6C43847443671DB5146521264E2C4F8CC0A377893F17"
+    ],
+    "connectionPaths": [
+        "Assets/Scenes/scn_LaboratorySynthesis.unity",
+        "Assets/Scenes/scn_labratory.unity",
+        "Assets/Scenes/scn_labratoryfast.unity"
+    ],
+    "connectionHashes": [
+        "71041AFE1C158967D021970A8A94516959BB55DBAC7633DB3F3227E1C2D8D1ED",
+        "5384E889C1085810F501EF7FA4F6F5C017E080108A1C45BB0943AB86AD5BE6A0",
+        "BF093D112793BE8D6156AA9397E4FDF1EFE984822477695B9FEC14ABB8074318"
+    ]
+}

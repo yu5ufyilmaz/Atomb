@@ -1,0 +1,158 @@
+Game start after menu: 15.4s, started=True
+Resolution 1920x1080 ExclusiveFullScreen, quality Balanced, GPU NVIDIA GeForce RTX 3060 Laptop GPU 5994 MB, CPU 11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz
+Direct3D11, pipeline HDRP Balanced, vsync 0, target -1, version 0.0.12
+wide recorders: 1377
+Spawn look, real mouse 0 Hz: frame 5.60/6.78/8.94/15.7 ms (med/p95/p99/max), >25ms 0/871, >50ms 0, cpu main 4.89/5.91, render 1.11/1.53, gpu 5.47/5.90, worst #1:16 #0:11 #269:9 #266:9 #267:9
+    Main Thread 5.49/15.6, Render Thread -1.00/-1.0, BehaviourUpdate 0.21/0.5, LateBehaviourUpdate 0.13/0.3, PlayerUpdateCanvases 0.10/0.2, UpdateAllSkinnedMeshes 0.03/0.1, FinishFrameRendering 3.01/5.4, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/0.0 (med/max)
+Spawn look, real mouse 125 Hz: frame 7.58/8.95/10.02/21.3 ms (med/p95/p99/max), >25ms 0/658, >50ms 0, cpu main 6.61/7.94, render 1.43/1.85, gpu 6.81/7.64, worst #22:21 #101:19 #532:12 #563:12 #533:11
+    Main Thread 7.49/19.9, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/11.3, LateBehaviourUpdate 0.14/0.2, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.61/5.9, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/3.1 (med/max)
+Spawn look, real mouse 500 Hz: frame 7.69/10.68/32.66/327.3 ms (med/p95/p99/max), >25ms 9/525, >50ms 3, cpu main 6.74/9.37, render 1.35/1.83, gpu 6.77/7.26, worst #523:327 #472:308 #460:54 #464:35 #465:35
+    Main Thread 7.56/326.0, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/1.0, LateBehaviourUpdate 0.15/0.5, PlayerUpdateCanvases 0.12/0.6, UpdateAllSkinnedMeshes 0.08/0.3, FinishFrameRendering 3.85/5.7, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/0.0 (med/max)
+    HITCH #460 54 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #472 308 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #523 327 ms: PostLateUpdate.FinishFrameRendering 4
+Spawn look, real mouse 1000 Hz: frame 7.81/16.54/652.48/709.1 ms (med/p95/p99/max), >25ms 8/239, >50ms 6, cpu main 6.90/15.44, render 1.19/1.65, gpu 6.56/7.54, worst #135:709 #64:668 #13:652 #94:514 #156:256
+    Main Thread 7.62/708.4, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.4, LateBehaviourUpdate 0.14/0.3, PlayerUpdateCanvases 0.12/0.4, UpdateAllSkinnedMeshes 0.06/0.1, FinishFrameRendering 3.56/4.9, Gfx.WaitForPresentOnGfxThread 0.01/0.8, GC.Collect 0.00/0.0 (med/max)
+    HITCH #13 652 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #64 668 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #94 514 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #135 709 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #147 168 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #156 256 ms: PostLateUpdate.FinishFrameRendering 4
+Spawn look, real mouse 2000 Hz: frame 5.75/6.55/7.39/8006.3 ms (med/p95/p99/max), >25ms 7/810, >50ms 6, cpu main 5.09/5.82, render 0.97/1.33, gpu 5.69/6.41, worst #0:8006 #2:60 #1:58 #3:55 #4:52
+    Main Thread 5.65/59.8, Render Thread -1.00/-1.0, BehaviourUpdate 0.21/0.3, LateBehaviourUpdate 0.13/0.3, PlayerUpdateCanvases 0.11/0.3, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.18/5.0, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 8006 ms: PostLateUpdate.FinishFrameRendering 4, PreUpdate.NewInputUpdate 3
+    HITCH #1 58 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 49, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 60 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 53, PostLateUpdate.FinishFrameRendering 3
+    HITCH #3 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 52 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 45, PostLateUpdate.FinishFrameRendering 4
+    HITCH #5 52 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 45, PostLateUpdate.FinishFrameRendering 4
+    HITCH #6 45 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 36, PostLateUpdate.FinishFrameRendering 5
+Spawn look, real mouse 4000 Hz: frame 5.87/7.78/3633.59/4375.1 ms (med/p95/p99/max), >25ms 7/188, >50ms 7, cpu main 5.28/6.76, render 1.03/1.36, gpu 5.68/6.67, worst #0:4375 #1:3634 #4:55 #2:55 #3:55
+    Main Thread 5.76/55.4, Render Thread -1.00/-1.0, BehaviourUpdate 0.23/0.5, LateBehaviourUpdate 0.14/0.2, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.05/0.2, FinishFrameRendering 3.25/4.9, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 4375 ms: Audio.Thread 48, PostLateUpdate.FinishFrameRendering 4
+    HITCH #1 3634 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 47, PostLateUpdate.FinishFrameRendering 3
+    HITCH #3 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 47, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 3
+    HITCH #5 54 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 47, PostLateUpdate.FinishFrameRendering 3
+    HITCH #6 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 4
+Spawn look, real mouse 8000 Hz: frame 5.51/6.38/7.29/8006.7 ms (med/p95/p99/max), >25ms 6/849, >50ms 6, cpu main 4.93/5.78, render 0.96/1.30, gpu 5.38/6.01, worst #0:8007 #2:56 #1:55 #4:55 #5:55
+    Main Thread 5.41/55.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.21/0.4, LateBehaviourUpdate 0.13/0.4, PlayerUpdateCanvases 0.10/0.5, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.04/4.5, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 8007 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #1 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 46, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 56 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 49, PostLateUpdate.FinishFrameRendering 4
+    HITCH #3 54 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 47, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 3
+    HITCH #5 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 4
+Notebook open, real mouse 0 Hz: frame 6.54/33.80/242.76/761.1 ms (med/p95/p99/max), >25ms 16/312, >50ms 15, cpu main 5.75/31.94, render 1.21/1.63, gpu 6.11/16.51, worst #172:761 #179:407 #182:299 #176:243 #180:224
+    Main Thread 6.44/746.6, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/10.9, LateBehaviourUpdate 0.16/0.3, PlayerUpdateCanvases 0.35/14.1, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.32/4.8, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/3.0 (med/max)
+    HITCH #122 106 ms: Update.ScriptRunBehaviourUpdate 4, PostLateUpdate.FinishFrameRendering 4
+    HITCH #158 127 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #161 87 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #172 761 ms: PreUpdate.NewInputUpdate 8, PreUpdate.IMGUISendQueuedEvents 6, PostLateUpdate.FinishFrameRendering 4, GC.Collect 3
+    HITCH #173 60 ms: PostLateUpdate.FinishFrameRendering 4, TimeUpdate.WaitForLastPresentationAndUpdateTime 3
+    HITCH #174 130 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #175 61 ms: PostLateUpdate.FinishFrameRendering 4, Audio.Thread 3
+    HITCH #176 243 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #177 91 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #178 96 ms: Audio.Thread 5, PostLateUpdate.FinishFrameRendering 4
+    HITCH #179 407 ms: PreUpdate.NewInputUpdate 5, PostLateUpdate.FinishFrameRendering 4
+    HITCH #180 224 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #181 67 ms: PostLateUpdate.FinishFrameRendering 4, Audio.Thread 4
+    HITCH #182 299 ms: PostLateUpdate.FinishFrameRendering 4, PreUpdate.NewInputUpdate 4
+    HITCH #183 56 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook open, real mouse 125 Hz: frame 6.93/8.19/8.61/9.6 ms (med/p95/p99/max), >25ms 0/713, >50ms 0, cpu main 6.18/7.29, render 1.17/1.53, gpu 6.03/6.53, worst #564:10 #412:10 #7:9 #710:9 #559:9
+    Main Thread 6.82/9.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.5, LateBehaviourUpdate 0.15/0.3, PlayerUpdateCanvases 0.33/1.6, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.20/4.9, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 500 Hz: frame 7.56/9.35/10.33/10.9 ms (med/p95/p99/max), >25ms 0/652, >50ms 0, cpu main 6.50/8.15, render 1.36/1.76, gpu 6.17/6.75, worst #497:11 #322:11 #245:11 #97:11 #323:10
+    Main Thread 7.52/11.1, Render Thread -1.00/-1.0, BehaviourUpdate 0.24/0.5, LateBehaviourUpdate 0.18/0.3, PlayerUpdateCanvases 0.37/0.7, UpdateAllSkinnedMeshes 0.06/0.1, FinishFrameRendering 3.75/6.0, Gfx.WaitForPresentOnGfxThread 0.06/0.6, GC.Collect 0.00/0.0 (med/max)
+Notebook open, real mouse 1000 Hz: frame 7.62/8.53/9.28/12.7 ms (med/p95/p99/max), >25ms 0/652, >50ms 0, cpu main 6.32/7.12, render 1.26/1.59, gpu 6.24/6.64, worst #513:13 #516:12 #514:11 #515:10 #631:10
+    Main Thread 7.50/12.7, Render Thread -1.00/-1.0, BehaviourUpdate 0.23/0.4, LateBehaviourUpdate 0.17/0.4, PlayerUpdateCanvases 0.36/0.6, UpdateAllSkinnedMeshes 0.05/0.2, FinishFrameRendering 3.68/5.1, Gfx.WaitForPresentOnGfxThread 0.18/0.8, GC.Collect 0.00/3.1 (med/max)
+Notebook open, real mouse 2000 Hz: frame 7.83/9.04/10.09/1605.3 ms (med/p95/p99/max), >25ms 1/380, >50ms 1, cpu main 6.43/7.42, render 1.26/1.61, gpu 6.34/6.74, worst #376:1605 #377:10 #361:10 #368:10 #355:10
+    Main Thread 7.71/3718.0, Render Thread -1.00/-1.0, BehaviourUpdate 0.23/0.4, LateBehaviourUpdate 0.17/0.3, PlayerUpdateCanvases 0.37/0.5, UpdateAllSkinnedMeshes 0.06/0.2, FinishFrameRendering 3.76/5.5, Gfx.WaitForPresentOnGfxThread 0.23/0.7, GC.Collect 0.00/0.0 (med/max)
+    HITCH #376 1605 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook open, real mouse 4000 Hz: frame 7.59/3312.53/4081.76/4081.8 ms (med/p95/p99/max), >25ms 7/22, >50ms 6, cpu main 6.97/3285.17, render 1.28/1.46, gpu 7.71/67.66, worst #2:4082 #0:3313 #1:544 #4:73 #3:69
+    Main Thread 7.44/4068.4, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.5, LateBehaviourUpdate 0.17/2.4, PlayerUpdateCanvases 0.15/10.2, UpdateAllSkinnedMeshes 0.07/0.1, FinishFrameRendering 3.87/5.1, Gfx.WaitForPresentOnGfxThread 0.02/0.3, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 3313 ms: PostLateUpdate.PlayerUpdateCanvases 10, UIEvents.WillRenderCanvases 10, Update.ScriptRunBehaviourUpdate 10, Audio.Thread 8, TMP.GenerateText 4, PostLateUpdate.FinishFrameRendering 4
+    HITCH #1 544 ms: Audio.Thread 51, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 4082 ms: Update.ScriptRunDelayedDynamicFrameRate 12, PostLateUpdate.FinishFrameRendering 4
+    HITCH #3 69 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 56, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 73 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 63, PostLateUpdate.FinishFrameRendering 4
+    HITCH #5 67 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 60, PostLateUpdate.FinishFrameRendering 4
+Notebook open, real mouse 8000 Hz: frame 6.46/8.13/49.65/8007.5 ms (med/p95/p99/max), >25ms 8/653, >50ms 6, cpu main 5.55/7.20, render 1.28/1.74, gpu 6.32/6.96, worst #0:8008 #289:359 #3:67 #1:65 #2:63
+    Main Thread 6.35/358.0, Render Thread -1.00/-1.0, BehaviourUpdate 0.24/0.4, LateBehaviourUpdate 0.14/0.3, PlayerUpdateCanvases 0.11/0.2, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.43/5.1, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 8008 ms: PostLateUpdate.FinishFrameRendering 4, PreUpdate.NewInputUpdate 3
+    HITCH #1 65 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 57, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 63 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 57, PostLateUpdate.FinishFrameRendering 4
+    HITCH #3 67 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 59, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 62 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 55, PostLateUpdate.FinishFrameRendering 4
+    HITCH #287 44 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #289 359 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #290 50 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 0 Hz: frame 6.60/7.73/8.27/8.9 ms (med/p95/p99/max), >25ms 0/748, >50ms 0, cpu main 5.66/6.63, render 1.39/1.83, gpu 6.41/6.80, worst #30:9 #498:9 #35:9 #648:9 #473:9
+    Main Thread 6.49/8.8, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.6, LateBehaviourUpdate 0.14/0.2, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.56/5.0, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+Notebook card held (drag started), real mouse 125 Hz: frame 7.84/15.68/132.63/432.8 ms (med/p95/p99/max), >25ms 11/439, >50ms 7, cpu main 6.90/14.28, render 1.33/1.86, gpu 6.43/7.24, worst #252:433 #360:242 #224:203 #438:193 #430:133
+    Main Thread 7.77/432.0, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.7, LateBehaviourUpdate 0.14/0.6, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.06/0.1, FinishFrameRendering 3.67/11.4, Gfx.WaitForPresentOnGfxThread 0.01/0.2, GC.Collect 0.00/0.0 (med/max)
+    HITCH #224 203 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #238 46 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #252 433 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #360 242 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #429 55 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #430 133 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #431 51 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #438 193 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 500 Hz: frame 7.14/8.91/10.60/847.6 ms (med/p95/p99/max), >25ms 2/679, >50ms 1, cpu main 6.32/8.12, render 1.16/1.55, gpu 6.76/7.60, worst #0:848 #3:38 #2:14 #1:13 #4:11
+    Main Thread 7.05/37.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.5, LateBehaviourUpdate 0.14/0.4, PlayerUpdateCanvases 0.12/0.3, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.38/5.0, Gfx.WaitForPresentOnGfxThread 0.01/0.5, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 848 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 1000 Hz: frame 9.47/21.38/422.52/2264.6 ms (med/p95/p99/max), >25ms 4/109, >50ms 3, cpu main 7.12/18.22, render 1.07/1.38, gpu 6.07/15.74, worst #24:2265 #57:423 #13:135 #60:26 #67:22
+    Main Thread 9.35/2263.2, Render Thread -1.00/-1.0, BehaviourUpdate 0.26/0.4, LateBehaviourUpdate 0.15/0.3, PlayerUpdateCanvases 0.13/0.2, UpdateAllSkinnedMeshes 0.03/0.1, FinishFrameRendering 3.61/4.7, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/2.9 (med/max)
+    HITCH #13 135 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #24 2265 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #57 423 ms: PostLateUpdate.FinishFrameRendering 4
+Notebook card held (drag started), real mouse 2000 Hz: frame 5.23/48.02/3927.66/4079.3 ms (med/p95/p99/max), >25ms 8/124, >50ms 2, cpu main 4.75/7.51, render 0.93/1.26, gpu 4.82/45.75, worst #1:4079 #0:3928 #2:50 #7:49 #5:49
+    Main Thread 5.14/49.7, Render Thread -1.00/-1.0, BehaviourUpdate 0.20/0.3, LateBehaviourUpdate 0.13/0.2, PlayerUpdateCanvases 0.10/0.2, UpdateAllSkinnedMeshes 0.03/0.1, FinishFrameRendering 2.92/4.6, Gfx.WaitForPresentOnGfxThread 0.01/0.4, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 3928 ms: Audio.Thread 52, PostLateUpdate.FinishFrameRendering 3, TimeUpdate.WaitForLastPresentationAndUpdateTime 3
+    HITCH #1 4079 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 50 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 42, PostLateUpdate.FinishFrameRendering 3
+    HITCH #3 48 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 41, PostLateUpdate.FinishFrameRendering 3
+    HITCH #4 47 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 40, PostLateUpdate.FinishFrameRendering 4
+    HITCH #5 49 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 42, PostLateUpdate.FinishFrameRendering 4
+    HITCH #6 48 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 42, PostLateUpdate.FinishFrameRendering 3
+    HITCH #7 49 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 40, PostLateUpdate.FinishFrameRendering 5
+Notebook card held (drag started), real mouse 4000 Hz: frame 6.17/24.42/117.65/8008.3 ms (med/p95/p99/max), >25ms 24/518, >50ms 16, cpu main 5.47/17.22, render 1.11/1.58, gpu 5.72/6.94, worst #0:8008 #243:170 #418:156 #296:141 #216:141
+    Main Thread 6.04/168.5, Render Thread -1.00/-1.0, BehaviourUpdate 0.23/0.4, LateBehaviourUpdate 0.14/0.3, PlayerUpdateCanvases 0.11/0.2, UpdateAllSkinnedMeshes 0.04/0.1, FinishFrameRendering 3.38/5.3, Gfx.WaitForPresentOnGfxThread 0.01/0.2, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 8008 ms: PostLateUpdate.FinishFrameRendering 5, PreUpdate.NewInputUpdate 3
+    HITCH #1 58 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 50, PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 63 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 55, PostLateUpdate.FinishFrameRendering 4
+    HITCH #3 55 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 48, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 51 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 45, PostLateUpdate.FinishFrameRendering 4
+    HITCH #5 50 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 43, PostLateUpdate.FinishFrameRendering 4
+    HITCH #6 52 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 45, PostLateUpdate.FinishFrameRendering 3
+    HITCH #216 141 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #223 43 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #243 170 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #295 51 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #296 141 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #297 70 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #418 156 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #419 44 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #420 112 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #431 48 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #444 118 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #453 98 ms: PostLateUpdate.FinishFrameRendering 3
+Notebook card held (drag started), real mouse 8000 Hz: frame 7.41/116.95/4608.01/4608.0 ms (med/p95/p99/max), >25ms 15/66, >50ms 12, cpu main 6.31/114.42, render 1.39/1.87, gpu 6.72/68.56, worst #0:4608 #1:3399 #55:120 #64:117 #57:115
+    Main Thread 7.26/118.8, Render Thread -1.00/-1.0, BehaviourUpdate 0.25/0.3, LateBehaviourUpdate 0.14/0.2, PlayerUpdateCanvases 0.12/0.2, UpdateAllSkinnedMeshes 0.05/0.1, FinishFrameRendering 3.69/4.7, Gfx.WaitForPresentOnGfxThread 0.01/0.3, GC.Collect 0.00/0.0 (med/max)
+    HITCH #0 4608 ms: Audio.Thread 45, PostLateUpdate.FinishFrameRendering 4
+    HITCH #1 3399 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #2 76 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 68, PostLateUpdate.FinishFrameRendering 4
+    HITCH #3 72 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 64, PostLateUpdate.FinishFrameRendering 4
+    HITCH #4 75 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 68, PostLateUpdate.FinishFrameRendering 4
+    HITCH #5 70 ms: TimeUpdate.WaitForLastPresentationAndUpdateTime 62, PostLateUpdate.FinishFrameRendering 4
+    HITCH #38 49 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #40 93 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #55 120 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #57 115 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #60 88 ms: PostLateUpdate.FinishFrameRendering 4
+    HITCH #62 112 ms: PostLateUpdate.FinishFrameRendering 5
+    HITCH #64 117 ms: PostLateUpdate.FinishFrameRendering 4
+DONE

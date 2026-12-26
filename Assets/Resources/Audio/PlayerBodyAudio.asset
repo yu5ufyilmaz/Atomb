@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a04b1d871cb6bac4689d301b6b26d145, type: 3}
+  m_Name: PlayerBodyAudio
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBodyAudioData
+  surfaces:
+  - name: ahsap
+    materials:
+    - {fileID: 2100000, guid: 8b703c9ce5830e4409dda1cca4a0ca42, type: 2}
+    - {fileID: 2100000, guid: b5682ce19fde41e4ea613c4326d4ea3c, type: 2}
+    steps:
+    - {fileID: 8300000, guid: 5277e37011f6b324484ee7c8c277fbec, type: 3}
+    - {fileID: 8300000, guid: 38f72bf4a13b72a4d968273cef48bc7c, type: 3}
+    - {fileID: 8300000, guid: 04cd6b1d9eb808d488122a77f3cf2b07, type: 3}
+    - {fileID: 8300000, guid: 01594db0be782684a9a65ec45f55e0be, type: 3}
+    - {fileID: 8300000, guid: 04faecbeea30e7e4693a75c9021e62df, type: 3}
+    - {fileID: 8300000, guid: c8ac02666eb14984780a0bfc82094996, type: 3}
+    - {fileID: 8300000, guid: b426d267b689de943aa967664c8748ca, type: 3}
+    - {fileID: 8300000, guid: f8f7a2ea0c18c9848bb65cf23829bbd5, type: 3}
+    - {fileID: 8300000, guid: 6f88f98dd5a68304e8c8fd26f24d74d9, type: 3}
+    - {fileID: 8300000, guid: b7b3b86851e89bb40b95d1e19b6e0bb1, type: 3}
+    land: {fileID: 0}
+    volume: 1
+  - name: karo
+    materials:
+    - {fileID: 2100000, guid: c3eeadaa4230fbb498f1ffee66549a1a, type: 2}
+    steps:
+    - {fileID: 8300000, guid: bdbfe3153cf87a648993645b895b06e3, type: 3}
+    - {fileID: 8300000, guid: 95906635afb8e2f45a644d0acc962637, type: 3}
+    - {fileID: 8300000, guid: 08ae9aaf14efc4244a5cd8231da35bf7, type: 3}
+    - {fileID: 8300000, guid: ac5cf7ca85cc0b3439076917fce02021, type: 3}
+    - {fileID: 8300000, guid: fad30ac2d992a2f459afc9637d8a6463, type: 3}
+    - {fileID: 8300000, guid: 1b18d5a0a077e5d4c96b96e73b1c70de, type: 3}
+    - {fileID: 8300000, guid: 4e1b654fdd2d6e44f9e7d43e5f54bef1, type: 3}
+    - {fileID: 8300000, guid: 0ab9b80e408f8ac4595017493a1bd259, type: 3}
+    - {fileID: 8300000, guid: aa1032a2e45bc2a47a1911585f69c3b0, type: 3}
+    land: {fileID: 0}
+    volume: 1
+  cloth:
+  - {fileID: 8300000, guid: 203af65e8273b4a468eceb2ba0d92214, type: 3}
+  - {fileID: 8300000, guid: 1c03d14f3c91b0b47bc40c6cf884e233, type: 3}
+  - {fileID: 8300000, guid: b79d922c86b4628429981ea21ac79b33, type: 3}
+  - {fileID: 8300000, guid: 8cc578b2a093a524bb2144b57aa85c2a, type: 3}
+  turn:
+  - {fileID: 8300000, guid: 101de97233537c44ebb4c04c794801f2, type: 3}
+  - {fileID: 8300000, guid: 4029ab41d78596a4a98e611fd55e84a5, type: 3}
+  breathsLight:
+  - {fileID: 8300000, guid: 1d3115b4c6063f4408839003f7d324ce, type: 3}
+  - {fileID: 8300000, guid: 568b65eb375b71c4bb778f673655bd8f, type: 3}
+  - {fileID: 8300000, guid: 9a6ead9a2f4089f41a6c4713432c2059, type: 3}
+  - {fileID: 8300000, guid: 76d2380c7c2087a43ae9f382be6b4f5d, type: 3}
+  - {fileID: 8300000, guid: 0b06552b593ac00498c608a8d4a52c56, type: 3}
+  - {fileID: 8300000, guid: 52ceb92140a830e489a6d861b65fb844, type: 3}
+  breathsHeavy:
+  - {fileID: 8300000, guid: ebd6160205f3e7246bd0626d54c712a7, type: 3}
+  - {fileID: 8300000, guid: c2f6d8b7b5901fa4680c5037a48c9cae, type: 3}
+  - {fileID: 8300000, guid: 60f20f29517f44c429fc6d78f24815c0, type: 3}
+  - {fileID: 8300000, guid: 1881f1c80dcdf2f4a972f5ebf744433e, type: 3}
+  - {fileID: 8300000, guid: 8dafbe905f938a44fa1a94065f33503d, type: 3}
+  - {fileID: 8300000, guid: 99070baf06122ea49b6bfd0df91811aa, type: 3}
+  - {fileID: 8300000, guid: f1d9fa32ca3acd54faeb8b0472455323, type: 3}
+  - {fileID: 8300000, guid: ac8d007913b57ec46add1e5b6a3981e9, type: 3}
+  - {fileID: 8300000, guid: 6d743317247a4db47a6addcaa0f34796, type: 3}
+  clothWalkVolume: 0.25
+  clothSprintVolume: 0.4
+  clothMinSpeed: 0.8
+  turnDegreesPerSecond: 320
+  turnCooldown: 0.6
+  turnVolume: 0.35
+  breathVolume: 0.5
+  exertionRiseSeconds: 6
+  exertionFallSeconds: 10
+  effortValve:
+  - {fileID: 8300000, guid: 2228a3414d1f26b498c4a7e067d96614, type: 3}
+  - {fileID: 8300000, guid: 8251e7d695cd17f418f0f1279d603701, type: 3}
+  - {fileID: 8300000, guid: e8ca0afe24447e949a902d24f49d403d, type: 3}
+  - {fileID: 8300000, guid: 7cc4c3f4fabb6db489dd331da4bcc85a, type: 3}
+  - {fileID: 8300000, guid: 2bf41d41a72c8dc41a067c1199778019, type: 3}
+  - {fileID: 8300000, guid: 8ce0c452bcc0afe428b0d6d596d24326, type: 3}
+  effortStruggle:
+  - {fileID: 8300000, guid: a7be0126b4f570546a046badf8a080f4, type: 3}
+  - {fileID: 8300000, guid: f61a4a4e4fed1e249bb6b5a00088bdbb, type: 3}
+  - {fileID: 8300000, guid: 869b02d0afac47e48915d0890aaa1123, type: 3}
+  - {fileID: 8300000, guid: 9ad0a18cac4e25f4ab0c1f3b0db6e075, type: 3}
+  - {fileID: 8300000, guid: 3436c5850f83cb747929c83339fea391, type: 3}
+  - {fileID: 8300000, guid: 674002d59fc97494a87a217810cf3fdf, type: 3}
+  effortCough:
+  - {fileID: 8300000, guid: de488490209c03645a1aa4f59e9aed61, type: 3}
+  - {fileID: 8300000, guid: ce36a3e799afc1048a620b9af88065d2, type: 3}
+  - {fileID: 8300000, guid: 68a37bb707b46524eb725e7f61771462, type: 3}
+  - {fileID: 8300000, guid: 9bfa31842b837a34688c0d06c356bfe3, type: 3}
+  - {fileID: 8300000, guid: 9284886b68b02934c832d4d39d273ce5, type: 3}
+  effortChoke:
+  - {fileID: 8300000, guid: 16ebbbf9fc48905418bd07a5768906aa, type: 3}
+  - {fileID: 8300000, guid: 265f0eb2b3bbf0a41b8a5c111edb350f, type: 3}
+  - {fileID: 8300000, guid: 6b15a8ed248b25f49832d3102778e750, type: 3}
+  - {fileID: 8300000, guid: bb64e14e6c59f0d4babcd4addbb3de76, type: 3}
+  leesBehind:
+  - {fileID: 8300000, guid: eb532e3ae8fb5964f8b027315ca36f5e, type: 3}
+  - {fileID: 8300000, guid: ad9f77bc915d18c46940d2bd81d6b3f7, type: 3}
+  - {fileID: 8300000, guid: c679edc78e8fee44290a54feba2b48db, type: 3}
+  - {fileID: 8300000, guid: 40f86457a96567443995c94fb1731b36, type: 3}
+  effortVolume: 0.8
+  leesBehindVolume: 0.9

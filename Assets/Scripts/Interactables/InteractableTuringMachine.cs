@@ -4,7 +4,7 @@ using Cinemachine;
 using StarterAssets; // Karakter scriptlerini garanti bulmak için
 using UnityEngine;
 
-public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExitable
+public partial class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExitable
 {
     [Header("Player Control")]
     [SerializeField]
@@ -149,7 +149,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
     {
         // 1. Karakter Referanslarını Bul
         if (playerController == null)
-            playerController = FindObjectOfType<UnityEngine.CharacterController>();
+            playerController = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
 
         if (playerController != null)
         {
@@ -164,7 +164,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
                 playerMovementScript = p.GetComponent("ThirdPersonController") as MonoBehaviour;
 
             if (playerInteractionScript == null)
-                playerInteractionScript = FindObjectOfType<PlayerInteraction>();
+                playerInteractionScript = Object.FindFirstObjectByType<PlayerInteraction>();
         }
 
         // 2. Sanal Kamera (VCam) Oluşturma/Bulma
@@ -180,7 +180,8 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
                 vcamObj.transform.localRotation = Quaternion.identity;
                 interactVCam = vcamObj.AddComponent<CinemachineVirtualCamera>();
                 interactVCam.Priority = 0; // Başlangıçta pasif
-                interactVCam.m_Lens.FieldOfView = 60f;
+                interactVCam.m_Lens.FieldOfView = 105f;
+            
                 interactVCam.m_Lens.NearClipPlane = 0.1f;
                 interactVCam.m_Lens.FarClipPlane = 1000f;
             }
@@ -261,6 +262,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
     {
         if (isInteracting || inMachineMode || isExiting)
             return;
+        if (NotebookUI.Instance != null && NotebookUI.Instance.useScreenSpaceNotebook) NotebookUI.Instance.ForceClose();
         StartCoroutine(MoveToInteractionPoint());
     }
 
@@ -383,6 +385,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
             UpdateIndicators(PasswordManager.Instance.GetValidatedPasswordCount());
 
         UpdateActiveWheelHighlight();
+        OpenMeasurementReader();
     }
 
     // --- YENİ ADIM 3: MAKİNEDEN ÇIKIŞ ---
@@ -392,6 +395,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
             yield break;
         isExiting = true;
         inMachineMode = false;
+        CloseMeasurementReader();
 
         PlaySound(exitSound);
         ClearAllHighlights();
@@ -432,54 +436,68 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
         if (ControlsUIManager.Instance)
             ControlsUIManager.Instance.HideControls();
         if (GameManager.Instance)
+        {
             GameManager.Instance.activeInteraction = null;
+            GameManager.Instance.UpdateCursorState();
+        }
 
         isInteracting = false;
         isExiting = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     private void Update()
     {
         if (!inMachineMode || isExiting)
             return;
+        if (IsMeasurementTerminal && ReaderPaused) return;
 
         // ÇIKIŞ
-        if (Input.GetKeyDown(KeyCode.F))
+        if (GameInput.Pressed("Cancel"))
         {
             StartCoroutine(ExitMachineView());
             return;
         }
 
+        // Elektrik yok: ekran sönük (PoweredDevice), kontroller cevap vermez; çıkış serbest.
+        if (PoweredDevice.PowerOut)
+            return;
+
+        if (IsReadingMeasurement)
+        {
+            return;
+        }
+
         // --- MAKİNE KONTROLLERİ ---
-        if (Input.GetKeyDown(KeyCode.W))
+        if (GameInput.Pressed("DeviceUp"))
         {
             currentGroup = (currentGroup - 1 + 3) % 3;
             UpdateActiveWheelHighlight();
         }
-        else if (Input.GetKeyDown(KeyCode.S))
+        else if (GameInput.Pressed("DeviceDown"))
         {
             currentGroup = (currentGroup + 1) % 3;
             UpdateActiveWheelHighlight();
         }
 
-        if (Input.GetKeyDown(KeyCode.A))
+        if (GameInput.Pressed("DeviceLeft"))
         {
             HandleIndexChange(-1);
             UpdateActiveWheelHighlight();
         }
-        else if (Input.GetKeyDown(KeyCode.D))
+        else if (GameInput.Pressed("DeviceRight"))
         {
             HandleIndexChange(1);
             UpdateActiveWheelHighlight();
         }
 
         float rotationInput = 0f;
-        if (Input.GetKeyDown(KeyCode.RightArrow))
+        if (GameInput.Pressed("RotateNext"))
             rotationInput = 1f;
-        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        if (GameInput.Pressed("RotatePrevious"))
             rotationInput = -1f;
 
-        float scroll = Input.mouseScrollDelta.y;
+        float scroll = GameInput.Scroll;
         if (scroll > 0.1f)
             rotationInput = 1f;
         if (scroll < -0.1f)
@@ -487,7 +505,7 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
 
         if (rotationInput != 0)
             RotateActiveWheel((int)rotationInput);
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        if (GameInput.Pressed("Confirm"))
             CheckPassword();
 
         AnimateWheels();
@@ -585,7 +603,10 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
 
     private void CheckPassword()
     {
-        if (!PasswordManager.Instance)
+        if (IsReadingMeasurement) return;
+        var experiment = SignalExperiment.Active;
+        bool isTrialTerminal = experiment != null && experiment.terminal == this;
+        if (!PasswordManager.Instance && !isTrialTerminal)
             return;
 
         // Şifre string'ini oluşturma (Burası aynı)
@@ -599,30 +620,40 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
 
         string pw = $"{wp}_{sp}_{np}";
 
+        // Deney terminali ölçüm kodlarını deneye, bulunan şifreleri PasswordManager'a sorar.
+        bool knownPassword = PasswordManager.Instance != null && PasswordManager.Instance.IsKnown(pw);
+        if (isTrialTerminal && !knownPassword)
+        {
+            bool accepted = experiment.Submit(pw);
+            ShowMeasurementResult(accepted, experiment.TerminalMessage);
+            PlaySound(accepted ? successSound : failSound);
+            if (accepted && TutorialManager.Instance != null && TutorialManager.Instance.IsRunning) StartCoroutine(IntroduceIndicators());
+            else UpdateIndicators(ApprovedCount(experiment));
+            return;
+        }
+
         Debug.Log($"GİRİLEN ŞİFRE: '{pw}'");
 
         // --- DÜZELTME BURADA ---
         // Eski Hatalı Kod: if (PasswordManager.Instance.GetDiscoveredClues().Contains(pw))
 
         // Yeni Doğru Kod: "Bu şifre daha önce ONAYLANDI MI?" diye soruyoruz.
-        if (PasswordManager.Instance.IsPasswordUsed(pw))
-        {
-            Debug.Log("Bu şifre zaten kullanıldı!");
-            PlaySound(failSound); // Hata sesi çal
-            return; // Fonksiyondan çık
-        }
-        // -----------------------
+        bool acceptedPassword = !PasswordManager.Instance.IsPasswordUsed(pw) && PasswordManager.Instance.ValidatePassword(pw);
+        if (isTrialTerminal) ShowMeasurementResult(acceptedPassword, "Şifre yanlış veya zaten kullanıldı.");
+        PlaySound(acceptedPassword ? successSound : failSound);
+        if (acceptedPassword) UpdateIndicators(PasswordManager.Instance.GetValidatedPasswordCount());
+    }
 
-        // Şifre daha önce kullanılmadıysa doğrulamayı dene
-        if (PasswordManager.Instance.ValidatePassword(pw))
-        {
-            PlaySound(successSound);
-            UpdateIndicators(PasswordManager.Instance.GetValidatedPasswordCount());
-        }
-        else
-        {
-            PlaySound(failSound);
-        }
+    // Lambalar kapıya giden onayları gösterir (tahta deneyleri + osiloskop); PasswordManager yoksa deney sayısı.
+    private static int ApprovedCount(SignalExperiment experiment)
+        => PasswordManager.Instance != null ? PasswordManager.Instance.GetValidatedPasswordCount() : experiment.CompletedCount;
+
+    // Tutorial onayı kapıya sayılmaz; lambalar bir kez sırayla yanıp söner, oyuncu kapının beş kilidini burada görür.
+    private IEnumerator IntroduceIndicators()
+    {
+        for (int i = 1; indicatorRenderers != null && i <= indicatorRenderers.Length; i++) { UpdateIndicators(i); yield return new WaitForSeconds(.2f); }
+        yield return new WaitForSeconds(1.5f);
+        UpdateIndicators(PasswordManager.Instance != null ? PasswordManager.Instance.GetValidatedPasswordCount() : 0);
     }
 
     private void UpdateIndicators(int c)
@@ -732,4 +763,84 @@ public class InteractableTuringMachine : MonoBehaviour, IInteractable, IForceExi
     public void OnLoseFocus() { }
 
     public string GetInteractionPrompt() => isInteracting ? "" : "[Sol Tık] Turing Makinesi";
+
+    // --- LEES ANOMALİSİ: kelime tekerleri tek tek bir kelime yazar, bekler, eski yerine döner ---
+    // Mantıksal teker değerlerine (wordWheelIndices) dokunmaz; yalnız görünen dönüşü oynatır ve aynen geri koyar.
+    private Coroutine leesSpell;
+    private Quaternion[] leesSavedWheels, leesSavedLevers;
+    public bool IsSpellingLees => leesSpell != null;
+    public bool CanSpellLees => isActiveAndEnabled && wordWheelInitialRots != null && !isInteracting
+        && !IsReadingMeasurement && leesSpell == null && !PoweredDevice.PowerOut;
+
+    public bool TrySpellLees(string word, float holdSeconds)
+    {
+        if (!CanSpellLees || word.Length != wordWheelModels.Length) return false;
+        foreach (char letter in word) if (wordChars.IndexOf(letter) < 0) return false;
+        int count = wordWheelModels.Length;
+        leesSavedWheels = new Quaternion[count];
+        leesSavedLevers = new Quaternion[count];
+        for (int i = 0; i < count; i++)
+        {
+            if (wordWheelModels[i]) leesSavedWheels[i] = wordWheelModels[i].localRotation;
+            if (i < wordLeverModels.Length && wordLeverModels[i]) leesSavedLevers[i] = wordLeverModels[i].localRotation;
+        }
+        leesSpell = StartCoroutine(SpellLees(word, holdSeconds));
+        return true;
+    }
+
+    public void StopSpellingLees()
+    {
+        if (leesSpell == null) return;
+        StopCoroutine(leesSpell);
+        leesSpell = null;
+        RestoreLeesWheels();
+    }
+
+    private void RestoreLeesWheels()
+    {
+        for (int i = 0; i < wordWheelModels.Length; i++)
+            SetLeesWheel(i, leesSavedWheels[i], leesSavedLevers[i]);
+        if (screenInk != null) RefreshReaderLanguage(); // ekran son gerçek okumasını aynen yeniden çizer
+    }
+
+    private void SetLeesWheel(int i, Quaternion wheel, Quaternion lever)
+    {
+        if (wordWheelModels[i]) wordWheelModels[i].localRotation = wheel;
+        if (i < wordLeverModels.Length && wordLeverModels[i]) wordLeverModels[i].localRotation = lever;
+    }
+
+    private IEnumerator SpellLees(string word, float holdSeconds)
+    {
+        const float letterSeconds = .16f, returnSeconds = .45f;
+        EnsureReaderAudio();
+        float leverSign = invertWordLeverRotation ? -1f : 1f;
+        var wheelTo = new Quaternion[word.Length];
+        var leverTo = new Quaternion[word.Length];
+        for (int i = 0; i < word.Length; i++)
+        {
+            float angle = wordStepAngle * wordChars.IndexOf(word[i]);
+            wheelTo[i] = wordWheelInitialRots[i] * Quaternion.AngleAxis(angle, rotationAxis);
+            leverTo[i] = wordLeverInitialRots[i] * Quaternion.AngleAxis(angle * leverSign, leverRotationAxis);
+            for (float t = 0; t < 1; t += Time.deltaTime / letterSeconds)
+            {
+                if (isInteracting) break; // oyuncu makineye oturdu: gerçek tekerler hemen geri gelir
+                SetLeesWheel(i, Quaternion.Slerp(leesSavedWheels[i], wheelTo[i], t), Quaternion.Slerp(leesSavedLevers[i], leverTo[i], t));
+                yield return null;
+            }
+            if (isInteracting) break;
+            SetLeesWheel(i, wheelTo[i], leverTo[i]);
+            if (wheelClickSound != null) readerTicks.PlayOneShot(wheelClickSound, .45f);
+            if (screenInk != null) screenInk.SetReadout("> " + word.Substring(0, i + 1));
+        }
+        for (float t = 0; t < holdSeconds && !isInteracting; t += Time.deltaTime) yield return null;
+        for (float t = 0; t < 1 && !isInteracting; t += Time.deltaTime / returnSeconds)
+        {
+            for (int i = 0; i < word.Length; i++)
+                SetLeesWheel(i, Quaternion.Slerp(wheelTo[i], leesSavedWheels[i], t), Quaternion.Slerp(leverTo[i], leesSavedLevers[i], t));
+            yield return null;
+        }
+        if (wheelClickSound != null && !isInteracting) readerTicks.PlayOneShot(wheelClickSound, .3f);
+        leesSpell = null;
+        RestoreLeesWheels();
+    }
 }

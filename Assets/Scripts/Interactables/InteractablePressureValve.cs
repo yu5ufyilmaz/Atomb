@@ -3,7 +3,7 @@ using Cinemachine;
 using StarterAssets;
 using UnityEngine;
 
-public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExitable
+public partial class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExitable
 {
     [Header("Player Control")]
     [SerializeField]
@@ -76,16 +76,16 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
     private bool inValveMode = false;
     private bool isExiting = false;
     private bool isTurning = false;
-    private Vector2 screenCenter;
+    // Çözünürlük oyun içinde değişebiliyor; merkez her okumada hesaplanır.
+    private static Vector2 ScreenCenter => new Vector2(Screen.width * .5f, Screen.height * .5f);
     private float lastAngle;
 
     private void Start()
     {
-        screenCenter = new Vector2(Screen.width / 2, Screen.height / 2);
-
         // 1. Scriptleri Bul
         if (playerPhysicsController == null)
-            playerPhysicsController = FindObjectOfType<UnityEngine.CharacterController>();
+            playerPhysicsController =
+                Object.FindFirstObjectByType<UnityEngine.CharacterController>();
 
         if (playerPhysicsController != null)
         {
@@ -117,7 +117,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
                 vcamObj.transform.localRotation = Quaternion.identity;
                 interactVCam = vcamObj.AddComponent<CinemachineVirtualCamera>();
                 interactVCam.Priority = 0;
-                interactVCam.m_Lens.FieldOfView = 60f;
+                interactVCam.m_Lens.FieldOfView = 90f;
                 interactVCam.m_Lens.NearClipPlane = 0.1f;
                 interactVCam.m_Lens.FarClipPlane = 1000f;
             }
@@ -212,19 +212,21 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
 
         // Mouse pozisyonu hazırla
         Vector2 mousePos = Input.mousePosition;
-        Vector2 dir = mousePos - screenCenter;
+        Vector2 dir = mousePos - ScreenCenter;
         lastAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
         // Kontrolleri kapat
         if (playerPhysicsController)
             playerPhysicsController.enabled = false;
-        if (playerAnimator)
+        if (playerAnimator && !turnWithHands)
             playerAnimator.SetTrigger(interactAnimTrigger);
 
         // GEÇİŞ (Blend)
         if (interactVCam)
             interactVCam.Priority = 102;
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(1f);
+        TakeWheel();
+        yield return new WaitForSeconds(.5f);
 
         inValveMode = true;
         GameManager.Instance.UpdateCursorState();
@@ -244,6 +246,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
         isExiting = true;
         inValveMode = false;
         isTurning = false;
+        LeaveWheel();
 
         // ÇIKIŞ (Blend)
         if (interactVCam)
@@ -270,6 +273,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
             ControlsUIManager.Instance.HideControls();
 
         isExiting = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     private void Update()
@@ -282,13 +286,14 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
         if (!inValveMode || isExiting)
             return;
 
-        if (Input.GetKeyDown(KeyCode.F) || Input.GetMouseButtonDown(1))
+        if (GameInput.Pressed("Cancel"))
         {
             StartCoroutine(ExitValveMode());
             return;
         }
 
         HandleCircularMotion();
+        MoveHandsOnWheel();
     }
 
     // --- YENİ EKLENEN FONKSİYON: Gösterge Güncelleme ---
@@ -323,12 +328,13 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
     private void HandleCircularMotion()
     {
         Vector2 mousePos = Input.mousePosition;
-        Vector2 dir = mousePos - screenCenter;
+        Vector2 dir = mousePos - ScreenCenter;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         float delta = Mathf.DeltaAngle(lastAngle, angle);
 
-        if (onlyClockwise && delta > 0)
-            delta = 0;
+        // Oyuncular yönü bilemiyordu: iki yönde de daire çizmek vanayı kapatır.
+        if (onlyClockwise)
+            delta = -Mathf.Abs(delta);
 
         if (Mathf.Abs(delta) > 0.01f)
         {
@@ -340,6 +346,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
             );
             if (valveHandleModel)
                 valveHandleModel.Rotate(Vector3.forward, -rot, Space.Self);
+            wheelTurn -= rot;
 
             if (rot < 0 && PressureSystemManager.Instance)
             {
@@ -359,6 +366,9 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
 
     private void HandleAudio()
     {
+        // Çevirirken karakter zorlanır: "hığ" ıkınmaları, aralarında kısa soluk.
+        if (inValveMode && isTurning && PlayerBodyAudio.Current != null)
+            PlayerBodyAudio.Current.Effort(PlayerEffort.Valve, Random.Range(.25f, .7f));
         if (!audioSource)
             return;
         float target = (inValveMode && isTurning) ? 1f : 0f;

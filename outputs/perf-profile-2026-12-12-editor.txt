@@ -1,0 +1,66 @@
+unity 6000.3.28f1, Direct3D11, 1920x1080, quality Balanced, pipeline HDRP Balanced, vsync 0, target -1, focused True
+idle: frame 18.79/21.14/21.50 ms (med/p95/max), main 18.76/21.10, gpu 3.81/7.92, alloc 20.9 KB, draws 230, batches 230, setpass 50
+    BehaviourUpdate 0.38/0.46, LateBehaviourUpdate 0.20/0.26, PlayerUpdateCanvases 0.27/0.35, UpdateAllSkinnedMeshes 0.05/0.06, UpdateAllRenderers 0.15/0.26, PlayerLoop 8.23/9.43, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-slow: frame 19.12/22.32/28.90 ms (med/p95/max), main 19.10/22.31, gpu 3.78/7.96, alloc 20.9 KB, draws 382, batches 382, setpass 72
+    BehaviourUpdate 0.39/0.47, LateBehaviourUpdate 0.20/0.27, PlayerUpdateCanvases 0.27/0.35, UpdateAllSkinnedMeshes 0.06/0.09, UpdateAllRenderers 0.15/0.18, PlayerLoop 8.66/10.32, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.22/0.28, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-fast: frame 19.05/22.17/24.63 ms (med/p95/max), main 19.03/22.17, gpu 3.78/8.56, alloc 20.9 KB, draws 375, batches 375, setpass 73
+    BehaviourUpdate 0.38/0.46, LateBehaviourUpdate 0.20/0.28, PlayerUpdateCanvases 0.27/0.37, UpdateAllSkinnedMeshes 0.05/0.09, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.38/9.98, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-fast, motion blur off (1): frame 18.54/20.91/23.76 ms (med/p95/max), main 18.54/20.90, gpu 3.81/8.15, alloc 20.9 KB, draws 372, batches 372, setpass 73
+    BehaviourUpdate 0.38/0.46, LateBehaviourUpdate 0.19/0.24, PlayerUpdateCanvases 0.27/0.32, UpdateAllSkinnedMeshes 0.05/0.09, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.07/9.59, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-fast, volumetric fog off (1): frame 18.52/21.26/23.54 ms (med/p95/max), main 18.48/21.37, gpu 3.72/8.33, alloc 20.9 KB, draws 374, batches 374, setpass 73
+    BehaviourUpdate 0.39/0.46, LateBehaviourUpdate 0.19/0.26, PlayerUpdateCanvases 0.27/0.36, UpdateAllSkinnedMeshes 0.05/0.09, UpdateAllRenderers 0.15/0.19, PlayerLoop 7.92/9.57, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-fast, light shadows off (38): frame 17.96/22.69/26.95 ms (med/p95/max), main 17.94/23.04, gpu 3.49/7.74, alloc 20.9 KB, draws 247, batches 247, setpass 57
+    BehaviourUpdate 0.39/0.53, LateBehaviourUpdate 0.20/0.28, PlayerUpdateCanvases 0.28/0.37, UpdateAllSkinnedMeshes 0.05/0.08, UpdateAllRenderers 0.15/0.20, PlayerLoop 7.88/10.00, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.22/0.29, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+turn-fast, OLD settings (blur High, 35 lamp fog shadows): frame 18.61/21.27/26.40 ms (med/p95/max), main 18.62/21.69, gpu 3.75/7.92, alloc 20.9 KB, draws 373, batches 373, setpass 73
+    BehaviourUpdate 0.38/0.47, LateBehaviourUpdate 0.19/0.25, PlayerUpdateCanvases 0.27/0.34, UpdateAllSkinnedMeshes 0.05/0.09, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.14/9.58, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.28, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] blocks 1, pages 2
+[P_Book_Puzzle_symbol_01 notebook] opening: frame 21.77/28.32/151.52 ms (med/p95/max), main 21.75/28.13, gpu 4.00/8.83, alloc 20.7 KB, draws 131, batches 131, setpass 66
+    BehaviourUpdate 0.29/0.39, LateBehaviourUpdate 0.30/2.63, PlayerUpdateCanvases 0.59/0.77, UpdateAllSkinnedMeshes 0.05/0.06, UpdateAllRenderers 0.16/0.22, PlayerLoop 9.92/13.49, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.17/0.26, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] held open: frame 19.44/23.04/26.38 ms (med/p95/max), main 19.40/22.81, gpu 3.85/8.31, alloc 20.7 KB, draws 132, batches 132, setpass 66
+    BehaviourUpdate 0.30/0.36, LateBehaviourUpdate 0.22/0.31, PlayerUpdateCanvases 0.56/0.76, UpdateAllSkinnedMeshes 0.04/0.06, UpdateAllRenderers 0.16/0.20, PlayerLoop 8.62/10.06, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.21, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] held open, reading light off: frame 18.88/21.31/23.67 ms (med/p95/max), main 18.88/21.43, gpu 3.69/8.20, alloc 20.7 KB, draws 131, batches 131, setpass 66
+    BehaviourUpdate 0.29/0.38, LateBehaviourUpdate 0.22/0.28, PlayerUpdateCanvases 0.56/0.62, UpdateAllSkinnedMeshes 0.04/0.06, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.42/9.27, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.19, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] held open, OLD reading light (lights fog): frame 18.96/20.77/23.32 ms (med/p95/max), main 18.94/21.03, gpu 3.69/7.80, alloc 20.7 KB, draws 132, batches 132, setpass 66
+    BehaviourUpdate 0.29/0.42, LateBehaviourUpdate 0.21/0.27, PlayerUpdateCanvases 0.55/0.65, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.22, PlayerLoop 8.40/9.42, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.20, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] held open, pointer raycast (step = one RaycastAll): frame 19.14/21.71/26.83 ms (med/p95/max), main 19.12/21.95, gpu 3.69/8.00, alloc 21.1 KB, draws 132, batches 132, setpass 66, step 0.138/0.175 ms
+    BehaviourUpdate 0.29/0.37, LateBehaviourUpdate 0.21/0.27, PlayerUpdateCanvases 0.54/0.71, UpdateAllSkinnedMeshes 0.04/0.06, UpdateAllRenderers 0.15/0.23, PlayerLoop 8.55/9.90, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.22, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] cards on open pages: 1 (Quest/src)
+[P_Book_Puzzle_symbol_01 notebook] drag begin (one call): 13.11 ms, card Quest
+[P_Book_Puzzle_symbol_01 notebook] drag (step = OnDrag call): frame 20.01/22.97/25.52 ms (med/p95/max), main 20.04/23.01, gpu 3.91/8.38, alloc 21.1 KB, draws 134, batches 134, setpass 68, step 0.032/0.045 ms
+    BehaviourUpdate 0.29/0.38, LateBehaviourUpdate 0.22/0.31, PlayerUpdateCanvases 0.61/0.82, UpdateAllSkinnedMeshes 0.05/0.06, UpdateAllRenderers 0.15/0.20, PlayerLoop 8.96/10.68, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.17/0.20, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] drag end (one call): 4.56 ms
+[P_Book_Puzzle_symbol_01 notebook] drag begin (one call): 5.41 ms, card Quest
+[P_Book_Puzzle_symbol_01 notebook] drag, OLD (no nested canvas): frame 18.86/21.07/23.73 ms (med/p95/max), main 18.86/21.01, gpu 3.64/8.04, alloc 21.1 KB, draws 132, batches 132, setpass 66, step 0.032/0.045 ms
+    BehaviourUpdate 0.29/0.34, LateBehaviourUpdate 0.21/0.28, PlayerUpdateCanvases 0.57/0.67, UpdateAllSkinnedMeshes 0.04/0.06, UpdateAllRenderers 0.15/0.23, PlayerLoop 8.41/9.41, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.20, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[P_Book_Puzzle_symbol_01 notebook] drag end (one call): 0.27 ms
+[P_Book_Puzzle_symbol_01 notebook] closing: frame 19.53/30.77/58.42 ms (med/p95/max), main 19.60/47.12, gpu 3.63/9.43, alloc 20.9 KB, draws 133, batches 133, setpass 68
+    BehaviourUpdate 0.39/0.47, LateBehaviourUpdate 0.22/2.37, PlayerUpdateCanvases 0.31/0.68, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.16/0.29, PlayerLoop 8.51/14.92, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.22/0.30, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (23)] blocks 11, pages 6
+[ReallyLastBook3 (23)] opening: frame 19.69/28.52/40.74 ms (med/p95/max), main 19.44/29.78, gpu 3.82/8.43, alloc 20.7 KB, draws 112, batches 112, setpass 46
+    BehaviourUpdate 0.28/0.37, LateBehaviourUpdate 0.63/0.94, PlayerUpdateCanvases 0.38/0.49, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.20, PlayerLoop 8.60/11.70, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.20, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (23)] cards on open pages: 0 ()
+[ReallyLastBook3 (23)] closing: frame 19.23/23.31/31.27 ms (med/p95/max), main 19.13/23.24, gpu 3.74/8.18, alloc 20.9 KB, draws 97, batches 97, setpass 35
+    BehaviourUpdate 0.39/0.43, LateBehaviourUpdate 0.62/0.68, PlayerUpdateCanvases 0.37/0.46, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.52/9.38, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.24, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (16)] blocks 10, pages 6
+[ReallyLastBook3 (16)] opening: frame 19.01/21.74/52.12 ms (med/p95/max), main 18.75/21.73, gpu 3.67/7.63, alloc 20.7 KB, draws 112, batches 112, setpass 46
+    BehaviourUpdate 0.29/0.52, LateBehaviourUpdate 0.63/0.68, PlayerUpdateCanvases 0.37/0.51, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.45/9.48, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.23, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (16)] cards on open pages: 0 ()
+[ReallyLastBook3 (16)] closing: frame 19.11/22.86/31.71 ms (med/p95/max), main 19.02/22.43, gpu 3.66/8.09, alloc 20.9 KB, draws 97, batches 97, setpass 35
+    BehaviourUpdate 0.39/0.42, LateBehaviourUpdate 0.62/0.68, PlayerUpdateCanvases 0.36/0.42, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.18, PlayerLoop 8.53/9.29, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.25, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (12)] blocks 4, pages 4
+[ReallyLastBook3 (12)] opening: frame 20.26/30.32/51.16 ms (med/p95/max), main 20.28/32.03, gpu 3.79/8.21, alloc 20.7 KB, draws 117, batches 117, setpass 52
+    BehaviourUpdate 0.28/0.34, LateBehaviourUpdate 0.84/1.24, PlayerUpdateCanvases 0.39/0.57, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.16/0.20, PlayerLoop 9.04/11.65, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.17/0.22, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (12)] cards on open pages: 2 (PartClue/src)
+[ReallyLastBook3 (12)] drag begin (one call): 2.26 ms, card PartClue
+[ReallyLastBook3 (12)] drag (step = OnDrag call): frame 18.86/21.69/23.08 ms (med/p95/max), main 18.86/21.77, gpu 3.70/8.27, alloc 21.1 KB, draws 120, batches 120, setpass 54, step 0.031/0.045 ms
+    BehaviourUpdate 0.29/0.37, LateBehaviourUpdate 0.22/0.30, PlayerUpdateCanvases 0.48/0.60, UpdateAllSkinnedMeshes 0.04/0.06, UpdateAllRenderers 0.15/0.19, PlayerLoop 8.26/9.27, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.19, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (12)] drag end (one call): 0.26 ms
+[ReallyLastBook3 (12)] drag begin (one call): 1.97 ms, card PartClue
+[ReallyLastBook3 (12)] drag, OLD (no nested canvas): frame 18.80/20.77/22.61 ms (med/p95/max), main 18.78/20.84, gpu 3.80/8.16, alloc 21.1 KB, draws 120, batches 120, setpass 54, step 0.031/0.044 ms
+    BehaviourUpdate 0.30/0.36, LateBehaviourUpdate 0.22/0.27, PlayerUpdateCanvases 0.46/0.59, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.18, PlayerLoop 8.27/9.19, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.16/0.20, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+[ReallyLastBook3 (12)] drag end (one call): 0.21 ms
+[ReallyLastBook3 (12)] closing: frame 18.99/23.14/28.72 ms (med/p95/max), main 19.16/22.45, gpu 3.64/8.10, alloc 20.9 KB, draws 96, batches 96, setpass 35
+    BehaviourUpdate 0.39/0.47, LateBehaviourUpdate 0.82/0.95, PlayerUpdateCanvases 0.40/0.51, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.18, PlayerLoop 8.60/9.48, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.20/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+idle after books: frame 18.88/21.02/22.01 ms (med/p95/max), main 18.82/21.07, gpu 3.74/8.74, alloc 20.9 KB, draws 92, batches 92, setpass 34
+    BehaviourUpdate 0.38/0.46, LateBehaviourUpdate 0.20/0.30, PlayerUpdateCanvases 0.28/0.39, UpdateAllSkinnedMeshes 0.04/0.05, UpdateAllRenderers 0.15/0.20, PlayerLoop 8.01/9.35, EditorLoop 0.00/0.00, DirectorUpdateAnimationEnd 0.21/0.27, Gfx.WaitForPresentOnGfxThread 0.00/0.00, GC.Collect 0.00/0.00
+DONE

@@ -18,7 +18,8 @@ public class PasswordManager : MonoBehaviour, ISaveable
 
     [Header("Makineler")]
     [SerializeField]
-    private InteractableOscilloscope oscilloscope;
+    private InteractableRetroOscilloscope oscilloscope;
+
 
     [SerializeField]
     private InteractableMassSpectrometer spectrometer;
@@ -36,10 +37,19 @@ public class PasswordManager : MonoBehaviour, ISaveable
     [SerializeField]
     private int totalPasswordsNeeded = 5;
 
+    [Tooltip("Tahtada onaylanan araştırma deneyi başına bir şifre (tutorial deneyleri hariç); kitaplara kalan = toplam - makineler - bu")]
+    [SerializeField]
+    private int researchPasswords = 4;
+    private const string ResearchPrefix = "research/";
+
     // Takip Listeleri
     private List<string> requiredPasswords = new List<string>();
     private List<string> discoveredClues = new List<string>();
     private List<string> validatedPasswords = new List<string>();
+
+    // Şifre girildiğinde diğer scriptlere haber verecek eventler
+    public event Action<string> OnPasswordSuccess;
+    public event Action<string> OnPasswordFailed;
 
     // YENİ: Bu oturumda kime hangi şifreyi atadığımızın günlüğü (Kaydetmek çok kolaylaşacak)
     public List<GameData.ObjectPasswordPair> currentSessionPasswords =
@@ -47,12 +57,38 @@ public class PasswordManager : MonoBehaviour, ISaveable
 
     public event Action OnGameReadyToFinish;
 
+    // Bulunan şifre deftere ölçüm kartı gibi düşer: Ölçümler bölümünde durur, Turing okuyucusuna takılır.
+    public const string NotePrefix = "password/";
+    public static bool IsPasswordNote(NotebookBlockData note) => note != null && (note.itemID ?? "").StartsWith(NotePrefix);
+    public static NotebookBlockData CreateNote(string password) => new NotebookBlockData
+    {
+        blockType = NotebookBlockType.RuleClue, itemID = NotePrefix + password, title = password.Replace("_", " "),
+        measurementCode = password, description = "Turing'in sol klavyesindeki yuvaya sürükle."
+    };
+    public bool IsKnown(string password) => password == tutorialPassword || requiredPasswords.Contains(password);
+
     private void Awake()
     {
         if (Instance == null)
             Instance = this;
         else
             Destroy(gameObject);
+    }
+
+    private void OnEnable()
+    {
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.RegisterSaveable(this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.UnregisterSaveable(this);
+        }
     }
 
     private void Start()
@@ -69,44 +105,16 @@ public class PasswordManager : MonoBehaviour, ISaveable
 
         Debug.Log("PasswordManager: Yeni oyun başlatılıyor...");
 
-        if (SymbolSpawner.Instance != null)
-        {
-            SymbolSpawner.Instance.SpawnRandomSymbol();
-        }
-
         if (tutorialNote != null)
         {
             tutorialNote.AssignPassword(tutorialPassword); // Sadece şifreyi veriyoruz, sayfa no yok!
         }
 
-        // --- BULMACA KİTABI ---
-        int activeSymbolID =
-            SymbolSpawner.Instance != null ? SymbolSpawner.Instance.spawnedSymbolID : -1;
-        InteractableBook puzzleBook = allBooksInLevel.FirstOrDefault(b =>
-            b != null && b.isSymbolTargetBook && b.requiredSymbolID == activeSymbolID
-        );
-
-        if (puzzleBook != null)
-        {
-            string puzzlePass = GenerateRandomPassword();
-            puzzleBook.AssignPuzzlePassword(puzzlePass);
-            requiredPasswords.Add(puzzlePass);
-
-            // HAFIZAYA AL
-            currentSessionPasswords.Add(
-                new GameData.ObjectPasswordPair
-                {
-                    objectName = puzzleBook.gameObject.name,
-                    password = puzzlePass,
-                    locationIndex = 0,
-                    isPuzzleBook = true,
-                }
-            );
-            Debug.Log($"[Oyun Şifresi - SEMBOL MAKİNESİ] {puzzleBook.name}: {puzzlePass}");
-        }
-
-        int machineCount = 2; // Osiloskop + Spektrometre
-        int bookCount = totalPasswordsNeeded - machineCount;
+        // Kapalı makine şifre almaz (kütle spektrometresi 2026-12-10'dan beri model görünür, bileşeni kapalı).
+        if (spectrometer != null && !spectrometer.isActiveAndEnabled)
+            spectrometer = null;
+        int machineCount = (oscilloscope != null ? 1 : 0) + (spectrometer != null ? 1 : 0);
+        int bookCount = totalPasswordsNeeded - machineCount - researchPasswords;
 
         // --- DİĞER MAKİNELER ---
         if (oscilloscope != null)
@@ -147,12 +155,9 @@ public class PasswordManager : MonoBehaviour, ISaveable
                 && b.bookIdentity != null
                 && b.bookIdentity.possibleLocations.Count > 0
                 && b != tutorialNote
-                && b != puzzleBook
             )
             .ToList();
 
-        if (puzzleBook != null)
-            bookCount--;
 
         var selectedBooks = eligibleBooks.OrderBy(x => Random.value).Take(bookCount).ToList();
 
@@ -171,7 +176,6 @@ public class PasswordManager : MonoBehaviour, ISaveable
                     objectName = book.gameObject.name,
                     password = bookPass,
                     locationIndex = randomLocIndex,
-                    isPuzzleBook = false,
                 }
             );
             Debug.Log($"[Oyun Şifresi - RASTGELE KİTAP] {book.name}: {bookPass}");
@@ -189,6 +193,10 @@ public class PasswordManager : MonoBehaviour, ISaveable
             return;
 
         Debug.Log("PasswordManager: Kayıtlı veriler yükleniyor. Rastgele şifreler eziliyor...");
+
+        // Start'ın bu oturum için dağıttığı rastgele şifreler sahte sayfa bırakmasın.
+        foreach (var book in allBooksInLevel)
+            book?.ClearPassword();
 
         // 1. Listeleri Kayıttan Çek
         this.requiredPasswords = new List<string>(data.requiredPasswords);
@@ -217,10 +225,7 @@ public class PasswordManager : MonoBehaviour, ISaveable
             );
             if (foundBook != null)
             {
-                if (pair.isPuzzleBook)
-                    foundBook.AssignPuzzlePassword(pair.password);
-                else
-                    foundBook.AssignPassword(pair.password, pair.locationIndex);
+                foundBook.AssignPassword(pair.password, pair.locationIndex);
             }
         }
 
@@ -281,17 +286,17 @@ public class PasswordManager : MonoBehaviour, ISaveable
     {
         if (passwordID == tutorialPassword)
         {
-            Debug.Log("📘 TUTORIAL ŞİFRESİ GİRİLDİ (Sayaca eklenmiyor).");
+            Debug.Log("  TUTORIAL ŞİFRESİ (Sayaca eklenmiyor).");
             isTutorialPasswordUsed = true;
-
             if (MegaphoneSystem.Instance != null)
                 MegaphoneSystem.Instance.OnTutorialSolved();
-
-            if (PlayerInteraction.Instance != null)
+            if (PlayerInteraction.Instance != null && (TutorialManager.Instance == null || !TutorialManager.Instance.IsRunning))
             {
                 PlayerInteraction.Instance.DisableTutorialMode();
-                Debug.Log("🔓 Tutorial Modu Kapatıldı. Tüm etkileşimler açık.");
+                Debug.Log("  Tutorial Modu Kapatıldı, tüm etkileşimler açık.");
             }
+
+            OnPasswordSuccess?.Invoke(passwordID); // <--- BUNU EKLE
             return true;
         }
 
@@ -299,14 +304,32 @@ public class PasswordManager : MonoBehaviour, ISaveable
         {
             if (MegaphoneSystem.Instance != null)
                 MegaphoneSystem.Instance.OnFirstMistake();
+
+            OnPasswordFailed?.Invoke(passwordID); // <--- BUNU EKLE (Yanlış şifre durumu)
             return false;
         }
 
         if (validatedPasswords.Contains(passwordID))
             return true;
 
+        Approve(passwordID);
+        OnPasswordSuccess?.Invoke(passwordID); // <--- BUNU EKLE (Doğru şifre durumu)
+        return true;
+    }
+
+    // Turing'de onaylanan araştırma deneyi kapıya giden bir şifre sayılır; tutorial deneyleri sayılmaz.
+    public void ValidateResearch(string questID)
+    {
+        if (string.IsNullOrEmpty(questID) || questID == ChalkboardTutorial.QuestID || questID == ChalkboardTutorial.RawQuestID)
+            return;
+        if (!validatedPasswords.Contains(ResearchPrefix + questID))
+            Approve(ResearchPrefix + questID);
+    }
+
+    private void Approve(string passwordID)
+    {
         validatedPasswords.Add(passwordID);
-        Debug.Log($"✅ OYUN ŞİFRESİ ONAYLANDI: {validatedPasswords.Count}/{totalPasswordsNeeded}");
+        Debug.Log($"  OYUN ŞİFRESİ ONAYLANDI: {validatedPasswords.Count}/{totalPasswordsNeeded}");
 
         if (validatedPasswords.Count >= totalPasswordsNeeded)
         {
@@ -314,8 +337,6 @@ public class PasswordManager : MonoBehaviour, ISaveable
                 MegaphoneSystem.Instance.OnFinalCodeEntered();
             OnGameReadyToFinish?.Invoke();
         }
-
-        return true;
     }
 
     public bool IsPasswordUsed(string passwordID)
@@ -336,4 +357,7 @@ public class PasswordManager : MonoBehaviour, ISaveable
 
     public bool HasFoundAllRequiredPasswords() =>
         validatedPasswords.Count == requiredPasswords.Count;
+
+    // Sahne değişince eski örnek kalmasın; Instance?.X() çağrıları Unity'nin sahte null kontrolünü atlar.
+    private void OnDestroy() { if (Instance == this) Instance = null; }
 }

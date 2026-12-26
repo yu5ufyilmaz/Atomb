@@ -40,13 +40,9 @@ public class AdamAI : MonoBehaviour
     private float currentDarknessTimer = 0f;
     private int warningLevel = 0;
 
-    [HideInInspector]
+    [Header("DEBUG BİLGİLERİ (Canlı Veriler)")]
     public string debugStatus;
-
-    [HideInInspector]
     public float debugTimer;
-
-    [HideInInspector]
     public float debugTotalTimeNeeded;
     public JumpscareProfile adamJumpscareProfile; // <-- YENİ
 
@@ -70,8 +66,10 @@ public class AdamAI : MonoBehaviour
 
     private void Update()
     {
-        if (!GameManager.Instance.isGameStarted)
-            return;
+        if (GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies)
+        {
+            return; // Eğer sistem durdurulmuşsa hiçbir sayacı ilerletme, burada kal!
+        }
         // Debug Güncellemesi
         if (playerCurrentRoom == null)
             currentDetectedRoom = "YOK (Koridor/Boşluk)";
@@ -181,6 +179,8 @@ public class AdamAI : MonoBehaviour
     {
         if (GlobalEnemyManager.Instance != null && GlobalEnemyManager.Instance.stopAllEnemies)
             return;
+        if (!GameManager.TryBeginDeath())
+            return;
 
         debugStatus = "ÖLDÜRÜYOR!";
         if (GlobalEnemyManager.Instance)
@@ -207,7 +207,13 @@ public class AdamAI : MonoBehaviour
         if (audioSource)
             audioSource.PlayOneShot(killSound);
         if (JumpscareManager.Instance != null)
-            JumpscareManager.Instance.StartJumpscare(transform, adamJumpscareProfile, true);
+            JumpscareManager.Instance.StartJumpscare(
+                transform,
+                adamJumpscareProfile,
+                true,
+                JumpscareStyle.Direct,
+                "Karanlıkta fazla kaldın."
+            );
     }
 
     private void PlaySound(AudioClip clip)

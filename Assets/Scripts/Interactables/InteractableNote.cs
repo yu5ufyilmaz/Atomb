@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using StarterAssets;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
@@ -28,7 +29,6 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
     private bool hasPasswordBeenFound = false;
 
     [Header("✨ Vurgu (Highlight) Ayarları")]
-    public HDRPOutlineController outlineController;
     public Color highlightColor = new Color(1f, 0.8f, 0f);
 
     [Range(0f, 100f)]
@@ -58,11 +58,8 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
 
     private void Start()
     {
-        if (outlineController == null)
-            outlineController = GetComponentInChildren<HDRPOutlineController>();
-
         // Highlight Hazırlığı
-        if (paperRenderer != null && outlineController == null)
+        if (paperRenderer != null)
         {
             originalMaterial = paperRenderer.material;
             highlightMaterial = new Material(originalMaterial);
@@ -79,7 +76,7 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
         if (paperCollider == null)
             paperCollider = GetComponentInChildren<Collider>();
 
-        playerController = FindObjectOfType<UnityEngine.CharacterController>();
+        playerController = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
         if (playerController != null)
         {
             playerGameScript = playerController.GetComponent<StarterAssets.CharacterController>();
@@ -97,12 +94,12 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
     {
         if (isOpen && !isAnimating)
         {
-            if (isPasswordNote && !hasPasswordBeenFound && Input.GetMouseButtonDown(0))
+            if (isPasswordNote && !hasPasswordBeenFound && GameInput.Pressed("Interact"))
             {
                 CheckForPasswordClick();
             }
 
-            if (Input.GetKeyDown(KeyCode.F))
+            if (GameInput.Pressed("Cancel"))
             {
                 StartCoroutine(CloseNote());
             }
@@ -118,9 +115,7 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
             return;
         isFocused = true;
 
-        if (outlineController != null)
-            outlineController.ToggleOutline(true);
-        else if (paperRenderer != null)
+        if (paperRenderer != null)
             paperRenderer.material = highlightMaterial;
     }
 
@@ -130,9 +125,7 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
             return;
         isFocused = false;
 
-        if (outlineController != null)
-            outlineController.ToggleOutline(false);
-        else if (paperRenderer != null)
+        if (paperRenderer != null)
             paperRenderer.material = originalMaterial;
     }
 
@@ -251,17 +244,12 @@ public class InteractableNote : MonoBehaviour, IInteractable, IForceExitable
             interactionCollider.enabled = true;
 
         isAnimating = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     private void CheckForPasswordClick()
     {
-        if (
-            PuzzleInventoryManager.Instance != null
-            && PuzzleInventoryManager.Instance.isOverlayActive
-        )
-            return;
-
-        if (paperCollider == null)
+if (paperCollider == null)
         {
             Debug.LogWarning(
                 "InteractableNote: paperCollider atanmamış! Lütfen Inspector'dan kağıdın collider'ını sürükle."

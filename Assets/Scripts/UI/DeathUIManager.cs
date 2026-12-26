@@ -12,9 +12,6 @@ public class DeathUIManager : MonoBehaviour
     [SerializeField]
     private GameObject deathScreenPanel; // Siyah Arka Plan Paneli
 
-    [SerializeField]
-    private string mainMenuSceneName = "MainMenu";
-
     [Header("Gizlenecek Arayüzler")]
     [SerializeField]
     private List<GameObject> uiElementsToHide;
@@ -32,6 +29,10 @@ public class DeathUIManager : MonoBehaviour
     [Tooltip("Öldükten kaç saniye sonra belirsin?")]
     [SerializeField]
     private float fadeDelay = 1.0f;
+    public TMPro.TextMeshProUGUI deathReasonText;
+
+    [Header("Daktilo Ayarları")]
+    public float typeSpeed = 0.05f;
 
     // ----------------------------------------------
 
@@ -58,8 +59,12 @@ public class DeathUIManager : MonoBehaviour
         }
     }
 
-    public void ShowDeathScreen()
+    public void ShowDeathScreen(string reason = "")
     {
+        // Final başladıysa geciken bir saldırı veya patlama ölüm ekranı açamaz.
+        if (GameManager.Instance != null && GameManager.Instance.Ending == GameEnding.Final) return;
+        if (TutorialManager.Instance != null && TutorialManager.Instance.TryRewindDeath()) return;
+        GameManager.TryBeginDeath();
         Debug.Log("Ölüm Ekranı Açılıyor...");
 
         HideGameplayUI();
@@ -76,8 +81,26 @@ public class DeathUIManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        if (deathReasonText != null)
+        {
+            // Eski kod (direkt yazan): deathReasonText.text = reason;
 
+            // Yeni kod (daktilo efekti):
+            StartCoroutine(TypeTextRoutine(reason));
+        }
         Time.timeScale = 0f; // Zamanı durdur
+    }
+
+    private IEnumerator TypeTextRoutine(string canonicalReason)
+    {
+        GameLocalization.Set(deathReasonText, canonicalReason);
+        deathReasonText.maxVisibleCharacters = 0;
+        while (deathReasonText.maxVisibleCharacters < deathReasonText.text.Length)
+        {
+            deathReasonText.maxVisibleCharacters++;
+            yield return new WaitForSecondsRealtime(typeSpeed);
+        }
+        deathReasonText.maxVisibleCharacters = int.MaxValue;
     }
 
     private IEnumerator FadeInImageColorRoutine()
@@ -110,26 +133,28 @@ public class DeathUIManager : MonoBehaviour
         fadeImage.color = finalColor;
     }
 
-    private void HideGameplayUI()
+    public void HideGameplayUI()
     {
+        if (NotebookWorkspaceController.Instance != null)
+            NotebookWorkspaceController.Instance.Close();
+        // HideControls HUD'u geri açar; bu yüzden gizleme listesinden önce çalışmalı.
+        if (ControlsUIManager.Instance != null)
+        {
+            ControlsUIManager.Instance.HideControls();
+            ControlsUIManager.Instance.gameObject.SetActive(false);
+        }
         if (uiElementsToHide != null)
         {
             foreach (var uiObj in uiElementsToHide)
                 if (uiObj != null)
                     uiObj.SetActive(false);
         }
-
-        if (ControlsUIManager.Instance != null)
-        {
-            ControlsUIManager.Instance.HideControls();
-            ControlsUIManager.Instance.gameObject.SetActive(false);
-        }
     }
 
     public void LoadMainMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        // Ana menü oyun sahnesinin içindedir; PressAnyKey yalnızca ilk açılışta görünür.
+        RestartGame();
     }
 
     public void RestartGame()

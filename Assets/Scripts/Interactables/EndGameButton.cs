@@ -15,14 +15,13 @@ public class EndGameButton : MonoBehaviour, IInteractable
     [SerializeField]
     private PlayableDirector finalTimeline;
 
-    [SerializeField]
-    private string creditsSceneName = "CreditsScene";
-
     private bool isTriggered = false;
 
     public void Interact()
     {
         if (isTriggered)
+            return;
+        if (GameManager.Instance != null && !GameManager.Instance.BeginEnding(GameEnding.Final))
             return;
         StartCoroutine(EndingSequence());
     }
@@ -43,6 +42,8 @@ public class EndGameButton : MonoBehaviour, IInteractable
         // 1. OYUNCU KONTROLLERİNİ KAPAT VE DONDUR
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        if (DeathUIManager.Instance != null)
+            DeathUIManager.Instance.HideGameplayUI();
 
         if (playerMovementScript != null)
             playerMovementScript.enabled = false;
@@ -58,6 +59,12 @@ public class EndGameButton : MonoBehaviour, IInteractable
             var ccs = player.GetComponentsInChildren<UnityEngine.CharacterController>();
             foreach (var cc in ccs)
                 cc.enabled = false;
+            var inputs = Object.FindFirstObjectByType<StarterAssets.StarterAssetsInputs>();
+            if (inputs != null)
+            {
+                inputs.move = Vector2.zero;
+                inputs.enabled = false;
+            }
         }
 
         // 2. TIMELINE'I BAŞLAT VE BİTMESİNİ BEKLE
@@ -73,9 +80,13 @@ public class EndGameButton : MonoBehaviour, IInteractable
             yield return new WaitForSeconds(5.0f);
         }
 
-        // 3. JENERİK (CREDITS) SAHNESİNE GEÇİŞ YAP
+        // 3. JENERİK: scn_CreditsMenu yalnız kamera + ışık (boş ekran); jenerik paneli oyun sahnesindeki ana menüde.
+        // PauseManager.LoadMainMenu ile aynı yol: sahneyi yeniden yükle, menü açılınca jenerik gösterilir.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        SceneManager.LoadScene(creditsSceneName);
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        MainMenuManager.ShowCreditsOnLoad = true;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

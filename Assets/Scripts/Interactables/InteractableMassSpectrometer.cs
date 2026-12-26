@@ -136,8 +136,18 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         InitializeComponents();
         SetupSafeCamera();
 
-        float randomOffset = Random.Range(-40f, 40f);
-        currentRingAngleValue = ringTargetAngle + 180f + randomOffset;
+        // --- YENİ EKLENEN: RANDOMİZE SİSTEMİ ---
+        // Mıknatısın güvenli bölgesi (Kırmızı eksen hizası) -180 ile 180 derece arasında rastgele belirlenir.
+        safeZoneAngle = Random.Range(-180f, 180f);
+
+        // Halkanın (Ring) ulaşması gereken hedef açı 0 ile 360 derece arasında rastgele belirlenir.
+        ringTargetAngle = Random.Range(0f, 360f);
+
+        // Halkanın başlangıç açısını, direkt çözülü başlamaması için hedeften 90 ila 270 derece uzağa koyuyoruz.
+        float randomOffset = Random.Range(90f, 270f);
+        currentRingAngleValue = ringTargetAngle + randomOffset;
+        // ---------------------------------------
+
         _startMagnetPos = magnetPivot.localPosition;
         UpdateRingRotation();
         ResetMachineVisuals();
@@ -164,7 +174,8 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
     private void InitializeComponents()
     {
         if (playerPhysicsController == null)
-            playerPhysicsController = FindObjectOfType<UnityEngine.CharacterController>();
+            playerPhysicsController =
+                Object.FindFirstObjectByType<UnityEngine.CharacterController>();
 
         if (playerPhysicsController != null)
         {
@@ -203,7 +214,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
 
     public void SetPower(bool state)
     {
-        if (IsSolved || IsBroken)
+        if (!enabled || IsSolved || IsBroken) // bileşen kapalıysa makine kullanım dışı
             return;
         IsPoweredOn = state;
 
@@ -212,7 +223,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
             if (screenText)
             {
                 screenText.color = Color.yellow;
-                screenText.text = "SYSTEM READY\nWAITING INPUT";
+                GameLocalization.Set(screenText, "SYSTEM READY\nWAITING INPUT");
             }
         }
         else
@@ -245,7 +256,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
             if (screenText != null)
             {
                 screenText.color = Color.red;
-                screenText.text = "POWER REQUIRED\nCHECK MAIN LEVER";
+                GameLocalization.Set(screenText, "POWER REQUIRED\nCHECK MAIN LEVER");
             }
             return;
             // ----------------------------------------
@@ -273,7 +284,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        PlayerInteraction playerInt = FindObjectOfType<PlayerInteraction>();
+        PlayerInteraction playerInt = Object.FindFirstObjectByType<PlayerInteraction>();
         if (playerInt != null)
             playerInt.ToggleCrosshair(false);
 
@@ -311,11 +322,12 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        PlayerInteraction playerInt = FindObjectOfType<PlayerInteraction>();
+        PlayerInteraction playerInt = Object.FindFirstObjectByType<PlayerInteraction>();
         if (playerInt != null)
             playerInt.ToggleCrosshair(true);
 
         isExiting = false;
+        PlayerInteraction.NotifyInteractionExit(gameObject);
     }
 
     private void Update()
@@ -324,7 +336,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         {
             currentCooldown -= Time.deltaTime;
             if (screenText != null)
-                screenText.text = $"OVERHEATED\nWAIT: {currentCooldown:F1}s";
+                GameLocalization.SetFormat(screenText, "OVERHEATED\nWAIT: {0:F1}s", currentCooldown);
             if (currentCooldown <= 0)
                 ResetMachineVisuals();
             return;
@@ -335,7 +347,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         if (Time.timeScale == 0f)
             return;
 
-        if (Input.GetKeyDown(KeyCode.F))
+        if (GameInput.Pressed("Cancel"))
         {
             StartCoroutine(ExitMachineView());
             return;
@@ -348,9 +360,9 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         float mouseX = Input.GetAxis("Mouse X");
 
         float ringInput = 0f;
-        if (Input.GetKey(KeyCode.D))
+        if (GameInput.Held("DeviceRight"))
             ringInput = 1f;
-        if (Input.GetKey(KeyCode.A))
+        if (GameInput.Held("DeviceLeft"))
             ringInput = -1f;
 
         // Mıknatıs Açısı Kontrolü
@@ -422,12 +434,12 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
             if (isMagnetSafe)
             {
                 screenText.color = Color.green;
-                screenText.text = $"MAGNET STABLE\nRING: {displayRingAngle:F0}°";
+                GameLocalization.SetFormat(screenText, "MAGNET STABLE\nRING: {0:F0}°", displayRingAngle);
             }
             else
             {
                 screenText.color = Color.red;
-                screenText.text = $"MAGNET UNSTABLE ({currentMagAngle:F0}°)\nALIGN RED AXIS";
+                GameLocalization.SetFormat(screenText, "MAGNET UNSTABLE ({0:F0}°)\nALIGN RED AXIS", currentMagAngle);
             }
         }
 
@@ -502,7 +514,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         if (screenText)
         {
             screenText.color = Color.red;
-            screenText.text = "SYSTEM FAILURE\nCRITICAL ERROR";
+            GameLocalization.Set(screenText, "SYSTEM FAILURE\nCRITICAL ERROR");
         }
 
         IsPoweredOn = false;
@@ -519,7 +531,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
         if (screenText)
         {
             screenText.color = Color.cyan;
-            screenText.text = $"CALIBRATION COMPLETE\nCODE: {assignedPassword}";
+            GameLocalization.SetFormat(screenText, "CALIBRATION COMPLETE\nCODE: {0}", assignedPassword);
         }
 
         if (PasswordManager.Instance != null)
@@ -543,7 +555,7 @@ public class InteractableMassSpectrometer : MonoBehaviour, IInteractable, IForce
     {
         if (screenText != null)
         {
-            screenText.text = "SYSTEM OFF";
+            GameLocalization.Set(screenText, "SYSTEM OFF");
             screenText.color = Color.white;
         }
         if (ionBeamObj != null)

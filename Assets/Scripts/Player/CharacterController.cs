@@ -135,6 +135,8 @@ namespace StarterAssets
 
         [Tooltip("For locking the camera position on all axis")]
         public bool LockCameraPosition = false;
+        // A head-grip may own the view while walking, gravity and movement input remain live.
+        public bool ExternalCameraControl { get; set; }
 
         // cinemachine
         private float _cinemachineTargetYaw;
@@ -184,6 +186,8 @@ namespace StarterAssets
         private StarterAssetsInputs _input;
         private GameObject _mainCamera;
         private AudioSource _audioSource;
+        private PlayerBodyAudio _bodyAudio;
+        private PlayerFootwork _footwork;
         private const float _threshold = 0.01f;
 
         private bool _hasAnimator;
@@ -202,6 +206,7 @@ namespace StarterAssets
 
         private void Awake()
         {
+            _footwork = GetComponent<PlayerFootwork>();
             // get a reference to our main camera
             if (_mainCamera == null)
             {
@@ -215,12 +220,14 @@ namespace StarterAssets
 
             _hasAnimator = TryGetComponent(out _animator);
             // Karakterde AudioSource var mı diye bak, yoksa otomatik ekle
-            _audioSource = GetComponent<AudioSource>();
-            if (_audioSource == null)
-            {
-                _audioSource = gameObject.AddComponent<AudioSource>();
-                _audioSource.spatialBlend = 1f; // Sesi 3D (uzamsal) yapar
-            }
+            _audioSource = gameObject.AddComponent<AudioSource>();
+            _audioSource.playOnAwake = false; _audioSource.spatialBlend = 1f;
+            _audioSource.outputAudioMixerGroup = SettingsManager.EnsureInstance().effectsGroup;
+            // Gövde sesleri (adım, iniş, kumaş, nefes) ayrı bileşende çalar; ayarları ve klipleri Resources'taki veri dosyasında.
+            _bodyAudio = GetComponent<PlayerBodyAudio>();
+            if (_bodyAudio == null) _bodyAudio = gameObject.AddComponent<PlayerBodyAudio>();
+            if (_bodyAudio.data == null) _bodyAudio.data = Resources.Load<PlayerBodyAudioData>("Audio/PlayerBodyAudio");
+            _bodyAudio.Bind(this);
             _controller = GetComponent<UnityEngine.CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
 #if ENABLE_INPUT_SYSTEM
@@ -262,13 +269,14 @@ namespace StarterAssets
             GroundedCheck();
             HandleStamina();
             CalculateDrunkEffects(); // <--- [YENİ] BURAYA EKLENDİ
+            CameraRotation();
             Move();
             HandleHeadBob(); // <-- YENİ: Bunu buraya ekle!
         }
 
         private void LateUpdate()
         {
-            CameraRotation();
+            ApplyCameraRotation();
         }
 
         private void AssignAnimationIDs()
@@ -299,6 +307,10 @@ namespace StarterAssets
                 transform.position.y - GroundedOffset,
                 transform.position.z
             );
+            if (!Grounded)
+            {
+                LastFallSpeed = Mathf.Max(0, -_verticalVelocity);
+            }
             Grounded = Physics.CheckSphere(
                 spherePosition,
                 GroundedRadius,
@@ -316,7 +328,7 @@ namespace StarterAssets
         private void CameraRotation()
         {
             // 1. TAM KİLİT (Hiç hareket yok)
-            if (_lockCamera)
+            if (_lockCamera || ExternalCameraControl)
                 return;
 
             // Mouse/Gamepad giriş kontrolü
@@ -332,7 +344,8 @@ namespace StarterAssets
                 float sensitivity = 1f;
                 if (SettingsManager.Instance != null)
                 {
-                    sensitivity = SettingsManager.Instance.currentSettings.mouseSensitivity;
+                    var settings = SettingsManager.Instance.currentSettings;
+                    sensitivity = IsCurrentDeviceMouse ? settings.mouseSensitivity : settings.gamepadSensitivity * 120f;
                 }
                 // -------------------------------------------------------
 
@@ -340,7 +353,8 @@ namespace StarterAssets
                 _cinemachineTargetYaw +=
                     _input.look.x * deltaTimeMultiplier * controlLag * sensitivity;
                 _cinemachineTargetPitch +=
-                    _input.look.y * deltaTimeMultiplier * controlLag * sensitivity;
+                    _input.look.y * deltaTimeMultiplier * controlLag * sensitivity
+                    * ((IsCurrentDeviceMouse ? SettingsManager.Current?.invertMouseY : SettingsManager.Current?.invertGamepadY) == true ? -1 : 1);
             }
 
             // Pitch (Yukarı/Aşağı) Clamp (Eski kodun)
@@ -369,6 +383,31 @@ namespace StarterAssets
 
             // Sarhoşluk Etkisi (Mevcut kodların)
             float addedYaw = (drunkIntensity > 0.01f) ? currentDrunkYaw : 0f;
+
+            // Catch the body up before movement and foot IK, without slowing the camera.
+            // Footwork's locomotion gate leaves authored interaction poses untouched.
+            if (_footwork != null && _footwork.CanApply)
+                KeepBodyNearView(_cinemachineTargetYaw + addedYaw);
+        }
+
+        // The camera sits on the head bone: past 60° it would see into the neck and shoulders.
+        private void KeepBodyNearView(float viewYaw)
+        {
+            if (BenchTrace.Skip("-skipkeepbody")) return; // bisect:
+            float yawDifference = Mathf.DeltaAngle(transform.eulerAngles.y, viewYaw);
+            if (Mathf.Abs(yawDifference) > 60f)
+                transform.rotation = Quaternion.Euler(0f,
+                    viewYaw - Mathf.Clamp(yawDifference, -60f, 60f), 0f);
+        }
+
+        private void ApplyCameraRotation()
+        {
+            // A forced look is re-applied after animation even with input locked, or the head bone wobbles it.
+            if (ExternalCameraControl || (_lockCamera && _forcedLookFrame != Time.frameCount))
+                return;
+
+            // Restore world rotation after the body and animated parent bones have moved.
+            float addedYaw = (drunkIntensity > 0.01f) ? currentDrunkYaw : 0f;
             float addedRoll = (drunkIntensity > 0.01f) ? currentDrunkRoll : 0f;
 
             CinemachineCameraTarget.transform.rotation = Quaternion.Euler(
@@ -387,7 +426,6 @@ namespace StarterAssets
             {
                 _speed = 0f;
                 _animationBlend = 0f;
-
                 if (_hasAnimator)
                 {
                     _animator.SetFloat(_animIDSpeed, 0f);
@@ -395,8 +433,31 @@ namespace StarterAssets
                     _animator.SetFloat(_animIDVelocityX, 0f); // Kaymayı önleyen asıl kahramanlar
                     _animator.SetFloat(_animIDVelocityZ, 0f);
                 }
-                return; // Hareket hesaplamasını yapmadan fonksiyondan çık
+
+                // A full view lock must also keep the body still: its child camera target otherwise rotates with it.
+                if (!_lockCamera && _mainCamera != null)
+                {
+                    _targetRotation = _mainCamera.transform.eulerAngles.y;
+
+                    // Mevcut sarhoşluk etkinizi bozmuyoruz
+                    float rotationWithDrun = _targetRotation;
+                    if (drunkIntensity > 0.01f)
+                        rotationWithDrun += currentDrunkYaw;
+
+                    // Bedenin kameraya doğru kendi orijinal hızında (SmoothDamp) dönmesini sağlıyoruz
+                    float rotationk = Mathf.SmoothDampAngle(
+                        transform.eulerAngles.y,
+                        rotationWithDrun,
+                        ref _rotationVelocity,
+                        RotationSmoothTime
+                    );
+                    transform.rotation = Quaternion.Euler(0.0f, rotationk, 0.0f);
+                }
+                // --------------------------------------------------------
+
+                return; // Hareket (yürüme/koşma) hesaplaması yapmadan fonksiyondan çık
             }
+
             // 1. Hız Hesaplama
             // 1. Hız Hesaplama
             float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
@@ -448,21 +509,21 @@ namespace StarterAssets
                 _animationBlend = 0f;
 
             // ROTASYON: Karakteri her zaman KAMERANIN baktığı yöne kilitle.
-            _targetRotation = _mainCamera.transform.eulerAngles.y;
+            _targetRotation = ExternalCameraControl ? transform.eulerAngles.y
+                : _footwork != null && _footwork.CanApply ? _cinemachineTargetYaw : _mainCamera.transform.eulerAngles.y;
 
             // Sarhoşluk yalpalamasını rotasyona ekle
             float rotationWithDrunk = _targetRotation;
-            if (drunkIntensity > 0.01f)
+            if (!ExternalCameraControl && drunkIntensity > 0.01f)
                 rotationWithDrunk += currentDrunkYaw;
 
-            // Karakterin gövdesini kamera açısına yumuşakça döndür
-            float rotation = Mathf.SmoothDampAngle(
-                transform.eulerAngles.y,
-                rotationWithDrunk,
-                ref _rotationVelocity,
-                RotationSmoothTime
-            );
-            transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
+            // Hedef rotasyonu Quaternion olarak oluştur
+            Quaternion targetRotation = Quaternion.Euler(0.0f, rotationWithDrunk, 0.0f);
+
+            // Slerp ile mevcut dönüşten hedefe kusursuzca ak (15f hızını zevkine göre değiştirebilirsin)
+            transform.rotation = _footwork != null && _footwork.CanApply && _input.move.sqrMagnitude < .01f
+                ? Quaternion.RotateTowards(transform.rotation, targetRotation, _footwork.standingTurnSpeed * Time.deltaTime)
+                : Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 15f);
 
             // HAREKET YÖNÜ: Input'u (WASD) kamera açısına göre ayarla.
             Vector3 inputDirection = new Vector3(_input.move.x, 0.0f, _input.move.y).normalized;
@@ -482,7 +543,10 @@ namespace StarterAssets
                 movement += currentDrunkDrift * Time.deltaTime;
             }
 
-            _controller.Move(movement);
+            if (_controller.enabled)
+            {
+                _controller.Move(movement);
+            }
 
             // Animasyon Güncelleme
             if (_hasAnimator)
@@ -665,6 +729,17 @@ namespace StarterAssets
         }
 
         private bool _restrictRotation = false; // Kısıtlı görüş açık mı?
+        public bool IsFrozen => _isFrozen;
+        public float IntendedLookYaw => _cinemachineTargetYaw;
+        public float IntendedLookPitch => _cinemachineTargetPitch;
+        // Karakter sesleri için salt okunur oyuncu durumu
+        public float StaminaRatio => currentStamina / maxStamina;
+        public bool IsExhausted => isExhausted;
+        public bool IsSprinting => _input != null && _input.move != Vector2.zero && _input.sprint && !isExhausted;
+        public float CurrentSpeed => _speed;
+        // Yere değdiği andaki aşağı yönlü hız (m/s); havadayken güncellenir
+        public float LastFallSpeed { get; private set; }
+        private int _forcedLookFrame = -1;
         private float _centerYaw; // Kilitlendiğimizde baktığımız merkez açı
         private float _yawLimit = 50f; // Sağa/Sola kaç derece dönebiliriz?
 
@@ -690,6 +765,17 @@ namespace StarterAssets
 
                 _speed = 0f;
                 _animationBlend = 0f;
+                // Makineler (osiloskop, Turing) dondurduğu karede bu betiği kapatır; Move() bir daha koşmaz ve animatör yürüme
+                // değerlerinde kalırdı: yürüyüş animasyonu ve ona bağlı adım sesi sürüyordu (2026-12-12). Değerler burada sıfırlanır.
+                if (_hasAnimator)
+                {
+                    _animator.SetFloat(_animIDSpeed, 0f);
+                    _animator.SetFloat(_animIDMotionSpeed, 0f);
+                    _animator.SetFloat(_animIDVelocityX, 0f);
+                    _animator.SetFloat(_animIDVelocityZ, 0f);
+                }
+                // Donunca (makine, kitap, defter) havadaki adım/kumaş sesi de kesilir; yalnız kapatmada kesiliyordu.
+                if (_bodyAudio != null) _bodyAudio.StopSteps();
 
                 // Eğer kısıtlı görüş istiyorsak, şu an nereye bakıyorsak orayı "MERKEZ" kabul et
                 if (restrictRotation)
@@ -701,6 +787,9 @@ namespace StarterAssets
 
         private void HandleHeadBob()
         {
+            // While locked (intro, machines) the camera root may be detached from the head; recentring its
+            // localPosition would then drag it toward the world origin (the intro's 2 m cut).
+            if (ExternalCameraControl || _lockCamera) return;
             if (!Grounded)
                 return;
 
@@ -715,8 +804,8 @@ namespace StarterAssets
                 float freq = _input.sprint ? BobFrequency * 1.3f : BobFrequency;
 
                 // Varsayılan sallantı genliklerini al
-                float currentBobY = BobYAmplitude;
-                float currentBobX = BobXAmplitude;
+                float currentBobY = BobYAmplitude * (SettingsManager.Current?.headBob ?? 1);
+                float currentBobX = BobXAmplitude * (SettingsManager.Current?.headBob ?? 1);
 
                 // --- YENİ: YORGUNLUK (EXHAUSTED) ETKİSİ ---
                 if (isExhausted)
@@ -803,47 +892,70 @@ namespace StarterAssets
             );
         }
 
+        private void OnDisable()
+        {
+            // 1. Script kapatıldığında (Dolaba girme, makineye oturma, ölüm anı vb.)
+            // Animatöre "ANINDA DUR" emri ver ki yürüme animasyonunda takılıp ayak sesi tetiklemesin!
+            if (_animator != null)
+            {
+                _animator.SetFloat("Speed", 0f);
+                _animator.SetFloat("MotionSpeed", 0f);
+                _animator.SetFloat("VelocityX", 0f);
+                _animator.SetFloat("VelocityZ", 0f);
+            }
+
+            // 2. Eğer o an havada asılı kalan (çalmaya devam eden) bir ayak sesi varsa onu bıçak gibi kes!
+            if (_audioSource != null && _audioSource.isPlaying)
+            {
+                _audioSource.Stop();
+            }
+            // Adım ve kumaş artık PlayerBodyAudio'da çalıyor; onları da kes.
+            if (_bodyAudio != null) _bodyAudio.StopSteps();
+        }
+
         // --- BU FONKSİYONU EKLE ---
+        // Bakışı farenin üstüne ekleyerek iter; oyuncu aynı anda bakmaya devam eder (kapı topuzuna kısa bakış).
+        public void NudgeLook(float yaw, float pitch)
+        {
+            _cinemachineTargetYaw += yaw;
+            _cinemachineTargetPitch = Mathf.Clamp(_cinemachineTargetPitch + pitch, BottomClamp, TopClamp);
+        }
+
         public void ForceCameraRotation(float yaw, float pitch)
         {
-            // Scriptin hafızasındaki açıları, şu anki gerçek açılara eşitliyoruz
+            // Callers pass eulerAngles.x (0..360): 355° is "slightly up", not a 70° look down after the clamp.
+            pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, pitch), BottomClamp, TopClamp);
+            // Scriptin hafızasındaki açıları şu anki gerçek açılara eşitliyoruz
             _cinemachineTargetYaw = yaw;
             _cinemachineTargetPitch = pitch;
+            _forcedLookFrame = Time.frameCount;
+            KeepBodyNearView(yaw);
 
             // Cinemachine objesini de hemen güncelliyoruz ki "kayma" olmasın
             if (CinemachineCameraTarget != null)
             {
                 CinemachineCameraTarget.transform.rotation = Quaternion.Euler(pitch, yaw, 0.0f);
             }
+
+            // AŞAĞIDAKİ SATIR İPTAL EDİLMELİ (Hareketi sertleştiren kısım)
+            // transform.rotation = Quaternion.Euler(0.0f, yaw, 0.0f);
         }
 
-        private void OnFootstep(AnimationEvent animationEvent)
-        {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
-            {
-                if (FootstepAudioClips.Length > 0)
-                {
-                    var index = Random.Range(0, FootstepAudioClips.Length);
+        // Animasyon olayları tek kapıdan geçer: sesi yalnız PlayerBodyAudio çalar, adım iki kez duyulmaz.
+        private void OnFootstep(AnimationEvent animationEvent) { Footstep(animationEvent.animatorClipInfo.weight); }
 
-                    // YENİ KOD: Artık Mixeri yok sayan PlayClipAtPoint KULLANMIYORUZ
-                    if (_audioSource != null)
-                    {
-                        _audioSource.PlayOneShot(FootstepAudioClips[index], FootstepAudioVolume);
-                    }
-                }
-            }
+        private void OnLand(AnimationEvent animationEvent) { Landed(animationEvent.animatorClipInfo.weight); }
+
+        // Unity delivers animation events to disabled components too, so a walk cycle still blending out (or held by another
+        // script) after the player sits at a machine kept firing steps. Frozen or disabled means no steps.
+        internal void Footstep(float weight)
+        {
+            if (weight > 0.5f && _bodyAudio != null && isActiveAndEnabled && !_isFrozen) _bodyAudio.Step();
         }
 
-        private void OnLand(AnimationEvent animationEvent)
+        internal void Landed(float weight)
         {
-            if (animationEvent.animatorClipInfo.weight > 0.5f)
-            {
-                // YENİ KOD
-                if (_audioSource != null)
-                {
-                    _audioSource.PlayOneShot(LandingAudioClip, FootstepAudioVolume);
-                }
-            }
+            if (weight > 0.5f && _bodyAudio != null) _bodyAudio.Land();
         }
 
         // --- DIŞARIDAN STAMINA DOLDURMA (Kitap Okurken vb.) ---
