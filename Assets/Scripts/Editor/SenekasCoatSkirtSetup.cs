@@ -158,6 +158,7 @@ public static class SenekasCoatSkirtSetup
         else { EditorUtility.CopySerialized(mesh, saved); Object.DestroyImmediate(mesh); mesh = saved; EditorUtility.SetDirty(mesh); }
         AssetDatabase.SaveAssets();
         coat.sharedMesh = mesh; coat.bones = bones.Concat(sectors).ToArray();
+        coat.updateWhenOffscreen = true; // sabit kutu uzanan kolu kapsamaz: üst rafa bakınca kol çizilmiyordu
 
         var skirt = skirtRoot.gameObject.AddComponent<CoatSkirt>();
         skirt.leftThigh = thigh; skirt.leftCalf = Bone(root, "CC_Base_L_Calf"); skirt.leftFoot = Bone(root, "CC_Base_L_Foot"); skirt.rightFoot = Bone(root, "CC_Base_R_Foot"); skirt.rightThigh = Bone(root, "CC_Base_R_Thigh"); skirt.rightCalf = Bone(root, "CC_Base_R_Calf");

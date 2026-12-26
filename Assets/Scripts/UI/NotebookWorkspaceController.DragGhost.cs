@@ -119,13 +119,13 @@ public partial class NotebookWorkspaceController
         {
             var arrow = (RectTransform)partsPager.transform.GetChild(delta > 0 ? 1 : 0);
             GuideMark(arrow.position, arrow.position, delta > 0 ? "SONRAKİ SAYFA  ›" : "‹  ÖNCEKİ SAYFA", false,
-                RingAround(arrow), Keys(delta > 0 ? "NextPage" : "PreviousPage"));
+                RingAround(arrow), Keys(delta > 0 ? "NextTab" : "PreviousTab"));
             return;
         }
         var tabRect = (RectTransform)page.parent.Find(tab);
         // Açık bölümde "bu bölümü aç" kafa karıştırır; sekmenin adı yazılır.
         GuideMark(tabRect.position, tabRect.position, tab == "Hedefler" ? "HEDEFLER SEKMESİNİ AÇ" : tab == "Parçalar" ? "PARÇALAR SEKMESİNİ AÇ"
-            : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ", false, RingAround(tabRect), Keys("PreviousTab", "NextTab"));
+            : tab == "Ölçümler" ? "ÖLÇÜMLER SEKMESİNİ AÇ" : "BU BÖLÜMÜ AÇ", false, RingAround(tabRect), Keys("Scroll"));
     }
 
     // Halka hedefin ekrandaki kutusunu payla sarar; küçük oklar da elle çevrilmiş gibi görünsün diye alt sınır var.

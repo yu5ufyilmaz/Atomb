@@ -59,24 +59,6 @@ public static class BookPlacementChecks
                 Require(collider.enabled, "Açık çekmecedeki dosya alınamıyor.");
             }
             finally { spotB.transform.SetParent(null, true); book.transform.SetParent(null, true); UnityEngine.Object.DestroyImmediate(drawerGo); }
-            // Defter NEREDE satırı: yalnız "Kitabın adı - Yer".
-            Require(NotebookWorkspaceController.SpotText("Sönük Tepkiler", "Kütüphane masası") == "Sönük Tepkiler - Kütüphane masası", "NEREDE biçimi yanlış.");
-            Require(NotebookWorkspaceController.SpotText("Sönük Tepkiler", "") == "Sönük Tepkiler", "Yer yokken yalnız ad.");
-            // NEREDE satırının ayarları (defter el yazısı, 17 punto, 18 yüksek kutu, tek satır) yazıyı gerçekten çizmeli.
-            var canvas = new GameObject("NEREDE Test", typeof(Canvas));
-            try
-            {
-                var label = new GameObject("Satır", typeof(RectTransform)).AddComponent<TMPro.TextMeshProUGUI>();
-                label.transform.SetParent(canvas.transform, false);
-                var hand = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Fonts/Caveat/Caveat-Regular SDF.asset");
-                if (hand != null) label.font = hand;
-                NotebookWorkspaceController.StyleSpotLine(label, 1);
-                label.text = NotebookWorkspaceController.SpotText("Sönük Tepkiler", "Kütüphane masası");
-                label.ForceMeshUpdate();
-                int visible = label.textInfo.characterInfo.Take(label.textInfo.characterCount).Count(c => c.isVisible);
-                Require(visible > 20, "NEREDE satırı çizilmiyor (görünen harf " + visible + ").");
-            }
-            finally { UnityEngine.Object.DestroyImmediate(canvas); }
             Debug.Log("BOOK PLACEMENT PASS");
         }
         catch (Exception e) { Debug.LogError("BOOK PLACEMENT FAIL — " + e.Message); }

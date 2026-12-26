@@ -914,6 +914,13 @@ namespace StarterAssets
         }
 
         // --- BU FONKSİYONU EKLE ---
+        // Bakışı farenin üstüne ekleyerek iter; oyuncu aynı anda bakmaya devam eder (kapı topuzuna kısa bakış).
+        public void NudgeLook(float yaw, float pitch)
+        {
+            _cinemachineTargetYaw += yaw;
+            _cinemachineTargetPitch = Mathf.Clamp(_cinemachineTargetPitch + pitch, BottomClamp, TopClamp);
+        }
+
         public void ForceCameraRotation(float yaw, float pitch)
         {
             // Callers pass eulerAngles.x (0..360): 355° is "slightly up", not a 70° look down after the clamp.

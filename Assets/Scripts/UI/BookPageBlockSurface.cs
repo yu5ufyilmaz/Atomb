@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Kartlar modelin sayfa yüzeyine bağlıdır; deftere aktarım aynı UI sürükleme yolunu kullanır.
+[DefaultExecutionOrder(230)] // HandCarry (220) kapağı çevirdikten sonra: önce çalışınca baskı kapağın bir önceki yerinde kalıyordu
 [RequireComponent(typeof(InteractableBook))]
 public partial class BookPageBlockSurface : MonoBehaviour
 {
@@ -91,6 +92,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
         surface.enabled = true;
         var input = surface.GetComponent<CanvasGroup>();
         input.blocksRaycasts = input.interactable = !book.isAnimating && !GameManager.Instance.isGamePaused;
+        if (!book.IsClosing) ControlsUIManager.Instance?.SetBookWriting(!book.isAnimating && ShowsWriting);
         if (refresh)
         {
             if (bakedPages != null && !BenchTrace.Skip("-skipbake")) book.bookSkinnedMeshRenderer.BakeMesh(bakedPages, true); // bisect:
@@ -102,6 +104,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
         {
             if (!BenchTrace.Skip("-skipbake")) book.bookSkinnedMeshRenderer.BakeMesh(bakedPages, true); // bisect:
             BuildPageMaps(book.bookSkinnedMeshRenderer, (RectTransform)surface.transform);
+            HideTurnedCoverInk();
             RefreshInkGeometry();
         }
     }
@@ -422,6 +425,7 @@ public partial class BookPageBlockSurface : MonoBehaviour
             ((RectTransform)root.transform).sizeDelta = new Vector2(1000, 700);
             pageParent = root.transform; pageRoots.Add(page.pageIndex, pageParent);
             bool rightPage = (page.pageIndex & 1) != 0;
+            if (IsOrderFile(page)) { BuildOrderFilePage(page, rightPage); continue; } // görev dosyası: iki sabit sayfa, kendi kağıdıyla
             var kind = BookPagePalette.Classify(page);
             AddPaperOverlay(kind, page.pageIndex, rightPage);
             var pageTitle = AddPrintedPageText(page.title, new Rect(.09f, .89f, .82f, .07f), page.pageIndex, 24, true);
@@ -430,7 +434,6 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 pageTitle.font = BookPageArt.Instance.hand; pageTitle.color = BookPagePalette.PenInk; pageTitle.fontStyle = FontStyles.Normal;
             }
             AddPrintedPageText("s. {0}", new Rect(.7f, .035f, .2f, .05f), page.pageIndex, 14, false, page.pageIndex + 1);
-            if (IsOrderFile(page)) { StyleOrderLetterhead(pageTitle); BuildOrderFilePage(page, rightPage); continue; } // görev dosyası: iki sabit sayfa
             if (page.blocks == null || page.blocks.Count == 0)
             {
                 AddPrintedPageText(page.explanation, new Rect(.09f, .23f, .82f, .60f), page.pageIndex, 20, false);
@@ -504,6 +507,8 @@ public partial class BookPageBlockSurface : MonoBehaviour
                 // NUMUNE NOTU yalnız bilgi: deftere taşınırsa dolap çözülmeden numune alınmış olur (oyun testi 2026-12-12).
                 if (PuzzleBookDistribution.IsPrinted(page.blocks[i]) || SpecimenLockBook.IsInfo(page.blocks[i])) block.clickOnly = true;
                 else obj.AddComponent<BookPageSourceHighlight>();
+                // İlk blok ipucu kağıdı ya da düzenektir: yazı onun üstüne, şişe ve düğmelerin altına gelir.
+                if (i == 0 && SpecimenLockBook.IsBlock(page.blocks[0])) AddWriting(page, rightPage);
             }
             AddPageMarks(page, kind, rightPage);
             AddClueRegions(page.pageIndex);
@@ -739,7 +744,7 @@ internal class BookPageMoveHandle : MonoBehaviour, IDragHandler, ICanvasRaycastF
         Vector3 point = camera.WorldToScreenPoint(Book.transform.position);
         if (point.z <= camera.nearClipPlane) return;
         Vector2 delta = ClampedDelta(camera, point, data.delta);
-        Book.transform.position += camera.ScreenToWorldPoint(point + (Vector3)delta) - camera.ScreenToWorldPoint(point);
+        Book.MoveWhileReading(Book.transform.position + camera.ScreenToWorldPoint(point + (Vector3)delta) - camera.ScreenToWorldPoint(point));
     }
 
     private const float ScreenMargin = 40f;

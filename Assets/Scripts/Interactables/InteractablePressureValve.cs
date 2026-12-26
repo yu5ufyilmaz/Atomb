@@ -3,7 +3,7 @@ using Cinemachine;
 using StarterAssets;
 using UnityEngine;
 
-public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExitable
+public partial class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExitable
 {
     [Header("Player Control")]
     [SerializeField]
@@ -218,13 +218,15 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
         // Kontrolleri kapat
         if (playerPhysicsController)
             playerPhysicsController.enabled = false;
-        if (playerAnimator)
+        if (playerAnimator && !turnWithHands)
             playerAnimator.SetTrigger(interactAnimTrigger);
 
         // GEÇİŞ (Blend)
         if (interactVCam)
             interactVCam.Priority = 102;
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(1f);
+        TakeWheel();
+        yield return new WaitForSeconds(.5f);
 
         inValveMode = true;
         GameManager.Instance.UpdateCursorState();
@@ -244,6 +246,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
         isExiting = true;
         inValveMode = false;
         isTurning = false;
+        LeaveWheel();
 
         // ÇIKIŞ (Blend)
         if (interactVCam)
@@ -290,6 +293,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
         }
 
         HandleCircularMotion();
+        MoveHandsOnWheel();
     }
 
     // --- YENİ EKLENEN FONKSİYON: Gösterge Güncelleme ---
@@ -342,6 +346,7 @@ public class InteractablePressureValve : MonoBehaviour, IInteractable, IForceExi
             );
             if (valveHandleModel)
                 valveHandleModel.Rotate(Vector3.forward, -rot, Space.Self);
+            wheelTurn -= rot;
 
             if (rot < 0 && PressureSystemManager.Instance)
             {

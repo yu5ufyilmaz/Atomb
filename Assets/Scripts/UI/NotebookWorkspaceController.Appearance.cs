@@ -66,7 +66,7 @@ public partial class NotebookWorkspaceController
             line.name = "Defter Cetveli"; line.rectTransform.anchorMin = line.rectTransform.anchorMax = line.rectTransform.pivot = new Vector2(.5f, .5f);
             line.rectTransform.anchoredPosition = rule;
         }
-        foreach (string name in new[] { "Hedefler", "Parçalar", "Ölçümler" }) StyleNotebookTab(window.Find(name), name == "Hedefler");
+        foreach (string name in ArchiveTabs) StyleNotebookTab(window.Find(name), name == "Hedefler");
     }
 
     private void LayoutNotebookSkin()
@@ -79,12 +79,10 @@ public partial class NotebookWorkspaceController
         partsPager.GetComponent<RectTransform>().sizeDelta = new Vector2(460, 36);
         partsPager.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(-211, 0);
         partsPager.transform.GetChild(1).GetComponent<RectTransform>().anchoredPosition = new Vector2(211, 0);
-        // En üstte Hedefler: oyuncunun ilk bakacağı sayfa. Faz 5: Bilgiler kalktı, üç sekme aynı aralıkla üstten dizilir.
-        string[] names = { "Hedefler", "Parçalar", "Ölçümler" };
-
-        for (int i = 0; i < names.Length; i++)
+        // En üstte Görev, sonra Deneyler; sekmeler aynı aralıkla üstten dizilir.
+        for (int i = 0; i < ArchiveTabs.Length; i++)
         {
-            var tab = (RectTransform)window.Find(names[i]);
+            var tab = (RectTransform)window.Find(ArchiveTabs[i]);
             tab.anchorMin = tab.anchorMax = new Vector2(.5f, .5f); tab.pivot = new Vector2(0, .5f);
             tab.anchoredPosition = new Vector2(267, 198 - i * 114);
         }
@@ -134,7 +132,7 @@ public partial class NotebookWorkspaceController
     }
 
     // Arşiv sekmesinin kategori mürekkebi (BookPagePalette); eşleşmeyen sekme renksiz.
-    private static Color TabInk(string tab) => tab == "Hedefler" ? BookPagePalette.TargetInk
+    private static Color TabInk(string tab) => tab == "Görev" ? PenInk : tab == "Hedefler" ? BookPagePalette.TargetInk
         : tab == "Parçalar" ? BookPagePalette.ResourceInk : tab == "Ölçümler" ? BookPagePalette.MeasureInk : Color.clear;
 
     private void StyleNotebookDivider(RectTransform rect, bool selected, bool close = false)

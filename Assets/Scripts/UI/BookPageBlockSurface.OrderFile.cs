@@ -2,114 +2,110 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Giriş masasındaki görev dosyası (PuzzleBookIdentity.OrderFileID): solda personel kaydı, sağda Albay Ramey'nin emri.
-// 1940'lar ordu evrakı düzeni: matbaa baskısı antet ve form etiketleri (serifli), daktiloyla doldurulmuş alanlar, el yazısı imza.
-// Oyuncuya saklananlar siyahla karartılır; okumadan geçen oyuncu için kilit sözler kırmızı kalemle çizilidir.
+// Giriş masasındaki görev dosyası (PuzzleBookIdentity.OrderFileID): solda makine fotoğrafı, kimlik ve tesis krokisi, sağda Albay Ramey'nin emri.
+// Kağıt, fotoğraf ve kroki yazısız görseldir (tools/art/order-file/make_pages.py); bütün yazılar aynı koordinatlara canlı ve çevrilebilir basılır.
 public partial class BookPageBlockSurface
 {
-    private static readonly Rect OrderRegion = new Rect(.09f, .11f, .82f, .74f);
-    private static readonly Vector2 OrderDesign = new Vector2(410, 518);
-    private static readonly Color OrderPencil = new Color(BookPagePalette.Stamp.r, BookPagePalette.Stamp.g, BookPagePalette.Stamp.b, .9f);
-    private static readonly Vector2[] OrderClip = { new Vector2(.2f, 0), new Vector2(.2f, .86f), new Vector2(.5f, 1), new Vector2(.8f, .86f), new Vector2(.8f, .14f), new Vector2(.55f, .04f), new Vector2(.38f, .14f), new Vector2(.38f, .7f) };
-    private static TMP_FontAsset orderPrinted, orderTyped, orderSignature;
+    private static readonly Rect OrderRegion = new Rect(0, 0, 1, 1);
+    // Görselin ölçüsü; koordinatlar make_pages.py'deki açılımla aynıdır (sol sayfa x 20–650, sağ sayfa x 650–1280, y 34–786).
+    private static readonly Vector2 OrderDesign = new Vector2(630, 752);
+    private static readonly Color OrderChalk = new Color(.96f, .93f, .84f);
+    // Kitap ışığı canvas'a düşmez; açık kağıt masanın loşluğunda parlamasın.
+    private static readonly Color OrderPaperTint = new Color(.86f, .83f, .78f);
+    private static TMP_FontAsset orderPrinted;
 
     private static bool IsOrderFile(BookWorkspacePage page) => page.bookID == PuzzleBookIdentity.OrderFileID;
 
-    // Sayfa başlığı antettir: ortalı, serifli matbaa baskısı.
-    private static void StyleOrderLetterhead(TextMeshProUGUI title)
-    {
-        var art = BookPageArt.Instance;
-        if (title == null || art == null || art.printedBold == null) return;
-        title.font = art.printedBold; title.fontStyle = FontStyles.Normal; title.alignment = TextAlignmentOptions.Top; title.characterSpacing = 6;
-        title.GetComponent<LocalizedText>()?.RefreshBaseline();
-    }
-
     private void BuildOrderFilePage(BookWorkspacePage page, bool rightPage)
     {
+        var art = BookPageArt.Instance;
+        if (art == null) return;
         var holder = new GameObject("Görev Formu", typeof(RectTransform), typeof(CanvasGroup));
         holder.transform.SetParent(pageParent, false);
         var rect = (RectTransform)holder.transform;
-        rect.sizeDelta = new Vector2(OrderRegion.width * 500, OrderRegion.height * 700); rect.pivot = new Vector2(.5f, .5f);
+        rect.pivot = new Vector2(.5f, .5f);
         PlaceClueRegion(rect, new BookClueRegion { regionUV = OrderRegion }, rightPage);
-        var art = BookPageArt.Instance;
-        orderTyped = art != null && art.typed != null ? art.typed : TMP_Settings.defaultFontAsset;
-        orderPrinted = art != null && art.printedBold != null ? art.printedBold : orderTyped;
-        orderSignature = art != null && art.signature != null ? art.signature : art != null && art.hand != null ? art.hand : orderTyped;
-        formHeading = formBody = orderTyped;
+        formHeading = formBody = art.typed;
+        orderPrinted = art.printedBold != null ? art.printedBold : art.typed;
         var form = FormNode("Görev Sayfası", rect, 0, 0, OrderDesign.x, OrderDesign.y);
         form.anchorMin = form.anchorMax = form.pivot = new Vector2(.5f, .5f); form.anchoredPosition = Vector2.zero;
         form.localScale = new Vector3(rect.rect.width / OrderDesign.x, rect.rect.height / OrderDesign.y, 1);
-        if (rightPage) OrderMission(form, OrderDesign.x); else OrderPersonnel(form, OrderDesign.x, art != null ? art.orderPhoto : null);
+        FormBoxFill(form, 0, 0, OrderDesign.x, OrderDesign.y, OrderPaperTint).sprite = rightPage ? art.orderRight : art.orderLeft;
+        if (rightPage) OrderMission(form); else OrderEvidence(form, art.hand);
         foreach (var localized in holder.GetComponentsInChildren<LocalizedText>(true)) localized.RefreshBaseline();
         foreach (var graphic in holder.GetComponentsInChildren<Graphic>())
         {
             var printed = graphic.gameObject.AddComponent<BookPagePrintedGraphic>();
             printed.Surface = this; printed.RegionRect = rect; printed.RegionUV = OrderRegion;
             printed.RightPage = rightPage; printed.PageIndex = page.pageIndex;
+            // ForceMeshUpdate görmüş yazı kendini güncel sayar ve sayfaya oturtulmadan 12 birim solda çizilirdi.
+            if (graphic is TMP_Text label) label.havePropertiesChanged = true;
         }
         RegisterInk(holder, page.pageIndex);
     }
 
-    // Matbaa baskısı: evrakın başlığı ve form alanlarının küçük etiketleri.
-    private static TextMeshProUGUI OrderPrint(RectTransform parent, string text, float x, float y, float w, float h, float size)
+    // Görseldeki eğik kağıtla aynı merkez ve açı (SVG açısı saat yönünde artar).
+    private static RectTransform OrderSheet(RectTransform form, float cx, float cy, float angle)
     {
-        var label = FormText(parent, text, x, y, w, h, size);
-        label.font = orderPrinted; label.characterSpacing = 2;
+        var sheet = FormNode("Kağıt", form, 0, 0, OrderDesign.x, OrderDesign.y);
+        sheet.pivot = new Vector2(cx / OrderDesign.x, 1 - cy / OrderDesign.y); sheet.anchoredPosition = new Vector2(cx, -cy);
+        sheet.localRotation = Quaternion.Euler(0, 0, -angle);
+        return sheet;
+    }
+
+    // Tek satır; y taban çizgisidir, sığmayan çeviri küçülür.
+    private static TextMeshProUGUI OrderLine(RectTransform sheet, string text, float x, float y, float w, float size, TextAlignmentOptions align)
+    {
+        var label = FormText(sheet, text, x, y - size, w, size * 2, size);
+        label.alignment = align; label.textWrappingMode = TextWrappingModes.NoWrap;
         return label;
     }
 
-    // Form alanı: basılı etiket, altında daktilo değer (ya da karartma), en altta çizgi. Önemli değer kırmızı kalemle çizilir.
-    private static void OrderField(RectTransform form, float x, float y, float w, string label, string value, bool marked = false)
+    private static void OrderEvidence(RectTransform form, TMP_FontAsset hand)
     {
-        // Oyun testi 2026-12-24: 12 puntoluk etiket ve 21'lik daktilo sayfada okunmuyordu.
-        OrderPrint(form, label, x, y, w, 20, 15);
-        if (value == null) FormBoxFill(form, x, y + 26, Mathf.Min(w * .7f, 210), 19, FormInk);
-        else
+        var photo = OrderSheet(form, 190, 156, -2);
+        var lamps = OrderLine(photo, "5 lamba", 197, 281, 130, 38, TextAlignmentOptions.Baseline);
+        if (hand != null) lamps.font = hand;
+        lamps.color = OrderChalk; lamps.fontStyle = FontStyles.Bold;
+
+        var card = OrderSheet(form, 500, 146, 1.8f);
+        OrderLine(card, "Dr. J. Senekas", 430, 222, 128, 18, TextAlignmentOptions.Baseline);
+        OrderLine(card, "Fizikçi", 430, 246, 128, 17, TextAlignmentOptions.Baseline);
+
+        var plan = OrderSheet(form, 310, 511, .9f);
+        OrderRoom(plan, "Ofis", 298.6f, 566.9f, 88, 17);
+        OrderRoom(plan, "Kimya laboratuvarı", 475.5f, 531.6f, 128, 18);
+        OrderRoom(plan, "Hızlandırıcı odası", 121.6f, 520.4f, 98, 17);
+        OrderRoom(plan, "Vana odası", 221.3f, 459.9f, 66, 15);
+        OrderLine(plan, "Sigorta odası", 445.3f, 422.6f, 130, 15, TextAlignmentOptions.BaselineLeft);
+    }
+
+    // Oda adı: ortalı, en çok iki satır.
+    private static void OrderRoom(RectTransform plan, string text, float cx, float cy, float w, float size)
+        => FormText(plan, text, cx - w * .5f, cy - size * 1.25f, w, size * 2.5f, size).alignment = TextAlignmentOptions.Center;
+
+    private static void OrderMission(RectTransform form)
+    {
+        var sheet = OrderSheet(form, 320, 376, .6f);
+        foreach (float y in new[] { 82f, 722f })
         {
-            var typed = FormText(form, value, x, y + 21, w, 32, 24); typed.textWrappingMode = TextWrappingModes.NoWrap;
-            if (marked) { typed.ForceMeshUpdate(); FormBoxFill(form, x - 2, y + 50, Mathf.Min(w, typed.preferredWidth + 6), 2.6f, OrderPencil).rectTransform.localRotation = Quaternion.Euler(0, 0, -.6f); }
+            var secret = OrderLine(sheet, "ÇOK GİZLİ", 90, y, 466, 22, TextAlignmentOptions.Baseline);
+            secret.characterSpacing = 22; secret.fontStyle = FontStyles.Underline;
         }
-        FormBoxFill(form, x, y + 57, w, 1, FormFaint);
+        var office = OrderLine(sheet, "MANHATTAN BÖLGESİ", 264, 120, 300, 15, TextAlignmentOptions.BaselineRight); office.font = orderPrinted; office.characterSpacing = 6;
+        OrderLine(sheet, "Dosya No.", 272, 144, 200, 15, TextAlignmentOptions.BaselineRight).font = orderPrinted;
+        OrderLine(sheet, "Konu: Aygıt", 78, 170, 486, 21, TextAlignmentOptions.BaselineLeft);
+        OrderLine(sheet, "Kime: Dr. J. Senekas", 78, 198, 486, 21, TextAlignmentOptions.BaselineLeft);
+        var orders = FormText(sheet, OrderItems, 78, 244, 486, 362, 27);
+        orders.lineSpacing = 8; orders.paragraphSpacing = 50;
+        // Kalemle çizilecek söz <link> ile işaretlenir.
+        OrderUnderline(orders);
+        OrderLine(sheet, "Albay Joseph Ramey", 370, 672, 200, 18, TextAlignmentOptions.Baseline);
     }
 
-    private static void OrderPersonnel(RectTransform form, float w, Sprite photo)
-    {
-        OrderPrint(form, "PERSONEL KAYDI", 0, 0, w, 28, 22).alignment = TextAlignmentOptions.Top;
-        // Ataşla tutturulmuş vesikalık.
-        var card = FormNode("Vesikalık", form, 12, 44, 150, 188); FormTilt(card, -1.5f);
-        var picture = FormBoxFill(card, 0, 0, 150, 188, photo != null ? Color.white : new Color(.45f, .45f, .44f)); picture.sprite = photo;
-        FormStroke(card, FormBox, 0, 0, 150, 188, FormInk, 1.4f);
-        FormStroke(card, OrderClip, 14, -16, 18, 46, new Color(.36f, .36f, .36f), 2.2f);
-        OrderField(form, 180, 52, w - 194, "SOYADI, ADI", "SENEKAS, Johan");
-        OrderField(form, 180, 130, w - 194, "UNVANI", "Dr., fizikçi");
-        OrderField(form, 14, 250, w - 28, "PROJE", "MANHATTAN BÖLGESİ", true);
-        OrderField(form, 14, 320, w - 28, "GEÇMİŞ", null);
-        OrderField(form, 14, 390, w - 28, "TESİSTEN ÇIKIŞ", "YASAK", true);
-        OrderStamp(form, w - 178, 468);
-    }
+    private const string OrderItems = "<space=.7em>1.<pos=2.3em>Aygıtın tamamlanması için <link=\"m\">beş deney sonucu</link> gerekmektedir.\n<space=.7em>2.<pos=2.3em>Dört deney tahtada, bir deney osiloskopta yürütülecektir.\n<space=.7em>3.<pos=2.3em>Her sonuç Turing Makinesi'ne okutulacaktır. Onaylanan sonuç bir lamba yakar.\n<space=.7em>4.<pos=2.3em><link=\"m\">Beş lamba yanınca çıkış kapısı açılır.</link> Görev tamamlanmadan tesisten ayrılmak yasaktır.";
 
-    private static void OrderMission(RectTransform form, float w)
-    {
-        OrderPrint(form, "GÖREV EMRİ", 0, 0, w, 28, 22).alignment = TextAlignmentOptions.Top;
-        FormText(form, "KİME:", 14, 42, 100, 28, 21); FormText(form, "Dr. J. Senekas", 116, 42, w - 130, 28, 21);
-        FormText(form, "KİMDEN:", 14, 72, 100, 28, 21); FormText(form, "Albay Joseph Ramey", 116, 72, w - 130, 28, 21);
-        FormBoxFill(form, 14, 108, w - 28, 1.4f, FormInk);
-        // Kırmızı kalemle çizilecek söz <link> ile işaretlenir (daktilo yazı tipinde alt çizgi glifi yok, <u> çizilmiyor).
-        string[] orders = {
-            "1. Aygıtın hesapları eksik. <link=\"m\">Beş deney</link> kaldı.",
-            "2. Her çözümü <link=\"m\">Turing Makinesi'ne okut.</link>",
-            "3. Makine onaylarsa kapının bir kilidi açılır." };
-        for (int i = 0; i < orders.Length; i++) OrderUnderline(FormText(form, orders[i], 14, 124 + i * 70, w - 28, 64, 23));
-        FormText(form, "4.", 14, 334, 34, 30, 23); FormBoxFill(form, 50, 338, 250, 19, FormInk);
-        // İmza sağ altta: el yazısı, altında daktiloyla ad ve rütbe.
-        var signature = FormText(form, "J. Ramey", w - 214, 384, 200, 54, 46);
-        signature.font = orderSignature; signature.color = BookPagePalette.PenInk; signature.textWrappingMode = TextWrappingModes.NoWrap; FormTilt(signature.rectTransform, 3);
-        FormBoxFill(form, w - 214, 440, 200, 1.2f, FormInk);
-        FormText(form, "JOSEPH RAMEY", w - 214, 446, 200, 24, 18);
-        FormText(form, "Albay, proje sorumlusu", w - 214, 470, 200, 24, 17);
-    }
-
-    // İşaretli sözün her satırının altına hafif eğik kırmızı kalem çizgisi; sarılan satırda da yerini bulur.
+    // İşaretli sözün her satırının altına hafif eğik kalem çizgisi; sarılan satırda da yerini bulur.
     private static void OrderUnderline(TextMeshProUGUI text)
     {
         text.richText = true; text.ForceMeshUpdate();
@@ -118,7 +114,7 @@ public partial class BookPageBlockSurface
         {
             var link = info.linkInfo[l];
             int line = -1; float left = 0, right = 0, baseline = 0;
-            void Flush() { if (line >= 0) FormBoxFill(text.rectTransform, left - 1, -baseline + 3, right - left + 2, 2.4f, OrderPencil).rectTransform.localRotation = Quaternion.Euler(0, 0, -.5f); }
+            void Flush() { if (line >= 0) FormBoxFill(text.rectTransform, left - 1, -baseline + 5, right - left + 2, 2.4f, BookPagePalette.PenInk).rectTransform.localRotation = Quaternion.Euler(0, 0, -.3f); }
             for (int c = link.linkTextfirstCharacterIndex; c < link.linkTextfirstCharacterIndex + link.linkTextLength; c++)
             {
                 var ch = info.characterInfo[c];
@@ -127,13 +123,5 @@ public partial class BookPageBlockSurface
             }
             Flush();
         }
-    }
-
-    private static void OrderStamp(RectTransform form, float x, float y)
-    {
-        var stamp = FormNode("Gizlilik Mührü", form, x, y, 164, 40); FormTilt(stamp, -7);
-        FormStroke(stamp, FormBox, 0, 0, 164, 40, FormAccent, 2.4f);
-        var mark = OrderPrint(stamp, "ÇOK GİZLİ", 0, 4, 164, 34, 22);
-        mark.color = FormAccent; mark.alignment = TextAlignmentOptions.Top; mark.characterSpacing = 8;
     }
 }

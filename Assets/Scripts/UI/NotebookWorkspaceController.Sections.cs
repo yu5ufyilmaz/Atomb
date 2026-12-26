@@ -6,15 +6,15 @@ using UnityEngine.UI;
 
 public partial class NotebookWorkspaceController
 {
-    private enum NotebookView { Notes, Targets, Information, Solutions, Guide }
+    private enum NotebookView { Notes, Targets, Information, Solutions, Guide, Mission }
     private RectTransform targetDropZone, targetContent, targetPanel, guidePanel, guideViewport, guideContent;
     private TextMeshProUGUI targetCount, guideTitle, guideBody;
     private QuestDiagramGraphic guideDiagram;
     private List<NotebookSynthesisGuide.Entry> guideEntries = new List<NotebookSynthesisGuide.Entry>();
     private int guideIndex, targetArchivePage;
     private NotebookView currentNotebookView;
-    // Araştırma defterinin sekme sırası (Q/E ve sayfa çevirme yönü); Faz 5'te Bilgiler kalktı.
-    private static readonly NotebookView[] ArchiveTabOrder = { NotebookView.Targets, NotebookView.Notes, NotebookView.Solutions };
+    // Araştırma defterinin sekme sırası (Q/E ve sayfa çevirme yönü). "Hedefler" sekmesi ekranda Deneyler yazar (çeviri tablosu).
+    private static readonly NotebookView[] ArchiveTabOrder = { NotebookView.Mission, NotebookView.Targets, NotebookView.Notes, NotebookView.Solutions };
 
     private void BuildNotebookSections(RectTransform window)
     {
@@ -28,6 +28,7 @@ public partial class NotebookWorkspaceController
         // Faz 5 (2026-12-11): araştırma defterinde Bilgiler sekmesi yok; üç sekme eşit aralıkla. Eski alıştırma defteri dört sekmeli kalır.
         Button(window, IsArchiveNotebook ? "Parçalar" : "Notlar", new Vector2(IsArchiveNotebook ? -128 : -192, 158), new Vector2(120, 30), () => ShowNotebookView(NotebookView.Notes), UISoundKind.PaperTap);
         Button(window, "Hedefler", new Vector2(IsArchiveNotebook ? 0 : -64, 158), new Vector2(120, 30), ShowCollectedTargets, UISoundKind.PaperTap);
+        if (IsArchiveNotebook) Button(window, "Görev", new Vector2(-256, 158), new Vector2(120, 30), () => ShowNotebookView(NotebookView.Mission), UISoundKind.PaperTap);
         if (!IsArchiveNotebook) Button(window, "Bilgiler", new Vector2(64, 158), new Vector2(120, 30), ShowInformation, UISoundKind.PaperTap);
         if (IsArchiveNotebook) Button(window, "Ölçümler", new Vector2(128, 158), new Vector2(120, 30), ShowSolutions, UISoundKind.PaperTap);
         else Button(window, "Hile Aç/Kapat", new Vector2(192, 158), new Vector2(120, 30), ToggleSynthesisGuide, UISoundKind.PaperTap);
@@ -91,19 +92,21 @@ public partial class NotebookWorkspaceController
         currentNotebookView = view;
         drawer.EndStroke();
         page.gameObject.SetActive(view == NotebookView.Notes);
-        targetPanel.gameObject.SetActive(view == NotebookView.Targets);
+        targetPanel.gameObject.SetActive(view == NotebookView.Targets || view == NotebookView.Mission);
+        if (view != NotebookView.Targets) newQuestID = null;
         guidePanel.gameObject.SetActive(view == NotebookView.Guide);
         showingSolutions = view == NotebookView.Solutions;
         informationPanel.gameObject.SetActive(view == NotebookView.Information || showingSolutions);
-        if (partsPager != null) partsPager.SetActive(view != NotebookView.Guide);
+        if (partsPager != null) partsPager.SetActive(view != NotebookView.Guide && view != NotebookView.Mission);
+        pageLabel.gameObject.SetActive(view != NotebookView.Mission);
         if (IsArchiveNotebook)
         {
             LayoutArchiveNotebook(view);
-            foreach (var tab in new[] { "Parçalar", "Hedefler", "Ölçümler" })
+            foreach (var tab in ArchiveTabs)
             {
                 var button = page.parent.Find(tab);
                 bool selected = tab == "Parçalar" && view == NotebookView.Notes
-                    || tab == "Hedefler" && view == NotebookView.Targets || tab == "Ölçümler" && showingSolutions;
+                    || tab == "Hedefler" && view == NotebookView.Targets || tab == "Görev" && view == NotebookView.Mission || tab == "Ölçümler" && showingSolutions;
                 if (button != null)
                 {
                     button.GetComponent<Image>().color = UsesNotebookSkin ? Color.clear
@@ -114,7 +117,7 @@ public partial class NotebookWorkspaceController
             MarkSeen(view == NotebookView.Targets ? "Hedefler" : showingSolutions ? "Ölçümler" : null);
             GameLocalization.Set(pageLabel, view == NotebookView.Targets ? "HEDEF ARŞİVİ" : "PARÇA ARŞİVİ");
             if (view == NotebookView.Notes) RefreshPartsArchive();
-            if (view == NotebookView.Targets) RefreshCollectedTargets();
+            if (view == NotebookView.Targets || view == NotebookView.Mission) RefreshCollectedTargets();
         }
         if (view == NotebookView.Information || showingSolutions) RefreshInformation();
         if (view == NotebookView.Guide)
@@ -123,7 +126,7 @@ public partial class NotebookWorkspaceController
             RefreshGuidePage();
             GameLocalization.Set(statusLabel, "Hile sayfası • Oklar: tarif değiştir • Tekerlek: adımları kaydır");
         }
-        else GameLocalization.Set(statusLabel, showingSolutions ? "Ölçüm kartını Turing'in sol klavyesindeki yuvaya sürükle."
+        else if (view != NotebookView.Mission) GameLocalization.Set(statusLabel, showingSolutions ? "Ölçüm kartını Turing'in sol klavyesindeki yuvaya sürükle."
             : view == NotebookView.Information ? "Tüm sayfalardaki ipuçları. Tahtanın BİLGİLER alanına sürükle."
             : view == NotebookView.Targets
             ? IsArchiveNotebook ? "Hedefi tahtaya sürükle. Kayıt defterde korunur." : "Hedefi tahtaya sürükle. Tekerlek: hedefleri gez. Sağ tık: kaldır."
@@ -146,7 +149,7 @@ public partial class NotebookWorkspaceController
         window.sizeDelta = new Vector2(540, half * 2);
         pageLabel.rectTransform.anchoredPosition = new Vector2(0, half - 56);
         partsPager.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, half - 56);
-        foreach (string name in new[] { "Parçalar", "Hedefler", "Ölçümler" })
+        foreach (string name in ArchiveTabs)
 
         {
             var tab = (RectTransform)window.Find(name);
@@ -167,8 +170,8 @@ public partial class NotebookWorkspaceController
         GameLocalization.SetFormat(targetCount, "TOPLANAN HEDEFLER ({0})", targets.Count);
         if (IsArchiveNotebook)
         {
-            int pages = TargetPageCount();
-            if (JournalPending && ShowsJournal && targetPanel.gameObject.activeInHierarchy) { JournalPending = false; targetArchivePage = pages - 1; }
+            if (currentNotebookView == NotebookView.Mission) { BuildMissionPage(); return; }
+            int pages = Mathf.Max(1, targets.Count);
             targetArchivePage = Mathf.Clamp(targetArchivePage, 0, pages - 1);
             if (targetPanel.gameObject.activeSelf)
             {

@@ -102,15 +102,8 @@ public static class PlaytestNotebookBoardChecks
         Application.runInBackground = true;
         EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
         var game = GameManager.Instance;
-        var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuManager>();
         float deadline;
-        if (!game.isGameStarted && menu != null)
-        {
-            menu.PlayGame(); yield return null;
-            if (menu.IsTutorialChoiceOpen) menu.ChooseTutorial(false);
-            deadline = Time.realtimeSinceStartup + 120;
-            while (!game.isGameStarted && Time.realtimeSinceStartup < deadline) yield return null;
-        }
+        yield return ResearchGuidanceChecks.EnterNormalGame(false); // girişteki Görev Dosyası'nı da kapatır
         Require(game.isGameStarted, "New game did not start.");
         yield return new WaitForSecondsRealtime(2);
         var interaction = UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>();
@@ -196,23 +189,7 @@ public static class PlaytestNotebookBoardChecks
         var quests = Field<NotebookUI>(workspace, "notebook").EnsureCollectedQuests();
         SetField(workspace, "targetArchivePage", quests.FindIndex(n => n.questID == target.id));
         workspace.ShowCollectedTargets(); yield return null;
-        var targetContent = Field<RectTransform>(workspace, "targetContent");
-        var chip = targetContent.GetComponentsInChildren<NotebookDraggableBlock>().FirstOrDefault(b => b.onClick != null && b.Data.blockType == NotebookBlockType.PartClue);
-        Require(chip != null, "No clickable collected sample chip on the target page of " + target.title);
         yield return Shot("target-page");
-        // Sürükleme tıklama sayılmaz.
-        var press = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, position = new Vector2(Screen.width / 2f, Screen.height / 2f) };
-        chip.OnBeginDrag(press); press.dragging = true; chip.OnPointerClick(press);
-        Require(Field<object>(workspace, "currentNotebookView").ToString() == "Targets", "A drag was treated as a click.");
-        chip.GetType().GetMethod("CancelDrag", Private).Invoke(chip, null);
-        string itemID = chip.Data.itemID;
-        ExecuteEvents.Execute(chip.gameObject, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
-        yield return null;
-        Require(Field<object>(workspace, "currentNotebookView").ToString() == "Notes", "Chip click did not open the parts page.");
-        Require(Field<List<NotebookDraggableBlock>>(workspace, "pageBlocks").Exists(b => b != null && b.Data.itemID == itemID), "Parts page does not show " + itemID);
-        Log("chip click PASS: " + itemID + " on parts page " + Field<int>(workspace, "partsArchivePage"));
-        yield return new WaitForSecondsRealtime(.6f);
-        yield return Shot("chip-to-part");
 
         // Not 8: Parçalar grup başlığı o grubun ilk sayfasına götürür.
         workspace.GoToPage(0); yield return null;

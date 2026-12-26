@@ -82,6 +82,7 @@ public partial class BookPageBlockSurface
         if (nextLeft == left && nextRight == right) return false;
         if (!book.allowLoop && (nextLeft < 0 || nextRight >= book.totalPages)) return false;
         CancelSourceDrags();
+        foreach (var drawer in surface.GetComponentsInChildren<BookPageFreehandDrawer>()) drawer.EndStroke();
         turnDirection = direction;
         turning = true;
         RefreshPages();
@@ -175,6 +176,21 @@ public partial class BookPageBlockSurface
         return point + outward * .0005f;
     }
 
+    // Baskı iki yüzden de çizilir: kapak kapanırken sırtını dönünce sol sayfanın yazısı kapağın dışında ters görünüyordu.
+    // Sağ sayfa hep okuyana bakar; sol sayfa aynı yöne bakmıyorsa gizlenir.
+    private void HideTurnedCoverInk()
+    {
+        if (!mapHasCamera) return;
+        float Facing(bool rightPage)
+        {
+            Vector3 corner = MapPageWorld(new Vector2(.1f, .1f), rightPage);
+            Vector3 normal = Vector3.Cross(MapPageWorld(new Vector2(.9f, .1f), rightPage) - corner, MapPageWorld(new Vector2(.1f, .9f), rightPage) - corner);
+            return Vector3.Dot(normal, mapCameraPosition - corner);
+        }
+        float alpha = Facing(false) * Facing(true) > 0 ? 1 : 0;
+        foreach (var ink in inkPages) if (ink.group != null && ink.page == left) ink.group.alpha = alpha;
+    }
+
     private void RefreshInkGeometry()
     {
         UpdateInkFrame();
@@ -186,6 +202,10 @@ public partial class BookPageBlockSurface
             if (page.legacy != null) foreach (var graphic in page.legacy) if (graphic != null) graphic.SetVerticesDirty();
         }
     }
+
+    // Dönen kağıdın noktası (dünya): x sırttan dış kenara, y alttan üste. Sayfayı çeviren el bunu izler.
+    internal Vector3 LeafPoint(Vector2 uv) => surface.transform.localToWorldMatrix.MultiplyPoint3x4(
+        EvaluateInk(new InkPoint { x = uv.x, y = uv.y }, true) - inkLift);
 
     public void EndTurn()
     {

@@ -3,7 +3,7 @@ using UnityEngine.Playables;
 
 // Desk intro, left hand. After the Animator has posed the body, reach (reachStart..reachEnd) brings the fingers'
 // clamp point onto the cigarette lying on the ashtray rim, so it is picked up where it lies instead of sliding
-// through the air into the hand. Only while the intro timeline plays.
+// through the air into the hand. HandCarry.Desk lays it back. Only while the intro timeline plays.
 // The smoking pose (hand under the head camera, cigarette between index and middle fingers) is baked into
 // IntroSmoke_Senekas.fbx by tools/blender/intro-smoke; Grip() is where IntroCigarette sits.
 public class IntroHandClearance : MonoBehaviour
@@ -43,20 +43,36 @@ public class IntroHandClearance : MonoBehaviour
     {
         if (animator == null || !animator.isHuman || intro == null || intro.state != PlayState.Playing) return;
         float time = (float)intro.time;
+        KeepOldReach(animator);
 
         if (cigarette == null || time <= reachStart || time >= reachEnd) return;
         float reach = Mathf.SmoothStep(0, 1, Mathf.Min(Mathf.InverseLerp(reachStart, cigarette.PickUpTime, time), Mathf.InverseLerp(reachEnd, cigarette.PickUpTime, time)));
         Grip(animator, out var clamp, out _, out _);
-        ReachWrist(animator.GetBoneTransform(HumanBodyBones.LeftHand).position + (cigarette.RestClamp - clamp) * reach);
+        ReachWrist(animator, true, animator.GetBoneTransform(HumanBodyBones.LeftHand).position + (cigarette.RestClamp - clamp) * reach);
     }
 
-    // Two-bone reach of the left wrist: open or close the elbow about its own bend axis until the shoulder-wrist
-    // length fits, then swing the upper arm so the wrist lands on target.
-    void ReachWrist(Vector3 target)
+    // The intro clip was authored on the old rig, whose wrist joint sat 2.7 cm further back (SenekasWristSetup). The arm brings
+    // the hand to where that rig would have put it, so the cigarette, the pencil and the desk contacts stay where they were.
+    public static void KeepOldReach(Animator animator)
     {
-        var shoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
-        var elbow = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
-        var wristBone = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+        foreach (bool left in new[] { true, false })
+        {
+            var hand = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            Transform origin = HandRig.Origin(hand), old = hand.parent.Find(HandRig.OldWristName);
+            if (origin == hand || old == null) continue;
+            Quaternion rotation = hand.rotation;
+            ReachWrist(animator, left, hand.position + old.position - origin.position);
+            hand.rotation = rotation;
+        }
+    }
+
+    // Two-bone reach of a wrist: open or close the elbow about its own bend axis until the shoulder-wrist
+    // length fits, then swing the upper arm so the wrist lands on target.
+    static void ReachWrist(Animator animator, bool left, Vector3 target)
+    {
+        var shoulder = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+        var elbow = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+        var wristBone = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
         Vector3 s = shoulder.position, e = elbow.position, wrist = wristBone.position;
         float a = Vector3.Distance(s, e), b = Vector3.Distance(e, wrist);
         float reach = Mathf.Clamp(Vector3.Distance(s, target), Mathf.Abs(a - b) + 0.001f, a + b - 0.001f);

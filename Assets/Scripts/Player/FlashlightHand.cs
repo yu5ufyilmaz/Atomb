@@ -47,7 +47,7 @@ public class FlashlightHand : MonoBehaviour
     Light beam;
     FlashlightHandSway sway;
     Animator animator;
-    Transform upper, lower, hand, index, middle, little, lever;
+    Transform upper, lower, hand, origin, index, middle, little, lever; // origin: tutuş tablosunun bileği (HandRig)
     Transform[] fingers;
     Vector3[] tipLocal; // tırnak boğumunun yerel uzunluk ekseni (orta boğumunkiyle aynı kural)
     GameObject model;
@@ -115,6 +115,7 @@ public class FlashlightHand : MonoBehaviour
         // Kök orijinde ve dönüşsüz iken okunur: merceğin önündeki ışık noktası.
         lightLocal = lightPoint != null ? model.transform.InverseTransformPoint(lightPoint.position) : new Vector3(0f, .004f, .06f);
         hand = Bone(HumanBodyBones.RightHand);
+        origin = HandRig.Origin(hand);
         handInFrame = Quaternion.Inverse(Frame()) * hand.rotation; // parmak kökleri elin çocuğu: sabit
         model.transform.SetParent(hand, false);
         Vector3 scale = hand.lossyScale;
@@ -131,7 +132,8 @@ public class FlashlightHand : MonoBehaviour
         // Giriş sinematiği (sağ el kalem tutuyor) ve her ölüm/final sinematiği (Lees, Guderian timeline'ları, JumpscareManager):
         // fener gizli, kol animasyona/sinematiğe kalır. Guderian timeline'ı oyuncu gövdesini gizleyip ayrı kamera sürer;
         // el IK'si sürseydi fener boş havada asılı kalırdı.
-        bool shown = GameManager.Instance != null && !DynomaFlashLight.Suspended;
+        // Sağ el kitap tutarken de fener görünmez.
+        bool shown = GameManager.Instance != null && !DynomaFlashLight.Suspended && !HandCarry.HoldsWithRight;
         if (model.activeSelf != shown)
             model.SetActive(shown);
         if (!shown)
@@ -160,20 +162,23 @@ public class FlashlightHand : MonoBehaviour
             Transform view = transform.parent != null ? transform.parent : transform;
             Vector3 wristWant = transform.position + transform.rotation * wristFromLight;
             Quaternion animated = hand.rotation;
-            Vector3 wrist = Vector3.Lerp(hand.position, wristWant, r), hint = view.right * .6f - view.up;
+            Vector3 wrist = Vector3.Lerp(origin.position, wristWant, r), hint = view.right * .6f - view.up;
             float pitchDown = -Mathf.Asin(Mathf.Clamp(view.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
             upper.position += view.rotation * shoulderShift * (r * (1f - Mathf.InverseLerp(shiftFadePitch.x, shiftFadePitch.y, pitchDown)));
-            for (int pass = 0; pass < 2; pass++) // düz sarkan koldan ilk geçişte dirsek açısı tam oturmayabilir
-                Reach(upper, lower, hand, wrist, hint);
-            Vector3 beamDir = transform.forward, forearm = hand.position - lower.position;
-            Quaternion modelWant = Quaternion.LookRotation(beamDir, forearm);
-            Vector3 along = modelWant * (Quaternion.Inverse(grip) * Vector3.up);
-            modelWant = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.ProjectOnPlane(along, beamDir), Vector3.ProjectOnPlane(forearm, beamDir), beamDir), beamDir) * modelWant;
-            hand.rotation = Quaternion.Slerp(animated, modelWant * Quaternion.Inverse(grip) * handInFrame, r);
+            // Eklem tutuş noktasının biraz önünde: el döndükçe hedefi de kayar, birkaç geçişte oturur.
+            for (int pass = 0; pass < 4; pass++)
+            {
+                Reach(upper, lower, hand, wrist + hand.position - origin.position, hint);
+                Vector3 beamDir = transform.forward, forearm = hand.position - lower.position;
+                Quaternion modelWant = Quaternion.LookRotation(beamDir, forearm);
+                Vector3 along = modelWant * (Quaternion.Inverse(grip) * Vector3.up);
+                modelWant = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.ProjectOnPlane(along, beamDir), Vector3.ProjectOnPlane(forearm, beamDir), beamDir), beamDir) * modelWant;
+                hand.rotation = Quaternion.Slerp(animated, modelWant * Quaternion.Inverse(grip) * handInFrame, r);
+            }
         }
         Quaternion frame = hand.rotation * Quaternion.Inverse(handInFrame);
 
-        model.transform.SetPositionAndRotation(hand.position + frame * GripCentre, frame * grip);
+        model.transform.SetPositionAndRotation(origin.position + frame * GripCentre, frame * grip);
         if (bulb != null)
         {
             glow.SetColor("_EmissiveColor", new Color(1f, .8f, .5f) * (beam.enabled ? beam.intensity * bulbGlow : 0f));
@@ -200,7 +205,7 @@ public class FlashlightHand : MonoBehaviour
     // El çerçevesi boğumlardan (IntroPen ve grip.py ile aynı): x serçe→işaret (across), y bilek→orta boğum (along), z el sırtı.
     Quaternion Frame()
     {
-        Vector3 along = (middle.position - hand.position).normalized;
+        Vector3 along = (middle.position - origin.position).normalized;
         Vector3 across = Vector3.ProjectOnPlane(index.position - little.position, along).normalized;
         return Quaternion.LookRotation(Vector3.Cross(across, along), along);
     }
@@ -232,7 +237,7 @@ public class FlashlightHand : MonoBehaviour
 
     // İki kemikli uzanma: dirseği boya göre bük, kolu hedefe çevir, dirseği ipucu yönüne (aşağı-dışa) döndür.
     // Kol hiç tam gerilmez: %90'ın ötesinde dirseğin kararlı yanı kalmıyor (LeesNeckSnapJumpscare.Arm ile aynı).
-    static void Reach(Transform upper, Transform lower, Transform hand, Vector3 target, Vector3 hint)
+    public static void Reach(Transform upper, Transform lower, Transform hand, Vector3 target, Vector3 hint)
     {
         float a = Vector3.Distance(upper.position, lower.position), b = Vector3.Distance(lower.position, hand.position);
         float c = Mathf.Clamp(Vector3.Distance(upper.position, target), Mathf.Abs(a - b) + .01f, (a + b) * .9f);

@@ -46,15 +46,8 @@ public static class NotebookTargetNoticeChecks
         Application.runInBackground = true;
         EditorWindow.GetWindow(Type.GetType("UnityEditor.GameView,UnityEditor")).Focus();
         var game = GameManager.Instance;
-        var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuManager>();
         float deadline;
-        if (!game.isGameStarted && menu != null)
-        {
-            menu.PlayGame(); yield return null;
-            if (menu.IsTutorialChoiceOpen) menu.ChooseTutorial(false);
-            deadline = Time.realtimeSinceStartup + 120;
-            while (!game.isGameStarted && Time.realtimeSinceStartup < deadline) yield return null;
-        }
+        yield return ResearchGuidanceChecks.EnterNormalGame(false); // girişteki Görev Dosyası'nı da kapatır
         Require(game.isGameStarted, "New game did not start.");
         yield return new WaitForSecondsRealtime(2);
         var interaction = UnityEngine.Object.FindFirstObjectByType<InteractableChalkboard>();

@@ -47,7 +47,7 @@ public sealed partial class ChalkboardTutorial
         else workspace.ClearGuide();
     }
 
-    // Önce numune Hedefler sayfasından iner (bulmacanın istediği numune orada yazar; başlatıcı ve sonlandırıcı tahtanın sabiti);
+    // Önce numune Parçalar sayfasından iner (başlatıcı ve sonlandırıcı tahtanın sabiti);
     // zincir soldan sağa bağlanır, en son ölçülür. Zincir dışı aygıt (karışım ailesi) önce kaldırılır.
     private void GuideCircuit(NotebookWorkspaceController workspace)
     {
@@ -66,7 +66,7 @@ public sealed partial class ChalkboardTutorial
             Mark(workspace, wrong.transform.position, "YANLIŞ TÜR: SAĞ TIKLA KALDIR");
             return;
         }
-        // Eksik parça yalnız numune olabilir (bulmacanın istediği numune Hedefler sayfasında yazar).
+        // Eksik parça yalnız numune olabilir.
         foreach (int i in Enumerable.Range(0, chain.Length).OrderBy(i => chain[i] == SignalTrial.Narrow ? 0 : 1))
         {
             string id = chain[i];
@@ -75,8 +75,7 @@ public sealed partial class ChalkboardTutorial
             // Yuvalar hedef sütunu (x > .70) ile pano/ölçüm sütunu (x < .19) arasındaki çalışma alanında; pano açıkken de boş.
             Vector3 slot = BoardPoint(.62f - i * .34f / (chain.Length - 1), .62f);
             System.Predicate<NotebookBlockData> card = n => n.blockType == NotebookBlockType.PartClue && n.itemID == id;
-            if (workspace.ShowsTarget(QuestID)) workspace.GuideNote(card, "Hedefler", slot, ToBoard); // GEREKENLER çipi
-            else workspace.GuideTargets(QuestID);
+            workspace.GuideNote(card, "Parçalar", slot, ToBoard);
             return;
         }
         for (int i = 0; i + 1 < chain.Length; i++)

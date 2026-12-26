@@ -183,8 +183,8 @@
         {
             "id": "9dc51f0e-2038-4180-b596-97e697c92e91",
             "action": "PreviousTab",
-            "textTR": "Önceki bölüm",
-            "textEN": "Previous section",
+            "textTR": "Defter: önceki sayfa",
+            "textEN": "Notebook: previous page",
             "context": "Player",
             "part": "",
             "rebindable": true
@@ -192,8 +192,8 @@
         {
             "id": "fa594eb8-c3ac-4954-bffc-8d89194431f9",
             "action": "NextTab",
-            "textTR": "Sonraki bölüm",
-            "textEN": "Next section",
+            "textTR": "Defter: sonraki sayfa",
+            "textEN": "Notebook: next page",
             "context": "Player",
             "part": "",
             "rebindable": true

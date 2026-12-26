@@ -681,11 +681,11 @@ MonoBehaviour:
     segments:
     - duration: 6
       textTR: "Hedef kart\u0131n\u0131 monit\xF6re tak dedim, Doktor. Defterinin
-        Hedefler sayfas\u0131nda duruyor."
-      textEN: I said put the target card in the monitor, Doctor. It's on the Targets
+        Deneyler sayfas\u0131nda duruyor."
+      textEN: I said put the target card in the monitor, Doctor. It's on the Experiments
         page of your notebook.
       textDE: Ich sagte, steck die Zielkarte in den Monitor, Doktor. Sie steht auf
-        der Zielseite deines Notizbuchs.
+        der Seite Versuche in deinem Notizbuch.
   - id: megaphone_build_0
     note: Tutorial megaphone / build
     voiceClip: {fileID: 0}
@@ -1382,12 +1382,11 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 6
-      textTR: "Defterimin Hedefler sayfas\u0131... S\u0131radaki sat\u0131r kitab\u0131
-        ve raf\u0131 g\xF6steriyor olmal\u0131."
-      textEN: The Targets page in my notebook... The next line should point to the
-        book and the shelf.
-      textDE: "Die Zielseite in meinem Notizbuch... Die n\xE4chste Zeile sollte Buch
-        und Regal nennen."
+      textTR: "Defterimin Deneyler sayfas\u0131... Gidece\u011Fim raf orada yaz\u0131yor
+        olmal\u0131."
+      textEN: The Experiments page in my notebook... It should say which shelf to
+        go to.
+      textDE: Die Seite Versuche in meinem Notizbuch... Dort sollte das Regal stehen.
   - id: megaphone_notebook_look_2
     note: Tutorial megaphone / notebook_look
     voiceClip: {fileID: 0}
@@ -1395,12 +1394,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 6
-      textTR: "S\u0131radaki yer Hedefler sayfas\u0131nda yaz\u0131yor. Bak ve kapat
+      textTR: "S\u0131radaki yer Deneyler sayfas\u0131nda yaz\u0131yor. Bak ve kapat
         art\u0131k \u015Fu defteri, Doktor."
-      textEN: Where to go next is on the Targets page. Read it and close that notebook,
-        Doctor.
-      textDE: "Wohin es als N\xE4chstes geht, steht auf der Zielseite. Lies es und
-        schlie\xDF endlich das Notizbuch, Doktor."
+      textEN: Where to go next is on the Experiments page. Read it and close that
+        notebook, Doctor.
+      textDE: "Wohin es als N\xE4chstes geht, steht auf der Seite Versuche. Lies
+        es und schlie\xDF endlich das Notizbuch, Doktor."
   - id: megaphone_flashlight_0
     note: Tutorial megaphone / flashlight
     voiceClip: {fileID: 0}
@@ -1486,12 +1485,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "\u0130lk iz tamam, Doktor. S\u0131radaki hedef zaten defterinde; Hedefler
+      textTR: "\u0130lk iz tamam, Doktor. S\u0131radaki hedef zaten defterinde; Deneyler
         sayfas\u0131n\u0131 a\xE7."
       textEN: The first trace is done, Doctor. The next target is already in your
-        notebook; open the Targets page.
+        notebook; open the Experiments page.
       textDE: "Die erste Spur ist fertig, Doktor. Das n\xE4chste Ziel steht schon
-        in Ihrem Notizbuch; \xF6ffnen Sie die Zielseite."
+        in Ihrem Notizbuch; \xF6ffnen Sie die Seite Versuche."
   - id: thought_target2_1
     note: Tutorial inner voice / target2
     voiceClip: {fileID: 0}
@@ -1499,12 +1498,12 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 5
-      textTR: "\u0130lki tamam. \u0130kinci hedef defterimde; Hedefler sayfas\u0131na
+      textTR: "\u0130lki tamam. \u0130kinci hedef defterimde; Deneyler sayfas\u0131na
         bakay\u0131m."
       textEN: The first one is done. The second target is in my notebook; let me
-        check the Targets page.
+        check the Experiments page.
       textDE: Das erste ist erledigt. Das zweite Ziel steht in meinem Notizbuch;
-        ich sehe auf der Zielseite nach.
+        ich sehe auf der Seite Versuche nach.
   - id: megaphone_target2_2
     note: Tutorial megaphone / target2
     voiceClip: {fileID: 0}
@@ -1512,9 +1511,9 @@ MonoBehaviour:
     overlap: 0
     segments:
     - duration: 4
-      textTR: "Hedefler sayfas\u0131nda ikinci hedef seni bekliyor, Doktor."
-      textEN: The second target is waiting on the Targets page, Doctor.
-      textDE: Das zweite Ziel wartet auf der Zielseite, Doktor.
+      textTR: "Deneyler sayfas\u0131nda ikinci hedef seni bekliyor, Doktor."
+      textEN: The second target is waiting on the Experiments page, Doctor.
+      textDE: Das zweite Ziel wartet auf der Seite Versuche, Doktor.
   - id: megaphone_return_turing_0
     note: Tutorial megaphone / return_turing
     voiceClip: {fileID: 0}

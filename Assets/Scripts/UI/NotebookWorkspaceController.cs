@@ -112,7 +112,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             ChalkboardManager.Instance.QuestPinned += OnQuestPinned;
         }
         drawer.Tool = NotebookTool.Pen;
-        ShowNotebookView(IsArchiveNotebook ? NotebookView.Targets : NotebookView.Notes);
+        ShowNotebookView(StartingView(book));
         RefreshPage();
         RefreshBook(book);
         RefreshPinnedQuest();
@@ -137,7 +137,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         }
         if (hidingStandalone) notebookExpanded = false; // UpdateNotebookPopup kaydırıp sonunda root'u kapatır
         else if (root != null) root.SetActive(false);
-        activeBook = null;
+        activeBook = null; newQuestID = null;
         if (restoreCursor && GameManager.Instance != null) GameManager.Instance.UpdateCursorState();
     }
 
@@ -180,9 +180,11 @@ public partial class NotebookWorkspaceController : MonoBehaviour
             if (IsArchiveNotebook && !IsStandaloneOpen && !hidingStandalone)
             {
                 if (GameInput.Pressed("ToggleNotebook")) ToggleNotebook();
-                else if (activeBook != null) // Kitap okurken de Q/E defter bölümünü, tekerlek sayfasını değiştirir (yürürkenki gibi).
-                    BrowseNotebook(GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0,
-                        bookWindow.gameObject.activeSelf ? 0 : GameInput.Scroll > 0 ? -1 : GameInput.Scroll < 0 ? 1 : 0); // eski kitap penceresi tekerleği kendi kaydırır
+                else if (activeBook != null) // Kitap okurken de defter yürürkenki gibi gezilir.
+                {
+                    var (section, turn) = ReadBrowse(!bookWindow.gameObject.activeSelf); // eski kitap penceresi tekerleği kendi kaydırır
+                    BrowseNotebook(section, turn);
+                }
                 else BrowseNotebookOnBoard();
             }
             UpdateNotebookPopup(Time.unscaledDeltaTime);
@@ -347,6 +349,7 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         copy.instanceID = Guid.NewGuid().ToString("N"); copy.rotation = 0;
         (note.blockType == NotebookBlockType.Quest ? notebook.EnsureCollectedQuests() : notebook.EnsureWorkspacePage().blocks).Add(copy);
         MarkUnseen(copy);
+        if (note.blockType == NotebookBlockType.Quest) newQuestID = note.questID;
     }
 
     private List<NotebookBlockData> ArchivedParts()
@@ -371,6 +374,9 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         return true;
     }
 
+    private static bool UsedBy(string questID, string itemID)
+        => PuzzleOf(questID) is not PuzzleDefinition puzzle || AllowedParts(puzzle).Exists(p => PuzzleParts.Card(p.id) == PuzzleParts.Card(itemID));
+
     // Parçalar sekmesinde grup başlığı: o grubun ilk sayfasına sayfa çevirerek gider.
     private void ShowPartsGroup(string partGroup)
     {
@@ -389,12 +395,12 @@ public partial class NotebookWorkspaceController : MonoBehaviour
         // Araştırma defterinde bilgi paneli yalnız Ölçümler'dir (Faz 5).
         int previous = information ? solutionsArchivePage : targets ? targetArchivePage : partsArchivePage;
         int count = information ? InformationNotes(true).Count
-            : targets ? TargetPageCount() : PartsPages().Count;
+            : targets ? currentNotebookView == NotebookView.Mission ? 1 : notebook.EnsureCollectedQuests().Count : PartsPages().Count;
         int perPage = information ? 2 : 1;
         int pages = Mathf.Max(1, (count + perPage - 1) / perPage);
         int next = Mathf.Clamp(previous + delta, 0, pages - 1);
         if (next == previous) return;
-        ResetNotebookPageTurn();
+        ResetNotebookPageTurn(); newQuestID = null;
         if (information) { solutionsArchivePage = next; RefreshInformation(); }
         else if (targets) { targetArchivePage = next; RefreshCollectedTargets(); }
         else { partsArchivePage = next; RefreshPartsArchive(); }
@@ -461,9 +467,9 @@ public partial class NotebookWorkspaceController : MonoBehaviour
                 var effect = Label(partsContent, current.slots[slot].description, Vector2.zero, new Vector2(440, 50), 17);
                 Top(effect.rectTransform, new Vector2(0, -top - 296));
             }
-            // Faz 2: asılı hedefle tahtanın kabul etmeyeceği parça (sabit başlatıcı/bitirici, öteki tür) soluk görünür.
+            // Asılı hedefte kullanılamayan parça soluk görünür: tahtanın kabul etmediği ya da bu deneyin istemediği.
             var board = ChalkboardManager.Instance;
-            if (board != null && board.isMachineActive && board.PinnedQuest != null && !board.CanPlace(current.slots[slot].itemID))
+            if (board != null && board.isMachineActive && board.PinnedQuest != null && (!board.CanPlace(current.slots[slot].itemID) || !UsedBy(board.PinnedQuest.questID, current.slots[slot].itemID)))
                 block.GetComponent<CanvasGroup>().alpha = .35f;
             var description = block.transform.Find("Açıklama")?.GetComponent<TMP_Text>();
             if (description != null) { description.enableAutoSizing = true; description.fontSizeMin = 11; description.fontSizeMax = 14; description.overflowMode = TextOverflowModes.Ellipsis; description.GetComponent<LocalizedText>()?.RefreshBaseline(); }
@@ -588,14 +594,17 @@ public partial class NotebookWorkspaceController : MonoBehaviour
                 ShowFeedback("Kayıt arşivde saklanır. Tahtaya sürüklediğinde bir kopyasını kullanırsın.", true);
                 return true;
             }
+            // Yeni hedef her zaman kendi sayfasını açar ve sayfa döner; Deneyler zaten açıkken de alındığı görülsün.
+            bool turned = currentNotebookView == NotebookView.Targets && block.IsSource;
+            if (block.Data.blockType == NotebookBlockType.Quest)
+                targetArchivePage = Mathf.Max(0, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == block.Data.questID));
             ShowNotebookView(block.Data.blockType == NotebookBlockType.Quest ? NotebookView.Targets
                 : IsSolutionNote(block.Data) ? NotebookView.Solutions : NotebookView.Notes);
             if (block.Data.blockType == NotebookBlockType.PartClue) ShowCollectedPart(block.Data.itemID);
             if (IsSolutionNote(block.Data))
                 solutionsArchivePage = Mathf.Max(0, InformationNotes(true).FindIndex(n => SameInformation(n, block.Data))) / 2;
-            if (block.Data.blockType == NotebookBlockType.Quest)
-                targetArchivePage = Mathf.Max(0, notebook.EnsureCollectedQuests().FindIndex(n => n.questID == block.Data.questID));
             RefreshPage();
+            if (turned && block.Data.blockType == NotebookBlockType.Quest) BeginNotebookPageTurn(1);
             ShowFeedback("Kayıt arşivde saklanır. Tahtaya sürüklediğinde bir kopyasını kullanırsın.", true);
             return true;
         }

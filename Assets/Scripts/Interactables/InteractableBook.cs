@@ -506,10 +506,11 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
                 if (isPasswordBook && !hasPasswordBeenFound && GameInput.Pressed("Interact"))
                     CheckForPasswordClick();
 
-                if (GameInput.Pressed("Cancel"))
+                // Kilitliyken Esc duraklatma menüsünü açar (PauseManager); oyuncu menüsüz kalmaz.
+                if (ExitLocked ? GameInput.Pressed("Cancel") : GameInput.ExitPressed())
                 {
                     if (ExitLocked) NotebookWorkspaceController.Instance?.ShowBookExitLocked();
-                    else StartCoroutine(CloseBook());
+                    else StartCoroutine(CloseBook(true));
                 }
 
                 if (playerGameScript != null)
@@ -588,6 +589,40 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         StartCoroutine(OpenBook());
     }
 
+    private bool IsOrderFile => TryGetComponent<PuzzleBookIdentity>(out var identity) && identity.bookID == PuzzleBookIdentity.OrderFileID;
+
+    // Giriş sinematiği: oyun başlamadan, oyuncu masada otururken açılır.
+    // head: elle alırken dosyaya dönüp geri gelen kamera hedefi.
+    // Sayfalar ve el düzeni ilk açılışta kurulur ve tek kare 250 ms sürer; giriş bunu menü kapanırken yapar.
+    public void Prewarm()
+    {
+        var presentation = usePhysicalPageBlocks ? GetComponent<BookPageBlockSurface>() : null;
+        if (isOpen || isAnimating || presentation == null || cameraTransform == null) return;
+        Transform parent = transform.parent; Vector3 position = transform.localPosition; Quaternion rotation = transform.localRotation;
+        int openPage = OpeningPage(); pageIndexL = openPage - openPage % 2; pageIndexR = pageIndexL + 1;
+        BeginCoverMotion(true, false);
+        transform.SetParent(cameraTransform, true);
+        transform.localPosition = ReadingPosition; transform.localRotation = Quaternion.Euler(viewRotationOffset);
+        UpdateCoverMotion(1);
+        presentation.PreparePresentation();
+        ControlsUIManager.Instance?.ShowMachineUI(ControlsUIManager.MachineType.Book, readOnlyBook: IsOrderFile);
+        Canvas.ForceUpdateCanvases(); // yazıların ilk çizimi
+        ControlsUIManager.Instance?.HideControls();
+        UpdateCoverMotion(0);
+        transform.SetParent(parent, true); transform.localPosition = position; transform.localRotation = rotation;
+        coverMotion = null; bookAnimator.enabled = coverAnimatorEnabled;
+        FadeReadingLight(false); // okuma ışığını ve ayarlarını kurar, sönük
+        if (CanUseHands) HandCarry.For(playerAnimator);
+    }
+
+    public void OpenSeated(Transform head, Quaternion readLook)
+    {
+        if (isOpen || isAnimating) return;
+        seatedHead = head; seatedRead = readLook;
+        OnLoseFocus();
+        StartCoroutine(OpenBook());
+    }
+
     public string GetInteractionPrompt()
     {
         if (isAnimating)
@@ -610,7 +645,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
 
         if (ControlsUIManager.Instance != null)
         {
-            ControlsUIManager.Instance.ShowMachineUI(ControlsUIManager.MachineType.Book);
+            ControlsUIManager.Instance.ShowMachineUI(ControlsUIManager.MachineType.Book, readOnlyBook: IsOrderFile);
         }
 
         if (GameManager.Instance != null)
@@ -640,10 +675,15 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
         originalLocalRotation = transform.localRotation;
         originalLocalScale = transform.localScale; // BUNU EKLEs
         shelfPickup = !alreadyOpen && ShelfExit(out _);
+        hands = CanUseHands && !alreadyOpen ? HandCarry.For(playerAnimator) : null;
         if (shelfPickup)
         {
             ShelfExit(out var exit);
             shelfExitLocalPosition = originalParent.InverseTransformPoint(exit);
+        }
+        if (shelfPickup && hands == null)
+        {
+            ShelfExit(out var exit);
             IsShelfPulling = true;
             yield return SlideShelf(transform.position, exit, transform.rotation);
         }
@@ -674,6 +714,8 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             transform.localRotation = startLocalRot;
         }
         float t = 0f;
+        if (hands != null && coverMotion != null) { yield return LiftWithHands(); t = 1f; }
+        else hands = null;
 
         while (t < 1f)
         {
@@ -730,12 +772,15 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
 
         isAnimating = false;
         IsOpening = false;
-        if (NotebookUI.Instance != null) NotebookUI.Instance.OpenBookWorkspace(this);
+        // Görev dosyasından deftere alınacak not yok; boş defter emrin yanında dikkat dağıtıyordu.
+        if (NotebookUI.Instance != null && !IsOrderFile) NotebookUI.Instance.OpenBookWorkspace(this);
     }
 
-    private IEnumerator CloseBook()
+    private IEnumerator CloseBook(bool withHands)
     {
         IsClosing = true;
+        withHands &= hands != null && hands.Active;
+        if (!withHands) DropHands();
         FadeReadingLight(false);
         if (NotebookUI.Instance != null && !BenchTrace.Skip("-skipworkspaceclose")) NotebookUI.Instance.SetWorkspaceMode(false); // bisect:
         // --- COLLIDER FIX: Mesh'i Geri Al ve Colliderları Aç ---
@@ -756,6 +801,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
 
         isAnimating = true;
         isOpen = false;
+        if (withHands) yield return PutBackWithHands(); // oyuncu ancak kitap yerine konunca serbest kalır
 
         if (ControlsUIManager.Instance != null && !BenchTrace.Skip("-skiphidecontrols")) // bisect:
             ControlsUIManager.Instance.HideControls();
@@ -771,10 +817,11 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             inputs.cursorInputForLook = previousLookInput;
         }
         if (playerAnimator != null) playerAnimator.speed = previousAnimatorSpeed;
-        if (playerGameScript != null && !BenchTrace.Skip("-skipunfreeze")) playerGameScript.SetFrozen(false, false, false); // bisect:
+        // Dosya girişte otururken okunur; oyun başlamadan oyuncu serbest kalmaz (StartGameMode açar).
+        if (playerGameScript != null && GameManager.Instance.isGameStarted && !BenchTrace.Skip("-skipunfreeze")) playerGameScript.SetFrozen(false, false, false); // bisect:
         GameManager.Instance.UpdateCursorState();
 
-        BeginCoverMotion(false, BenchTrace.Skip("-skipcover")); // bisect: skip=true leaves the animator as is
+        BeginCoverMotion(false, withHands || BenchTrace.Skip("-skipcover")); // bisect: skip=true leaves the animator as is
         if (!BenchTrace.Skip("-noreparent")) transform.SetParent(originalParent, true); // bisect:
         BenchTrace.Probe("CloseBook reparent done"); // fence:
 
@@ -791,7 +838,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             targetWorldRotation = originalLocalRotation;
         }
 
-        float t = 0f;
+        float t = withHands ? 1f : 0f;
         Vector3 startWorldPos = transform.position;
         Quaternion startWorldRot = transform.rotation;
 
@@ -811,7 +858,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             yield return null;
         }
         EndCoverMotion(false);
-        if (shelfPickup)
+        if (shelfPickup && !withHands)
             yield return SlideShelf(transform.position, originalParent.TransformPoint(originalLocalPosition), targetWorldRotation);
         transform.SetParent(originalParent, true);
         transform.localPosition = originalLocalPosition;
@@ -887,8 +934,14 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             SetVisiblePage(direction > 0 ? "_PageIndexR" : "_PageIndexL", next);
         }
 
-        float t = 0f;
+        float t = 0f, turned = 0f;
         float flipSpeed = 1f / Mathf.Max(.1f, pageFlipDuration);
+        // Elde tutulan kitapta sayfayı el çevirir: önce kağıdı tutar, sayfa elin yetişeceği hızda döner.
+        if (physicalTurn && hands != null && hands.TurnPage(direction, paper.LeafPoint, () => turned))
+        {
+            flipSpeed = 1f / Mathf.Max(HandFlipDuration, pageFlipDuration);
+            while (hands != null && hands.Active && !hands.HoldsPage) yield return null;
+        }
         bool indicesUpdated = false;
 
         while (t < 1f)
@@ -897,6 +950,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             t += Time.deltaTime * flipSpeed;
             t = Mathf.Clamp01(t);
             float v = Mathf.SmoothStep(0, 1, t);
+            turned = v;
             float flipAmount = (direction > 0) ? v : 1f - v;
 
             if (physicalTurn) paper.UpdateTurn(v);
@@ -1154,7 +1208,7 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
             NotebookUI.Instance.ShowPasswordNotification(passwordID);
         if (MegaphoneSystem.Instance != null)
             MegaphoneSystem.Instance.OnNotepadPickedUp();
-        StartCoroutine(CloseBook());
+        StartCoroutine(CloseBook(false));
     }
 
     public void AssignPassword(string newPasswordID, int locationIndex)
@@ -1192,10 +1246,12 @@ public partial class InteractableBook : MonoBehaviour, IInteractable, IForceExit
     public void ForceExit()
     {
         BenchTrace.Log($"InteractableBook.ForceExit {name} open={isOpen} anim={isAnimating}"); // fence:
-        if (isOpen && isAnimating) { closeRequested = true; return; }
+        // Elle koyarken gelen zorunlu çıkış da beklemez: PutBackWithHands isteği görüp bırakır.
+        if (isAnimating && (isOpen || IsClosing && hands != null)) { closeRequested = true; return; }
         if (isOpen && !isAnimating)
         {
-            StartCoroutine(CloseBook());
+            // Oyun içinde zorunlu çıkış tehlike anıdır, eller beklenmez; girişte dosya elle bırakılır.
+            StartCoroutine(CloseBook(GameManager.Instance != null && !GameManager.Instance.isGameStarted));
         }
     }
 

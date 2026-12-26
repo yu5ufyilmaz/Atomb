@@ -51,14 +51,14 @@ public static class IntroPenChecks
             log.Append("tip above desk mm:");
             for (float time = 8.9f; time < 14.36f; time += 0.3f) // the writing hand should keep the tip near the paper
             {
-                director.time = time; director.Evaluate();
+                director.time = time; director.Evaluate(); IntroHandClearance.KeepOldReach(player);
                 IntroPen.Hold(player, 1, halfLength, out var p, out var r, grip);
                 log.Append($" {F(time)}s {F((p.y + (r * Vector3.forward).y * halfLength - DeskTop) * 1000)}");
             }
             log.AppendLine();
             foreach (float time in Times)
             {
-                director.time = time; director.Evaluate();
+                director.time = time; director.Evaluate(); IntroHandClearance.KeepOldReach(player);
                 IntroPen.Hold(player, 1, halfLength, out var position, out var rotation, grip);
                 host.transform.SetPositionAndRotation(position, rotation);
                 var tipward = rotation * Vector3.forward; var tip = position + tipward * halfLength;
@@ -86,7 +86,7 @@ public static class IntroPenChecks
     static void Frame(Animator player, out Vector3 across, out Vector3 along, out Vector3 back)
     {
         Vector3 P(HumanBodyBones bone) => player.GetBoneTransform(bone).position;
-        along = (P(HumanBodyBones.RightMiddleProximal) - P(HumanBodyBones.RightHand)).normalized;
+        along = (P(HumanBodyBones.RightMiddleProximal) - HandRig.Origin(player.GetBoneTransform(HumanBodyBones.RightHand)).position).normalized;
         across = Vector3.ProjectOnPlane(P(HumanBodyBones.RightIndexProximal) - P(HumanBodyBones.RightLittleProximal), along).normalized;
         back = Vector3.Cross(across, along);
     }

@@ -95,7 +95,6 @@ public sealed class TargetPreviewWindow : EditorWindow
         var workspace = NotebookWorkspaceController.Instance;
         workspace.ToggleStandaloneNotebook();
         yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı.");
-        typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, NotebookUI.Instance.EnsureCollectedQuests().Count);
         var show = typeof(NotebookWorkspaceController).GetMethod("ShowNotebookView", Private);
         show.Invoke(workspace, new[] { Enum.Parse(show.GetParameters()[0].ParameterType, "Targets") });
         yield return new WaitForSecondsRealtime(.9f); yield return Shot(Path.Combine(folder, "notebook-spots.png"));
@@ -107,25 +106,60 @@ public sealed class TargetPreviewWindow : EditorWindow
         Debug.Log("LIVE TARGETS DONE");
     }
 
-    // 2026-12-23: Hedefler'in son sayfası (günlük: kapı, bulunacak hedefler, bildiklerim) → outputs/live-targets/notebook-journal.png.
-    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Defter Günlük Sayfası (Play)")]
-    public static void CaptureJournal() => Run("Günlük", JournalFlow());
+    // 2026-12-26: Görev krokisi, ilk hedefin alınışı (sayfa dönüşü, damga), yer dairesi, İngilizce → outputs/notebook-mission-2026-12-26/.
+    [MenuItem("Senzora/Puzzle Atölyesi/Hedef Önizleme/Defter Görev ve Deneyler (Play)")]
+    public static void CaptureMission() => Run("Görev", MissionFlow());
 
-    private static IEnumerator JournalFlow()
+    private static IEnumerator MissionFlow()
     {
         Application.runInBackground = true;
-        string folder = Path.GetFullPath("outputs/live-targets"); Directory.CreateDirectory(folder);
+        const string result = "Temp/notebook-mission.result"; File.Delete(result);
+        SaveManager.Instance.sessionOnly = true; // gerçek kayda dokunmaz
+        string folder = Path.GetFullPath("outputs/notebook-mission-2026-12-26"); Directory.CreateDirectory(folder);
+        var log = new List<string>(); int bad = 0; void Check(bool ok, string what) { if (!ok) bad++; log.Add((ok ? "ok   " : "FAIL ") + what); }
         yield return ResearchGuidanceChecks.EnterNormalGame(false);
         yield return CloseAll();
-        var workspace = NotebookWorkspaceController.Instance;
-        workspace.ToggleStandaloneNotebook();
-        yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı.");
-        typeof(NotebookWorkspaceController).GetField("targetArchivePage", Private).SetValue(workspace, NotebookUI.Instance.EnsureCollectedQuests().Count);
-        var show = typeof(NotebookWorkspaceController).GetMethod("ShowNotebookView", Private);
-        show.Invoke(workspace, new[] { Enum.Parse(show.GetParameters()[0].ParameterType, "Targets") });
-        yield return new WaitForSecondsRealtime(.9f); yield return Shot(Path.Combine(folder, "notebook-journal.png"));
+        var workspace = NotebookWorkspaceController.Instance; var trial = ResearchPuzzleTrial.Active; var type = typeof(NotebookWorkspaceController);
+        T Get<T>(string name) => (T)type.GetField(name, Private).GetValue(workspace);
+        string View() => Get<object>("currentNotebookView").ToString();
+        IEnumerator Open() { workspace.ToggleStandaloneNotebook(); yield return WaitFor(() => workspace.IsStandaloneOpen, "Defter açılmadı."); yield return new WaitForSecondsRealtime(.6f); }
+        int Crosses() => Get<RectTransform>("targetContent").GetComponentsInChildren<UnityEngine.UI.Graphic>().Count(g => g.name == "Hedef Çarpısı") / 2;
+        yield return Open(); workspace.ToggleNotebookZoom(); yield return new WaitForSecondsRealtime(.6f);
+        int start = Crosses(); Check(View() == "Mission" && start == trial.Puzzles.Count, $"yeni oyunda Görev açılır: {View()}, çarpı {start}, hedef {trial.Puzzles.Count}");
+        yield return Shot(Path.Combine(folder, "1-gorev.png"));
+        string language = GameLocalization.CurrentCode; GameLocalization.SetLanguage(language == "en" ? "tr" : "en"); yield return new WaitForSecondsRealtime(.3f);
+        yield return Shot(Path.Combine(folder, "2-gorev-dil.png")); GameLocalization.SetLanguage(language);
+        workspace.ToggleNotebookZoom(); yield return CloseAll();
+
+        // Gerçek bırakma yolu: hedefin durduğu kitap açılır, kart deftere bırakılır.
+        int at = Array.FindIndex(trial.books, b => b.synthesisPages.Exists(p => p.blocks.Exists(n => n != null && n.blockType == NotebookBlockType.Quest)));
+        yield return OpenAt(at, trial.books[at].synthesisPages.First(p => p.blocks.Exists(n => n != null && n.blockType == NotebookBlockType.Quest)).pageIndex);
+        Check(View() == "Targets", "kitapta Deneyler açık: " + View()); yield return Shot(Path.Combine(folder, "3-kitapta-bos.png"));
+        var card = trial.books[at].GetComponentsInChildren<NotebookDraggableBlock>().First(n => n.IsSource && n.Data.blockType == NotebookBlockType.Quest); string quest = card.Data.questID;
+        Check(workspace.TryDropBlock(card, RectTransformUtility.WorldToScreenPoint(null, Get<RectTransform>("page").position)), "hedef deftere bırakıldı");
+        Check(Get<float>("pageTurnElapsed") >= 0, "ilk hedefte sayfa döndü"); yield return new WaitForSecondsRealtime(.6f);
+        bool Stamped() => Get<RectTransform>("targetContent").GetComponentsInChildren<Transform>().Any(t => t.name == "Damga");
+        Check(workspace.ShowsTarget(quest) && Stamped(), "hedefin sayfası ve YENİ DENEY damgası"); yield return Shot(Path.Combine(folder, "4-yeni-deney.png"));
         yield return CloseAll();
-        Debug.Log("JOURNAL CAPTURE DONE");
+
+        yield return Open(); Check(View() == "Targets" && !Stamped(), "hedef varken Deneyler açılır, damga gitti: " + View());
+        workspace.ToggleNotebookZoom(); yield return new WaitForSecondsRealtime(.6f);
+        var place = Get<RectTransform>("targetContent").Find("Yer"); Check(place != null, "gidilecek yer yazıyor");
+        if (place != null) { place.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return null; Check(place.childCount == 1, "tıklayınca daire"); }
+        yield return Shot(Path.Combine(folder, "5-deneyler.png"));
+        type.GetMethod("ShowNotebookView", Private).Invoke(workspace, new[] { Enum.Parse(type.GetMethod("ShowNotebookView", Private).GetParameters()[0].ParameterType, "Mission") });
+        yield return new WaitForSecondsRealtime(.4f); Check(Crosses() == start - 1, "alınan hedefin çarpısı silindi: " + Crosses());
+        // Q/E: Görev → Deneyler → Parçalar → Ölçümler → Görev
+        string order = View(); for (int i = 0; i < 4; i++) { workspace.BrowseStandaloneNotebook(1, 0); yield return new WaitForSecondsRealtime(.25f); order += ">" + View(); }
+        Check(order == "Mission>Targets>Notes>Solutions>Mission", order);
+        // Her şey toplanınca: çarpı kalmaz, sayfa tahtaya yollar.
+        foreach (var note in trial.books.SelectMany(b => b.synthesisPages).SelectMany(p => p.blocks).SelectMany(n => new[] { n, SpecimenLockBook.RewardOf(n) }).Where(n => n != null && n.blockType is NotebookBlockType.Quest or NotebookBlockType.PartClue).ToList())
+            type.GetMethod("StoreArchiveNote", Private).Invoke(workspace, new object[] { note });
+        workspace.RefreshPage(); yield return null; Check(Crosses() == 0, "hepsi alınınca çarpı yok: " + Crosses());
+        workspace.ShowCollectedTargets(); yield return new WaitForSecondsRealtime(.5f); Check(Get<RectTransform>("targetContent").Find("Yer") == null, "eksik yokken yer yazmaz");
+        yield return Shot(Path.Combine(folder, "6-hepsi-defterde.png"));
+        workspace.ToggleNotebookZoom(); yield return CloseAll();
+        Debug.Log(bad == 0 ? "NOTEBOOK MISSION PASS" : "NOTEBOOK MISSION: FAIL " + string.Join(" | ", log)); File.WriteAllText(result, (bad == 0 ? "PASS" : "FAIL " + bad) + "\n" + string.Join("\n", log));
     }
 
     // 2026-12-12: defterin numune sayfası, kitabın numune notu ve iki tutorial popup'ı → outputs/specimen-pages-2026-12-12/.

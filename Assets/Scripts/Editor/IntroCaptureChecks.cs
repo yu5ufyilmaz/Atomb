@@ -82,6 +82,7 @@ public static class IntroCaptureChecks
         while (director.state == PlayState.Playing)
         {
             float time = (float)director.time;
+            if (GameManager.Instance.activeInteraction is InteractableBook order) order.ForceExit(); // görev dosyası okunmayı bekler: hemen kapatılır
             if (time >= nextSample - .001f)
             {
                 var facing = IntroHandClearance.Facing(player);

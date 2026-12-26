@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Playables;
 
 // The pen of the desk intro. It lies on the desk (this object's own pose) on the title menu; at pickUpTime, while the head
-// camera looks up and the hands are out of view, it goes into the player's right hand; from putDownTime it slides back
-// onto the desk and stays there afterwards. The writing grip (Grip) is designed by tools/intro-pen-grip.py in the hand's
+// camera looks up and the hands are out of view, it goes into the player's right hand; from putDownTime the fingers
+// open and HandCarry.Desk drops it beside the order file. The writing grip (Grip) is designed by tools/intro-pen-grip.py in the hand's
 // own frame and applied here over the clip's fingers: the pencil leans on the thumb side of the index knuckle and lies
 // between the thumb pad and the index fingertip. Senzora/Doğrulama/Giriş Kalemi El Çakışması measures it against the hand mesh.
 [DefaultExecutionOrder(50)] // after the animation has posed the hand
@@ -13,19 +13,24 @@ public class IntroPen : MonoBehaviour
     public GameObject source;
     [Tooltip("Uç, mesh'in en uzun yerel ekseninin + yönünde mi")]
     public bool tipTowardPositive = true;
-    public float pickUpTime = 8.6f, putDownTime = 14.35f;
+    public float pickUpTime = 8.6f, putDownTime = 13.95f;
     [Tooltip("Masadan ele kayma süresi (s); bakış yukarıdayken biter")]
     public float pickUpBlend = 0.3f;
-    [Tooltip("Elden masadaki duruşa kayma süresi (s)")]
-    public float putDownBlend = 0.6f;
+    [Tooltip("Bırakınca parmakların açılma süresi (s)")]
+    public float releaseTime = 0.3f;
     Animator player;
     PlayableDirector intro;
     Vector3 restPosition; Quaternion restRotation;
     float halfLength;
 
+    public float HalfLength => halfLength;
+    public float DeskHeight { get; private set; } // centre height of the pen lying on the desk
+    public bool InHand => intro != null && intro.state == PlayState.Playing && intro.time >= pickUpTime && intro.time < putDownTime;
+    public void Lay(Vector3 position, Quaternion rotation) { restPosition = position; restRotation = rotation; transform.SetPositionAndRotation(position, rotation); }
+
     void Awake()
     {
-        restPosition = transform.position; restRotation = transform.rotation;
+        restPosition = transform.position; restRotation = transform.rotation; DeskHeight = restPosition.y;
         var menu = FindFirstObjectByType<InGameMenuController>();
         intro = menu != null ? menu.introTimeline : null;
         player = menu != null ? menu.playerAnimator : null;
@@ -56,18 +61,15 @@ public class IntroPen : MonoBehaviour
     void LateUpdate()
     {
         float time = intro != null && intro.state == PlayState.Playing ? (float)intro.time : -1;
-        if (player == null || time < pickUpTime || time >= putDownTime + putDownBlend)
+        if (player == null || time < pickUpTime || time >= putDownTime + releaseTime)
         {
             transform.SetPositionAndRotation(restPosition, restRotation);
             return;
         }
         float pickUp = Mathf.InverseLerp(pickUpTime, pickUpTime + pickUpBlend, time);
-        float putDown = Mathf.InverseLerp(putDownTime, putDownTime + putDownBlend, time);
-
-        Hold(player, Mathf.Min(pickUp, 1 - putDown), halfLength, out var held, out var heldRotation);
-        transform.SetPositionAndRotation(
-            Vector3.Lerp(Vector3.Lerp(restPosition, held, pickUp), restPosition, putDown),
-            Quaternion.Slerp(Quaternion.Slerp(restRotation, heldRotation, pickUp), restRotation, putDown));
+        Hold(player, Mathf.Min(pickUp, 1 - Mathf.InverseLerp(putDownTime, putDownTime + releaseTime, time)), halfLength, out var held, out var heldRotation);
+        if (InHand) transform.SetPositionAndRotation(Vector3.Lerp(restPosition, held, pickUp), Quaternion.Slerp(restRotation, heldRotation, pickUp));
+        else transform.SetPositionAndRotation(restPosition, restRotation);
     }
 
     // Closes the right fingers around the pen (blended by hold) and returns the pen's pose in the hand. IntroPenChecks
@@ -77,7 +79,7 @@ public class IntroPen : MonoBehaviour
         grip ??= Grip;
         // Hand frame from joints the Blender rig shares: across (little -> index knuckle), along (wrist -> middle knuckle), back of the hand.
         Transform Bone(HumanBodyBones bone) => player.GetBoneTransform(bone);
-        var along = (Bone(HumanBodyBones.RightMiddleProximal).position - Bone(HumanBodyBones.RightHand).position).normalized;
+        var along = (Bone(HumanBodyBones.RightMiddleProximal).position - HandRig.Origin(Bone(HumanBodyBones.RightHand)).position).normalized;
         var across = Vector3.ProjectOnPlane(Bone(HumanBodyBones.RightIndexProximal).position - Bone(HumanBodyBones.RightLittleProximal).position, along).normalized;
         var back = Vector3.Cross(across, along);
         Vector3 World(Vector3 v) => across * v.x + along * v.y + back * v.z;

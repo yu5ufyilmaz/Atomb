@@ -153,6 +153,8 @@ public class DynomaFlashLight : MonoBehaviour
             events.RaycastAll(new PointerEventData(events) { position = Input.mousePosition }, uiHits);
             var block = uiHits.Count > 0 ? uiHits[0].gameObject.GetComponentInParent<NotebookDraggableBlock>() : null;
             if (block != null && !block.IsSource) return true;
+            var pen = uiHits.Count > 0 ? uiHits[0].gameObject.GetComponent<BookPageFreehandDrawer>() : null;
+            if (pen != null && pen.ErasesAt(Input.mousePosition)) return true; // kitaptaki yazıyı silen tık
         }
         var interaction = GameManager.Instance != null ? GameManager.Instance.activeInteraction : null;
         if (!(interaction is InteractableChalkboard) || Camera.main == null) return false;

@@ -9,7 +9,7 @@ public partial class NotebookWorkspaceController
     private static readonly Color NoticeInk = new Color(.72f, .14f, .10f);
     private static readonly Vector2[] PenDot = { new Vector2(.5f, .95f), new Vector2(.9f, .7f), new Vector2(.9f, .3f), new Vector2(.5f, .05f),
         new Vector2(.1f, .3f), new Vector2(.1f, .7f), new Vector2(.5f, .95f), new Vector2(.5f, .5f) };
-    private static readonly string[] ArchiveTabs = { "Hedefler", "Parçalar", "Ölçümler" };
+    private static readonly string[] ArchiveTabs = { "Görev", "Hedefler", "Parçalar", "Ölçümler" };
     private readonly HashSet<string> unseenSections = new HashSet<string>();
 
     // Faz 5: Bilgiler sekmesi yok; ölçüm/şifre dışındaki eski bir kayıt hiçbir sekmede nokta bırakmaz.

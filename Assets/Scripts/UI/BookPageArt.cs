@@ -10,10 +10,10 @@ public sealed class BookPageArt : ScriptableObject
     [Tooltip("0 SECRET, 1 RESTRICTED, 2 CHECKED OUT, 3 boş çerçeve")]
     public Sprite[] stamps = new Sprite[4];
     public TMP_SpriteAsset glyphs;
-    [Tooltip("Görev dosyasındaki personel fotoğrafı; Senzora/Kurulum/Görev Dosyası/Fotoğrafı Çek üretir.")]
-    public Sprite orderPhoto;
-    [Tooltip("Görev dosyası: matbaa baskısı antet/etiket (Old Standard TT) ve imza el yazısı.")]
-    public TMP_FontAsset printed, printedBold, signature;
+    [Tooltip("Görev dosyasının yazısız sayfaları; tools/art/order-file/make_pages.py bake.")]
+    public Sprite orderLeft, orderRight;
+    [Tooltip("Görev dosyasının matbaa anteti (Old Standard TT Bold).")]
+    public TMP_FontAsset printedBold;
     [Tooltip("Kitap sayfa flipbook'u (8 hücre); tools/art/book-page/make_paper.py")]
     public Texture2D paper;
     [Header("Pano (tools/art/board/make_board.py)")]

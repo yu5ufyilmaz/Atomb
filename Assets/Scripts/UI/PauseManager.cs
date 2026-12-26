@@ -41,7 +41,10 @@ public class PauseManager : MonoBehaviour
         if (TutorialPopup.IsOpen) { if (playerInputs != null) playerInputs.pause = false; return; }
         // Oyun henüz başlamadıysa menü tuşunu yok say
         if (GameManager.Instance != null && !GameManager.Instance.isGameStarted)
+        {
+            if (playerInputs != null) playerInputs.pause = false; // girişte dosyayı kapatan Esc, oyun başlayınca menü açmasın
             return;
+        }
         // Oyun bittiyse menü açılmaz: ResumeGame ölüm ekranının durdurduğu zamanı yeniden başlatırdı.
         if (GameManager.Instance != null && GameManager.Instance.IsGameplayOver)
         {
@@ -53,6 +56,10 @@ public class PauseManager : MonoBehaviour
         if (playerInputs != null && playerInputs.pause)
         {
             playerInputs.pause = false; // Tüketimi onayla ki menü sürekli açılıp kapanmasın
+            // Kitapta ve tahtada Esc çıkıştır; menü oradan çıkınca açılır.
+            var active = GameManager.Instance != null ? GameManager.Instance.activeInteraction : null;
+            if (GameInput.EscapeFrame == Time.frameCount || !isPaused && (active is InteractableChalkboard || active is InteractableBook book && !book.ExitLocked)) return;
+            GameInput.EscapeFrame = Time.frameCount;
 
             if (settingsPanel != null && settingsPanel.activeSelf)
             {

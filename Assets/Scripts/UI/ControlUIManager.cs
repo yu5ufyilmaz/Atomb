@@ -100,7 +100,7 @@ public class ControlsUIManager : MonoBehaviour
     /// <summary>
     /// İstenilen makineye ait özel UI panelini açar ve HUD'u gizler.
     /// </summary>
-    public void ShowMachineUI(MachineType type, string optionalText = "")
+    public void ShowMachineUI(MachineType type, string optionalText = "", bool readOnlyBook = false)
     {
         if (mainCanvasObj == null)
             return;
@@ -110,6 +110,9 @@ public class ControlsUIManager : MonoBehaviour
 
         // 2. Alt panelleri sıfırla
         HideAllSubPanels();
+        EnsureEscapeRow();
+        SetBookWriting(false);
+        SetBookRows(true); // tahta ve ders panelleri kitap panelinden kopyalanır
 
         // 3. İstenen paneli belirle
         switch (type)
@@ -143,6 +146,8 @@ public class ControlsUIManager : MonoBehaviour
                 // Kitap panelinde "Icon (1)" T Sembol satırıdır; T tuşu çalışmaya devam eder, yalnız ipucu gizlenir.
                 var symbolRow = bookPanel != null ? bookPanel.transform.Find("Icon (1)") : null;
                 if (symbolRow != null) symbolRow.gameObject.SetActive(showSymbolHint);
+                // Tek açılımlık salt okunur dosyada çevrilecek sayfa ve alınacak not yok; yalnız çıkış ipucu kalır.
+                SetBookRows(!readOnlyBook);
                 break;
             case MachineType.HidingSpot:
                 currentActivePanel = hidingSpotPanel;
@@ -172,6 +177,46 @@ public class ControlsUIManager : MonoBehaviour
         StartCoroutine(FadeRoutine(1f));
     }
 
+    private void SetBookRows(bool shown)
+    {
+        foreach (string row in new[] { "Icon (3)", "Icon (4)", "Icon (5)" })
+        {
+            var hint = bookPanel != null ? bookPanel.transform.Find(row) : null;
+            if (hint != null) hint.gameObject.SetActive(shown);
+        }
+    }
+
+    // Bulmacalı sayfada kalem: "Yaz / Etkileşim" ve "Sil". Kitap yüzeyi açık sayfaya göre her kare bildirir.
+    private const string EraseRow = "Icon (Sil)";
+    private bool bookWriting;
+    public void SetBookWriting(bool on)
+    {
+        if (bookWriting == on || bookPanel == null) return;
+        bookWriting = on;
+        var click = bookPanel.transform.Find("Icon (3)"); var erase = bookPanel.transform.Find(EraseRow);
+        if (erase == null)
+        {
+            erase = Instantiate(click, bookPanel.transform); erase.name = EraseRow;
+            SetControlRow(erase, -380, "Sil");
+            SetControlIcon(erase, "MouseRightButton", "SecondaryInteract", "<Mouse>/rightButton");
+        }
+        erase.gameObject.SetActive(on);
+        GameLocalization.Set(click.GetComponentInChildren<TMP_Text>(true), on ? "Yaz / Etkileşim" : "Interaction");
+        if (currentActivePanel == bookPanel) LayoutHints(bookPanel);
+    }
+
+    // "Esc / F Çıkış": sahnedeki panelde yalnız F var. Tahta paneli bundan kopyalandığı için satır oraya da geçer.
+    private const string EscapeRow = "Icon (Esc)";
+    private void EnsureEscapeRow()
+    {
+        if (bookPanel == null || bookPanel.transform.Find(EscapeRow) != null) return;
+        var row = Instantiate(bookPanel.transform.Find("Icon (4)"), bookPanel.transform); // yazısı "/" olan satır
+        row.name = EscapeRow; row.gameObject.SetActive(true);
+        var rect = (RectTransform)row;
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.anchoredPosition = new Vector2(760, 2);
+        SetControlIcon(row, "Esc", "Pause", "<Keyboard>/escape");
+    }
+
     // Sahnede tahta paneli yok; aynı görünsün diye kitap panelinin tuş satırları tahtaya uyarlanır.
     private GameObject EnsureChalkboardPanel()
     {
@@ -180,6 +225,7 @@ public class ControlsUIManager : MonoBehaviour
         chalkboardPanel.name = "Chalkboard";
         var panel = chalkboardPanel.transform;
         RemoveRow(panel.Find("Icon (5)"));
+        RemoveRow(panel.Find(EraseRow));
         var leftClick = panel.Find("Icon (3)");
         SetControlRow(leftClick, -820, "Sürükle / Bağla");
         var rightClick = panel.Find("Icon (4)");
@@ -216,7 +262,7 @@ public class ControlsUIManager : MonoBehaviour
         doorLessonPanel = Instantiate(bookPanel, bookPanel.transform.parent);
         doorLessonPanel.name = "DoorLesson";
         var panel = doorLessonPanel.transform;
-        foreach (string row in new[] { "Icon", "Icon (1)", "Icon (4)", "Icon (5)" })
+        foreach (string row in new[] { "Icon", EscapeRow, EraseRow, "Icon (1)", "Icon (4)", "Icon (5)" })
             RemoveRow(panel.Find(row));
         SetControlRow(panel.Find("Icon (3)"), -60, "Kapıyı Kapat");
         return doorLessonPanel;
@@ -229,7 +275,7 @@ public class ControlsUIManager : MonoBehaviour
         flashlightLessonPanel = Instantiate(bookPanel, bookPanel.transform.parent);
         flashlightLessonPanel.name = "FlashlightLesson";
         var panel = flashlightLessonPanel.transform;
-        foreach (string row in new[] { "Icon", "Icon (1)", "Icon (4)", "Icon (5)" })
+        foreach (string row in new[] { "Icon", EscapeRow, EraseRow, "Icon (1)", "Icon (4)", "Icon (5)" })
             RemoveRow(panel.Find(row));
         var charge = panel.Find("Icon (3)");
         SetControlRow(charge, -60, "Feneri Şarj Et");
@@ -284,7 +330,7 @@ public class ControlsUIManager : MonoBehaviour
         edge = parent.rect.xMax - BarInset; first = true;
         foreach (var row in right)
         {
-            float shift = row.right - (edge - (first ? 0 : HintGap));
+            float shift = row.right - (edge - (first ? 0 : row.slash ? 6 : HintGap));
             row.rect.anchoredPosition -= new Vector2(shift, 0); edge = row.left - shift; first = false;
         }
     }
@@ -292,6 +338,7 @@ public class ControlsUIManager : MonoBehaviour
     // Destroy waits for the frame end; hidden first so the same frame's hint layout doesn't count the removed row.
     private static void RemoveRow(Transform row)
     {
+        if (row == null) return;
         row.gameObject.SetActive(false);
         Destroy(row.gameObject);
     }
@@ -334,7 +381,8 @@ public class ControlsUIManager : MonoBehaviour
             return;
 
         // 1. HUD ve Crosshair GERİ AÇ
-        ToggleHUD(true);
+        // Görev dosyası oyun başlamadan kapanır; HUD oyuncu kalkınca gelir (OrderFileLesson.Finish).
+        if (GameManager.Instance == null || GameManager.Instance.isGameStarted) ToggleHUD(true);
 
         // 2. Fade Out başlat
         DoFManager.Instance.ResetFocus();

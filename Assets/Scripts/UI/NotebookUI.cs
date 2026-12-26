@@ -125,9 +125,8 @@ public class NotebookUI : MonoBehaviour, ISaveable
             else if (workspace.IsStandaloneOpen && GameInput.Pressed("Confirm")) workspace.ToggleNotebookZoom();
             else if (workspace.IsStandaloneOpen && !Input.GetKey(KeyCode.LeftAlt) && !Input.GetKey(KeyCode.RightAlt))
             {
-                int section = GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0;
-                float wheel = Mathf.Sign(GameInput.Scroll) * (Mathf.Abs(GameInput.Scroll) > 0 ? .1f : 0f);
-                workspace.BrowseStandaloneNotebook(section, wheel > .01f ? -1 : wheel < -.01f ? 1 : 0);
+                var (section, turn) = workspace.ReadBrowse();
+                workspace.BrowseStandaloneNotebook(section, turn);
             }
             return;
         }

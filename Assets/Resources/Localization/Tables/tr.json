@@ -883,7 +883,7 @@
         {
             "key": "notebook.ws.footer_controls",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA",
-            "text": "[{input:ToggleNotebook}] KAPAT / [{input:PreviousTab}][{input:NextTab}] BÖLÜM / [{input:Scroll}] SAYFA"
+            "text": "[{input:ToggleNotebook}] KAPAT / [{input:Scroll}] BÖLÜM / [{input:PreviousTab}][{input:NextTab}] SAYFA"
         },
         {
             "key": "notebook.ws.close_btn",
@@ -978,7 +978,7 @@
         {
             "key": "notebook.ws.tab.goals",
             "source": "Hedefler",
-            "text": "Hedefler"
+            "text": "Deneyler"
         },
         {
             "key": "notebook.ws.tab.clues",
@@ -1138,7 +1138,7 @@
         {
             "key": "board.doc.drag_goal_hint",
             "source": "Defter > Hedefler\nTopladığın şemayı buraya sürükle.",
-            "text": "Defter > Hedefler\nTopladığın şemayı buraya sürükle."
+            "text": "Defter > Deneyler\nTopladığın şemayı buraya sürükle."
         },
         {
             "key": "board.doc.clue_board_counter",
@@ -1228,7 +1228,7 @@
         {
             "key": "board.doc.nb_goals_path",
             "source": "Defter > Hedefler",
-            "text": "Defter > Hedefler"
+            "text": "Defter > Deneyler"
         },
         {
             "key": "board.formula.double_bond",
@@ -4083,7 +4083,7 @@
         {
             "key": "notebook.footer.book_sections",
             "source": "NOTU SÜRÜKLE  /  Q E: BÖLÜM  /  ASLI DEFTERDE KALIR",
-            "text": "NOTU SÜRÜKLE  /  Q E: BÖLÜM  /  ASLI DEFTERDE KALIR"
+            "text": "NOTU SÜRÜKLE / [{input:Scroll}] BÖLÜM / [{input:PreviousTab}][{input:NextTab}] SAYFA"
         },
         {
             "key": "notebook.target.sample_locations",
@@ -4223,7 +4223,7 @@
         {
             "key": "notebook.ws.tutorial_open_tab.targets",
             "source": "HEDEFLER SEKMESİNİ AÇ",
-            "text": "HEDEFLER SEKMESİNİ AÇ"
+            "text": "DENEYLER SEKMESİNİ AÇ"
         },
         {
             "key": "notebook.ws.tutorial_open_tab.parts",
@@ -4843,12 +4843,12 @@
         {
             "key": "notebook.ws.footer_controls_zoom_in",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA   /   ENTER: BÜYÜT",
-            "text": "[{input:ToggleNotebook}] KAPAT / [{input:PreviousTab}][{input:NextTab}] BÖLÜM / [{input:Scroll}] SAYFA / [{input:Confirm}] BÜYÜT"
+            "text": "[{input:ToggleNotebook}] KAPAT / [{input:Scroll}] BÖLÜM / [{input:PreviousTab}][{input:NextTab}] SAYFA / [{input:Confirm}] BÜYÜT"
         },
         {
             "key": "notebook.ws.footer_controls_zoom_out",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA   /   ENTER: KÜÇÜLT",
-            "text": "[{input:ToggleNotebook}] KAPAT / [{input:PreviousTab}][{input:NextTab}] BÖLÜM / [{input:Scroll}] SAYFA / [{input:Confirm}] KÜÇÜLT"
+            "text": "[{input:ToggleNotebook}] KAPAT / [{input:Scroll}] BÖLÜM / [{input:PreviousTab}][{input:NextTab}] SAYFA / [{input:Confirm}] KÜÇÜLT"
         },
         {
             "key": "room.valve.sign",
@@ -5148,7 +5148,7 @@
         {
             "key": "notebook.ws.tutorial_exit_targets",
             "source": "Önce defterin Hedefler sayfasına bak.",
-            "text": "Önce defterin Hedefler sayfasına bak."
+            "text": "Önce defterin Deneyler sayfasına bak."
         },
         {
             "key": "notebook.ws.tutorial_drag_pulse_starter",
@@ -6336,6 +6336,96 @@
             "text": "Albay, proje sorumlusu"
         },
         {
+            "key": "orderfile.person.role",
+            "source": "Fizikçi",
+            "text": "Fizikçi"
+        },
+        {
+            "key": "orderfile.orders",
+            "source": "<space=.7em>1.<pos=2.3em>Aygıtın tamamlanması için <link=\"m\">beş deney sonucu</link> gerekmektedir.\n<space=.7em>2.<pos=2.3em>Dört deney tahtada, bir deney osiloskopta yürütülecektir.\n<space=.7em>3.<pos=2.3em>Her sonuç Turing Makinesi'ne okutulacaktır. Onaylanan sonuç bir lamba yakar.\n<space=.7em>4.<pos=2.3em><link=\"m\">Beş lamba yanınca çıkış kapısı açılır.</link> Görev tamamlanmadan tesisten ayrılmak yasaktır.",
+            "text": "<space=.7em>1.<pos=2.3em>Aygıtın tamamlanması için <link=\"m\">beş deney sonucu</link> gerekmektedir.\n<space=.7em>2.<pos=2.3em>Dört deney tahtada, bir deney osiloskopta yürütülecektir.\n<space=.7em>3.<pos=2.3em>Her sonuç Turing Makinesi'ne okutulacaktır. Onaylanan sonuç bir lamba yakar.\n<space=.7em>4.<pos=2.3em><link=\"m\">Beş lamba yanınca çıkış kapısı açılır.</link> Görev tamamlanmadan tesisten ayrılmak yasaktır."
+        },
+        {
+            "key": "orderfile.file_no",
+            "source": "Dosya No.",
+            "text": "Dosya No."
+        },
+        {
+            "key": "orderfile.subject",
+            "source": "Konu: Aygıt",
+            "text": "Konu: Aygıt"
+        },
+        {
+            "key": "orderfile.addressee",
+            "source": "Kime: Dr. J. Senekas",
+            "text": "Kime: Dr. J. Senekas"
+        },
+        {
+            "key": "orderfile.lamps",
+            "source": "5 lamba",
+            "text": "5 lamba"
+        },
+        {
+            "key": "room.library.sign",
+            "source": "KÜTÜPHANE",
+            "text": "KÜTÜPHANE"
+        },
+        {
+            "key": "room.particle.sign",
+            "source": "PARÇACIK\nHIZLANDIRICI",
+            "text": "PARÇACIK\nHIZLANDIRICI"
+        },
+        {
+            "key": "room.chemistry.sign",
+            "source": "KİMYA\nLABORATUVARI",
+            "text": "KİMYA\nLABORATUVARI"
+        },
+        {
+            "key": "room.staff.sign",
+            "source": "PERSONEL ODASI",
+            "text": "PERSONEL ODASI"
+        },
+        {
+            "key": "room.fuse.sign",
+            "source": "SİGORTA ODASI",
+            "text": "SİGORTA ODASI"
+        },
+        {
+            "key": "notebook.ws.tab.mission",
+            "source": "Görev",
+            "text": "Görev"
+        },
+        {
+            "key": "notebook.mission.hint",
+            "source": "Çarpılı yerlerde birer hedef kaydı var.",
+            "text": "Çarpılı yerlerde birer hedef kaydı var."
+        },
+        {
+            "key": "notebook.mission.done",
+            "source": "Bütün hedefler defterde.",
+            "text": "Bütün hedefler defterde."
+        },
+        {
+            "key": "notebook.target.empty",
+            "source": "Henüz deney yok.",
+            "text": "Henüz deney yok."
+        },
+        {
+            "key": "notebook.target.stamp_new",
+            "source": "YENİ DENEY",
+            "text": "YENİ DENEY"
+        },
+        {
+            "key": "notebook.target.stamp_solved",
+            "source": "ÇÖZÜLDÜ",
+            "text": "ÇÖZÜLDÜ"
+        },
+        {
+            "key": "controls.book.write",
+            "source": "Yaz / Etkileşim",
+            "text": "Yaz / Etkileşim"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Beni üniversitede geride bıraktığını mı sandın Arthur?"
@@ -6788,7 +6878,7 @@
         {
             "key": "subtitle.megaphone_pin_2.0",
             "source": "",
-            "text": "Hedef kartını monitöre tak dedim, Doktor. Defterinin Hedefler sayfasında duruyor."
+            "text": "Hedef kartını monitöre tak dedim, Doktor. Defterinin Deneyler sayfasında duruyor."
         },
         {
             "key": "subtitle.megaphone_build_0.0",
@@ -7103,12 +7193,12 @@
         {
             "key": "subtitle.thought_notebook_look_1.0",
             "source": "",
-            "text": "Defterimin Hedefler sayfası... Sıradaki satır kitabı ve rafı gösteriyor olmalı."
+            "text": "Defterimin Deneyler sayfası... Gideceğim raf orada yazıyor olmalı."
         },
         {
             "key": "subtitle.megaphone_notebook_look_2.0",
             "source": "",
-            "text": "Sıradaki yer Hedefler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor."
+            "text": "Sıradaki yer Deneyler sayfasında yazıyor. Bak ve kapat artık şu defteri, Doktor."
         },
         {
             "key": "subtitle.megaphone_flashlight_0.0",
@@ -7158,17 +7248,17 @@
         {
             "key": "subtitle.megaphone_target2_0.0",
             "source": "",
-            "text": "İlk iz tamam, Doktor. Sıradaki hedef zaten defterinde; Hedefler sayfasını aç."
+            "text": "İlk iz tamam, Doktor. Sıradaki hedef zaten defterinde; Deneyler sayfasını aç."
         },
         {
             "key": "subtitle.thought_target2_1.0",
             "source": "",
-            "text": "İlki tamam. İkinci hedef defterimde; Hedefler sayfasına bakayım."
+            "text": "İlki tamam. İkinci hedef defterimde; Deneyler sayfasına bakayım."
         },
         {
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
-            "text": "Hedefler sayfasında ikinci hedef seni bekliyor, Doktor."
+            "text": "Deneyler sayfasında ikinci hedef seni bekliyor, Doktor."
         },
         {
             "key": "subtitle.megaphone_return_turing_0.0",

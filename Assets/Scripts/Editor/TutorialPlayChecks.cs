@@ -187,13 +187,12 @@ public static class TutorialPlayChecks
             bool sample = id == SignalTrial.Narrow;
             if (sample)
             {
-                // Defter Hedef 2'de açık kaldıysa (Kademe 1 sonu) rehber sekme adımını atlayıp doğrudan çipi gösterir.
-                yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "HEDEFLER SEKMESİNİ AÇ"
+                // Numune Parçalar sekmesindedir (2026-12-26); sekme zaten açıksa rehber kartın kendisini gösterir.
+                yield return WaitFor(() => Field<string>(workspace, "ghostLabel") == "PARÇALAR SEKMESİNİ AÇ"
                     || Field<string>(workspace, "ghostLabel") == "TAHTAYA SÜRÜKLE" && Field<NotebookDraggableBlock>(workspace, "ghostCard")?.Data.itemID == id,
-                    "Numune için Hedefler rehberi", 5);
-                workspace.ShowCollectedTargets();
+                    "Numune için Parçalar rehberi", 5);
             }
-            else Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id);
+            Require(workspace.ShowCollectedPart(id), "Toplanan parça bulunamadı: " + id);
             Canvas.ForceUpdateCanvases();
             string label = sample ? "TAHTAYA SÜRÜKLE" : id == SignalTrial.Source ? "ATIM BAŞLATICISINI SÜRÜKLE" : "ATIM SONLANDIRICISINI SÜRÜKLE";
             // Kart bulunduğu karede kullanılır: iç içe WaitFor bir kare kaybettirir, sayfa o arada yeniden çizilirse kart yok edilmiş olur.
@@ -201,7 +200,7 @@ public static class TutorialPlayChecks
             float guideEnd = Time.realtimeSinceStartup + 5; NotebookDraggableBlock note;
             while ((note = Shown()) == null && Time.realtimeSinceStartup < guideEnd) yield return null;
             Require(note != null, "Parça rehberi: " + label + " tamamlanmadı.");
-            Require(!sample || note.transform.IsChildOf(Field<RectTransform>(workspace, "targetContent")), "Numune rehberi Hedefler sayfasındaki çipi göstermiyor.");
+            Require(!sample || note.transform.IsChildOf(Field<RectTransform>(workspace, "partsContent")), "Numune rehberi Parçalar sayfasındaki kartı göstermiyor.");
             Vector2 local = board.minBounds + Vector2.Scale(board.maxBounds - board.minBounds, new Vector2(.62f - slot * .34f / (count - 1), .62f)); // ChalkboardTutorial.GuideCircuit yuvaları
             Vector2 pointer = Camera.main.WorldToScreenPoint(board.boardTransform.TransformPoint(new Vector3(local.x, local.y, .02f)));
             var before = new HashSet<DraggableFormula>(board.boardTransform.GetComponentsInChildren<DraggableFormula>());
@@ -350,7 +349,7 @@ public static class TutorialPlayChecks
         Require(sampleBook.emissionIntensity > 0, "Numune kitabı yanıp sönmüyor (ışık kapalı).");
         yield return WaitFor(() => GlobalSubtitleManager.Instance.CurrentID == "megaphone_sample_0", "Kütüphane kitabı altyazısı", 20);
         var partBook = typeof(NotebookWorkspaceController).GetMethod("PartBook", BindingFlags.Static | BindingFlags.NonPublic);
-        string sampleWhere = (string)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID });
+        string sampleWhere = (((string title, string location)?)partBook.Invoke(null, new object[] { SignalTrial.Narrow, ChalkboardTutorial.QuestID }))?.title;
         Require(sampleWhere != null && sampleWhere.StartsWith(ChalkboardTutorial.SampleBookTitle), "Defter numunenin yerini göstermiyor: " + sampleWhere);
         yield return WaitFor(() => PlayerInteraction.Instance.CanInteractWithWorld, "Numune kitabından önce kamera");
         sampleBook.Interact();

@@ -32,7 +32,7 @@ public static class ResearchGuidanceChecks
         Debug.Log("RESEARCH VISUAL CAPTURE PASS: Temp/research-book-goal.png");
     }
 
-    public static IEnumerator EnterNormalGame(bool tutorial = true)
+    public static IEnumerator EnterNormalGame(bool tutorial = true, bool closeOrderFile = true)
     {
         Application.runInBackground = true;
         EditorApplication.isPaused = false;
@@ -50,7 +50,12 @@ public static class ResearchGuidanceChecks
             bool awaitSequence = sequence != null && sequence.enabled;
             menu.PlayGame(); if (menu.IsTutorialChoiceOpen) menu.ChooseTutorial(tutorial);
             end = Time.realtimeSinceStartup + 90;
-            while ((panel.activeInHierarchy || !game.isGameStarted || awaitSequence && sequence.enabled) && Time.realtimeSinceStartup < end) yield return null;
+            while ((panel.activeInHierarchy || !game.isGameStarted || awaitSequence && sequence.enabled) && Time.realtimeSinceStartup < end)
+            {
+                // Girişte görev dosyası açılır ve okunmayı bekler; akış kontrolleri onu hemen kapatır.
+                if (closeOrderFile && !game.isGameStarted && game.activeInteraction is InteractableBook seated) seated.ForceExit();
+                yield return null;
+            }
             Require(!panel.activeInHierarchy && game.isGameStarted && (!awaitSequence || !sequence.enabled), "Gerçek Yeni Oyun geçişi bitmedi.");
         }
         else if (!game.isGameStarted) game.StartGameMode();

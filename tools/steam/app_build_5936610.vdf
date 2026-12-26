@@ -1,0 +1,23 @@
+"AppBuild"
+{
+	"AppID" "5936610"
+	"Desc" "Senzora Playtest"
+	"ContentRoot" "..\..\Builds\Steam\"
+	"BuildOutput" "..\..\Builds\SteamOutput\"
+	// SetLive yok: Steamworks > Senzora Playtest > SteamPipe > Builds sayfasından default branch'e elle al.
+
+	"Depots"
+	{
+		// "Senzora Playtest Content" depot'u (Steamworks'te doğrulandı 2026-12-24).
+		"5936611"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			"FileExclusion" "*.pdb"
+		}
+	}
+}

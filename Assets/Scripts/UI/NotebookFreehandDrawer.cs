@@ -83,7 +83,7 @@ public class NotebookFreehandDrawer : MaskableGraphic, IPointerDownHandler, IDra
         Changed?.Invoke();
     }
 
-    public void OnPointerDown(PointerEventData eventData)
+    public virtual void OnPointerDown(PointerEventData eventData)
     {
         if (IsPaused || eventData.button == PointerEventData.InputButton.Middle || tool == NotebookTool.Select
             || !TryGetLocalPoint(eventData, out var point))
@@ -187,19 +187,26 @@ public class NotebookFreehandDrawer : MaskableGraphic, IPointerDownHandler, IDra
         return new Vector2(Mathf.Lerp(rect.xMin, rect.xMax, point.x), Mathf.Lerp(rect.yMin, rect.yMax, point.y));
     }
 
+    protected bool Erasing => erasing;
+    protected bool HitsInk(Vector2 point) => Strokes.Exists(stroke => Touches(stroke, point, point));
+
+    private bool Touches(NotebookStrokeData stroke, Vector2 from, Vector2 to)
+    {
+        if (stroke == null || stroke.points == null || stroke.points.Count == 0) return false;
+        float radius = eraserRadius + Mathf.Max(0.5f, stroke.width) * 0.5f;
+        bool hit = PointSegmentDistanceSquared(Denormalize(stroke.points[0]), from, to) <= radius * radius;
+        for (int j = 1; !hit && j < stroke.points.Count; j++)
+            hit = SegmentDistanceSquared(from, to, Denormalize(stroke.points[j - 1]), Denormalize(stroke.points[j])) <= radius * radius;
+        return hit;
+    }
+
     private void Erase(Vector2 from, Vector2 to)
     {
         bool changed = false;
         for (int i = Strokes.Count - 1; i >= 0; i--)
         {
             NotebookStrokeData stroke = Strokes[i];
-            if (stroke == null || stroke.points == null || stroke.points.Count == 0)
-                continue;
-            float radius = eraserRadius + Mathf.Max(0.5f, stroke.width) * 0.5f;
-            bool hit = PointSegmentDistanceSquared(Denormalize(stroke.points[0]), from, to) <= radius * radius;
-            for (int j = 1; !hit && j < stroke.points.Count; j++)
-                hit = SegmentDistanceSquared(from, to, Denormalize(stroke.points[j - 1]), Denormalize(stroke.points[j])) <= radius * radius;
-            if (!hit)
+            if (!Touches(stroke, from, to))
                 continue;
             Strokes.RemoveAt(i);
             changed = true;

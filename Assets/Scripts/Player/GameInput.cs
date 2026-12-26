@@ -43,7 +43,7 @@ public static class GameInput
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Reset()
     {
-        GameplayBlocked = false;
+        GameplayBlocked = false; EscapeFrame = -1;
         gamepadDeadzone = .125f;
         if (actions != null) { actions.Disable(); if (Application.isPlaying) UnityEngine.Object.Destroy(actions); else UnityEngine.Object.DestroyImmediate(actions); }
         actions = null; policy = null; BindingsChanged = null; byCode.Clear();
@@ -81,6 +81,16 @@ public static class GameInput
     public static bool Pressed(string code) => !Blocked && (Action(code)?.WasPressedThisFrame() ?? false);
     public static bool Released(string code) => !Blocked && (Action(code)?.WasReleasedThisFrame() ?? false);
     public static bool Held(string code) => !Blocked && (Action(code)?.IsPressed() ?? false);
+    // Kitap ve tahtadan F ya da Esc ile çıkılır. Esc aynı karede hem çıkış hem duraklatma menüsü olmasın diye
+    // onu kullanan kareyi yazar; PauseManager da menüyü açıp kapatırken yazar.
+    public static int EscapeFrame { get; set; } = -1;
+    public static bool ExitPressed()
+    {
+        if (Pressed("Cancel")) return true;
+        if (EscapeFrame == Time.frameCount || !Pressed("Pause")) return false;
+        EscapeFrame = Time.frameCount;
+        return true;
+    }
     public static float Scroll => Blocked ? 0 : Action("Scroll")?.ReadValue<Vector2>().y ?? 0f;
     public static void ApplyControlSettings(float deadzone)
     {

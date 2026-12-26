@@ -47,6 +47,15 @@ public static class SpecimenLockPlayChecks
         foreach (var other in locked)
             Require(SpecimenLockBook.Puzzle(LockOf(other)) != null && SpecimenLockBook.Rewards(LockOf(other)).Count > 0, "Dolap kurulmadı ya da ödülsüz: " + other.name);
 
+        // Türler kitabın sonundaki dolabın yerine kurulur; dolaptan sonra başka sayfası olan kitap buna uymaz.
+        bool EndsWithLock(InteractableBook b)
+        {
+            string id = LockOf(b); int first = b.synthesisPages.FindIndex(p => p.blocks.Exists(n => n.itemID == SpecimenLockBook.Prefix + id + "/notes"));
+            int pages = SpecimenLockBook.Pages(id, SpecimenLockBook.Puzzle(id), SpecimenLockBook.Rewards(id), "", first).Count; bool ends = b.synthesisPages.Count - first == pages;
+            if (!ends) Debug.Log("SPECIMEN LOCKS: sonda değil: " + b.name + " dolap " + first + ", sayfalar " + string.Join(" / ", b.synthesisPages.Skip(first).Select(p => p.title + "(" + p.blocks.Count + ")")) + ", beklenen " + pages);
+            return ends;
+        }
+        book = locked.FirstOrDefault(EndsWithLock); Require(book != null, "Sonu dolap olan kitap yok.");
         int seed = 4100;
         foreach (var kind in SpecimenLocks.Pool)
         {

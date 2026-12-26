@@ -152,8 +152,22 @@ public partial class NotebookWorkspaceController
         // Belge kartlarının kendi kaydırma alanları tekerleği kullanır.
         bool overDocuments = scroll != 0 && board.EnsureDocuments() is ChalkboardDocuments documents
             && documents.ContainsPointer(Input.mousePosition);
-        BrowseNotebook(GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0,
-            scroll == 0 || overDocuments ? 0 : scroll > 0 ? -1 : 1);
+        var (section, turn) = ReadBrowse(!overDocuments);
+        BrowseNotebook(section, turn);
+    }
+
+    // Tekerlek üst üste dizili sekmelerde yukarı/aşağı, Q/E sayfada sola/sağa gider (oyun testi 2026-12-26; önce tersiydi).
+    // Tekerlek uçta başa sarmaz; tek çevirişte sekme atlamasın diye arada kısa bekleme vardır.
+    private float nextSectionTurn;
+    internal (int section, int page) ReadBrowse(bool wheel = true)
+    {
+        int turn = GameInput.Pressed("PreviousTab") ? -1 : GameInput.Pressed("NextTab") ? 1 : 0;
+        float scroll = wheel ? GameInput.Scroll : 0;
+        if (scroll == 0 || Time.unscaledTime < nextSectionTurn) return (0, turn);
+        int step = scroll > 0 ? -1 : 1, to = System.Array.IndexOf(ArchiveTabOrder, currentNotebookView) + step;
+        if (to < 0 || to >= ArchiveTabOrder.Length) return (0, turn);
+        nextSectionTurn = Time.unscaledTime + .15f;
+        return (step, turn);
     }
 
     private void BrowseNotebook(int sectionDelta, int pageDelta)

@@ -185,8 +185,7 @@ public class InteractableChalkboard : MonoBehaviour, IInteractable, IForceExitab
         if (!inMachineMode || isExiting)
             return;
 
-        // SADECE F TUŞU İLE ÇIKIŞ (ESC'yi GameManager'a bıraktık)
-        if (GameInput.Pressed("Cancel"))
+        if (GameInput.ExitPressed())
         {
             ForceExit();
         }

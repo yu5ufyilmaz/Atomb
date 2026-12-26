@@ -13,4 +13,6 @@ public class BookWorkspacePage
     [TextArea(3, 10)] public string explanation;
     [Tooltip("Metin kopyalanmaz; bu özel bloklar deftere aktarılabilir.")]
     public List<NotebookBlockData> blocks = new List<NotebookBlockData>();
+    [Tooltip("Oyuncunun bulmaca sayfasına kalemle yazdıkları; oturumla birlikte kaydedilir.")]
+    public List<NotebookStrokeData> strokes = new List<NotebookStrokeData>();
 }

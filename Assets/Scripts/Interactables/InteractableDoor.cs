@@ -2,7 +2,7 @@ using System.Collections;
 using StarterAssets; // Input ve Karakter scriptlerine erişim için şart
 using UnityEngine;
 
-public class InteractableDoor : MonoBehaviour, IInteractable
+public partial class InteractableDoor : MonoBehaviour, IInteractable
 {
     [Header("Door Settings")]
     [SerializeField]
@@ -60,6 +60,8 @@ public class InteractableDoor : MonoBehaviour, IInteractable
             doorAnimator.SetBool(IsOpenBool, isOpen);
         }
 
+        FindSwing();
+
         // Oyuncuyu bul ve bileşenlerini al
         if (playerPhysics == null)
             playerPhysics = Object.FindFirstObjectByType<UnityEngine.CharacterController>();
@@ -97,10 +99,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
 
         if (isLocked)
         {
-            PlaySound(lockedTryOpenSound);
-            Debug.Log("Kapı kilitli!");
-            if (doorAnimator != null)
-                doorAnimator.SetTrigger("Locked");
+            StartCoroutine(TryLockedDoor());
             return;
         }
 
@@ -122,6 +121,10 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         isOpen = !isOpen;
 
         // Oyuncu artık donmuyor, serbestçe hareket edebilir!
+        bool opens = isOpen;
+        yield return ReachKnob();
+        // El uzanırken senaryo kapıyı kilitledi ya da çevirdi: onun dediği olur.
+        if (isLocked || isOpen != opens) { DropKnob(); isAnimating = false; yield break; }
 
         if (doorAnimator != null)
         {
@@ -132,7 +135,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
         PlaySound(isOpen ? openSound : closeSound);
 
         // Animasyonun bitmesini bekle (Spam'i engellemek için gerekli)
-        yield return new WaitForSeconds(animationDuration / Mathf.Max(.1f, playbackSpeed));
+        yield return SwingWithHand(animationDuration / Mathf.Max(.1f, playbackSpeed));
 
         isAnimating = false;
     }
@@ -160,6 +163,7 @@ public class InteractableDoor : MonoBehaviour, IInteractable
     public void SnapShutAndLocked()
     {
         StopAllCoroutines();
+        DropKnob();
         isAnimating = false;
         isLocked = true;
         isOpen = false;

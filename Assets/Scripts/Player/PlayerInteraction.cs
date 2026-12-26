@@ -24,6 +24,12 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField]
     private float interactionDistance = 3f;
 
+    [SerializeField, Tooltip("Kitaplar elle alınır: omuza bundan uzak kitap seçilmez (m). Denetim: Senzora/Doğrulama/Elle Alma/Alma Mesafesi.")]
+    private float bookReach = 1.1f;
+
+    // Omuz gözün 30 cm altındadır; gözden ölçülünce alçaktaki kitaplar yakından bile uzak sayılıyordu.
+    public static float ReachTo(Vector3 eye, Vector3 point) => Vector3.Distance(eye + Vector3.down * .3f, point);
+
     [SerializeField]
     private LayerMask interactionLayer;
 
@@ -175,6 +181,8 @@ public void UpdateTutorialWhitelist(List<GameObject> newObjects)
                     newInteractable = hit.collider.GetComponentInParent<IInteractable>();
                 interactableCache[hit.collider] = newInteractable;
             }
+
+            if (newInteractable is InteractableBook && ReachTo(ray.origin, hit.point) > bookReach) newInteractable = null;
 
             if (newInteractable != null)
             {

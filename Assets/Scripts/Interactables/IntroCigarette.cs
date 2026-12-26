@@ -3,7 +3,7 @@ using UnityEngine.Playables;
 
 // The one cigarette of the desk intro. It rests lit on the ashtray rim while the title menu is up (this object's own
 // pose), sits between the player's left index and middle fingers from pickUpTime to restTime of the intro timeline,
-// and lies back on the rim afterwards, still burning (CigaretteEmber at the tip).
+// and lies on the rim where HandCarry.Desk dropped it afterwards, still burning (CigaretteEmber at the tip).
 [DefaultExecutionOrder(50)] // after IntroHandClearance has posed the hand
 public class IntroCigarette : MonoBehaviour
 {
@@ -11,13 +11,11 @@ public class IntroCigarette : MonoBehaviour
     public GameObject source;
     [Tooltip("Filtre ucu kaynağın yerel +Y yönünde mi")]
     public bool filterTowardPositiveY = true;
-    public float pickUpTime = 7.45f, restTime = 14.95f;
+    public float pickUpTime = 7.45f, restTime = 13.6f;
     [Tooltip("Parmaklar kapanırken kalan konum farkının kapanma süresi (s); el zaten sigaranın üstünde")]
     public float pickUpBlend = 0.1f;
     [Tooltip("Alındıktan sonra yatay duruştan parmak arasındaki duruşa dönme süresi (s); parmakların tuttuğu noktadan döner")]
     public float settleTime = 0.35f;
-    [Tooltip("restTime'dan önce elden küllüğe geri kayma süresi (s)")]
-    public float putDownBlend = 0.6f;
     [Tooltip("Filtre ucunun avuçtan taşması (m)")]
     public float filterOut = 0.012f;
 
@@ -26,13 +24,18 @@ public class IntroCigarette : MonoBehaviour
     Vector3 restPosition; Quaternion restRotation;
     float halfLength;
 
+    public float HalfLength => halfLength;
+    public float ClampFromCentre => halfLength - filterOut;
+    public Pose FirstRest { get; private set; }
+    public void Lay(Vector3 position, Quaternion rotation) { restPosition = position; restRotation = rotation; transform.SetPositionAndRotation(position, rotation); }
+
     // Where the fingers clamp it while it lies on the rim: filterOut in from the filter end. IntroHandClearance reaches for this.
     public Vector3 RestClamp => restPosition - restRotation * Vector3.forward * (halfLength - filterOut);
     public float PickUpTime => pickUpTime;
 
     void Awake()
     {
-        restPosition = transform.position; restRotation = transform.rotation;
+        restPosition = transform.position; restRotation = transform.rotation; FirstRest = new Pose(restPosition, restRotation);
         var menu = FindFirstObjectByType<InGameMenuController>();
         intro = menu != null ? menu.introTimeline : null;
         player = menu != null ? menu.playerAnimator : null;
@@ -70,9 +73,8 @@ public class IntroCigarette : MonoBehaviour
         IntroHandClearance.Grip(player, out var clamp, out var fingers, out var palm);
         float blend = Mathf.InverseLerp(pickUpTime, pickUpTime + pickUpBlend, time);
         float settle = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(pickUpTime, pickUpTime + settleTime, time));
-        float putDown = Mathf.InverseLerp(restTime - putDownBlend, restTime, time); // back onto the rim as the body leans away
-        var rotation = Quaternion.Slerp(Quaternion.Slerp(restRotation, Quaternion.LookRotation(-palm, fingers), settle), restRotation, putDown);
+        var rotation = Quaternion.Slerp(restRotation, Quaternion.LookRotation(-palm, fingers), settle);
         var held = clamp + rotation * Vector3.forward * (halfLength - filterOut);
-        transform.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(restPosition, held, blend), restPosition, putDown), rotation);
+        transform.SetPositionAndRotation(Vector3.Lerp(restPosition, held, blend), rotation);
     }
 }

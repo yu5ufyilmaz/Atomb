@@ -883,7 +883,7 @@
         {
             "key": "notebook.ws.footer_controls",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA",
-            "text": "[{input:ToggleNotebook}] CLOSE / [{input:PreviousTab}][{input:NextTab}] SECTION / [{input:Scroll}] PAGE"
+            "text": "[{input:ToggleNotebook}] CLOSE / [{input:Scroll}] SECTION / [{input:PreviousTab}][{input:NextTab}] PAGE"
         },
         {
             "key": "notebook.ws.close_btn",
@@ -978,7 +978,7 @@
         {
             "key": "notebook.ws.tab.goals",
             "source": "Hedefler",
-            "text": "Targets"
+            "text": "Experiments"
         },
         {
             "key": "notebook.ws.tab.clues",
@@ -1138,7 +1138,7 @@
         {
             "key": "board.doc.drag_goal_hint",
             "source": "Defter > Hedefler\nTopladığın şemayı buraya sürükle.",
-            "text": "Notebook > Targets\nDrag your collected diagram here."
+            "text": "Notebook > Experiments\nDrag your collected diagram here."
         },
         {
             "key": "board.doc.clue_board_counter",
@@ -1228,7 +1228,7 @@
         {
             "key": "board.doc.nb_goals_path",
             "source": "Defter > Hedefler",
-            "text": "Notebook > Targets"
+            "text": "Notebook > Experiments"
         },
         {
             "key": "board.formula.double_bond",
@@ -4083,7 +4083,7 @@
         {
             "key": "notebook.footer.book_sections",
             "source": "NOTU SÜRÜKLE  /  Q E: BÖLÜM  /  ASLI DEFTERDE KALIR",
-            "text": "DRAG THE NOTE  /  Q E: SECTION  /  THE ORIGINAL STAYS"
+            "text": "DRAG THE NOTE / [{input:Scroll}] SECTION / [{input:PreviousTab}][{input:NextTab}] PAGE"
         },
         {
             "key": "notebook.target.sample_locations",
@@ -4223,7 +4223,7 @@
         {
             "key": "notebook.ws.tutorial_open_tab.targets",
             "source": "HEDEFLER SEKMESİNİ AÇ",
-            "text": "OPEN THE TARGETS TAB"
+            "text": "OPEN THE EXPERIMENTS TAB"
         },
         {
             "key": "notebook.ws.tutorial_open_tab.parts",
@@ -4843,12 +4843,12 @@
         {
             "key": "notebook.ws.footer_controls_zoom_in",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA   /   ENTER: BÜYÜT",
-            "text": "[{input:ToggleNotebook}] CLOSE / [{input:PreviousTab}][{input:NextTab}] SECTION / [{input:Scroll}] PAGE / [{input:Confirm}] ZOOM IN"
+            "text": "[{input:ToggleNotebook}] CLOSE / [{input:Scroll}] SECTION / [{input:PreviousTab}][{input:NextTab}] PAGE / [{input:Confirm}] ZOOM IN"
         },
         {
             "key": "notebook.ws.footer_controls_zoom_out",
             "source": "TAB: KAPAT   /   Q E: BÖLÜM   /   TEKERLEK: SAYFA   /   ENTER: KÜÇÜLT",
-            "text": "[{input:ToggleNotebook}] CLOSE / [{input:PreviousTab}][{input:NextTab}] SECTION / [{input:Scroll}] PAGE / [{input:Confirm}] ZOOM OUT"
+            "text": "[{input:ToggleNotebook}] CLOSE / [{input:Scroll}] SECTION / [{input:PreviousTab}][{input:NextTab}] PAGE / [{input:Confirm}] ZOOM OUT"
         },
         {
             "key": "room.valve.sign",
@@ -5148,7 +5148,7 @@
         {
             "key": "notebook.ws.tutorial_exit_targets",
             "source": "Önce defterin Hedefler sayfasına bak.",
-            "text": "Check the Targets page in your notebook first."
+            "text": "Check the Experiments page in your notebook first."
         },
         {
             "key": "notebook.ws.tutorial_drag_pulse_starter",
@@ -6336,6 +6336,96 @@
             "text": "Colonel, Officer in Charge"
         },
         {
+            "key": "orderfile.person.role",
+            "source": "Fizikçi",
+            "text": "Physicist"
+        },
+        {
+            "key": "orderfile.orders",
+            "source": "<space=.7em>1.<pos=2.3em>Aygıtın tamamlanması için <link=\"m\">beş deney sonucu</link> gerekmektedir.\n<space=.7em>2.<pos=2.3em>Dört deney tahtada, bir deney osiloskopta yürütülecektir.\n<space=.7em>3.<pos=2.3em>Her sonuç Turing Makinesi'ne okutulacaktır. Onaylanan sonuç bir lamba yakar.\n<space=.7em>4.<pos=2.3em><link=\"m\">Beş lamba yanınca çıkış kapısı açılır.</link> Görev tamamlanmadan tesisten ayrılmak yasaktır.",
+            "text": "<space=.7em>1.<pos=2.3em>Completion of the Gadget requires the results of <link=\"m\">five experiments</link>.\n<space=.7em>2.<pos=2.3em>Four will be conducted on the board, one on the oscilloscope.\n<space=.7em>3.<pos=2.3em>Submit every result to the Turing Machine. Each verified result lights one lamp.\n<space=.7em>4.<pos=2.3em><link=\"m\">The exit door opens when all five lamps are lit.</link> Personnel may not leave the facility before completion."
+        },
+        {
+            "key": "orderfile.file_no",
+            "source": "Dosya No.",
+            "text": "File No."
+        },
+        {
+            "key": "orderfile.subject",
+            "source": "Konu: Aygıt",
+            "text": "Subject: The Gadget"
+        },
+        {
+            "key": "orderfile.addressee",
+            "source": "Kime: Dr. J. Senekas",
+            "text": "To: Dr. J. Senekas"
+        },
+        {
+            "key": "orderfile.lamps",
+            "source": "5 lamba",
+            "text": "5 lamps"
+        },
+        {
+            "key": "room.library.sign",
+            "source": "KÜTÜPHANE",
+            "text": "LIBRARY"
+        },
+        {
+            "key": "room.particle.sign",
+            "source": "PARÇACIK\nHIZLANDIRICI",
+            "text": "PARTICLE\nACCELERATOR"
+        },
+        {
+            "key": "room.chemistry.sign",
+            "source": "KİMYA\nLABORATUVARI",
+            "text": "CHEMISTRY\nLABORATORY"
+        },
+        {
+            "key": "room.staff.sign",
+            "source": "PERSONEL ODASI",
+            "text": "STAFF ROOM"
+        },
+        {
+            "key": "room.fuse.sign",
+            "source": "SİGORTA ODASI",
+            "text": "FUSE ROOM"
+        },
+        {
+            "key": "notebook.ws.tab.mission",
+            "source": "Görev",
+            "text": "Mission"
+        },
+        {
+            "key": "notebook.mission.hint",
+            "source": "Çarpılı yerlerde birer hedef kaydı var.",
+            "text": "Each cross marks a target record."
+        },
+        {
+            "key": "notebook.mission.done",
+            "source": "Bütün hedefler defterde.",
+            "text": "Every target is in the notebook."
+        },
+        {
+            "key": "notebook.target.empty",
+            "source": "Henüz deney yok.",
+            "text": "No experiments yet."
+        },
+        {
+            "key": "notebook.target.stamp_new",
+            "source": "YENİ DENEY",
+            "text": "NEW EXPERIMENT"
+        },
+        {
+            "key": "notebook.target.stamp_solved",
+            "source": "ÇÖZÜLDÜ",
+            "text": "SOLVED"
+        },
+        {
+            "key": "controls.book.write",
+            "source": "Yaz / Etkileşim",
+            "text": "Write / Interact"
+        },
+        {
             "key": "subtitle.chemistry_lab_entrance.0",
             "source": "",
             "text": "Did you think you left me behind at the university, Arthur?"
@@ -6788,7 +6878,7 @@
         {
             "key": "subtitle.megaphone_pin_2.0",
             "source": "",
-            "text": "I said put the target card in the monitor, Doctor. It's on the Targets page of your notebook."
+            "text": "I said put the target card in the monitor, Doctor. It's on the Experiments page of your notebook."
         },
         {
             "key": "subtitle.megaphone_build_0.0",
@@ -7103,12 +7193,12 @@
         {
             "key": "subtitle.thought_notebook_look_1.0",
             "source": "",
-            "text": "The Targets page in my notebook... The next line should point to the book and the shelf."
+            "text": "The Experiments page in my notebook... It should say which shelf to go to."
         },
         {
             "key": "subtitle.megaphone_notebook_look_2.0",
             "source": "",
-            "text": "Where to go next is on the Targets page. Read it and close that notebook, Doctor."
+            "text": "Where to go next is on the Experiments page. Read it and close that notebook, Doctor."
         },
         {
             "key": "subtitle.megaphone_flashlight_0.0",
@@ -7158,17 +7248,17 @@
         {
             "key": "subtitle.megaphone_target2_0.0",
             "source": "",
-            "text": "The first trace is done, Doctor. The next target is already in your notebook; open the Targets page."
+            "text": "The first trace is done, Doctor. The next target is already in your notebook; open the Experiments page."
         },
         {
             "key": "subtitle.thought_target2_1.0",
             "source": "",
-            "text": "The first one is done. The second target is in my notebook; let me check the Targets page."
+            "text": "The first one is done. The second target is in my notebook; let me check the Experiments page."
         },
         {
             "key": "subtitle.megaphone_target2_2.0",
             "source": "",
-            "text": "The second target is waiting on the Targets page, Doctor."
+            "text": "The second target is waiting on the Experiments page, Doctor."
         },
         {
             "key": "subtitle.megaphone_return_turing_0.0",
